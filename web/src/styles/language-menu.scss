@@ -1,0 +1,73 @@
+// Square flags and language rows (auth screen menu and account settings), as on the website.
+.kh-language-flag.fi {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0 0 1px var(--cds-border-subtle-01);
+  background-size: cover;
+}
+
+.kh-language-options.cds--overflow-menu-options--open {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  inline-size: min(26rem, calc(100vw - 2rem));
+  max-block-size: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+
+.kh-language-options .cds--overflow-menu-options__option { inline-size: 100%; }
+
+.kh-language-options .cds--overflow-menu-options__btn.kh-language-option {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  padding-block: 0.5rem;
+}
+
+.kh-language-option--current { background: var(--cds-layer-selected-01); }
+
+.kh-language-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  text-align: start;
+}
+
+.kh-language-names { display: grid; flex: 1; min-inline-size: 0; }
+.kh-language-native { color: var(--cds-text-primary); font-size: 0.875rem; }
+.kh-language-native[dir="rtl"] { justify-self: start; }
+.kh-language-english { color: var(--cds-text-secondary); font-size: 0.75rem; }
+.kh-language-check { flex: none; fill: var(--cds-link-primary); }
+
+@media (max-width: 42rem) {
+  .kh-language-options.cds--overflow-menu-options--open {
+    left: 1rem !important;
+    right: 1rem !important;
+    inline-size: auto;
+    grid-template-columns: 1fr;
+  }
+}
+
+// Settings combo box: flag before each language.
+.kh-language-combo-item { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+// Auth screens: the language menu floats next to the theme switch.
+.account-auth-language.cds--overflow-menu {
+  position: fixed;
+  z-index: 10;
+  inset-block-start: 1rem;
+  inset-inline-end: 3.5rem;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 42rem) {
+  .account-auth-language.cds--overflow-menu {
+    inset-block-start: 0.25rem;
+    inset-inline-end: 2.75rem;
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+}

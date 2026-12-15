@@ -1,0 +1,235 @@
+@use '@carbon/styles/scss/spacing' as spacing;
+@use '@carbon/styles/scss/type' as type;
+@use '@carbon/styles/scss/breakpoint' as breakpoint;
+
+.mcp-oauth-page {
+  min-block-size: 100dvh;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+.mcp-oauth-grid {
+  min-block-size: 100dvh;
+  align-items: start;
+  padding-block: spacing.$spacing-05 spacing.$spacing-07;
+}
+
+.mcp-oauth-intro-column,
+.mcp-oauth-panel-column {
+  min-inline-size: 0;
+}
+
+.mcp-oauth-intro {
+  max-inline-size: 30rem;
+  margin-inline: auto;
+  padding: spacing.$spacing-05;
+}
+
+.mcp-oauth-brand {
+  margin: 0 0 spacing.$spacing-07;
+  color: var(--cds-text-primary);
+  @include type.type-style('label-02');
+}
+
+.mcp-oauth-intro h1 {
+  max-inline-size: 24rem;
+  margin: 0;
+  @include type.type-style('heading-06');
+}
+
+.mcp-oauth-intro > p:not(.mcp-oauth-brand) {
+  max-inline-size: 25rem;
+  margin: spacing.$spacing-04 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-02');
+}
+
+.mcp-oauth-security-note {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-03;
+  margin-block-start: spacing.$spacing-07;
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.mcp-oauth-panel {
+  inline-size: 100%;
+  max-inline-size: 58rem;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--cds-layer-01);
+}
+
+.mcp-oauth-panel-header,
+.mcp-oauth-panel-body,
+.mcp-oauth-panel-footer {
+  padding: spacing.$spacing-05;
+}
+
+.mcp-oauth-panel-header {
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+}
+
+.mcp-oauth-kicker {
+  margin: 0 0 spacing.$spacing-02;
+  color: var(--cds-text-secondary);
+  text-transform: none;
+  @include type.type-style('label-01');
+}
+
+.mcp-oauth-panel-header h2 {
+  margin: 0;
+  @include type.type-style('heading-04');
+}
+
+.mcp-oauth-panel-header > p:last-child {
+  max-inline-size: 42rem;
+  margin: spacing.$spacing-03 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-compact-01');
+}
+
+.mcp-oauth-panel-body {
+  min-block-size: 20rem;
+}
+
+.mcp-oauth-permissions-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+  margin-block-end: spacing.$spacing-05;
+}
+
+.mcp-oauth-permissions-heading h3 {
+  margin: 0;
+  @include type.type-style('heading-compact-01');
+}
+
+.mcp-oauth-permissions-heading p {
+  margin: spacing.$spacing-02 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-compact-01');
+}
+
+.mcp-oauth-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: spacing.$spacing-02;
+}
+
+.mcp-oauth-groups {
+  display: grid;
+  gap: spacing.$spacing-06;
+}
+
+.mcp-oauth-scope-group {
+  padding-block-start: spacing.$spacing-04;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+}
+
+.mcp-oauth-scope-group h4 {
+  margin: 0 0 spacing.$spacing-03;
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.mcp-oauth-scope-list {
+  display: grid;
+  gap: spacing.$spacing-03;
+}
+
+.mcp-oauth-scope-option {
+  padding: spacing.$spacing-03 spacing.$spacing-04;
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.mcp-oauth-scope-option.is-selected {
+  background: var(--cds-layer-selected-01);
+  border-color: var(--cds-border-interactive);
+}
+
+.mcp-oauth-scope-option p {
+  margin: spacing.$spacing-02 0 0 spacing.$spacing-07;
+  color: var(--cds-text-secondary);
+  @include type.type-style('helper-text-01');
+}
+
+.mcp-oauth-selection-summary,
+.mcp-oauth-selection-warning {
+  margin: spacing.$spacing-05 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.mcp-oauth-selection-warning {
+  color: var(--cds-text-error);
+}
+
+.mcp-oauth-panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: spacing.$spacing-03;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-02);
+}
+
+@include breakpoint.breakpoint('md') {
+  .mcp-oauth-grid {
+    align-items: center;
+    padding-block: spacing.$spacing-07;
+  }
+
+  .mcp-oauth-intro {
+    padding: spacing.$spacing-07 spacing.$spacing-05 spacing.$spacing-07 spacing.$spacing-07;
+  }
+
+  .mcp-oauth-panel-header,
+  .mcp-oauth-panel-body,
+  .mcp-oauth-panel-footer {
+    padding-inline: spacing.$spacing-07;
+  }
+
+  .mcp-oauth-scope-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include breakpoint.breakpoint-down('sm') {
+  .mcp-oauth-permissions-heading {
+    flex-direction: column;
+  }
+
+  .mcp-oauth-selection-actions {
+    justify-content: flex-start;
+  }
+
+  .mcp-oauth-panel-footer {
+    flex-direction: column-reverse;
+  }
+
+  .mcp-oauth-panel-footer .cds--btn {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+}
+
+// Client identity on the consent screen: verified / unverified label and return host.
+.mcp-oauth-client-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.mcp-oauth-redirect-host {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+}

@@ -1,0 +1,408 @@
+@use '@carbon/styles/scss/spacing' as spacing;
+@use '@carbon/styles/scss/type' as type;
+@use '@carbon/styles/scss/breakpoint' as breakpoint;
+
+.account-auth-shell,
+.account-auth-main,
+.account-auth-status-shell {
+  min-block-size: 100dvh;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+.account-auth-grid,
+.account-auth-status-grid {
+  min-block-size: 100dvh;
+  align-items: start;
+  padding-block: spacing.$spacing-05 spacing.$spacing-07;
+}
+
+@include breakpoint.breakpoint('md') {
+  .account-auth-grid,
+  .account-auth-status-grid {
+    align-items: center;
+    padding-block: spacing.$spacing-06;
+  }
+}
+
+.account-auth-panel {
+  display: grid;
+  inline-size: 100%;
+  max-inline-size: 58rem;
+  margin-inline: auto;
+  min-block-size: 34rem;
+  padding: 0;
+  overflow: hidden;
+  background: var(--cds-layer-01);
+}
+
+.account-auth-intro,
+.account-auth-controls {
+  min-inline-size: 0;
+  padding: spacing.$spacing-05;
+}
+
+.account-auth-intro {
+  display: flex;
+  flex-direction: column;
+  background: var(--cds-background-brand);
+  color: var(--cds-text-on-color);
+}
+
+.account-auth-controls {
+  background: var(--cds-layer-01);
+}
+
+.account-auth-mobile-heading {
+  display: none;
+}
+
+.account-auth-mobile-heading > span {
+  display: block;
+  margin-block-end: spacing.$spacing-02;
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.account-auth-mobile-heading h1 {
+  margin: 0;
+  @include type.type-style('heading-04');
+}
+
+.account-auth-mobile-heading p {
+  max-inline-size: 26rem;
+  margin: spacing.$spacing-02 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-compact-01');
+}
+
+.account-auth-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-03 spacing.$spacing-05;
+  inline-size: 100%;
+  margin-block-end: spacing.$spacing-06;
+  padding-block-end: spacing.$spacing-04;
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+}
+
+.account-auth-switcher-current {
+  color: var(--cds-text-primary);
+  font-weight: 600;
+  @include type.type-style('heading-compact-01');
+}
+
+.account-auth-switcher .cds--link {
+  flex: 0 0 auto;
+  @include type.type-style('body-compact-01');
+}
+
+@include breakpoint.breakpoint('md') {
+  .account-auth-panel {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .account-auth-intro,
+  .account-auth-controls {
+    padding: spacing.$spacing-07;
+  }
+}
+
+.account-auth-brand {
+  display: inline-block;
+  margin-block-end: spacing.$spacing-05;
+}
+
+.account-auth-brand img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  filter: brightness(0) invert(1);
+}
+
+.account-auth-heading {
+  margin-block-end: spacing.$spacing-05;
+}
+
+.account-auth-heading > span {
+  display: block;
+  margin-block-end: spacing.$spacing-02;
+  color: var(--cds-text-on-color);
+  @include type.type-style('label-01');
+}
+
+.account-auth-heading h1,
+.account-auth-status-panel h1 {
+  margin: 0;
+  @include type.type-style('heading-04');
+}
+
+.account-auth-heading p,
+.account-auth-status-panel > p {
+  max-inline-size: 26rem;
+  margin: spacing.$spacing-02 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-compact-01');
+}
+
+.account-auth-intro .account-auth-heading p {
+  color: var(--cds-text-on-color);
+}
+
+.account-auth-intro .cds--link {
+  color: var(--cds-link-inverse);
+}
+
+// Match the light-theme inverse-link appearance using the equivalent
+// light-blue semantic link token in the dark Carbon theme.
+:is([data-carbon-theme='g90'], [data-carbon-theme='g100']) .account-auth-intro .cds--link {
+  color: var(--cds-link-primary);
+  text-decoration-color: currentColor;
+}
+
+.account-auth-notification {
+  max-inline-size: none;
+  margin-block: 0 spacing.$spacing-04;
+}
+
+.account-auth-last-used {
+  margin-block: 0 spacing.$spacing-04;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-compact-01');
+}
+
+.account-auth-last-used-label {
+  color: var(--cds-text-primary);
+  font-weight: 600;
+}
+
+.account-auth-socials,
+.account-auth-form {
+  display: grid;
+  gap: spacing.$spacing-04;
+}
+
+.account-auth-socials {
+  margin-block-end: spacing.$spacing-04;
+}
+
+.account-auth-socials .cds--btn,
+.account-auth-submit-row .cds--btn {
+  inline-size: 100%;
+  max-inline-size: none;
+  justify-content: space-between;
+}
+
+.account-auth-provider-button.cds--btn--tertiary {
+  border-color: var(--cds-border-strong-01);
+  background: transparent;
+  color: var(--cds-text-primary);
+}
+
+.account-auth-provider-button.cds--btn--tertiary:hover {
+  border-color: var(--cds-border-strong-01);
+  background: var(--cds-layer-hover-01);
+  color: var(--cds-text-primary);
+}
+
+.account-auth-provider-button.cds--btn--tertiary:active {
+  background: var(--cds-layer-active-01);
+  color: var(--cds-text-primary);
+}
+
+.account-auth-provider-label {
+  display: inline-flex;
+  align-items: center;
+  gap: spacing.$spacing-03;
+}
+
+.account-auth-provider-label svg,
+.account-auth-provider-label img {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex: 0 0 1.125rem;
+}
+
+.account-auth-provider-label svg {
+  fill: currentColor;
+}
+
+.account-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-03;
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.account-auth-divider::before,
+.account-auth-divider::after {
+  block-size: 1px;
+  flex: 1;
+  background: var(--cds-border-subtle-01);
+  content: '';
+}
+
+.account-auth-phone-row {
+  display: grid;
+  gap: spacing.$spacing-04;
+  grid-template-columns: minmax(7rem, 0.35fr) minmax(0, 1fr);
+}
+
+.account-auth-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+}
+
+.account-auth-options-row .cds--link {
+  white-space: nowrap;
+}
+
+.account-auth-submit-row {
+  display: grid;
+  gap: spacing.$spacing-02;
+}
+
+.account-auth-resend-row {
+  margin-block-start: spacing.$spacing-03;
+}
+
+// "Check your email" panel that replaces the sign-up form once the link is sent.
+.account-auth-confirmation {
+  display: grid;
+  justify-items: start;
+  gap: spacing.$spacing-03;
+  max-inline-size: 28rem;
+  padding: spacing.$spacing-06;
+  border: 1px solid var(--cds-border-subtle);
+  background: var(--cds-layer);
+
+  h2 {
+    margin: spacing.$spacing-02 0 0;
+    @include type.type-style('heading-03');
+  }
+
+  p { margin: 0; color: var(--cds-text-secondary); @include type.type-style('body-01'); }
+
+  .account-auth-submit-row { margin-block-start: spacing.$spacing-04; }
+}
+
+.account-auth-confirmation__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: spacing.$spacing-09;
+  block-size: spacing.$spacing-09;
+  background: var(--cds-layer-accent);
+  color: var(--cds-interactive);
+
+  svg { fill: currentColor; }
+}
+
+.account-auth-confirmation p.account-auth-confirmation__email {
+  color: var(--cds-text-primary);
+  overflow-wrap: anywhere;
+  @include type.type-style('heading-compact-01');
+}
+
+.account-auth-legal {
+  max-inline-size: 28rem;
+  margin: spacing.$spacing-04 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.account-auth-legal .cds--link {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.account-auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-03;
+  margin-block-start: spacing.$spacing-04;
+}
+
+.account-auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-03;
+  margin-block-start: auto;
+  padding-block-start: spacing.$spacing-06;
+  color: var(--cds-text-on-color);
+  @include type.type-style('label-01');
+}
+
+.account-auth-status-panel {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  min-block-size: 13rem;
+  margin-inline: auto;
+  padding: spacing.$spacing-06;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-01);
+}
+
+// Status pages use the light Carbon layer. Keep the blue brand artwork here;
+// the white inversion is only intended for the dark authentication intro.
+.account-auth-status-panel .account-auth-brand img {
+  filter: none;
+}
+
+.account-auth-status-panel .cds--inline-loading,
+.account-auth-status-panel .cds--inline-notification {
+  margin-block-start: spacing.$spacing-05;
+}
+
+.account-auth-status-panel .account-auth-links {
+  margin-block-start: spacing.$spacing-05;
+}
+
+@media (max-width: 41.99rem) {
+  .account-auth-panel {
+    min-block-size: 0;
+  }
+
+  .account-auth-intro {
+    padding-block: spacing.$spacing-05;
+  }
+
+  .account-auth-intro .account-auth-brand {
+    margin-block-end: 0;
+  }
+
+  .account-auth-intro .account-auth-heading,
+  .account-auth-intro .account-auth-footer {
+    display: none;
+  }
+
+  .account-auth-mobile-heading {
+    display: block;
+    margin-block-end: spacing.$spacing-05;
+  }
+
+  .account-auth-phone-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-auth-shell *,
+  .account-auth-status-shell * {
+    scroll-behavior: auto !important;
+  }
+}
+
+
+.account-auth-theme-toggle {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 20;
+}

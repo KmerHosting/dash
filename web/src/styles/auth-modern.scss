@@ -1,0 +1,500 @@
+@use '@carbon/styles/scss/spacing' as spacing;
+@use '@carbon/styles/scss/type' as type;
+@use '@carbon/styles/scss/breakpoint' as breakpoint;
+@use '@carbon/styles/scss/colors' as colors;
+
+// ---- Modern auth layer ----------------------------------------------------------------
+// Owner-approved departure from strict Carbon visuals for sign-in, registration, password,
+// MFA and OAuth status pages: a full-height split screen with an animated brand side,
+// rounded fields and buttons, a pill mode switcher and staggered entrance motion.
+// Colours still come from Carbon tokens; all motion stops for reduced-motion users.
+
+$kh-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+$kh-radius: 0.75rem;
+
+// Full-height split screen ------------------------------------------------------------
+.account-auth-shell .account-auth-grid {
+  padding: 0;
+  margin: 0;
+  max-inline-size: none;
+  min-block-size: 100dvh;
+  align-items: stretch;
+
+  > [class*='cds--col'],
+  > [class*='cds--css-grid-column'] {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+.account-auth-shell .account-auth-panel {
+  max-inline-size: none;
+  min-block-size: 100dvh;
+  margin: 0;
+  // Edge to edge: the split screen is the page itself, not a card, so no rounded corners.
+  border: 0;
+  border-radius: 0;
+  background: var(--cds-background);
+}
+
+@include breakpoint.breakpoint('lg') {
+  .account-auth-shell .account-auth-panel {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+}
+
+// Brand side ------------------------------------------------------------------------------
+.account-auth-shell .account-auth-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  justify-content: space-between;
+  gap: spacing.$spacing-07;
+  padding: spacing.$spacing-09 clamp(2rem, 5vw, 5rem);
+  background:
+    radial-gradient(60% 50% at 15% 10%, color-mix(in srgb, var(--cds-background-brand) 55%, white) 0%, transparent 70%),
+    radial-gradient(55% 45% at 90% 90%, color-mix(in srgb, var(--cds-background-brand) 60%, black) 0%, transparent 75%),
+    var(--cds-background-brand);
+
+  // Soft glows drifting slowly behind the content.
+  &::before,
+  &::after {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    content: '';
+    filter: blur(60px);
+    opacity: 0.55;
+    animation: kh-auth-drift 18s ease-in-out infinite alternate;
+  }
+
+  &::before {
+    inset-block-start: -10%;
+    inset-inline-end: -15%;
+    inline-size: 26rem;
+    block-size: 26rem;
+    background: color-mix(in srgb, var(--cds-background-brand) 40%, white);
+  }
+
+  &::after {
+    inset-block-end: -20%;
+    inset-inline-start: -10%;
+    inline-size: 30rem;
+    block-size: 30rem;
+    background: color-mix(in srgb, var(--cds-background-brand) 55%, black);
+    animation-duration: 24s;
+    animation-direction: alternate-reverse;
+  }
+}
+
+.account-auth-shell .account-auth-brand img {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  filter: brightness(0) invert(1);
+}
+
+.account-auth-shell .account-auth-heading {
+  margin: auto 0 0;
+
+  h1 {
+    @include type.type-style('fluid-display-01', true);
+    margin-block-end: spacing.$spacing-05;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    @include type.type-style('body-02');
+    max-inline-size: 28rem;
+    color: color-mix(in srgb, var(--cds-text-on-color) 85%, transparent);
+  }
+}
+
+.account-auth-benefits {
+  display: grid;
+  gap: spacing.$spacing-04;
+  margin: 0 0 auto;
+  padding: 0;
+  list-style: none;
+
+  li {
+    @include type.type-style('body-compact-02');
+    display: flex;
+    align-items: center;
+    gap: spacing.$spacing-04;
+    color: var(--cds-text-on-color);
+  }
+
+  svg {
+    flex: none;
+    box-sizing: content-box;
+    padding: spacing.$spacing-02;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cds-text-on-color) 18%, transparent);
+    fill: currentColor;
+  }
+}
+
+.account-auth-shell .account-auth-footer {
+  color: color-mix(in srgb, var(--cds-text-on-color) 80%, transparent);
+
+  .cds--link { color: var(--cds-text-on-color); }
+}
+
+// Form side -------------------------------------------------------------------------------
+.account-auth-shell .account-auth-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: spacing.$spacing-05;
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  margin-inline: auto;
+  padding: spacing.$spacing-10 spacing.$spacing-07;
+  background: transparent;
+
+  > * {
+    animation: kh-auth-rise 600ms $kh-ease both;
+  }
+
+  @for $i from 1 through 8 {
+    > :nth-child(#{$i}) { animation-delay: #{60 + $i * 55}ms; }
+  }
+}
+
+// Pill switcher between "Sign in" and "Create account".
+.account-auth-shell .account-auth-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: spacing.$spacing-02;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cds-layer-01);
+
+  > * {
+    @include type.type-style('body-compact-01');
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.5rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background-color 200ms $kh-ease, color 200ms $kh-ease;
+  }
+
+  .account-auth-switcher-current {
+    background: var(--cds-background);
+    color: var(--cds-text-primary);
+    font-weight: 600;
+  }
+
+  .cds--link {
+    color: var(--cds-text-secondary);
+
+    &:hover {
+      background: var(--cds-layer-hover-01);
+      color: var(--cds-text-primary);
+      text-decoration: none;
+    }
+  }
+}
+
+// Rounded fields with a soft focus ring.
+.account-auth-shell {
+  .cds--text-input,
+  .cds--password-input,
+  .cds--select-input,
+  .cds--list-box,
+  .cds--combo-box .cds--text-input,
+  .cds--number input[type='number'] {
+    border: 1px solid var(--cds-border-subtle-01);
+    border-radius: $kh-radius;
+    background-color: var(--cds-field-01);
+    transition: border-color 160ms $kh-ease, background-color 160ms $kh-ease, outline-color 160ms $kh-ease;
+  }
+
+  .cds--text-input:hover,
+  .cds--password-input:hover {
+    border-color: var(--cds-border-strong-01);
+  }
+
+  .cds--text-input:focus,
+  .cds--password-input:focus,
+  .cds--select-input:focus {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+
+  .cds--text-input__field-outer-wrapper,
+  .cds--text-input__field-wrapper {
+    border-radius: $kh-radius;
+  }
+
+  .cds--btn {
+    border-radius: $kh-radius;
+    transition: background-color 160ms $kh-ease, transform 160ms $kh-ease, border-color 160ms $kh-ease;
+
+    &:active { transform: scale(0.985); }
+  }
+
+  .account-auth-provider-button.cds--btn--tertiary {
+    border-color: var(--cds-border-subtle-01);
+  }
+
+  .cds--checkbox-label::before { border-radius: 0.25rem; }
+}
+
+// Status pages (OAuth callback, email verification…): a centred rounded card.
+.account-auth-status-panel {
+  border-radius: 1rem;
+  animation: kh-auth-rise 600ms $kh-ease both;
+}
+
+// The theme switch floats in the corner above both halves.
+.account-auth-theme-toggle.cds--btn {
+  position: fixed;
+  z-index: 10;
+  inset-block-start: spacing.$spacing-05;
+  inset-inline-end: spacing.$spacing-05;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+// Small screens: the brand side becomes a short band with the logo only.
+@include breakpoint.breakpoint-down('lg') {
+  .account-auth-shell .account-auth-intro {
+    flex-direction: row;
+    align-items: center;
+    min-block-size: auto;
+    padding: spacing.$spacing-06 spacing.$spacing-06;
+
+    .account-auth-heading,
+    .account-auth-benefits,
+    .account-auth-footer { display: none; }
+  }
+
+  .account-auth-shell .account-auth-mobile-heading { display: block; }
+
+  .account-auth-shell .account-auth-controls {
+    justify-content: flex-start;
+    padding: spacing.$spacing-07 spacing.$spacing-05 spacing.$spacing-09;
+  }
+
+  .account-auth-shell .account-auth-panel { grid-template-columns: 1fr; align-content: start; }
+
+  // The corner theme switch sits on the blue band here, so it turns white.
+  .account-auth-theme-toggle.cds--btn {
+    color: var(--cds-text-on-color);
+
+    svg { fill: currentColor; }
+  }
+}
+
+@keyframes kh-auth-rise {
+  from { opacity: 0; transform: translateY(spacing.$spacing-05); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes kh-auth-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-3rem, 2.5rem, 0) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-auth-shell .account-auth-intro::before,
+  .account-auth-shell .account-auth-intro::after,
+  .account-auth-shell .account-auth-controls > *,
+  .account-auth-status-panel { animation: none; }
+}
+
+// ---- Auth screens on small screens: a very thin brand band, icon-only theme switch ----------
+// The support link lives in the brand side on wide screens; below that it sits under the form.
+.account-auth-support {
+  display: none;
+  margin-block-start: spacing.$spacing-06;
+  text-align: center;
+}
+
+@include breakpoint.breakpoint-down('lg') {
+  .account-auth-support { display: block; }
+
+  .account-auth-shell .account-auth-intro {
+    min-block-size: 0;
+    padding: spacing.$spacing-03 spacing.$spacing-05;
+    gap: 0;
+
+    .account-auth-brand { margin: 0; line-height: 0; }
+    .account-auth-brand img { inline-size: auto; block-size: 1.5rem; }
+  }
+
+  .account-auth-shell .account-auth-intro::before,
+  .account-auth-shell .account-auth-intro::after { display: none; }
+
+  // Icon only, centred in the thin band.
+  .account-auth-theme-toggle.cds--btn {
+    inset-block-start: 0.25rem;
+    inset-inline-end: spacing.$spacing-03;
+    inline-size: 2rem;
+    block-size: 2rem;
+    min-block-size: 2rem;
+    padding: 0;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.account-auth-theme-toggle.cds--btn.cds--btn--icon-only { padding: 0; inline-size: 2rem; block-size: 2rem; min-block-size: 2rem; }
+
+// The icon-only theme switch is wrapped by Carbon in an inline tooltip container. The switch itself is
+// fixed, but the empty container still made a line of blank space above the screen and a useless scroll.
+// Taking the container out of the flow removes both.
+.account-auth-shell > .cds--popover-container,
+.account-auth-shell > .cds--icon-tooltip,
+.account-auth-status-shell > .cds--popover-container,
+.account-auth-status-shell > .cds--icon-tooltip {
+  position: absolute;
+}
+
+// ---- Product showcase on the left panel --------------------------------------------------------
+// A dark gray surface where real screens drift slowly on a tilted plane, then hand over to the
+// next one. Three slides on a 21-second loop. Hidden on small screens, where only the form shows.
+.account-auth-shell .account-auth-intro {
+  background: colors.$gray-100;
+  color: colors.$white;
+
+  &::before,
+  &::after { display: none; }
+}
+
+.account-auth-shell .account-auth-footer {
+  position: relative;
+  z-index: 2;
+  color: colors.$gray-30;
+
+  .cds--link { color: colors.$white; }
+}
+
+.account-auth-shell .account-auth-brand { position: relative; z-index: 2; }
+
+// The form side always carries the page title now that the left panel shows the screens.
+.account-auth-shell .account-auth-mobile-heading { display: block; }
+
+.auth-showcase {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  // Fade the edges into the surface so the tilted screens never show a hard border.
+  &::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, colors.$gray-100 0%, transparent 18%, transparent 72%, colors.$gray-100 100%),
+      linear-gradient(90deg, colors.$gray-100 0%, transparent 12%, transparent 88%, colors.$gray-100 100%);
+    content: '';
+  }
+}
+
+.auth-showcase__slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  animation: kh-showcase-fade 21s linear infinite;
+}
+.auth-showcase__slide--2 { animation-delay: 7s; }
+.auth-showcase__slide--3 { animation-delay: 14s; }
+
+.auth-showcase__plane {
+  position: absolute;
+  inset-block-start: 14%;
+  inset-inline-start: -8%;
+  inline-size: 118%;
+  transform: rotate(-9deg) skewX(-6deg);
+  transform-origin: center;
+  animation: kh-showcase-pan 21s linear infinite;
+  animation-delay: inherit;
+}
+
+.auth-showcase__main,
+.auth-showcase__detail {
+  display: block;
+  block-size: auto;
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 3rem color-mix(in srgb, #{colors.$black} 45%, transparent);
+  user-select: none;
+}
+.auth-showcase__main { inline-size: 100%; }
+.auth-showcase__detail {
+  inline-size: 46%;
+  margin-block-start: -6%;
+  margin-inline-start: 46%;
+  outline: 1px solid color-mix(in srgb, #{colors.$white} 8%, transparent);
+}
+
+.auth-showcase__caption {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 5.5rem;
+  inset-inline-start: clamp(2rem, 5vw, 5rem);
+  color: colors.$gray-30;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// Each slide is visible for about a third of the loop and fades into the next.
+@keyframes kh-showcase-fade {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  33% { opacity: 1; }
+  38% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+// While visible, the screen glides slowly across the panel and closes in a little.
+@keyframes kh-showcase-pan {
+  0% { transform: rotate(-9deg) skewX(-6deg) translate3d(-8%, -5%, 0) scale(1); }
+  38% { transform: rotate(-9deg) skewX(-6deg) translate3d(6%, 4%, 0) scale(1.08); }
+  100% { transform: rotate(-9deg) skewX(-6deg) translate3d(6%, 4%, 0) scale(1.08); }
+}
+
+@include breakpoint.breakpoint-down('lg') {
+  .auth-showcase { display: none; }
+  .account-auth-shell .account-auth-intro { background: colors.$gray-100; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-showcase__slide,
+  .auth-showcase__plane { animation: none; }
+  .auth-showcase__slide--1 { opacity: 1; }
+}
+
+// ---- "Last used" badge on the sign-in method -------------------------------------------------
+.account-auth-shell .account-auth-provider-button { position: relative; overflow: visible; }
+.account-auth-last-badge {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -0.625rem;
+  inset-inline-end: spacing.$spacing-04;
+  padding: 0.0625rem spacing.$spacing-03;
+  border-radius: 999px;
+  background: var(--cds-background-brand);
+  color: var(--cds-text-on-color);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+// Email has no button to sit on: anchor the badge to the top-right corner of the input,
+// below the field label, exactly like the provider buttons.
+.account-auth-email-field { position: relative; }
+.account-auth-email-field > .account-auth-last-badge {
+  // +1px: provider badges are offset from inside the button's 1px border.
+  inset-block-start: calc(var(--account-auth-email-label-block, 1.5rem) - 0.625rem + 1px);
+  inset-inline-end: calc(#{spacing.$spacing-04} + 1px);
+}

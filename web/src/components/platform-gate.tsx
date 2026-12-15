@@ -1,0 +1,100 @@
+import { createSignal, onMount, onCleanup, type Accessor, type JSX } from "solid-js";
+import { Headset, Home, Renew } from "@/carbon/icons";
+import Image from "@/components/next-image";
+import { ConnectionStatus } from "@/components/connection-status";
+import { StatusScreen } from "@/components/status-screen";
+import { hasDashImpersonationSession } from "@/lib/dash-auth-api";
+import { fetchPlatformState, formatExpectedEnd, type PlatformState } from "@/lib/platform-status";
+import { statusCopy, statusTitle } from "@/lib/status-copy";
+
+// Language of the status screens. They render outside the Dashboard shell (and when it has
+// crashed), so they read the saved language themselves instead of going through its copy.
+export function createStatusLocale(): Accessor<string> {
+  const [locale, setLocale] = createSignal("en");
+  onMount(() => {
+    const read = (event?: Event) => {
+      const saved = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("kh_locale="))?.slice("kh_locale=".length);
+      const detail = event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : null;
+      setLocale(detail || (saved ? decodeURIComponent(saved) : document.documentElement.lang) || "en");
+    };
+    read();
+    window.addEventListener("kmerhosting:language-change", read);
+    onCleanup(() => window.removeEventListener("kmerhosting:language-change", read));
+  });
+  return locale;
+}
+
+export function StatusLogo() {
+  return <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} />;
+}
+
+type StatusKind = "notFound" | "forbidden" | "error";
+
+// 404, 403 and 500 screens of the Dashboard.
+export function DashStatusScreen(props: { kind: StatusKind; onRetry?: () => void; fullPage?: boolean }) {
+  const locale = createStatusLocale();
+  const copy = () => statusCopy(locale());
+  const home = () => ({ label: copy().home, href: "/", icon: Home });
+  const support = () => ({ label: copy().support, href: "mailto:support@kmerhosting.com", kind: "tertiary" as const, icon: Headset });
+  return <>{(props.kind === "notFound") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="404" title={statusTitle(404)} text={copy().notFoundBody} actions={[home(), support()]} />) : (props.kind === "forbidden") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="403" title={statusTitle(403)} text={copy().forbiddenBody} actions={[home(), support()]} />) : ((
+    <StatusScreen
+      fullPage={(props.fullPage ?? true)}
+      logo={<StatusLogo />}
+      code="500"
+      title={statusTitle(500)}
+      text={copy().errorBody}
+      actions={[{ label: copy().retry, onClick: props.onRetry ?? (() => window.location.reload()), icon: Renew }, { ...home(), kind: "tertiary" }]}
+    />
+  ))}</>;
+}
+
+// Wraps the whole Dashboard: shows the maintenance screen when an administrator has switched
+// it on, and the connection state (offline pill, "back online" confirmation) at all times.
+export function PlatformGate(props: { children: JSX.Element }) {
+  const locale = createStatusLocale();
+  const copy = () => statusCopy(locale());
+  const [state, setState] = createSignal<PlatformState | null>(null);
+
+  onMount(() => {
+    let active = true;
+    const check = () => {
+      // Support staff viewing a customer account keep access during a maintenance.
+      if (hasDashImpersonationSession()) return;
+      void fetchPlatformState("dash").then((next) => { if (active) setState(next); });
+    };
+    check();
+    const timer = window.setInterval(check, 60_000);
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", check);
+    onCleanup(() => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", check);
+    });
+  });
+
+  return (
+    <>
+      {state()?.maintenance ? (
+        <StatusScreen
+          fullPage
+          logo={<StatusLogo />}
+          code="503"
+          title={statusTitle(503)}
+          text={state()!.reason || copy().maintenanceBody}
+          meta={(() => {
+            const end = formatExpectedEnd(state()!.expectedEnd, locale());
+            return end ? copy().maintenanceBack.replace("{{time}}", end) : copy().maintenanceSoon;
+          })()}
+          actions={[
+            { label: copy().reload, onClick: () => window.location.reload(), icon: Renew },
+            { label: copy().support, href: "mailto:support@kmerhosting.com", kind: "tertiary", icon: Headset },
+          ]}
+        />
+      ) : props.children}
+      <ConnectionStatus offlineLabel={copy().offlineTitle} onlineLabel={copy().backOnline} />
+    </>
+  );
+}

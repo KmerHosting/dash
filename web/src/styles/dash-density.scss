@@ -1,0 +1,42 @@
+@use 'sass:math';
+
+// ---- Density: the whole dashboard at 100 % --------------------------------------------------
+// Looks like the browser zoom set to 100 % (user request 2026-12-06: 110 % was still too big; 2026-12-05: 120 % too big, first 90 %): text, spacing,
+// buttons, fields, tables and panels all grow together. Carbon and our layers size almost everything in rem, so lowering the root
+// font size (16 px, the browser default) scales the interface uniformly. We avoid CSS `zoom` because it
+// breaks the position of menus, tooltips and popovers.
+//
+// Active only with <html data-density="compact"> (src/app/layout.tsx).
+// Rollback: remove that attribute (one line); this file then has no effect.
+//
+// Phones keep 100 %: the screen is too narrow for a larger interface.
+
+$scale: 100%;
+// Sign-in, hand-off and other screens outside the dashboard keep their first size (user request).
+$scale-outside: 90%;
+
+@media (min-width: 42rem) {
+  :root[data-density='compact'] {
+    font-size: $scale-outside;
+  }
+  :root[data-density='compact']:has(.portal-shell) {
+    font-size: $scale;
+  }
+}
+
+@media (min-width: 42rem) {
+  // Icons and images get their size from width/height attributes in px (Carbon `size={20}`),
+  // which the root font size does not reach. Give them the same size in rem so they follow.
+  // :where() keeps specificity at 0, so any Carbon or dashboard rule that sizes an icon wins.
+  @each $px in (12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 64, 72) {
+    :where(:root[data-density='compact'] :is(svg, img)[width='#{$px}'][height='#{$px}']) {
+      inline-size: #{math.div($px, 16)}rem;
+      block-size: #{math.div($px, 16)}rem;
+    }
+  }
+
+  // Carbon's letter spacing is in px (0.16 to 0.32 px) and does not follow the scale: drop it.
+  :root[data-density='compact'] body * {
+    letter-spacing: 0 !important;
+  }
+}

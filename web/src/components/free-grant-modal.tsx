@@ -1,0 +1,71 @@
+import { ComposedModal, ModalBody, ModalFooter, ModalHeader, Button } from "@/carbon";
+import { Gift } from "@/carbon/icons";
+import { currentDashCopy } from "@/lib/dash-i18n";
+
+/** A plan given free to this account (free_service_grants, matched on the account email). */
+export type FreeGrant = {
+  id: string;
+  campaign: string;
+  campaignTitle: string;
+  product: string;
+  planCode: string;
+  planName?: string;
+  freeMonths: number;
+  claimDeadline: string;
+  claimed: boolean;
+  claimedAt: string | null;
+};
+
+export function freeGrantPlanName(grant: FreeGrant) {
+  return grant.planName || grant.planCode;
+}
+
+/** Popup title label: VPS plans read by their size, not their internal plan name. */
+const TITLE_PLAN_LABELS: Record<string, string> = {
+  "Tiny 4G": "VPS Server (4GB RAM, 2vCPU)",
+};
+
+/** Product names stay in English in every language. */
+export function freeGrantProductName(grant: FreeGrant) {
+  return grant.product === "shared" ? "Shared Hosting" : "VPS Hosting (LXC)";
+}
+
+/** Shown after sign-in while a free offer is waiting, with a button to the order page. */
+export function FreeGrantModal(props: {
+  grant: FreeGrant | null;
+  open: boolean;
+  busy: boolean;
+  onClaim: () => void;
+  onClose: () => void;
+}) {
+  const __dashCopy = currentDashCopy;
+  const ui = () => __dashCopy().copy.strings;
+  
+  const deadline = () => new Date(props.grant!.claimDeadline).toLocaleDateString(__dashCopy().locale, { dateStyle: "long" });
+  // Function replacers, so a "$" in a value is never read as a replacement pattern.
+  const fill = (text: string) => text
+    .replaceAll("{{campaign}}", () => props.grant!.campaignTitle)
+    .replaceAll("{{product}}", () => freeGrantProductName(props.grant!))
+    .replaceAll("{{plan}}", () => freeGrantPlanName(props.grant!))
+    .replaceAll("{{months}}", () => String(props.grant!.freeMonths))
+    .replaceAll("{{date}}", () => deadline());
+  return <>{(!props.grant) ? (null) : ((
+    <ComposedModal open={props.open} size="sm" onClose={props.onClose} class="free-grant-modal" preventCloseOnClickOutside>
+      <ModalHeader label={props.grant.campaignTitle} title={fill(ui().freeGrantTitle).replace(freeGrantPlanName(props.grant), () => TITLE_PLAN_LABELS[freeGrantPlanName(props.grant!)] ?? freeGrantPlanName(props.grant!))} />
+      <ModalBody>
+        <div class="free-grant-modal__body">
+          <span class="free-grant-modal__icon" aria-hidden="true"><Gift size={24} /></span>
+          <p>{fill(ui().freeGrantBody)}</p>
+          <p class="free-grant-modal__note">
+            {fill(props.grant.product === "shared" ? ui().freeGrantSharedNote : ui().freeGrantVpsNote)}
+          </p>
+          <p class="free-grant-modal__deadline">{fill(ui().freeGrantDeadline)}</p>
+        </div>
+      </ModalBody>
+      <ModalFooter>
+        <Button kind="secondary" onClick={props.onClose}>{ui().freeGrantLater}</Button>
+        <Button kind="primary" disabled={props.busy} onClick={props.onClaim}>{props.busy ? ui().freeGrantOpening : ui().freeGrantClaim}</Button>
+      </ModalFooter>
+    </ComposedModal>
+  ))}</>;
+}

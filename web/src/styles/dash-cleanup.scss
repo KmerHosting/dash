@@ -1,0 +1,513 @@
+@use '@carbon/styles/scss/spacing' as spacing;
+@use '@carbon/styles/scss/type' as type;
+@use '@carbon/styles/scss/breakpoint' as breakpoint;
+
+// Keep authenticated content readable on very wide screens without changing
+// Carbon's shell or grid primitives.
+.portal-page-head,
+.page-notification,
+.renewal-credit-banner,
+.partner-agreement-banner,
+.portal-impersonation,
+.portal-view {
+  inline-size: min(100%, 96rem);
+  margin-inline: auto;
+}
+
+.portal-page-head {
+  align-items: flex-start;
+}
+
+.portal-page-head p {
+  max-inline-size: 42rem;
+}
+
+.portal-page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: spacing.$spacing-03;
+}
+
+// Put the user's real services and recent activity before analytics. Charts
+// remain available, but they no longer dominate the first screen.
+.portal-view:has(.overview-visual-grid) {
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-view:has(.overview-visual-grid) .overview-grid {
+  order: 1;
+}
+
+.portal-view:has(.overview-visual-grid) .overview-visual-grid {
+  order: 2;
+  margin-block-start: spacing.$spacing-02;
+  padding-block-start: spacing.$spacing-07;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+}
+
+.overview-visual-grid,
+.analytics-visual-grid {
+  row-gap: spacing.$spacing-05;
+}
+
+.dash-section {
+  padding: spacing.$spacing-06;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+}
+
+.account-service-grid {
+  row-gap: spacing.$spacing-04;
+}
+
+.account-service-card {
+  min-block-size: 14rem;
+  border-block-start-width: 1px;
+}
+
+.account-service-card ul {
+  display: grid;
+  gap: spacing.$spacing-02;
+  margin-block: spacing.$spacing-04;
+}
+
+.account-service-card__renewal {
+  margin-block-start: auto;
+}
+
+.account-service-card .cds--btn {
+  margin-block-start: spacing.$spacing-03;
+}
+
+.account-service-empty-state,
+.getting-started {
+  display: grid;
+  gap: spacing.$spacing-05;
+}
+
+.account-service-empty-state > .cds--btn {
+  inline-size: fit-content;
+}
+
+.getting-started-grid {
+  row-gap: spacing.$spacing-05;
+}
+
+.getting-started-card {
+  display: flex;
+  min-block-size: 14rem;
+  flex-direction: column;
+  border-block-start: 2px solid var(--cds-border-interactive);
+}
+
+.getting-started-card h3 {
+  margin: 0;
+}
+
+.getting-started-card p {
+  margin-block: spacing.$spacing-03 auto;
+  color: var(--cds-text-secondary);
+}
+
+.getting-started-card .cds--btn {
+  margin-block-start: spacing.$spacing-05;
+}
+
+.overview-action-grid {
+  row-gap: spacing.$spacing-05;
+  margin-block-end: spacing.$spacing-05;
+}
+
+.overview-action-card {
+  display: flex;
+  min-block-size: 14rem;
+  flex-direction: column;
+}
+
+.overview-action-card .cds--btn {
+  margin-block-start: auto;
+  align-self: flex-start;
+}
+
+.overview-action-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: spacing.$spacing-03;
+  margin-block-start: auto;
+}
+
+.overview-action-card__actions .cds--btn {
+  margin-block-start: 0;
+}
+
+.overview-action-card__or {
+  color: var(--cds-text-secondary);
+}
+
+.overview-action-card__title {
+  display: block;
+  margin-block-start: spacing.$spacing-03;
+  @include type.type-style('heading-03');
+}
+
+.section-heading {
+  margin-block-end: spacing.$spacing-05;
+}
+
+.section-heading p {
+  max-inline-size: 40rem;
+}
+
+// Remove implementation-language copy from Account settings. Users should see
+// the purpose of the form, not how Carbon layers are implemented.
+.account-settings > .section-heading p {
+  font-size: 0;
+  line-height: 0;
+}
+
+.account-settings > .section-heading p::after {
+  content: 'Manage your profile, billing details, notification preferences and password.';
+  display: block;
+  margin-block-start: spacing.$spacing-02;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-01');
+}
+
+.account-settings .cds--tab-content {
+  min-inline-size: 0;
+}
+
+.account-form-layer {
+  min-block-size: 0;
+}
+
+// Keep form density consistent and prevent field groups from stretching across
+// the entire viewport on desktop.
+.account-form .cds--grid,
+.skeleton-form-grid {
+  max-inline-size: 54rem;
+}
+
+.account-toggles {
+  max-inline-size: 42rem;
+}
+
+.renewals-view .summary-tile {
+  min-block-size: 9.5rem;
+}
+
+.renewals-section .cds--data-table-content,
+.service-table-container .cds--data-table-content,
+.notifications-view .cds--data-table-content,
+.account-analytics .cds--data-table-content {
+  overflow-x: auto;
+}
+
+.credit-panel {
+  min-block-size: 0;
+}
+
+.credit-note {
+  max-inline-size: 34rem;
+}
+
+.portal-header-panel.cds--header-panel--expanded {
+  inline-size: min(24rem, 100vw);
+}
+
+.availability-workspace {
+  display: grid;
+  gap: spacing.$spacing-07;
+}
+
+.availability-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: spacing.$spacing-04;
+}
+
+.availability-summary-card {
+  min-block-size: 8rem;
+  padding: spacing.$spacing-05;
+  border-block-start: 3px solid var(--cds-border-strong-01);
+}
+
+.availability-summary-card--available {
+  border-block-start-color: var(--cds-support-success);
+}
+
+.availability-summary-card--out {
+  border-block-start-color: var(--cds-support-error);
+}
+
+.availability-summary-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+}
+
+.availability-summary-card__top strong {
+  @include type.type-style('heading-05');
+}
+
+.availability-summary-card p {
+  max-inline-size: 28rem;
+  margin-block: spacing.$spacing-04 0;
+  color: var(--cds-text-secondary);
+}
+
+.availability-flow {
+  display: grid;
+  gap: spacing.$spacing-08;
+}
+
+.availability-section {
+  min-inline-size: 0;
+}
+
+.availability-section__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+  margin-block-end: spacing.$spacing-04;
+  padding-block-end: spacing.$spacing-03;
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+}
+
+.availability-section__heading > div {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-03;
+}
+
+.availability-section__heading span {
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: spacing.$spacing-04;
+}
+
+.availability-card {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 15rem;
+  padding: spacing.$spacing-05;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.availability-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: spacing.$spacing-04;
+  margin-block-end: spacing.$spacing-05;
+}
+
+.availability-card__logos {
+  display: flex;
+  align-items: center;
+}
+
+.availability-card__logo {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: spacing.$spacing-02;
+  border: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-02);
+}
+
+.availability-card__logo + .availability-card__logo {
+  margin-inline-start: -0.4rem;
+}
+
+.availability-card__logo img {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  object-fit: contain;
+}
+
+.availability-card__body {
+  flex: 1 1 auto;
+}
+
+.availability-card__body h3 {
+  margin: 0 0 spacing.$spacing-03;
+  @include type.type-style('heading-compact-02');
+}
+
+.availability-card__body p {
+  margin: 0;
+  color: var(--cds-text-secondary);
+}
+
+.availability-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-02;
+  margin-block-start: spacing.$spacing-06;
+  padding-block-start: spacing.$spacing-04;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+}
+
+.catalog-products {
+  padding-block-start: spacing.$spacing-06;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+}
+
+.portal-item-modal__lead {
+  max-inline-size: 46rem;
+  margin-block-end: spacing.$spacing-06;
+  @include type.type-style('heading-compact-01');
+}
+
+.integration-setup,
+.developer-ai-prompts,
+.setup-code,
+.setup-code__block {
+  min-inline-size: 0;
+}
+
+.integration-setup {
+  margin-block-start: spacing.$spacing-06;
+}
+
+.setup-code__block {
+  display: grid;
+  gap: spacing.$spacing-03;
+  margin-block-start: spacing.$spacing-04;
+}
+
+.setup-code__block pre {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0;
+  padding: spacing.$spacing-04;
+  background: var(--cds-layer-02);
+  border-inline-start: 2px solid var(--cds-border-interactive);
+  color: var(--cds-text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.setup-code__block .cds--btn {
+  inline-size: fit-content;
+}
+
+@include breakpoint.breakpoint-down('md') {
+  .portal-page-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .portal-page-head > .cds--btn {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  .portal-page-head__actions {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+
+  .portal-page-head__actions .cds--btn {
+    flex: 1 1 auto;
+    max-inline-size: none;
+  }
+
+  .dash-section {
+    padding: spacing.$spacing-05;
+  }
+
+  .section-heading {
+    flex-direction: column;
+  }
+
+  .section-heading > div:last-child,
+  .section-heading .cds--btn {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  .availability-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .availability-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .availability-card {
+    min-block-size: 0;
+  }
+}
+
+.getting-started-card__logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-03;
+  margin-block-end: spacing.$spacing-04;
+}
+
+.getting-started-card__logo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: spacing.$spacing-02;
+  min-block-size: 2rem;
+  padding: 0;
+  // Logos sit directly on the card: no box, border or corners around them.
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+.getting-started-card__logo-chip img {
+  inline-size: 2rem;
+  block-size: 2rem;
+  object-fit: contain;
+}
+
+.developer-ai-prompts {
+  margin-block-start: spacing.$spacing-06;
+  padding-block-start: spacing.$spacing-05;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+}
+
+.developer-ai-prompts .cds--tab-content,
+.developer-ai-prompts .cds--tab-content > div {
+  min-inline-size: 0;
+}
+
+.developer-ai-prompts .setup-code__block pre {
+  max-block-size: 18rem;
+}
+
+
+// Renewal credit warning: in the page content, never a second strip above the header,
+// so it coexists with the campaign banner (PromoBanner).
+.renewal-credit-banner.cds--actionable-notification,
+.partner-agreement-banner.cds--actionable-notification {
+  max-inline-size: none;
+  margin-block-end: spacing.$spacing-05;
+}
+
+.renewal-credit-banner__bonus {
+  display: block;
+  margin-block-start: spacing.$spacing-02;
+  font-weight: 600;
+}

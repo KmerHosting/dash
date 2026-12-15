@@ -1,0 +1,605 @@
+@use '@carbon/styles/scss/spacing' as spacing;
+@use '@carbon/styles/scss/type' as type;
+@use '@carbon/styles/scss/breakpoint' as breakpoint;
+
+// ---- Same feel as the LXC dashboard --------------------------------------------------------
+// One level of surface: panels sit flat on the page background with a single radius, no
+// outlines and no coloured top lines. Content has the same gutters and gaps as the LXC
+// dashboard, the sidebar reads as a plain list with quiet group titles, and a page settles in
+// with a short staggered rise. Loaded last so it wins over the earlier layers.
+
+// Content area: same gutters and rhythm as .kd-content.
+.portal-shell .portal-content {
+  padding: spacing.$spacing-07 spacing.$spacing-05 spacing.$spacing-10;
+
+  @include breakpoint.breakpoint('md') { padding-inline: spacing.$spacing-07; }
+}
+
+.portal-shell .portal-view { inline-size: min(100%, 99rem); }
+
+// Panels and cards: flat, borderless, one radius.
+.portal-shell .dash-section,
+.portal-shell .dash-section.cds--layer__with-background,
+.portal-shell .cds--tile,
+.portal-shell .account-service-card,
+.portal-shell .cds--data-table-container,
+.portal-shell .cds--contained-list {
+  border: 0;
+  box-shadow: none;
+}
+
+.portal-shell .dash-section {
+  padding: spacing.$spacing-06;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+}
+
+// A card inside a panel is one step lighter instead of outlined.
+.portal-shell .dash-section .cds--tile,
+.portal-shell .dash-section .account-service-card {
+  border-radius: var(--kh-radius);
+  background: var(--cds-layer-02);
+}
+
+// Section titles: productive size, as in the LXC panels.
+.portal-shell .section-heading h2 {
+  @include type.type-style('heading-03');
+  margin: 0;
+}
+
+.portal-shell .section-heading p {
+  @include type.type-style('body-01');
+  margin-block-start: spacing.$spacing-02;
+  color: var(--cds-text-secondary);
+}
+
+// Home: greeting and actions on the page itself, not in a box.
+.portal-shell .home-hero {
+  padding: 0 0 spacing.$spacing-03;
+  border: 0;
+  background: transparent;
+}
+
+.portal-shell .home-hero__title { @include type.type-style('heading-04'); }
+.portal-shell .home-hero__summary { @include type.type-style('body-01'); }
+
+// Key figures: label and icon on the first line, value, then a quiet link.
+.portal-shell .home-kpi.cds--tile {
+  gap: spacing.$spacing-03;
+  min-block-size: 9rem;
+  padding: spacing.$spacing-05;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+}
+
+.home-kpi__top {
+  display: flex;
+  justify-content: space-between;
+  gap: spacing.$spacing-03;
+}
+
+.home-kpi__icon { flex: none; fill: var(--cds-icon-secondary); }
+.portal-shell .home-kpi__label { @include type.type-style('label-02'); }
+.portal-shell .home-kpi__value { @include type.type-style('heading-05'); font-weight: 400; }
+
+// Side lists: the list label becomes the panel title, rows are separated by a hairline only.
+.portal-shell .home-list.cds--contained-list .cds--contained-list__header {
+  @include type.type-style('heading-03');
+  block-size: auto;
+  padding: 0 0 spacing.$spacing-04;
+  border: 0;
+  background: transparent;
+  color: var(--cds-text-primary);
+}
+
+.portal-shell .home-list .cds--contained-list-item__content,
+.portal-shell .home-list .cds--contained-list-item--clickable .cds--contained-list-item__content {
+  padding-inline: 0;
+  background: transparent;
+}
+
+.portal-shell .home-list .cds--contained-list-item:not(:last-of-type)::before { inset-inline: 0; }
+
+// Sidebar: plain list, quiet group titles.
+.portal-shell .dash-carbon-sidenav.cds--side-nav--expanded .cds--side-nav__submenu {
+  @include type.type-style('label-01');
+  min-block-size: 0;
+  block-size: auto;
+  padding-block: spacing.$spacing-05 spacing.$spacing-03;
+  font-weight: 400;
+  opacity: 0.82;
+}
+
+.portal-shell .dash-carbon-sidenav.cds--side-nav--expanded .cds--side-nav__submenu .cds--side-nav__submenu-title { font-weight: 400; }
+.portal-shell .dash-carbon-sidenav.cds--side-nav--expanded .cds--side-nav__submenu-chevron { display: none; }
+
+.portal-shell .dash-carbon-sidenav.cds--side-nav--expanded .cds--side-nav__menu a.cds--side-nav__link {
+  min-block-size: 2rem;
+  font-weight: 600;
+}
+
+// Entrance: the page and its first blocks rise in one after the other.
+.portal-shell .portal-view > *,
+.portal-shell .portal-view > .cds--css-grid > * {
+  animation: dash-rise 240ms cubic-bezier(0, 0, 0.3, 1) both;
+}
+
+@for $i from 1 through 8 {
+  .portal-shell .portal-view > .cds--css-grid > :nth-child(#{$i}) { animation-delay: #{($i - 1) * 45}ms; }
+}
+
+@keyframes dash-rise {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-shell .portal-view > *,
+  .portal-shell .portal-view > .cds--css-grid > * { animation: none; }
+}
+
+.portal-shell .home .home-side.dash-section.cds--layer__with-background,
+.portal-shell .home .home-panel.dash-section.cds--layer__with-background { padding: spacing.$spacing-06; }
+
+.portal-shell .home-side .section-action { margin-block-start: spacing.$spacing-03; padding: 0; }
+
+.portal-shell .home-list.cds--contained-list { margin-inline: 0; }
+
+// ---- Service workspaces (Domains, Email, Shared, Reseller, Free hosting) ---------------------
+// No box around the whole page: every block is its own flat panel on the page background, as
+// on the account home. Whatever sits inside a panel is one step lighter instead of outlined.
+.portal-shell .product-workspace.dash-section,
+.portal-shell .product-workspace.dash-section.cds--layer__with-background {
+  gap: spacing.$spacing-05;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.portal-shell .product-workspace .cds--tile,
+.portal-shell .product-workspace .domain-detail__header {
+  border: 0;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+}
+
+.portal-shell .product-workspace .cds--tile:not(.hosting-order-card) { padding: spacing.$spacing-06; }
+
+.portal-shell .product-workspace .cds--tile .cds--tile,
+.portal-shell .product-workspace .hosting-order-card__summary,
+.portal-shell .product-workspace .hosting-order-card__temporary,
+.portal-shell .product-workspace .email-order-card__plan-note,
+.portal-shell .product-workspace .domain-purchase__summary {
+  border: 0;
+  border-radius: var(--kh-radius);
+  background: var(--cds-layer-02);
+}
+
+// No coloured line along the top of any card or header.
+.portal-shell :is(.analytics-chart, .carbon-viz-card, .developer-tool-card, .domain-purchase__summary, .hosting-order-card__heading, .free-hosting-plan, .affiliate-hero, .domain-detail__header, .account-security-card, .account-sessions-card, .getting-started-card) {
+  border-block-start: 0;
+}
+
+.portal-shell :is(.analytics-chart, .carbon-viz-card, .developer-tool-card, .affiliate-hero, .getting-started-card) {
+  border: 0;
+  box-shadow: none;
+}
+
+// Page actions: the workspace's own actions join the row of account actions.
+.portal-page-head__slot { display: contents; }
+
+// Key figures, same reading order as the home tiles: label, then value.
+.workspace-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: spacing.$spacing-05;
+  margin: 0;
+}
+
+.workspace-figure {
+  display: grid;
+  align-content: space-between;
+  gap: spacing.$spacing-05;
+  min-block-size: 6.5rem;
+  padding: spacing.$spacing-05;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+
+  dt { @include type.type-style('label-02'); color: var(--cds-text-secondary); }
+  dd { @include type.type-style('heading-05'); margin: 0; font-weight: 400; overflow-wrap: anywhere; }
+}
+
+@include breakpoint.breakpoint-down('md') {
+  .workspace-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: spacing.$spacing-03; }
+  .workspace-figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .workspace-figure { gap: spacing.$spacing-03; min-block-size: 0; dd { @include type.type-style('heading-03'); } }
+}
+
+// Order cards: one panel, the summary is a lighter card inside it rather than a ruled column.
+.portal-shell .product-workspace .hosting-workspace-flow > * { min-inline-size: 0; }
+
+.portal-shell .product-workspace .hosting-order-card__heading {
+  padding: spacing.$spacing-06 spacing.$spacing-06 0;
+  border: 0;
+}
+
+.portal-shell .product-workspace .hosting-order-card__heading h3 { @include type.type-style('heading-03'); }
+
+.portal-shell .product-workspace .hosting-order-card__layout {
+  gap: spacing.$spacing-06;
+  padding: spacing.$spacing-06;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.portal-shell .product-workspace .hosting-order-card__configuration {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.portal-shell .product-workspace .hosting-order-card__summary { padding: spacing.$spacing-05; }
+.portal-shell .product-workspace .hosting-order-card__resources { background: var(--cds-layer-01); }
+.portal-shell .product-workspace .hosting-order-card__resources > * { background: var(--cds-layer-01); }
+.portal-shell .hosting-order-card__eyebrow,
+.portal-shell .domain-purchase__eyebrow { display: none; }
+
+// ---- Tables ----------------------------------------------------------------------------------
+// Quiet column labels and hairlines between rows, no filled header band.
+.portal-shell .cds--data-table-container {
+  min-inline-size: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.portal-shell .cds--data-table-header {
+  padding: 0 0 spacing.$spacing-04;
+  background: transparent;
+}
+
+.portal-shell .cds--data-table-header__title { @include type.type-style('heading-03'); }
+
+.portal-shell .cds--data-table thead,
+.portal-shell .cds--data-table thead tr,
+.portal-shell .cds--data-table th,
+.portal-shell .cds--data-table tbody tr,
+.portal-shell .cds--data-table td {
+  background: transparent;
+}
+
+.portal-shell .cds--data-table th {
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+  color: var(--cds-text-secondary);
+}
+
+.portal-shell .cds--data-table th .cds--table-header-label { @include type.type-style('label-02'); font-weight: 400; }
+
+.portal-shell .cds--data-table td {
+  border-block-start: 0;
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+}
+
+.portal-shell .cds--data-table tbody tr:last-child td { border-block-end: 0; }
+.portal-shell .cds--data-table tbody tr:hover td { background: var(--cds-layer-hover-01); }
+
+// A table that is not already inside a panel becomes one.
+.portal-shell .product-workspace .cds--data-table-container:not(.cds--tile .cds--data-table-container) {
+  padding: spacing.$spacing-06;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+}
+
+.portal-shell .cds--data-table tbody { background: transparent; }
+
+// Even gaps between the panels of a workspace.
+.portal-shell .product-workspace .hosting-workspace-flow { gap: spacing.$spacing-05; }
+.portal-shell .product-workspace .hosting-workspace-flow > .hosting-selected-service { margin-block-start: 0; }
+.portal-shell .product-workspace .hosting-order-card,
+.portal-shell .product-workspace .domain-order-card { margin-block: 0; }
+
+// The domain search card manages its own inner spacing, so the panel adds none.
+.portal-shell .product-workspace .cds--tile.domain-order-card { padding: 0; overflow: visible; }
+
+// The order card's single column may shrink below its widest field on small screens.
+.portal-shell .product-workspace .hosting-order-card { grid-template-columns: minmax(0, 1fr); }
+.portal-shell .product-workspace .hosting-order-card__heading { flex-wrap: wrap; }
+
+@media (max-width: 65.99rem) {
+  .portal-shell .product-workspace .hosting-order-card__layout,
+  .portal-shell .product-workspace .hosting-order-card__fields { grid-template-columns: minmax(0, 1fr); }
+  .portal-shell .product-workspace .hosting-order-card__configuration > * { min-inline-size: 0; }
+}
+
+@media (max-width: 41.99rem) {
+  .portal-shell .product-workspace .hosting-order-card__configuration :is(.hosting-order-card__domain, .hosting-order-card__section-title, .hosting-order-card__owned-domain) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portal-shell .product-workspace .hosting-order-card .cds--content-switcher { max-inline-size: 100%; }
+  .portal-shell .product-workspace .hosting-order-card .cds--content-switcher-btn { min-inline-size: 0; }
+}
+
+// ---- Header menus (quick actions, notifications, account) -----------------------------------
+// The panels carry no lines on any side; a soft shadow is what separates them from the page.
+.portal-shell .portal-header-panel.cds--header-panel {
+  border: 0;
+  outline: 0;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
+}
+
+.portal-shell .portal-header-panel .header-panel-content,
+.portal-shell .portal-header-panel .header-panel-heading { border: 0; }
+
+// Quick actions: a compact grid of tiles, big icon above its label.
+.portal-shell .portal-header-panel--support.cds--header-panel--expanded { inline-size: min(22rem, 100vw); }
+
+.support-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: spacing.$spacing-03;
+}
+
+.support-quick-actions .quick-action.cds--btn {
+  display: flex;
+  inline-size: auto;
+  max-inline-size: none;
+  min-block-size: 0;
+  block-size: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: spacing.$spacing-03;
+  min-inline-size: 0;
+  padding: spacing.$spacing-05 spacing.$spacing-02 spacing.$spacing-04 !important;
+  border: 0;
+  border-radius: var(--kh-radius);
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 110ms ease;
+
+  &:hover { background: var(--cds-layer-hover-01); }
+  &:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+}
+
+.quick-action__icon { flex: none; fill: var(--cds-icon-primary); }
+
+.support-quick-actions .support-quick-action__label {
+  @include type.type-style('label-01');
+  display: block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+// ---- Header dropdowns: see-through and borderless --------------------------------------------
+// The page shows blurred behind the panel; a soft shadow marks its edge.
+.portal-shell .portal-header-panel.cds--header-panel {
+  border: 0;
+  background: color-mix(in srgb, var(--cds-background) 72%, transparent);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%);
+  -webkit-backdrop-filter: blur(1.25rem) saturate(1.5);
+  backdrop-filter: blur(1.25rem) saturate(1.5);
+}
+
+.portal-shell .portal-header-panel .header-panel-content,
+.portal-shell .portal-header-panel .header-panel-heading { background: transparent; }
+
+// ---- Credit summary: one compact strip ---------------------------------------------------------
+.portal-shell .credit-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: spacing.$spacing-05 spacing.$spacing-07;
+  padding: spacing.$spacing-05;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+}
+.credit-summary__item { display: grid; gap: 0.125rem; min-inline-size: 7rem; }
+.credit-summary__item + .credit-summary__item { padding-inline-start: spacing.$spacing-07; border-inline-start: 1px solid var(--cds-border-subtle-01); }
+.credit-summary__label { @include type.type-style('label-01'); color: var(--cds-text-secondary); }
+.credit-summary__value { font-size: 1.25rem; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.credit-summary__item--main .credit-summary__value { font-size: 1.5rem; }
+.credit-summary__item--debt .credit-summary__value { color: var(--cds-text-error); }
+.credit-summary__actions { display: flex; flex-wrap: wrap; gap: spacing.$spacing-03; margin-inline-start: auto; }
+@include breakpoint.breakpoint-down('md') {
+  .credit-summary__item + .credit-summary__item { padding-inline-start: 0; border-inline-start: 0; }
+  .credit-summary__actions { inline-size: 100%; margin-inline-start: 0; }
+}
+.portal-shell .credit-page__how .credit-how.cds--tile { padding: spacing.$spacing-05; min-block-size: 0; }
+.portal-shell .credit-page__how .credit-how h3 { @include type.type-style('heading-compact-01'); margin-block: spacing.$spacing-03 spacing.$spacing-02; }
+.portal-shell .credit-page__how .credit-how p { @include type.type-style('body-compact-01'); }
+
+// ---- Density: a downscaled, Stripe-like layout -------------------------------------------------
+// Body text stays at 14px. What shrinks is everything around it: titles, control heights, panel
+// padding, gaps between blocks and table rows. Touch targets stay at 40px on small screens.
+.portal-shell .portal-content {
+  padding: spacing.$spacing-05 spacing.$spacing-05 spacing.$spacing-08;
+
+  @include breakpoint.breakpoint('md') { padding-inline: spacing.$spacing-06; }
+}
+.portal-shell .portal-view { inline-size: min(100%, 90rem); }
+.portal-shell .portal-view .cds--css-grid { row-gap: spacing.$spacing-04; }
+
+// Titles: modest sizes.
+.portal-shell .portal-view h1 { font-size: 1.375rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.portal-shell .portal-view h2 { font-size: 1rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.portal-shell .portal-view h3 { font-size: 0.875rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.portal-shell .credit-page__heading { margin-block: spacing.$spacing-04 spacing.$spacing-03; }
+
+// Panels, cards and tiles: tighter padding.
+.portal-shell .dash-section { padding: spacing.$spacing-05; }
+.portal-shell .portal-view .cds--tile { padding: spacing.$spacing-05; min-block-size: 0; }
+.portal-shell .portal-view .cds--tile:not(.cds--tile--clickable):not(.cds--tile--selectable) { min-block-size: 0; }
+
+// Controls: 32px high on larger screens.
+@include breakpoint.breakpoint('md') {
+  .portal-shell .portal-view .cds--btn:not(.cds--btn--icon-only),
+  .portal-shell .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--modal-close) {
+    min-block-size: 2rem;
+    block-size: auto;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+  }
+  .portal-shell .portal-view .cds--btn--icon-only { min-block-size: 2rem; block-size: 2rem; inline-size: 2rem; min-inline-size: 2rem; padding: 0; }
+  .portal-shell .portal-view .cds--text-input,
+  .portal-shell .portal-view .cds--select-input,
+  .portal-shell .portal-view .cds--search-input,
+  .portal-shell .portal-view .cds--number input[type='number'] { block-size: 2rem; }
+  .portal-shell .portal-view .cds--search { block-size: 2rem; }
+  // Carbon places a button icon at a fixed offset meant for 48px buttons; keep it centred instead.
+  // Ghost buttons already centre their icon in the flow, so they are left alone.
+  .portal-shell .portal-view .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost) .cds--btn__icon,
+  .portal-shell .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost):not(.cds--modal-close) .cds--btn__icon {
+    inset-block-start: 50%;
+    margin-block-start: 0;
+    transform: translateY(-50%);
+  }
+  // Dropdowns, combo boxes and date fields at the same height as the other fields.
+  .portal-shell .portal-view .cds--list-box,
+  .portal-shell .portal-view .cds--list-box__field,
+  .portal-shell .portal-view .cds--combo-box .cds--text-input,
+  .portal-shell .portal-view .cds--date-picker__input { block-size: 2rem; max-block-size: 2rem; }
+  .portal-shell .portal-view .cds--list-box__menu { inset-block-start: 100%; }
+  .portal-shell .portal-view .cds--text-input--password__visibility__toggle.cds--tooltip__trigger,
+  .portal-shell .portal-view .cds--text-input--password__visibility__toggle { block-size: 2rem; }
+  .portal-shell .portal-view .cds--number__controls { block-size: 2rem; }
+  .portal-shell .portal-view .cds--number__control-btn { block-size: 100%; }
+  .portal-shell .portal-view .cds--search-magnifier,
+  .portal-shell .portal-view .cds--search-close { block-size: 2rem; inline-size: 2rem; }
+}
+.portal-shell .portal-view .cds--label { margin-block-end: spacing.$spacing-02; }
+
+// Tables: compact rows.
+.portal-shell .portal-view .cds--data-table td,
+.portal-shell .portal-view .cds--data-table tbody th { block-size: 2.5rem; padding-block: 0.375rem; }
+.portal-shell .portal-view .cds--data-table thead th,
+.portal-shell .portal-view .cds--data-table .cds--table-header-label { block-size: 2.25rem; font-size: 0.75rem; font-weight: 600; }
+.portal-shell .portal-view .cds--data-table-header { padding: spacing.$spacing-04 spacing.$spacing-05; }
+.portal-shell .portal-view .cds--data-table-header__title { font-size: 1rem; }
+.portal-shell .portal-view .cds--table-toolbar { min-block-size: 2.5rem; }
+.portal-shell .portal-view .cds--structured-list-td,
+.portal-shell .portal-view .cds--structured-list-th { padding-block: spacing.$spacing-03; }
+.portal-shell .portal-view .cds--contained-list-item__content { min-block-size: 2.5rem; padding-block: spacing.$spacing-03; }
+
+// Tabs: shorter.
+.portal-shell .portal-view .cds--tabs { min-block-size: 2.5rem; }
+.portal-shell .portal-view .cds--tabs .cds--tabs__nav-link { block-size: 2.5rem; padding-block: 0; font-size: 0.875rem; }
+
+// Sidebar: lower rows.
+.portal-shell .dash-carbon-sidenav .cds--side-nav__link,
+.portal-shell .dash-carbon-sidenav .cds--side-nav__submenu { min-block-size: 2rem; block-size: 2rem; font-size: 0.8125rem; }
+
+// Modals: tighter.
+.portal-shell .cds--modal-header { padding-block-start: spacing.$spacing-05; margin-block-end: spacing.$spacing-04; }
+.portal-shell .cds--modal-header__heading { font-size: 1.125rem; font-weight: 600; }
+
+// ---- Domain search card: keep the bottom spacing inside the card ------------------------------
+// The card has no padding of its own, so the last row's bottom margin escaped through it and the
+// field, the Search button (or the bulk counter and button) touched the card's bottom edge.
+.portal-shell .product-workspace .cds--tile.domain-order-card { display: flow-root; }
+.portal-shell .product-workspace .domain-order-card > .domain-search-row { margin: spacing.$spacing-05; }
+.portal-shell .product-workspace .domain-order-card > .domain-search-row__hint { margin: calc(-1 * #{spacing.$spacing-03}) spacing.$spacing-05 spacing.$spacing-05; }
+.portal-shell .product-workspace .domain-order-card > .domain-bulk-search { margin-block-end: spacing.$spacing-05; }
+.portal-shell .product-workspace .domain-order-card .domain-search-workspace__heading { padding: spacing.$spacing-05 spacing.$spacing-05 0; }
+.portal-shell .product-workspace .domain-order-card > :is(.cds--grid, .domain-bulk-search, .domain-bulk-results, .domain-purchase) { margin-inline: spacing.$spacing-05; }
+.portal-shell .product-workspace .domain-bulk-search__actions { margin-block-start: spacing.$spacing-03; }
+
+// ---- Overview: recent activity rows ------------------------------------------------------------
+// Title and date on one line, the message cut to a single line; the full text is in Notifications.
+.portal-shell .home-list__text--activity { gap: 0.125rem; inline-size: 100%; }
+.portal-shell .home-list__row { display: flex; align-items: baseline; justify-content: space-between; gap: spacing.$spacing-04; min-inline-size: 0; }
+.portal-shell .home-list__row strong { flex: 1 1 auto; min-inline-size: 0; }
+.portal-shell .home-list__row .home-list__time { flex: none; }
+.portal-shell .home-list__excerpt {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ---- No underline on clickable cards and list rows --------------------------------------------
+// Clickable tiles and rows are links underneath; the browser's link underline must not show on
+// hover, focus or while pressed.
+.portal-shell :is(.cds--tile--clickable, .cds--contained-list-item--clickable, .cds--contained-list-item__content),
+.portal-shell :is(.cds--tile--clickable, .cds--contained-list-item--clickable) :is(*, *:hover, *:focus, *:active),
+.portal-shell .cds--tile--clickable:is(:hover, :focus, :focus-visible, :active, :visited) {
+  text-decoration: none;
+}
+
+// Service cards: the title is the identifier and may be long.
+.portal-shell .account-service-card h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+// ---- Password fields: the eye is always shown, plus the generator -----------------------------
+.portal-shell .cds--text-input--password__visibility__toggle,
+.portal-shell .cds--toggle-password-tooltip {
+  display: flex;
+  visibility: visible;
+  opacity: 1;
+}
+.portal-shell .cds--text-input--password__visibility__toggle svg { fill: var(--cds-icon-primary); }
+.portal-shell .cds--password-input { padding-inline-end: 2.5rem; }
+.password-generate { display: grid; justify-items: start; gap: 0.25rem; }
+.password-generate .cds--btn--ghost { padding-inline-start: 0; }
+.password-generate__note { margin: 0; color: var(--cds-text-secondary); font-size: 0.75rem; line-height: 1.33; }
+
+// Extra storage panel (Shared Hosting): a secondary option, so it reads smaller than the
+// service details around it.
+.portal-shell .product-workspace .storage-addon.cds--tile {
+  padding-block: 1rem;
+
+  h3 { margin: 0 0 0.25rem; font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; }
+
+  p,
+  .table-secondary,
+  .body-copy,
+  .body-copy p,
+  .body-copy strong {
+    margin-block-start: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .body-copy { margin-block-start: 0.5rem; }
+
+  .cds--inline-notification {
+    min-block-size: 0;
+    margin-block: 0.75rem 0;
+    max-inline-size: 36rem;
+  }
+
+  .cds--inline-notification__icon { margin-block-start: 0.5rem; inline-size: 0.875rem; block-size: 0.875rem; }
+  .cds--inline-notification__text-wrapper { padding-block: 0.5rem; }
+
+  .cds--inline-notification__title,
+  .cds--inline-notification__subtitle { font-size: 0.75rem; line-height: 1rem; }
+
+  .button-row { margin-block-start: 0.75rem; }
+}
+
+// Usage and spending: the same compact strip above the charts.
+.portal-shell .analytics-summary { margin-block-end: spacing.$spacing-05; }
+
+// Credit page: quiet cashback progress at the very end.
+.portal-shell .cashback-progress {
+  display: grid;
+  gap: spacing.$spacing-03;
+  max-inline-size: 40rem;
+  padding-block: spacing.$spacing-05;
+  border-block-start: 0;
+}
+.cashback-progress__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: spacing.$spacing-03; }
+.cashback-progress__title { @include type.type-style('label-01'); color: var(--cds-text-secondary); }
+.cashback-progress__value { @include type.type-style('label-01'); color: var(--cds-text-primary); font-variant-numeric: tabular-nums; }
+.cashback-progress__bar { block-size: 0.25rem; border-radius: 999px; background: var(--cds-layer-accent-01); overflow: hidden; }
+.cashback-progress__bar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--cds-support-success); }
+.cashback-progress__note { @include type.type-style('helper-text-01'); color: var(--cds-text-helper); }
+
+.credit-history__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.credit-history__intro { margin: 0; color: var(--cds-text-secondary); }
+.credit-history__pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; padding-top: 0.75rem; color: var(--cds-text-secondary); }

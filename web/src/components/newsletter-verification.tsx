@@ -1,0 +1,165 @@
+import { createSignal, createEffect, on, onMount } from "solid-js";
+import { createRef } from "@/lib/solid-ref";
+import { createToastOnChange } from "@/lib/notifications";
+import { Button, Column, Form, Grid, InlineLoading,  Layer, Link, TextInput } from "@/carbon";
+import { Checkmark, Launch } from "@/carbon/icons";
+import Image from "@/components/next-image";
+import { NewsletterApiError, requestNewsletterOtp, verifyNewsletterOtp } from "@/lib/newsletter-api";
+import { currentDashCopy } from "@/lib/dash-i18n";
+
+type Notice = { kind: "error" | "info" | "success"; text: string } | null;
+
+const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
+
+function errorMessage(error: unknown) {
+  return error instanceof NewsletterApiError ? error.message : "Unable to complete this request. Please try again.";
+}
+
+export function NewsletterVerification() {
+  const __dashCopy = currentDashCopy;
+  const ui = () => __dashCopy().copy.strings;
+  const requested = createRef(false);
+  const [email, setEmail] = createSignal<string | null>(null);
+  const [ready, setReady] = createSignal(false);
+  const [notice, setNotice] = createSignal<Notice>(null);
+  // Notices pop up as floating toasts.
+  createToastOnChange(() => notice()?.text, (text) => ({ kind: notice()?.kind ?? "info", title: text }));
+  const [sending, setSending] = createSignal(false);
+  const [verifying, setVerifying] = createSignal(false);
+  const [subscribed, setSubscribed] = createSignal(false);
+  const [confirmationEmailSent, setConfirmationEmailSent] = createSignal(false);
+
+  onMount(() => {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const candidate = String(params.get("email") || "").trim().toLowerCase();
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+
+    queueMicrotask(() => {
+      if (!validEmail(candidate)) {
+        setNotice({ kind: "error", text: "Start from the newsletter form on kmerhosting.com and enter a valid email address." });
+        setReady(true);
+        return;
+      }
+      setEmail(candidate);
+      setReady(true);
+    });
+  });
+
+  const sendCode = async () => {
+    if (!email()) return;
+    setNotice(null);
+    setSending(true);
+    try {
+      await requestNewsletterOtp(email()!);
+      setNotice({ kind: "info", text: `A six-digit verification code was sent to ${email()}.` });
+    } catch (error) {
+      setNotice({ kind: "error", text: errorMessage(error) });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  createEffect(on([email, ready, () => sendCode], () => {
+    if (!ready() || !email() || requested.current) return;
+    requested.current = true;
+    void sendCode();
+  }));
+
+  const verify = async (event: SubmitEvent & { currentTarget: HTMLFormElement }) => {
+    event.preventDefault();
+    if (!email()) return;
+    const data = new FormData(event.currentTarget);
+    const code = String(data.get("code") || "").trim();
+    if (!/^\d{6}$/.test(code)) {
+      setNotice({ kind: "error", text: "Enter the complete six-digit verification code." });
+      return;
+    }
+    setNotice(null);
+    setVerifying(true);
+    try {
+      const result = await verifyNewsletterOtp(email()!, code);
+      setSubscribed(true);
+      setConfirmationEmailSent(result.confirmationEmailSent);
+      setNotice(result.confirmationEmailSent
+        ? { kind: "success", text: "You are subscribed. Check your email for your unsubscribe link." }
+        : { kind: "info", text: "You are subscribed, but we could not send the confirmation email. You can manage newsletter preferences in your account or contact support." });
+    } catch (error) {
+      setNotice({ kind: "error", text: errorMessage(error) });
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const title = () => subscribed() ? "Newsletter subscription confirmed" : "Verify your newsletter subscription";
+  const intro = () => subscribed()
+    ? confirmationEmailSent()
+      ? "Your confirmation email contains a personal unsubscribe link."
+      : "Your subscription is active, but the confirmation email could not be sent."
+    : email()
+      ? `Confirm that ${email()} belongs to you before we add it to the newsletter.`
+      : ready()
+        ? "Start from the newsletter form on kmerhosting.com."
+        : "Preparing email verification…";
+
+  return (
+    <div class="account-auth-shell">
+      <main id="auth-main" class="account-auth-main">
+        <Grid fullWidth class="account-auth-grid">
+          <Column sm={4} md={8} lg={{ span: 12, offset: 2 }}>
+            <Layer withBackground class="account-auth-panel">
+              <section class="account-auth-intro" aria-label="KmerHosting newsletter">
+                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label="KmerHosting website">
+                  <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} priority />
+                </a>
+                <div class="account-auth-heading">
+                  <h1>{title()}</h1>
+                  <p>{intro()}</p>
+                </div>
+                <div class="account-auth-footer">
+                  <span>{ui().newsletterVerification}</span>
+                  <Link href="https://kmerhosting.com/privacy" target="_blank" rel="noreferrer">{ui().privacy}</Link>
+                </div>
+              </section>
+
+              <section class="account-auth-controls" aria-label="Newsletter verification form">
+                <div class="account-auth-mobile-heading">
+                  <h1>{title()}</h1>
+                  <p>{intro()}</p>
+                </div>
+
+                {!ready() ? (
+                  <InlineLoading description="Preparing verification…" />
+                ) : !email() ? (
+                  <Button href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{ui().returnToWebsite}</Button>
+                ) : subscribed() ? (
+                  <Button href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{ui().returnToWebsite}</Button>
+                ) : (
+                  <Form class="account-auth-form" onSubmit={verify}>
+                    <TextInput
+                      id="newsletter-code"
+                      name="code"
+                      labelText="Six-digit verification code"
+                      helperText="Enter the code sent to your email."
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      autocomplete="one-time-code"
+                      required
+                    />
+                    <div class="account-auth-submit-row">
+                      <Button type="submit" size="md" renderIcon={Checkmark} disabled={verifying() || sending()}>{ui().verifySubscribe}</Button>
+                      {verifying() ? <InlineLoading description="Verifying…" /> : null}
+                    </div>
+                    <Button kind="ghost" size="sm" type="button" disabled={sending() || verifying()} onClick={() => void sendCode()}>
+                      {sending() ? "Sending…" : "Send a new code"}
+                    </Button>
+                  </Form>
+                )}
+              </section>
+            </Layer>
+          </Column>
+        </Grid>
+      </main>
+    </div>
+  );
+}

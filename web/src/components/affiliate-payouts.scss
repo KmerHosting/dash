@@ -1,0 +1,21 @@
+.affiliate-payouts {
+  display: grid;
+  gap: var(--cds-spacing-05, 1rem);
+}
+
+.affiliate-payout-form {
+  display: grid;
+  gap: var(--cds-spacing-05, 1rem);
+  max-inline-size: 32rem;
+}
+
+.affiliate-payout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cds-spacing-05, 1rem);
+}
+
+.affiliate-payout-method p + p {
+  margin-block-start: var(--cds-spacing-02, 0.25rem);
+}

@@ -1,0 +1,702 @@
+// Dashboard refinements asked by the owner (December 2026):
+// 1. Rounded hover highlights instead of square boxes.
+// 2. Every field looks like the sign-in fields: page-coloured background, a thin border only.
+// 3. The sidebar follows the theme: white in light, dark in dark (no blue bar).
+// 4. Google Sans Flex for text, Roboto Mono for code (no IBM Plex).
+// 5. Loading skeletons in the litePanel style: rounded grey blocks with a soft shimmer.
+// Loaded just before dash-density.scss. Removing the import in layout.tsx undoes all of it.
+@use '@carbon/styles/scss/theme' as carbon-theme;
+@use '@carbon/styles/scss/themes' as carbon-themes;
+@use 'brand';
+
+$dark: ":root:is([data-carbon-theme='g90'], [data-carbon-theme='g100'])";
+
+:root {
+  --kh-font: "Google Sans Flex Variable", "Google Sans Flex", "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kh-mono: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+  --kh-field-bg: #ffffff;
+  --kh-skel: #e0e0e0;
+  --kh-skel-shine: rgba(255, 255, 255, 0.55);
+  --kh-hover-radius: 0.5rem;
+}
+#{$dark} {
+  --kh-field-bg: var(--cds-background);
+  --kh-skel: #393939;
+  --kh-skel-shine: rgba(22, 22, 22, 0.45);
+}
+
+// ---- 4. Type ----------------------------------------------------------------------
+body,
+body :where(*:not(svg, svg *)) { font-family: var(--kh-font); }
+body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *) { font-family: var(--kh-mono); }
+
+// ---- 1. Rounded hover highlights -----------------------------------------------------
+.portal-shell .dash-carbon-sidenav :is(a.cds--side-nav__link, .cds--side-nav__submenu) {
+  margin-inline: 0.5rem;
+  inline-size: calc(100% - 1rem);
+  border-radius: var(--kh-hover-radius);
+}
+.portal-shell .dash-carbon-sidenav a.cds--side-nav__link::before { display: none; }
+.cds--side-nav--rail:not(.cds--side-nav--expanded) .dash-carbon-sidenav :is(a.cds--side-nav__link, .cds--side-nav__submenu),
+.portal-shell .dash-carbon-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu) {
+  margin-inline: 0.25rem;
+  inline-size: calc(100% - 0.5rem);
+}
+.portal-shell .cds--header :is(.cds--header__action, .cds--header__menu-trigger, .cds--header__name) { border-radius: 999px; }
+.portal-shell .cds--header :is(.cds--header__action, .cds--header__menu-trigger)::before,
+.portal-shell .cds--header :is(.cds--header__action, .cds--header__menu-trigger)::after { border-radius: 999px; }
+:is(.cds--overflow-menu, .cds--overflow-menu__trigger, .cds--btn--icon-only, .cds--btn--ghost, .cds--link) { border-radius: var(--kh-hover-radius); }
+:is(.cds--overflow-menu-options__btn, .cds--menu-item, .cds--list-box__menu-item__option, .cds--contained-list-item__content, .cds--contained-list-item--clickable .cds--contained-list-item__content) { border-radius: var(--kh-hover-radius); }
+.cds--overflow-menu-options,
+.cds--list-box__menu { padding: 0.25rem; }
+.cds--overflow-menu-options__option { border-radius: var(--kh-hover-radius); }
+.cds--list-box__menu-item { border-radius: var(--kh-hover-radius); }
+.cds--list-box__menu-item__option { border-block-start-color: transparent; }
+.cds--contained-list-item--clickable { border-radius: var(--kh-hover-radius); }
+.cds--tabs .cds--tabs__nav-link { border-radius: var(--kh-hover-radius) var(--kh-hover-radius) 0 0; }
+.portal-header-panel :is(a, button):not(.cds--btn--primary) { border-radius: var(--kh-hover-radius); }
+.cds--data-table tbody tr td:first-child { border-start-start-radius: var(--kh-hover-radius); border-end-start-radius: var(--kh-hover-radius); }
+.cds--data-table tbody tr td:last-child { border-start-end-radius: var(--kh-hover-radius); border-end-end-radius: var(--kh-hover-radius); }
+
+// ---- 2. Fields: like the sign-in screen, everywhere, light and dark ------------------
+:is(
+  .cds--text-input,
+  .cds--password-input,
+  .cds--text-area,
+  .cds--select-input,
+  .cds--date-picker__input,
+  .cds--search-input,
+  .cds--number input[type='number'],
+  .cds--list-box,
+  .cds--combo-box .cds--text-input
+) {
+  background-color: var(--kh-field-bg);
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius, 0.75rem);
+}
+:is(.cds--text-input, .cds--password-input, .cds--text-area, .cds--select-input, .cds--date-picker__input, .cds--search-input, .cds--number input[type='number'], .cds--list-box):hover {
+  background-color: var(--kh-field-bg);
+  border-color: var(--cds-border-strong-01);
+}
+// Outline like litePanel: a stronger grey border on hover; on focus a brand-blue border with a
+// soft 1px ring instead of Carbon's 2px outline.
+:root { --kh-field-border: #c6c6c6; --kh-field-hover: #8d8d8d; --kh-brand: #1a73e8; }
+#{$dark} { --kh-field-border: #525252; --kh-field-hover: #6f6f6f; }
+:is(.cds--text-input, .cds--password-input, .cds--text-area, .cds--select-input, .cds--date-picker__input, .cds--search-input, .cds--number input[type='number'], .cds--list-box, .cds--combo-box .cds--text-input) {
+  border-color: var(--kh-field-border);
+}
+:is(.cds--text-input, .cds--password-input, .cds--text-area, .cds--select-input, .cds--date-picker__input, .cds--search-input, .cds--number input[type='number'], .cds--list-box):hover {
+  border-color: var(--kh-field-hover);
+}
+:is(.cds--text-input, .cds--password-input, .cds--text-area, .cds--select-input, .cds--date-picker__input, .cds--search-input, .cds--number input[type='number']):focus,
+.cds--list-box--expanded,
+.cds--list-box:focus-within,
+.account-auth-shell :is(.cds--text-input, .cds--password-input, .cds--select-input):focus {
+  outline: none;
+  border-color: var(--kh-brand);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--kh-brand) 25%, transparent);
+}
+.cds--combo-box.cds--list-box .cds--text-input:focus { box-shadow: none; }
+.cds--list-box__field:focus { outline: none; }
+
+:is(.cds--list-box__field, .cds--search-close, .cds--number__controls, .cds--number__control-btn) { background-color: transparent; }
+.cds--combo-box.cds--list-box .cds--text-input { border: 0; }
+:is(.cds--text-input, .cds--text-area, .cds--select-input, .cds--list-box)[data-invalid],
+.cds--text-input__field-wrapper[data-invalid] .cds--text-input,
+.cds--text-area__wrapper[data-invalid] .cds--text-area,
+.cds--select-input__wrapper[data-invalid] .cds--select-input,
+.cds--list-box[data-invalid] { border-color: var(--cds-support-error); }
+
+// ---- 3. Sidebar follows the theme ------------------------------------------------------
+.portal-shell .dash-carbon-sidenav {
+  @include carbon-theme.theme(carbon-themes.$white);
+  @include carbon-theme.theme(brand.$light);
+  color-scheme: light;
+  background-color: var(--cds-background);
+  border-inline-end: 0;
+  border-start-end-radius: 0;
+}
+#{$dark} .portal-shell .dash-carbon-sidenav {
+  @include carbon-theme.theme(carbon-themes.$g100);
+  @include carbon-theme.theme(brand.$dark);
+  color-scheme: dark;
+  background-color: var(--cds-background);
+}
+// Real product logos keep their colours; only one-colour logos follow the theme.
+.portal-shell .dash-carbon-sidenav .dash-sidenav-item__image,
+#{$dark} .dash-sidenav-item__image { filter: none; }
+#{$dark} .portal-shell .dash-carbon-sidenav .dash-sidenav-item__image--mono { filter: brightness(0) invert(1); }
+.portal-shell .dash-carbon-sidenav :is(a.cds--side-nav__link--current, a.cds--side-nav__link[aria-current='page']) {
+  background-color: var(--cds-layer-selected-01, var(--cds-layer-hover-01));
+  color: var(--cds-text-primary);
+}
+
+// ---- 5. Skeletons: litePanel style, same as the LXC portal (rounded, soft shimmer) --------
+.cds--skeleton,
+.cds--skeleton__text,
+.cds--skeleton__heading,
+.cds--skeleton__placeholder,
+.cds--icon--skeleton,
+.cds--btn.cds--skeleton,
+.cds--btn.cds--skeleton:hover,
+.cds--btn.cds--skeleton:focus,
+.cds--btn.cds--skeleton:active {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--kh-radius, 0.75rem);
+  background: var(--kh-skel);
+}
+.cds--skeleton__text,
+.cds--skeleton__heading { border-radius: 0.375rem; }
+.cds--skeleton::before,
+.cds--skeleton__text::before,
+.cds--skeleton__heading::before,
+.cds--skeleton__placeholder::before,
+.cds--icon--skeleton::before,
+.cds--btn.cds--skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--kh-skel-shine), transparent);
+  transform: translateX(-100%);
+  animation: kh-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes kh-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cds--skeleton::before,
+  .cds--skeleton__text::before,
+  .cds--skeleton__heading::before,
+  .cds--skeleton__placeholder::before,
+  .cds--icon--skeleton::before,
+  .cds--btn.cds--skeleton::before { animation: none; display: none; }
+}
+// Table placeholders: no Carbon grid, header band or square blocks. Each cell is one rounded
+// shimmering bar, like the rest of the loading page.
+:is(.cds--data-table-container.cds--skeleton, .cds--data-table.cds--skeleton) {
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+:is(.cds--data-table-container.cds--skeleton, .cds--data-table.cds--skeleton)::before { content: none; }
+.cds--data-table.cds--skeleton :is(thead, tbody, tr, th, td) {
+  border: 0;
+  background: transparent;
+}
+.cds--data-table.cds--skeleton :is(th, td) { padding-block: 0.625rem; padding-inline: 0 1rem; }
+.cds--data-table.cds--skeleton :is(th, td) span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: 70%;
+  block-size: 0.875rem;
+  border-radius: 0.375rem;
+  background: var(--kh-skel);
+}
+.cds--data-table.cds--skeleton th span { inline-size: 45%; block-size: 0.75rem; }
+.cds--data-table.cds--skeleton tbody tr:nth-child(even) td span { inline-size: 55%; }
+.cds--data-table.cds--skeleton :is(th, td) span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--kh-skel-shine), transparent);
+  transform: translateX(-100%);
+  animation: kh-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cds--data-table.cds--skeleton :is(th, td) span::before { animation: none; display: none; }
+}
+
+// Loading placeholders keep the footprint of the loaded page (see loading-skeletons.tsx).
+.kh-skel-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+.kh-skel-kpi,
+.kh-skel-panel {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--cds-layer-01);
+  border-radius: var(--kh-radius, 0.75rem);
+}
+.kh-skel-panel { gap: 0.75rem; padding: 1.5rem; margin-block-end: 1rem; }
+.kh-skel-split { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.kh-skel-tabs { display: flex; gap: 1.5rem; margin-block-end: 1rem; }
+
+// Before the first render the sidebar is drawn open on wide screens (see dash-app.tsx); on
+// phones it stays hidden until the page is ready, so nothing jumps.
+@media (max-width: 65.99rem) {
+  .portal-shell .dash-carbon-sidenav.dash-sidenav--pending,
+  .portal-shell .dash-carbon-sidenav.dash-sidenav--pending + .cds--side-nav__overlay { display: none; }
+}
+
+// ---- Developer tools: one level of cards on the page, a plain Info dialog ------------------
+// No grey panel around the cards, no boxes inside the cards or the dialog.
+.portal-shell .developer-tools-section { display: grid; gap: 1rem; }
+.portal-shell .developer-tools-section .developer-tool-card {
+  min-block-size: 0;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--kh-radius-lg, 1rem);
+  background: var(--cds-layer-01);
+}
+.developer-tool-card__brand { inline-size: auto; block-size: auto; background: transparent; }
+.developer-ecosystem { gap: 0.5rem 1rem; }
+.developer-ecosystem__item,
+.developer-ecosystem--compact .developer-ecosystem__item {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.portal-item-modal__developer-summary {
+  margin-block-end: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.portal-item-modal .setup-code__block pre {
+  border-inline-start: 0;
+  border-radius: var(--kh-radius, 0.75rem);
+}
+.cds--modal .cds--modal-container {
+  overflow: hidden;
+  border-radius: var(--kh-radius-lg, 1rem);
+}
+
+// Select menus: in the dark theme the option list stays dark with light text, and the selected
+// option is a soft highlight instead of white on white.
+:is(.cds--select-input, select) option,
+.cds--select-option { background-color: var(--cds-layer-01); color: var(--cds-text-primary); }
+:is(.cds--select-input, select) option:checked { background-color: var(--cds-layer-selected-01); color: var(--cds-text-primary); }
+.cds--list-box__menu-item--active,
+.cds--list-box__menu-item--active:hover,
+.cds--list-box__menu-item--highlighted { background-color: var(--cds-layer-selected-01); color: var(--cds-text-primary); }
+.cds--list-box__menu-item--active .cds--list-box__menu-item__option,
+.cds--list-box__menu-item--highlighted .cds--list-box__menu-item__option { color: var(--cds-text-primary); }
+
+#{$dark} { color-scheme: dark; }
+
+// Softer, slower open and close of the sidebar; the page slides with it.
+.portal-shell .dash-carbon-sidenav.cds--side-nav,
+.portal-shell .dash-carbon-sidenav .cds--side-nav__navigation {
+  transition: inline-size 280ms ease-in-out, transform 280ms ease-in-out, box-shadow 280ms ease-in-out;
+}
+.portal-shell .portal-content { transition: margin-inline-start 280ms ease-in-out, padding-inline-start 280ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-shell .dash-carbon-sidenav.cds--side-nav,
+  .portal-shell .dash-carbon-sidenav .cds--side-nav__navigation,
+  .portal-shell .portal-content { transition: none; }
+}
+
+// "Soon" tag on planned products in the sidebar, and their page.
+.dash-sidenav-item__soon {
+  margin-inline-start: auto;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--cds-layer-accent-01);
+  color: var(--cds-text-secondary);
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+}
+.cds--side-nav--rail:not(.cds--side-nav--expanded) .dash-sidenav-item__soon { display: none; }
+.coming-soon-product {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 1.5rem;
+  border-radius: var(--kh-radius-lg, 1rem);
+}
+.coming-soon-product__points { display: grid; gap: 0.5rem; margin: 0; padding-inline-start: 1.25rem; list-style: disc; }
+
+// A link to a section lands on its first line, below the fixed header, not under it.
+html { scroll-padding-block-start: 4rem; }
+.portal-shell [id] { scroll-margin-block-start: 4rem; }
+// Panels and cards stacked one under the other always keep a gap (no glued cards).
+.portal-shell .portal-view > * + *,
+.portal-shell .portal-view :is(.dash-section, .cds--layer__with-background, .cds--tile, .getting-started-checklist, .getting-started-ideas)
+  + :is(.dash-section, .cds--layer__with-background, .getting-started-ideas, .cds--data-table-container, .cds--tile) {
+  margin-block-start: 1rem;
+}
+// Grids that already space their cards with `gap` must not get that margin on top: side by side
+// it pushes every card after the first one down, stacked it doubles the space. A new card grid
+// goes in this list.
+.portal-shell .portal-view :is(
+  .account-deletion-layout, .account-deletion-metrics, .account-security-grid, .account-security-layout,
+  .affiliate-activity, .affiliate-kpis, .affiliate-page, .affiliate-payouts,
+  .analytics-charts, .analytics-kpis, .availability-grid, .credit-page__how, .credit-page__side,
+  .database-hosting__grid, .domain-bulk-results, .domain-panel-grid, .domain-purchase__prices,
+  .domain-settings, .getting-started--checklist, .home-side-column, .home-steps, .hosting-manage__stack,
+  .network-kpis, .network-page, .provider-service-detail.sd, .renewals-kpis, .saved-cards
+) > :is(.dash-section, .cds--layer__with-background, .getting-started-ideas, .cds--data-table-container, .cds--tile) {
+  margin-block-start: 0;
+}
+
+// ---- Getting started checklist ----------------------------------------------------------------
+.getting-started-checklist { display: grid; gap: 1rem; padding: 1.5rem; border-radius: var(--kh-radius-lg, 1rem); }
+.getting-started-steps { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.getting-started-step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--kh-radius, 0.75rem);
+  background: var(--cds-background);
+}
+.getting-started-step__icon { color: var(--cds-icon-secondary); }
+.getting-started-step.is-done .getting-started-step__icon { color: var(--cds-support-success); }
+.getting-started-step__text { display: grid; gap: 0.125rem; min-inline-size: 0; }
+.getting-started-step__text span { color: var(--cds-text-secondary); font-size: 0.875rem; }
+.getting-started-step.is-done .getting-started-step__text strong { color: var(--cds-text-secondary); }
+@media (max-width: 42rem) {
+  .getting-started-step { grid-template-columns: auto 1fr; }
+  .getting-started-step .cds--btn { grid-column: 2; justify-self: start; }
+}
+
+// ---- Sidebar open / close button (top left, panel icon) and smoother motion --------------------
+.dash-sidenav-toggle { flex: none; padding: 0.5rem 0.5rem 0; }
+.cds--side-nav--rail:not(.cds--side-nav--expanded) .dash-sidenav-toggle,
+.dash-carbon-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) .dash-sidenav-toggle { padding-inline: 0.375rem; }
+.dash-sidenav-toggle__btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kh-hover-radius);
+  background: transparent;
+  color: var(--cds-icon-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.dash-sidenav-toggle__btn:hover { background: var(--cds-layer-hover-01); color: var(--cds-icon-primary); }
+.dash-sidenav-toggle__btn:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+.portal-shell .dash-carbon-sidenav .cds--side-nav__items { padding-block-start: 0.5rem; }
+
+// One curve for the sidebar width, the page and the labels: starts fast, lands softly.
+$kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
+.portal-shell .dash-carbon-sidenav.cds--side-nav,
+.portal-shell .dash-carbon-sidenav .cds--side-nav__navigation {
+  transition: inline-size 360ms $kh-nav-ease, transform 360ms $kh-nav-ease, box-shadow 360ms $kh-nav-ease;
+  will-change: inline-size;
+}
+.portal-shell .portal-content { transition: margin-inline-start 360ms $kh-nav-ease, padding-inline-start 360ms $kh-nav-ease; }
+.portal-shell .dash-carbon-sidenav :is(.cds--side-nav__submenu-title, .dash-sidenav-item > span) { transition: opacity 240ms $kh-nav-ease; }
+.portal-shell .dash-carbon-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(.cds--side-nav__submenu-title, .dash-sidenav-item > span) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-shell .dash-carbon-sidenav.cds--side-nav,
+  .portal-shell .dash-carbon-sidenav .cds--side-nav__navigation,
+  .portal-shell .portal-content,
+  .portal-shell .dash-carbon-sidenav :is(.cds--side-nav__submenu-title, .dash-sidenav-item > span) { transition: none; }
+}
+
+// ---- Database Hosting page ---------------------------------------------------------------------
+.database-hosting { display: grid; gap: 1.5rem; }
+.database-hosting__intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; border-radius: var(--kh-radius-lg, 1rem); }
+.database-hosting__intro h2 { margin-block-end: 0.25rem; }
+.database-hosting__intro p { max-inline-size: 44rem; color: var(--cds-text-secondary); }
+.database-hosting__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.database-hosting__title { margin-block-end: 0.75rem; }
+.database-hosting__grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); grid-auto-rows: 1fr; }
+.database-hosting__grid--plans { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.database-hosting__engine,
+.database-hosting__plan { display: grid; align-content: start; gap: 0.375rem; padding: 1.25rem; border-radius: var(--kh-radius, 0.75rem); }
+.database-hosting__engine span,
+.database-hosting__plan span { color: var(--cds-text-secondary); font-size: 0.875rem; }
+.database-hosting__plan .database-hosting__price { color: var(--cds-text-primary); font-size: 1.5rem; font-weight: 600; }
+.database-hosting__price small { color: var(--cds-text-secondary); font-size: 0.875rem; font-weight: 400; }
+.database-hosting__plan .cds--btn { justify-self: start; margin-block-start: 0.5rem; }
+
+// ---- Affiliate: one link per community -----------------------------------------------------------
+.affiliate-links__builder { display: grid; gap: 1rem; align-items: end; grid-template-columns: minmax(12rem, 1fr) minmax(16rem, 2fr) auto; margin-block: 1rem 1.5rem; }
+@media (max-width: 42rem) { .affiliate-links__builder { grid-template-columns: 1fr; } }
+// ---- Home: services as charts ----------------------------------------------------------------------
+.home-charts { display: grid; gap: 1rem; }
+.home-charts__live { display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end; color: var(--cds-text-secondary); font-size: 0.8125rem; }
+.home-charts__dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: #24a148; box-shadow: 0 0 0 0 rgba(36, 161, 72, 0.5); animation: home-live-pulse 2s infinite; }
+.home-charts__dot--busy { background: var(--cds-interactive, #1a73e8); }
+@keyframes home-live-pulse { 0% { box-shadow: 0 0 0 0 rgba(36, 161, 72, 0.45); } 70% { box-shadow: 0 0 0 0.5rem rgba(36, 161, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(36, 161, 72, 0); } }
+@media (prefers-reduced-motion: reduce) { .home-charts__dot { animation: none; } }
+.home-charts__grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-charts__cell { min-inline-size: 0; padding: 1rem; border-radius: var(--kh-radius, 0.75rem); background: var(--cds-layer-02, var(--cds-layer)); }
+.home-charts__cell--wide { grid-column: 1 / -1; }
+.home-charts .cds--cc--chart-wrapper, .home-charts .cds--chart-holder { background: transparent; }
+@media (max-width: 42rem) { .home-charts__grid { grid-template-columns: 1fr; } }
+
+// ---- Sidebar toggle on the right (like ChatGPT) and centred marks in the collapsed rail -------------
+.portal-shell .dash-carbon-sidenav .dash-sidenav-toggle { display: flex; justify-content: flex-end; padding-inline: 0.5rem; }
+.portal-shell .dash-carbon-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) .dash-sidenav-toggle { justify-content: center; padding-inline: 0; }
+// Collapsed: each item is a 2.5rem square centred in the rail, icon in the middle, so the active
+// and hover backgrounds sit evenly around the icon.
+.portal-shell .dash-carbon-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu) {
+  inline-size: 2.5rem;
+  min-inline-size: 2.5rem;
+  margin-inline: auto;
+  padding-inline: 0;
+  justify-content: center;
+}
+.portal-shell .dash-carbon-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu) .cds--side-nav__icon { margin-inline: 0; }
+.portal-shell .dash-carbon-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(.cds--side-nav__link-text, .cds--side-nav__submenu-title, .cds--side-nav__submenu-chevron, .dash-sidenav-item > span) { display: none; }
+
+// ---- Hosting workspaces: management first ---------------------------------------------------------
+// The markup is already in the right order (services, then tabs); no reordering.
+.hosting-workspace-flow.hosting-workspace-flow--manage > * { order: 0; }
+.hosting-manage__tabs { margin-block-end: 1rem; }
+.hosting-manage__panel { padding: 0; }
+.hosting-manage__stack { display: grid; gap: 1rem; }
+
+// ---- Header "Create" button and menu ---------------------------------------------------------
+.portal-shell .cds--header__global { align-items: center; }
+.portal-shell .cds--header__global .portal-create-action.cds--btn {
+  margin-inline-end: 0.5rem;
+  min-block-size: 2rem;
+  padding-block: 0;
+  align-self: center;
+}
+.portal-shell .portal-header-panel--create.cds--header-panel--expanded {
+  inline-size: min(24rem, 100vw);
+  overflow-y: auto;
+}
+.create-panel__group { display: grid; gap: 0.125rem; padding: 0 0.5rem 0.75rem; }
+.create-panel__group-label {
+  padding: 0.5rem 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--cds-text-secondary);
+}
+.create-panel__item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  inline-size: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--kh-radius, 0.75rem);
+  background: transparent;
+  color: var(--cds-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+.create-panel__item:hover { background: var(--cds-layer-hover-01); }
+.create-panel__item:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+.create-panel__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.5rem;
+  background: var(--cds-layer-02);
+}
+.create-panel__text { display: grid; gap: 0.125rem; min-inline-size: 0; }
+.create-panel__text strong { font-size: 0.875rem; font-weight: 500; }
+.create-panel__text span { font-size: 0.75rem; color: var(--cds-text-secondary); }
+#{$dark} .create-panel__logo--mono { filter: brightness(0) invert(1); }
+// ---- Usage and spending ----------------------------------------------------------------------
+.analytics-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+.analytics-kpi { display: grid; gap: 0.375rem; align-content: start; }
+.analytics-kpi__label { font-size: 0.875rem; color: var(--cds-text-secondary); }
+.analytics-kpi__value { font-size: 1.75rem; font-weight: 500; line-height: 1.2; color: var(--cds-text-primary); }
+.analytics-kpi__note { font-size: 0.8125rem; color: var(--cds-text-secondary); }
+.analytics-kpi--danger .analytics-kpi__value { color: var(--cds-support-error); }
+.analytics-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+.analytics-chart { display: grid; gap: 0.5rem; align-content: start; min-inline-size: 0; }
+.analytics-chart h3 { font-size: 1.125rem; font-weight: 500; }
+.analytics-chart__help { font-size: 0.875rem; color: var(--cds-text-secondary); max-inline-size: 48rem; }
+.analytics-chart__empty { padding-block: 3rem; text-align: center; color: var(--cds-text-secondary); }
+.analytics-chart__skeleton { inline-size: 100%; block-size: 300px; }
+.analytics-renewals { margin-block-start: 0.5rem; }
+// The charts measure themselves: keep them inside the page so the sidebar never shrinks.
+.account-analytics,
+.account-analytics .cds--tabs__panels,
+.analytics-chart { min-inline-size: 0; max-inline-size: 100%; }
+.analytics-chart { overflow: hidden; }
+.analytics-charts { grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
+// Tiles side by side in a grid: no stacking margin, so every card starts at the same height.
+.analytics-kpis > .analytics-kpi,
+.analytics-charts > .analytics-chart { margin: 0; }
+
+// IP addresses and SSL certificates pages (network-workspace.tsx).
+.network-page { display: grid; gap: 1rem; }
+.network-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.network-kpi { display: grid; gap: .25rem; }
+.network-kpi__label { color: var(--cds-text-secondary); font-size: .875rem; }
+.network-kpi__value { font-size: 1.75rem; font-weight: 400; line-height: 1.2; }
+.network-panel { display: grid; gap: 1rem; }
+.network-panel__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.network-panel__head h3 { font-size: 1.25rem; font-weight: 400; margin: 0 0 .25rem; }
+.network-panel__head p { color: var(--cds-text-secondary); max-width: 52rem; margin: 0; }
+.network-panel .cds--data-table td { vertical-align: top; padding-block: .75rem; }
+.network-strong { font-weight: 600; }
+.network-muted { color: var(--cds-text-secondary); font-size: .8125rem; }
+.network-block { display: block; margin-block-start: .125rem; }
+.network-empty { display: grid; gap: .75rem; justify-items: start; color: var(--cds-text-secondary); }
+.network-help h4 { font-size: 1rem; font-weight: 600; margin: 0; }
+.network-help ul { list-style: disc; padding-inline-start: 1.25rem; display: grid; gap: .375rem; color: var(--cds-text-secondary); }
+.network-panel .cds--data-table-container { overflow-x: auto; }
+.network-panel .cds--data-table .network-nowrap { white-space: nowrap; }
+.network-panel .cds--data-table .network-nowrap .cds--snippet--inline { white-space: nowrap; max-width: none; }
+.network-copy { display: inline-flex; align-items: center; gap: .25rem; }
+.network-copy code { font-family: var(--cds-code-01-font-family, "Roboto Mono", monospace); font-size: .8125rem; }
+.portal-shell .portal-view .analytics-cashback { margin-block: 0 1rem; }
+.analytics-cashback .cashback-progress { max-inline-size: none; border-block-start: 0; padding-block-start: 0; margin-block-start: 0; }
+
+// "How credit works": the three cards share one height.
+.portal-shell .portal-view .credit-page__how { align-items: stretch; }
+
+// ---- Phone header: K mark only, Create as a + icon, so nothing overlaps --------------------
+.dash-header-brand__mark { display: none; }
+@media (max-width: 41.98rem) {
+  .portal-shell .dash-header-brand { padding-inline: 0.5rem; }
+  .portal-shell .dash-header-brand__image { display: none; }
+  .portal-shell .dash-header-brand__mark { display: block; inline-size: auto; block-size: 1.75rem; }
+  .portal-shell .cds--header__global .portal-create-action.cds--btn {
+    inline-size: 2rem;
+    min-inline-size: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .portal-shell .portal-create-action__label { display: none; }
+  .portal-shell .portal-create-action .cds--btn__icon { position: static; margin: 0; }
+  .portal-shell .dash-header-brand { flex: 0 0 auto; }
+  .portal-shell .cds--header__global { min-inline-size: 0; }
+  .portal-shell .cds--header__global > .cds--popover-container,
+  .portal-shell .cds--header__global .cds--header__action { inline-size: 2.5rem; min-inline-size: 2.5rem; }
+}
+// Very small phones: the theme switch stays in search (Ctrl K), out of the header.
+@media (max-width: 22.49rem) {
+  .portal-shell .cds--header__global > .cds--popover-container:has(.portal-theme-action) { display: none; }
+}
+
+// ---- Clickable cards: hover is a light background change only -----------------------------
+.portal-shell .home-kpi.cds--tile:hover,
+.portal-shell .home-step.cds--tile:hover { background: var(--cds-layer-hover-01); }
+.portal-shell .account-menu__credit.cds--tile:hover,
+.account-menu__credit.cds--tile:hover { background: var(--cds-layer-hover-02); }
+.portal-shell .home-list .cds--contained-list-item--clickable .cds--contained-list-item__content:hover {
+  background: var(--cds-layer-hover-01);
+}
+
+// ---- Tertiary buttons: label stays white on hover and press (dark themes paint it near-black)
+.cds--btn.cds--btn--tertiary:is(:hover, :active):not(.account-auth-provider-button),
+a.cds--btn.cds--btn--tertiary:is(:hover, :active):not(.account-auth-provider-button) {
+  color: var(--cds-text-on-color);
+}
+.cds--btn.cds--btn--tertiary:is(:hover, :active):not(.account-auth-provider-button) .cds--btn__icon,
+.cds--btn.cds--btn--tertiary:is(:hover, :active):not(.account-auth-provider-button) .cds--btn__icon path {
+  fill: var(--cds-text-on-color);
+}
+// Danger tertiary / ghost: same fix (Carbon uses the inverse text colour on hover)
+.cds--btn.cds--btn--danger--tertiary:is(:hover, :active) { color: var(--cds-text-on-color); }
+.cds--btn.cds--btn--danger--tertiary:is(:hover, :active) .cds--btn__icon,
+.cds--btn.cds--btn--danger--tertiary:is(:hover, :active) .cds--btn__icon path { fill: var(--cds-text-on-color); }
+
+// ---- No focus ring after a mouse click (keyboard focus keeps Carbon's ring) ------------------
+.cds--btn:focus:not(:focus-visible),
+.cds--header__action:focus:not(:focus-visible),
+a.cds--header__name:focus:not(:focus-visible),
+a.cds--header__menu-item:focus:not(:focus-visible),
+a.cds--side-nav__link:focus:not(:focus-visible),
+.cds--side-nav__submenu:focus:not(:focus-visible),
+.cds--tile--clickable:focus:not(:focus-visible),
+.cds--tabs .cds--tabs__nav-link:focus:not(:focus-visible),
+.cds--link:focus:not(:focus-visible),
+.cds--radio-tile:focus:not(:focus-visible),
+.cds--radio-button__label:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.cds--btn--primary:focus:not(:focus-visible),
+.cds--btn--secondary:focus:not(:focus-visible),
+.cds--btn--danger:focus:not(:focus-visible),
+.cds--btn--ghost:focus:not(:focus-visible),
+.cds--header__action:focus:not(:focus-visible) { border-color: transparent; }
+.cds--btn--tertiary:focus:not(:focus-visible):not(:hover):not(:active):not(.account-auth-provider-button) {
+  border-color: var(--cds-button-tertiary);
+  background: transparent;
+  color: var(--cds-button-tertiary);
+}
+.cds--btn--tertiary:focus:not(:focus-visible):not(:hover):not(:active):not(.account-auth-provider-button) .cds--btn__icon path {
+  fill: var(--cds-button-tertiary);
+}
+.cds--btn--danger--tertiary:focus:not(:focus-visible):not(:hover):not(:active) {
+  border-color: var(--cds-button-danger-secondary);
+  background: transparent;
+  color: var(--cds-button-danger-secondary);
+}
+.cds--contained-list-item__content:focus:not(:focus-visible)::after { outline: none; }
+// Popup bodies, tab panels and scrollable tables or code blocks can take focus so the keyboard can
+// scroll them. A mouse click must not draw a box around the whole area.
+:is(.cds--modal-content, .cds--tab-content, .cds--data-table-content, .cds--snippet-container):focus:not(:focus-visible) {
+  outline: none;
+}
+
+// ---- Buttons: the hover/press background already shows the state, so the border is hidden ------
+// Every Carbon button kind (primary, secondary, tertiary, ghost, danger, danger--tertiary,
+// danger--ghost, icon-only, all sizes) changes its background on hover. The box size stays the same
+// (border-color only) and the keyboard focus ring is untouched. Disabled and skeleton buttons have no
+// hover feedback, and the sign-in provider buttons keep their own border.
+.cds--btn:is(:hover, :active):not(:disabled, .cds--btn--disabled, .cds--skeleton, .account-auth-provider-button) {
+  border-color: transparent;
+}
+
+// ---- Breadcrumb: plain muted links separated by chevrons -----------------------------------------
+.page-breadcrumb .cds--breadcrumb-item { margin-inline-end: 0; font-size: 0.8125rem; }
+.page-breadcrumb .cds--breadcrumb-item::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  margin-inline: 0.375rem;
+  background-color: var(--cds-text-helper);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.page-breadcrumb .cds--breadcrumb-item:last-child::after { display: none; }
+[dir="rtl"] .page-breadcrumb .cds--breadcrumb-item::after { transform: scaleX(-1); }
+.page-breadcrumb .cds--breadcrumb-item a { color: var(--cds-text-secondary); text-decoration: none; }
+.page-breadcrumb .cds--breadcrumb-item a:hover { color: var(--cds-text-primary); text-decoration: none; }
+.page-breadcrumb .cds--breadcrumb-item--current a { color: var(--cds-text-primary); }
+
+// ---- States: a coloured dot and the name, no filled badge ----------------------------------------
+.cds--tag.cds--tag.kh-dot {
+  gap: 0.375rem;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cds-text-primary);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.cds--tag.cds--tag.kh-dot::before {
+  content: "";
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--cds-text-helper);
+}
+.cds--tag.kh-dot .cds--tag__label { display: inline-block; }
+.cds--tag.kh-dot .cds--tag__label::first-letter { text-transform: uppercase; }
+.cds--tag.cds--tag.kh-dot.cds--tag--green::before { background: var(--cds-support-success); }
+.cds--tag.cds--tag.kh-dot.cds--tag--red::before { background: var(--cds-support-error); }
+.cds--tag.cds--tag.kh-dot.cds--tag--warm-gray::before { background: var(--cds-support-warning); }
+.cds--tag.cds--tag.kh-dot:is(.cds--tag--blue, .cds--tag--purple)::before { background: var(--cds-support-info); }

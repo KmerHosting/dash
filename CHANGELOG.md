@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.87.2](https://github.com/KmerHosting/dash-rust/compare/v2.87.1...v2.87.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **auth:** confirm a password reset instead of showing an expired link ([98dc976](https://github.com/KmerHosting/dash-rust/commit/98dc976107fca1dcf8940f5af4c81da5c2bc40c4))
+
 ## [2.87.1](https://github.com/KmerHosting/dash-rust/compare/v2.87.0...v2.87.1) (2026-12-15)
 
 

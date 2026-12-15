@@ -1,0 +1,12 @@
+[Unit]
+Description=Update and deploy dash.kmerhosting.com
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Environment=BUN_BIN=/root/.bun/bin/bun
+Environment=CARGO_BIN=/root/.cargo/bin/cargo
+ExecStart=/opt/dash.kmerhosting.com/scripts/deploy-vps.sh
+Nice=10

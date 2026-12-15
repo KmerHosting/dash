@@ -15,21 +15,21 @@
 [![SolidJS 1.9](https://img.shields.io/badge/SolidJS-1.9-2c4f7c.svg?logo=solid&logoColor=white)](https://www.solidjs.com)
 [![Ubuntu 24.04](https://img.shields.io/badge/CI-Ubuntu%2024.04-e95420.svg?logo=ubuntu&logoColor=white)](.github/workflows/ci.yml)
 
-[Live](https://dash.kmerhosting.com) · [Development](docs/DEVELOPMENT.md) · [Porting notes](PORTING.md) · [Test deployment](DEPLOY-TEST.md)
+[Live](https://dash.kmerhosting.com) · [Development](docs/DEVELOPMENT.md) · [Production](DEPLOY-PROD.md)
 
 </div>
 
 ---
 
-Every page, text, translation and skeleton of the Next.js dashboard, served by one small Rust
-binary. The browser talks to the same Supabase project as before; the schema and the Edge
-Functions stay in `KmerHosting/dash`.
+Services, billing, domains, account and security for KmerHosting customers, served by one
+small Rust binary. The browser talks to Supabase; the schema and the Edge Functions live in
+`KmerHosting/dash`.
 
 ## Highlights
 
-- **One binary.** axum serves the interface embedded at build time, with the same addresses, page titles, 404 screen and security headers.
-- **Same look.** Carbon's own styles and markup, rebuilt as SolidJS components.
-- **Same backend.** Supabase Auth and the `dashboard-*` Edge Functions, unchanged.
+- **One binary.** axum serves the interface embedded at build time, with security headers and its own 404 screen.
+- **Carbon Design System** styles and markup, as SolidJS components.
+- **Supabase backend.** Supabase Auth and the `dashboard-*` Edge Functions.
 - **25 languages** through `@kmerhosting/i18n`.
 - **Checked.** Product, design, auth and i18n audits, page smoke tests, clippy and `cargo audit` on every push.
 
@@ -50,12 +50,11 @@ cd server && DASH_REQUIRE_WEB=1 cargo build --release
 ./target/release/kmerhosting-dash   # http://127.0.0.1:8095
 ```
 
-## Deploy
+## Production
 
-`deploy/` holds the nginx site, the systemd unit and the auto-deploy timer of
-`dash.kmerhosting.com`. [DEPLOY-TEST.md](DEPLOY-TEST.md) runs a copy on
-`dash-test.kmerhosting.com` next to production.
-[DEPLOY-PROD.md](DEPLOY-PROD.md) is the step-by-step switch of production to this version, with rollback.
+Serves [dash.kmerhosting.com](https://dash.kmerhosting.com). `deploy/` holds the nginx site,
+the systemd units and the release deploy script. [DEPLOY-PROD.md](DEPLOY-PROD.md) covers
+deployment, health checks, rollback and updates from GitHub releases.
 
 ## License
 

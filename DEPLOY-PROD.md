@@ -115,6 +115,12 @@ diff "$site" /root/dash.kmerhosting.com.nginx.rust
 install -m 0644 /root/dash.kmerhosting.com.nginx.rust "$site"
 nginx -t && systemctl reload nginx
 curl -fsS https://dash.kmerhosting.com/deployment.json
+# Certificate renewal still reads its challenge files from /var/www/dash.kmerhosting.com:
+install -d /var/www/dash.kmerhosting.com/.well-known/acme-challenge
+echo ok > /var/www/dash.kmerhosting.com/.well-known/acme-challenge/kh-test
+curl -fsS http://dash.kmerhosting.com/.well-known/acme-challenge/kh-test   # ok
+rm /var/www/dash.kmerhosting.com/.well-known/acme-challenge/kh-test
+certbot renew --dry-run --cert-name dash.kmerhosting.com
 ```
 
 The new site keeps the same certificate paths and HSTS. Sign in (password, Google, GitHub),
@@ -128,7 +134,8 @@ cp -a /root/dash.kmerhosting.com.nginx.before-rust "$site"
 nginx -t && systemctl reload nginx
 ```
 
-`/var/www/dash.kmerhosting.com` was not touched, so the Next.js export answers at once. To go
+`/var/www/dash.kmerhosting.com` was not touched, so the Next.js export answers at once. Keep that
+folder after the finish too: it is the webroot of the certificate renewal (dash and admin.dash). To go
 back for good, also `systemctl disable --now kmerhosting-dash`.
 
 ## 5. Finish (after 48 hours without problems)

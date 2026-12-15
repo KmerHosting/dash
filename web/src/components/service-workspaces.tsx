@@ -4302,6 +4302,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                               serviceId={selected()!.id}
                               panelName={panelName(selected()!.control_panel)}
                               active={String(selected()!.status).toLowerCase() === "active"}
+                              settingUp={["pending", "provisioning"].includes(String(selected()!.status).toLowerCase())}
                             /></Keyed>
                             {selected()!.primary_domain && !/\.kmerhosting\.com$/i.test(selected()!.primary_domain) ? (
                               <HostingDnsGuide

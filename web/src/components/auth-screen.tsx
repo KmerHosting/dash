@@ -34,6 +34,7 @@ import {
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaContinuation } from "@/lib/mfa-auth";
 import { AuthLanguageMenu } from "@/components/auth-language-menu";
+import { AuthSupportMenu } from "@/components/auth-support-menu";
 import { COMMON_MESSAGES, type KmerLocale } from "@kmerhosting/i18n";
 import { COUNTRY_OPTIONS, detectBrowserLocale, flaggedOptionFilter, flaggedOptionText, type CountryOption } from "@/lib/locale-country";
 import { currentDashCopy } from "@/lib/dash-i18n";
@@ -596,7 +597,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
                 <div class="account-auth-footer">
                   <span>© {copyrightYear} KmerHosting</span>
-                  <Link href="mailto:support@kmerhosting.com">{__dashCopy().copy.support}</Link>
+                  <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} class="account-auth-support-menu--brand" />
                 </div>
               </section>
 
@@ -856,9 +857,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
                   ) : null}
                   {props.mode === "reset-password" ? <Link href="/register/">{ui().createAccount}</Link> : null}
                 </div>
-                <p class="account-auth-support">
-                  <Link href="mailto:support@kmerhosting.com">{__dashCopy().copy.support}</Link>
-                </p>
+                <div class="account-auth-support">
+                  <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} />
+                </div>
               </section>
             </Layer>
           </Column>

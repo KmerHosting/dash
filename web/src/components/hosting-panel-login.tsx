@@ -50,7 +50,7 @@ function resetErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : tr("The panel password could not be reset.");
 }
 
-export function HostingPanelLogin(props: { serviceId: string; panelName: string; active: boolean }) {
+export function HostingPanelLogin(props: { serviceId: string; panelName: string; active: boolean; settingUp?: boolean }) {
   
   const openLink = useSessionLink();
   const confirm = useConfirm();
@@ -81,7 +81,10 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
   };
 
   // The parent remounts this block per service (key), so it only has to load once.
-  createEffect(on([() => props.serviceId], () => {
+  createEffect(on([() => props.serviceId, () => props.settingUp], () => {
+    // While the account is still being set up there are no login details yet: show a calm
+    // skeleton instead of asking the panel and printing its "unavailable" error.
+    if (props.settingUp) return;
     let current = true;
     dashProduct<PanelCredentials>("hosting", "api", "/service/credentials", { serviceId: props.serviceId })
       .then((result) => { if (current) setDetails(result); })
@@ -217,7 +220,16 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
         <span>{tr("Use these details in the panel sign-in page, FTP or apps. Keep the password private.")}</span>
       </div>
 
-      {loadError() ? <p class="hosting-panel-login__error">{loadError()}</p> : !details() ? (
+      {props.settingUp ? (
+        <dl class="hosting-panel-login__list hosting-panel-login__list--pending" aria-busy="true">
+          {[tr("Panel URL"), tr("Username"), tr("Password")].map((label) => (
+            <div class="hosting-panel-login__row">
+              <dt>{label}</dt>
+              <dd><SkeletonText class="hosting-panel-login__value" width="10rem" /></dd>
+            </div>
+          ))}
+        </dl>
+      ) : loadError() ? <p class="hosting-panel-login__error">{loadError()}</p> : !details() ? (
         <SkeletonText paragraph lineCount={3} />
       ) : (
         <dl class="hosting-panel-login__list">
@@ -272,7 +284,7 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
           </div>
         </dl>
       )}
-      {!props.active ? <p class="hosting-panel-login__note">{tr("The password can be shown while the service is active.")}</p> : null}
+      {!props.active && !props.settingUp ? <p class="hosting-panel-login__note">{tr("The password can be shown while the service is active.")}</p> : null}
       {visible() ? <p class="hosting-panel-login__note">{tr("Hidden again automatically after one minute.")}</p> : null}
       {revealError() ? <p class="hosting-panel-login__error" role="alert">{revealError()}</p> : null}
       {issued() ? (

@@ -1,4 +1,5 @@
 import { adminUrl } from "@/lib/app-urls";
+import { openLiveChat } from "@/lib/live-chat";
 import { Keyed } from "@/components/keyed";
 import { Match, Show, Switch as SolidSwitch, createSignal, createMemo, createEffect, createRenderEffect, lazy, on, onMount, onCleanup, batch, Suspense, type ComponentProps, type JSX } from "solid-js";
 import { createRef } from "@/lib/solid-ref";
@@ -3174,44 +3175,10 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void }) {
     setFiles(next);
   };
 
-  const startChat = () => {
-    const w = window as Window & { BrevoConversationsID?: string; BrevoConversations?: (...args: unknown[]) => void };
-    w.BrevoConversationsID = "6a7aedcf6b45c5291c0206b5";
-
-    const revealChat = () => {
-      if (typeof w.BrevoConversations !== "function") {
-        setError(ui().liveChatFailed);
-        return;
-      }
-      props.onClose();
-      window.requestAnimationFrame(() => {
-        w.BrevoConversations?.("show");
-        w.BrevoConversations?.("openChat", true);
-      });
-    };
-
-    if (typeof w.BrevoConversations === "function") {
-      revealChat();
-      return;
-    }
-
-    let script = document.getElementById("brevo-conversations-loader") as HTMLScriptElement | null;
-    const handleLoadError = () => setError(ui().liveChatLoadFailed);
-
-    if (!script) {
-      script = document.createElement("script");
-      script.id = "brevo-conversations-loader";
-      script.async = true;
-      script.src = "https://conversations-widget.brevo.com/brevo-conversations.js";
-      script.addEventListener("load", revealChat, { once: true });
-      script.addEventListener("error", handleLoadError, { once: true });
-      document.head.appendChild(script);
-      return;
-    }
-
-    script.addEventListener("load", revealChat, { once: true });
-    script.addEventListener("error", handleLoadError, { once: true });
-  };
+  const startChat = () => openLiveChat({
+    onOpen: () => props.onClose(),
+    onError: (kind) => setError(kind === "load" ? ui().liveChatLoadFailed : ui().liveChatFailed),
+  });
 
   const submit = async () => {
     setValidationAttempted(true);

@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.87.0](https://github.com/KmerHosting/dash-rust/compare/v2.86.1...v2.87.0) (2026-12-15)
+
+
+### Features
+
+* **oauth:** sober MCP consent screen ([4a83ffd](https://github.com/KmerHosting/dash-rust/commit/4a83ffd7ad0cfedbc93a59d9d1b6cf784e4464b5))
+
+
+### Bug Fixes
+
+* **auth:** support opens a small dialog, Last used badge back on the email border ([0f80900](https://github.com/KmerHosting/dash-rust/commit/0f80900aee17c3d111b423061f36936dcb36f602))
+
 ## [2.86.1](https://github.com/KmerHosting/dash-rust/compare/v2.86.0...v2.86.1) (2026-12-15)
 
 

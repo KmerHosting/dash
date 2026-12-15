@@ -23,6 +23,7 @@ jobs:
       # The Supabase schema and Edge Functions stay in KmerHosting/dash. With a read token for it
       # (secret DASH_SOURCE_TOKEN), the audits also compare the dashboard with them.
       HAS_DASH_SOURCE: ${{ secrets.DASH_SOURCE_TOKEN != '' }}
+      HAS_I18N_TOKEN: ${{ secrets.I18N_TOKEN != '' }}
     defaults:
       run:
         working-directory: web
@@ -48,7 +49,28 @@ jobs:
         with:
           bun-version: 1.4.0
 
+      # @kmerhosting/i18n is pinned to a tarball of the private KmerHosting/i18n repository. With a
+      # read token for it (secret I18N_TOKEN), the pinned tag is checked out into web/.local-i18n
+      # and installed from there, as in KmerHosting/dash; otherwise the tarball is fetched directly.
+      - name: Check out @kmerhosting/i18n
+        if: env.HAS_I18N_TOKEN == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: KmerHosting/i18n
+          ref: v0.4.0
+          token: ${{ secrets.I18N_TOKEN }}
+          path: web/.local-i18n
+
+      - name: Install dependencies (local @kmerhosting/i18n)
+        if: env.HAS_I18N_TOKEN == 'true'
+        run: |
+          set -Eeuo pipefail
+          sed -i 's#"@kmerhosting/i18n": "https://codeload.github.com/KmerHosting/i18n/tar.gz/refs/tags/v0.4.0"#"@kmerhosting/i18n": "file:./.local-i18n"#' package.json
+          grep -q '"@kmerhosting/i18n": "file:./.local-i18n"' package.json
+          bun install --no-save
+
       - name: Install dependencies
+        if: env.HAS_I18N_TOKEN != 'true'
         run: bun install --frozen-lockfile
 
       - name: Dash product rules

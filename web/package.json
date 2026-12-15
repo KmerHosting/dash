@@ -20,7 +20,8 @@
     "audit:i18n": "bun scripts/audit-dash-i18n.ts",
     "audit:solid": "bun scripts/audit-solid.ts",
     "audit": "bun run audit:rules && bun run audit:design && bun run audit:api-keys && bun run audit:auth && bun run audit:i18n && bun run audit:solid",
-    "check": "bun run audit && bun run typecheck && bun run test && bun run build"
+    "check": "bun run audit && bun run typecheck && bun run test && bun run build",
+    "build:help-articles": "bun scripts/build-help-articles.ts"
   },
   "dependencies": {
     "@carbon/charts": "1.27.27",

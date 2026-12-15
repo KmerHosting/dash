@@ -5289,14 +5289,15 @@ function AccountAnalytics(props: { analysis: AccountAnalysis | null; loading: bo
     .filter((service) => service.renewsAt && new Date(service.renewsAt).getTime() >= now())
     .sort((left, right) => new Date(left.renewsAt || 0).getTime() - new Date(right.renewsAt || 0).getTime());
   const renewalPrice = (service: AccountAnalysisService) => Number(service.renewalPriceUsd ?? service.renewalPrice ?? 0) || 0;
-  const renewalCost = createMemo(() => {
+  // A function, not a memo: it must not run while the analysis is loading or missing.
+  const renewalCost = () => {
     const costByMonth = new Map<string, number>();
     for (const service of upcoming()) {
       const label = new Date(service.renewsAt || 0).toLocaleDateString("en-US", { month: "short", year: "numeric" });
       costByMonth.set(label, (costByMonth.get(label) || 0) + renewalPrice(service));
     }
     return [...costByMonth.entries()].slice(0, 12).map(([label, value]) => ({ label, value }));
-  });
+  };
   const renewalCostTotal = () => renewalCost().reduce((sum, item) => sum + item.value, 0);
   const statusItems = () => props.analysis!.charts.servicesByStatus.map((item) => ({ label: statusLabel(item.label), value: item.value }));
   const statusColors = () => Object.fromEntries(props.analysis!.charts.servicesByStatus.map((item) => [statusLabel(item.label), ANALYTICS_STATUS_COLORS[item.label.toLowerCase()] || "#8d8d8d"]));

@@ -41,7 +41,9 @@ const PAGES = [
   '/services/unknown/',
 ];
 
+// Waits for lazy page code (the loading skeleton is up meanwhile), then for pending requests.
 const settle = async () => {
+  for (let index = 0; index < 300 && document.querySelector('.portal-shell[aria-busy="true"]'); index += 1) await new Promise((resolve) => setTimeout(resolve, 10));
   for (let index = 0; index < 20; index += 1) await new Promise((resolve) => setTimeout(resolve, 10));
 };
 
@@ -112,16 +114,20 @@ describe('dashboard pages render signed in', () => {
     vi.unstubAllGlobals();
   });
 
-  for (const path of PAGES.filter((page) => page === '/' || /^\/(domains|email-hosting|notifications|pricing|reseller-hosting|shared-hosting|services|developer|custom-services|pay)\//.test(page)).filter((page) => !page.includes('unknown'))) {
+  const dashboardPages = PAGES.filter((page) => page === '/' || /^\/(domains|email-hosting|notifications|pricing|reseller-hosting|shared-hosting|services|developer|custom-services|pay)\//.test(page)).filter((page) => !page.includes('unknown'));
+  // Views opened with ?view= (sidebar entries).
+  const views = ['getting-started', 'services', 'lxc-services', 'free-hosting', 'renewals', 'billing-documents', 'affiliate', 'referral', 'offers', 'developer-tools', 'notifications', 'credit', 'keys', 'account', 'analytics', 'support-requests'].map((view) => `/?view=${view}`);
+  for (const path of [...dashboardPages, ...views]) {
     it(`renders ${path}`, async () => {
       window.history.replaceState(null, '', path);
       const root = document.createElement('div');
       document.body.append(root);
       dispose = render(() => <App />, root);
       await settle();
-      expect(window.location.pathname).toBe(path);
+      expect(window.location.pathname + window.location.search).toBe(path);
       expect(errors.filter((entry) => !String(entry).includes('offline'))).toEqual([]);
-      expect(root.querySelector('.portal-shell, .charge-approval, main')).not.toBeNull();
+      expect(root.textContent).not.toContain('500 Internal Server Error');
+      expect(root.querySelector(path === '/pay/' ? 'main' : '.portal-shell #main-content')).not.toBeNull();
     });
   }
 });

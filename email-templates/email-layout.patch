@@ -1,0 +1,13 @@
+--- a/supabase/functions/_shared/email-layout.ts
++++ b/supabase/functions/_shared/email-layout.ts
+@@ -83,8 +83,8 @@
+ <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${b.page}">${escapeHtml(parts.preheader)}</div>
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.page}">
+ <tr><td align="center" style="padding:32px 12px">
+-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid ${b.border};border-radius:10px;overflow:hidden">
+-<tr><td align="center" style="background:${b.color};background-image:linear-gradient(135deg,${b.color},${b.colorDark});padding:14px 32px 18px;text-align:center">
++<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid ${b.border};border-radius:0;overflow:hidden">
++<tr><td align="center" style="background:${b.color};padding:14px 32px 18px;text-align:center">
+ <a href="${b.website}" target="_blank" style="text-decoration:none;color:#ffffff">
+ <img src="${b.logo}" width="64" height="64" alt="" style="display:block;margin:0 auto;border:0;width:64px;height:64px">
+ <span style="display:block;margin-top:-4px;${font};font-size:15px;font-weight:300;letter-spacing:0.6px;line-height:20px;color:#ffffff">${b.name}</span>

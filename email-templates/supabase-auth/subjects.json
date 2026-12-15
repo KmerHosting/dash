@@ -1,0 +1,8 @@
+{
+  "confirmation": "Confirm your KmerHosting account",
+  "recovery": "Reset your KmerHosting password",
+  "email_change": "Confirm your new KmerHosting email address",
+  "magic_link": "Your KmerHosting sign-in link",
+  "reauthentication": "Your KmerHosting verification code",
+  "invite": "You have been invited to KmerHosting"
+}

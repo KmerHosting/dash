@@ -49,6 +49,8 @@ export type TextInputProps = Validation &
     maxCount?: number;
     onChange?: (event: FieldEvent<HTMLInputElement>) => void;
     ref?: HTMLInputElement | ((el: HTMLInputElement) => void);
+    /** A 16px icon drawn inside the field, before the text (KmerHosting addition). */
+    leadingIcon?: JSX.Element;
   };
 
 /** Carbon TextInput. `onChange` fires on every keystroke, like React's. */
@@ -72,6 +74,7 @@ export function TextInput(props: TextInputProps) {
     'disabled',
     'onChange',
     'type',
+    'leadingIcon',
   ]);
   const state = () => normalized(local.id, local);
   const [count, setCount] = createSignal(String(rest.value ?? '').length);
@@ -113,6 +116,7 @@ export function TextInput(props: TextInputProps) {
   return (
     <div
       class={cx('cds--form-item', local.class, 'cds--text-input-wrapper', {
+        'kh-field--icon': Boolean(local.leadingIcon),
         'cds--text-input-wrapper--readonly': local.readOnly,
         'cds--text-input-wrapper--light': local.light,
         'cds--text-input-wrapper--inline': local.inline,
@@ -124,6 +128,9 @@ export function TextInput(props: TextInputProps) {
       </Show>
       <div class={cx('cds--text-input__field-outer-wrapper', { 'cds--text-input__field-outer-wrapper--inline': local.inline })}>
         <div class={cx('cds--text-input__field-wrapper', { 'cds--text-input__field-wrapper--warning': state().warn })} data-invalid={state().invalid || undefined}>
+          <Show when={local.leadingIcon}>
+            <span class="kh-field-icon" aria-hidden="true">{local.leadingIcon}</span>
+          </Show>
           <input
             {...rest}
             id={local.id}
@@ -199,6 +206,7 @@ export function PasswordInput(props: PasswordInputProps) {
     'onTogglePasswordVisibility',
     'enableCounter',
     'maxCount',
+    'leadingIcon',
   ]);
   const [inputType, setInputType] = createSignal<'password' | 'text'>(local.type === 'text' ? 'text' : 'password');
   const state = () => normalized(local.id, local);
@@ -240,6 +248,7 @@ export function PasswordInput(props: PasswordInputProps) {
   return (
     <div
       class={cx('cds--form-item', 'cds--text-input-wrapper', 'cds--password-input-wrapper', {
+        'kh-field--icon': Boolean(local.leadingIcon),
         'cds--text-input-wrapper--readonly': local.readOnly,
         'cds--text-input-wrapper--light': local.light,
         'cds--text-input-wrapper--inline': local.inline,
@@ -259,6 +268,9 @@ export function PasswordInput(props: PasswordInputProps) {
           </Show>
           <Show when={state().warn}>
             <WarningAltFilled class="cds--text-input__invalid-icon cds--text-input__invalid-icon--warning" />
+          </Show>
+          <Show when={local.leadingIcon}>
+            <span class="kh-field-icon" aria-hidden="true">{local.leadingIcon}</span>
           </Show>
           <input
             {...rest}
@@ -1045,8 +1057,15 @@ export function ComboBox<T>(props: ListProps<T> & { shouldFilterItem?: (data: { 
             placeholder={props.placeholder}
             disabled={props.disabled}
             value={text()}
-            onFocus={() => setOpen(true)}
+            // Opening the menu always lists every item: the filter only applies to what the user
+            // types after opening, never to the selected item's label already in the field.
+            onFocus={(event) => { setTyping(false); setOpen(true); event.currentTarget.select(); }}
             onClick={() => setOpen(true)}
+            onBlur={() => {
+              setOpen(false);
+              setTyping(false);
+              setText(label(selected() ?? null));
+            }}
             onInput={(event) => {
               setTyping(true);
               setText(event.currentTarget.value);

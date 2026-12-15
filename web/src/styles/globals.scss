@@ -12,64 +12,43 @@
 
 :root {
   @include carbon-theme.theme(carbon-themes.$g10);
-  @include carbon-theme.theme(brand.$light);
-  @each $token, $value in brand.$light {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$light);
   color-scheme: light;
 }
 
 :root[data-carbon-theme='white'] {
   @include carbon-theme.theme(carbon-themes.$white);
-  @include carbon-theme.theme(brand.$light);
-  @each $token, $value in brand.$light {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$light);
   color-scheme: light;
 }
 
 :root[data-carbon-theme='g10'] {
   @include carbon-theme.theme(carbon-themes.$g10);
-  @include carbon-theme.theme(brand.$light);
-  @each $token, $value in brand.$light {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$light);
   color-scheme: light;
 }
 
 :root[data-carbon-theme='g90'] {
   @include carbon-theme.theme(carbon-themes.$g90);
-  @include carbon-theme.theme(brand.$dark);
-  @each $token, $value in brand.$dark {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$dark);
   color-scheme: dark;
 }
 
 :root[data-carbon-theme='g100'] {
   @include carbon-theme.theme(carbon-themes.$g100);
-  @include carbon-theme.theme(brand.$dark);
-  @each $token, $value in brand.$dark {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$dark);
   color-scheme: dark;
 }
 
 // Local <Theme> zones (.cds--*) re-emit Carbon's own blue, so they get the brand blue too.
 .cds--white,
 .cds--g10 {
-  @include carbon-theme.theme(brand.$light);
-  @each $token, $value in brand.$light {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$light);
 }
 
 .cds--g90,
 .cds--g100 {
-  @include carbon-theme.theme(brand.$dark);
-  @each $token, $value in brand.$dark {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$dark);
 }
 
 * {
@@ -3544,7 +3523,8 @@ code.hosting-panel-login__value {
 }
 
 .portal-shell .dash-carbon-sidenav {
-  @include carbon-theme.theme(kh-brand-theme());
+  @include carbon-theme.theme(carbon-themes.$g100);
+  @include brand.tokens(kh-brand-theme());
   color-scheme: dark;
 }
 

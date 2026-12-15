@@ -105,6 +105,7 @@ import {
   DocumentPdf,
   Download,
   Email,
+  Password,
   Help,
   Search as SearchIcon,
   Information,
@@ -6195,7 +6196,7 @@ function AccountSettings(props: {
                       selectedItem={LANGUAGE_OPTIONS.find((item) => item.id === personal().preferred_language) ?? LANGUAGE_OPTIONS.find((item) => item.id === "en") ?? null}
                       itemToString={(item) => item?.label ?? ""}
                       itemToElement={(item) => <span class="kh-language-combo-item"><LanguageFlag emoji={item.flag} />{item.label}</span>}
-                      shouldFilterItem={({ item, inputValue }) => !inputValue || inputValue === item.label || `${item.label} ${item.id}`.toLowerCase().includes(inputValue.toLowerCase())}
+                      shouldFilterItem={({ item, inputValue }) => !inputValue || `${item.label} ${item.id}`.toLowerCase().includes(inputValue.toLowerCase())}
                       onChange={({ selectedItem }) => { if (selectedItem) void changeLanguage(selectedItem.id); }}
                     />
                   </Column>
@@ -6468,9 +6469,9 @@ function PasswordSettings(props: {
         </div>
       ) : (
         <>
-          <TextInput id="as-otp" labelText={copy().sixDigitOtp} inputMode="numeric" maxLength={6} value={code()} onChange={(event) => setCode(event.target.value)} />
-          <PasswordInput id="as-new-password" labelText={copy().newPassword} value={password()} onChange={(event) => setPassword(event.target.value)} autocomplete="new-password" />
-          <PasswordInput id="as-confirm-password" labelText={copy().confirmPassword} value={confirm()} onChange={(event) => setConfirm(event.target.value)} autocomplete="new-password" />
+          <TextInput id="as-otp" labelText={copy().sixDigitOtp} hideLabel placeholder={copy().sixDigitOtp} leadingIcon={<Email size={16} />} inputMode="numeric" autocomplete="one-time-code" maxLength={6} value={code()} onChange={(event) => setCode(event.target.value)} />
+          <PasswordInput id="as-new-password" labelText={copy().newPassword} hideLabel placeholder={copy().newPassword} leadingIcon={<Password size={16} />} value={password()} onChange={(event) => setPassword(event.target.value)} autocomplete="new-password" />
+          <PasswordInput id="as-confirm-password" labelText={copy().confirmPassword} hideLabel placeholder={copy().confirmPassword} leadingIcon={<Password size={16} />} value={confirm()} onChange={(event) => setConfirm(event.target.value)} autocomplete="new-password" />
           <PasswordGenerateButton onGenerate={(value) => { setPassword(value); setConfirm(value); }} />
           <div class="form-action">
             <Button disabled={saving() || code().length !== 6 || !password() || !confirm()} onClick={() => void savePassword()}>{copy().savePassword}</Button>

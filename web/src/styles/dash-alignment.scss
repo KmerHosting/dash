@@ -493,6 +493,12 @@
   margin: 0;
 }
 
+// Both security cards use the same heading, so their text and buttons line up.
+.account-security-card h4,
+.account-security-mfa h3 {
+  @include type.type-style('heading-compact-02');
+}
+
 .account-panel-heading__eyebrow {
   margin: 0;
   color: var(--cds-text-secondary);
@@ -536,6 +542,45 @@
 
 .account-security-card .account-security-mfa {
   margin-block-start: 0;
+}
+
+// No divider above the password buttons, and the same spacing as the two-factor card.
+// The two cards share one height; their main buttons sit on the same line at the bottom.
+.account-security-card {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$spacing-04;
+}
+
+.account-security-card .security-form,
+.account-security-card .account-security-mfa {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: spacing.$spacing-04;
+  margin-block-start: 0;
+}
+
+.account-security-card .security-form > .form-action:last-child,
+.account-security-card .account-security-mfa > .cds--btn:first-of-type {
+  margin-block-start: auto;
+}
+
+.account-security-card .security-form > .body-copy {
+  margin: 0;
+}
+
+.account-security-card .form-action {
+  padding-block-start: spacing.$spacing-03;
+  border-block-start: 0;
+}
+
+.account-security-mfa > .body-copy {
+  margin: 0;
+}
+
+.account-security-mfa > .cds--btn {
+  align-self: flex-start;
 }
 
 .account-sessions-card {

@@ -17,7 +17,8 @@ import {
   PasswordInput,
   TextInput,
 } from "@/carbon";
-import { Email, Login, LogoGithub, Moon, Sun } from "@/carbon/icons";
+import { Email, Login, LogoGithub, Moon, Password, Phone, Sun, Time, UserAvatar } from "@/carbon/icons";
+import { authExtraCopy } from "@/lib/auth-extra-i18n";
 import Image from "@/components/next-image";
 import { useRouter } from "@/lib/router";
 import { authSessionCopy } from "@/lib/auth-session-i18n";
@@ -183,7 +184,6 @@ export function AuthScreen(props: { mode: AuthMode }) {
   }));
   const router = useRouter();
   const copy = () => authLocaleCopy().modes[props.mode];
-  const authIntro = () => copy().intro;
   const copyrightYear = new Date().getFullYear();
   const [registrationTimezone, setRegistrationTimezone] = createSignal("UTC");
   const [registrationCountry, setRegistrationCountry] = createSignal<CountryOption | null>(null);
@@ -194,6 +194,11 @@ export function AuthScreen(props: { mode: AuthMode }) {
   const [captchaToken, setCaptchaToken] = createSignal<string | null>(null);
   const [captchaResetKey, setCaptchaResetKey] = createSignal(0);
   const [recoveryReady, setRecoveryReady] = createSignal(props.mode !== "reset-password");
+  // Reset page: the recovery link could not be used (expired, already used or invalid).
+  const [recoveryFailed, setRecoveryFailed] = createSignal(false);
+  // Forgot page: the address a recovery link was requested for, shown instead of the form.
+  const [recoverySentTo, setRecoverySentTo] = createSignal<string | null>(null);
+  const extra = () => authExtraCopy(currentDashCopy().locale);
 
   createEffect(on([() => props.mode], () => {
   if (props.mode !== "register") return;
@@ -250,7 +255,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
       } catch (error) {
         if (active) {
           setRecoveryReady(false);
-          setNotice({ kind: "error", text: error instanceof Error ? error.message : "Unable to verify the password recovery link." });
+          setRecoveryFailed(true);
         }
       }
     };
@@ -452,7 +457,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         if (error) throw error;
         setNowMs(Date.now());
         setRecoveryCooldown(startCooldown(recoveryCooldownKey));
-        setNotice({ kind: "info", text: "If an account exists for this email, a password recovery link has been sent." });
+        setRecoverySentTo(email);
         return;
       }
 
@@ -541,6 +546,30 @@ export function AuthScreen(props: { mode: AuthMode }) {
     }
   };
 
+  const resendRecovery = async () => {
+    const email = recoverySentTo();
+    if (!email || recoveryWait() > 0) return;
+    setNotice(null);
+    setSubmitting(true);
+    try {
+      if (authCaptchaEnabled && !captchaToken()) {
+        throw new DashAuthError("Complete the bot verification and try again.", "captcha_required");
+      }
+      const { error } = await supabaseBrowser.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password/`,
+        captchaToken: captchaToken() || undefined,
+      });
+      if (error) throw error;
+      setNowMs(Date.now());
+      setRecoveryCooldown(startCooldown(recoveryCooldownKey));
+    } catch (error) {
+      setNotice({ kind: "error", text: failure(error) });
+    } finally {
+      setCaptchaResetKey((value) => value + 1);
+      setSubmitting(false);
+    }
+  };
+
   const changeConfirmationEmail = () => {
     setConfirmationSentTo("");
     setNotice(null);
@@ -603,8 +632,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
               <section class="account-auth-controls" aria-label={copy().title}>
                 <div class="account-auth-mobile-heading">
-                  <h1>{copy().title}</h1>
-                  <p>{authIntro()}</p>
+                  <h1>{props.mode === "reset-password" && recoveryFailed() ? extra().linkExpired : props.mode === "forgot-password" && recoverySentTo() ? extra().checkEmail : copy().title}</h1>
                 </div>
 
                 {showAuthSwitcher() ? (
@@ -703,6 +731,33 @@ export function AuthScreen(props: { mode: AuthMode }) {
                     </div>
                     <Link href="/register/" onClick={(event) => { event.preventDefault(); changeConfirmationEmail(); }}>{confirmCopy().change}</Link>
                   </div>
+                ) : props.mode === "reset-password" && recoveryFailed() ? (
+                  <div class="account-auth-confirmation account-auth-recovery" role="status" aria-live="polite">
+                    <span class="account-auth-confirmation__icon" aria-hidden="true"><Time size={24} /></span>
+                    <div class="account-auth-submit-row">
+                      <Button href="/forgot-password/" size="md" renderIcon={Email}>{extra().sendNewLink}</Button>
+                    </div>
+                  </div>
+                ) : props.mode === "forgot-password" && recoverySentTo() ? (
+                  <div class="account-auth-confirmation account-auth-recovery" role="status" aria-live="polite">
+                    <span class="account-auth-confirmation__icon" aria-hidden="true"><Email size={24} /></span>
+                    <p>{extra().recoverySentTo}</p>
+                    <p class="account-auth-confirmation__email">{recoverySentTo()}</p>
+                    {recoveryWait() <= 0 ? <AuthTurnstile onToken={setCaptchaToken} resetKey={captchaResetKey()} /> : null}
+                    <div class="account-auth-submit-row">
+                      <Button
+                        kind="secondary"
+                        size="md"
+                        renderIcon={Email}
+                        disabled={submitting() || recoveryWait() > 0 || (authCaptchaEnabled && !captchaToken())}
+                        onClick={() => void resendRecovery()}
+                      >
+                        {recoveryWait() > 0 ? `${extra().resendIn} ${formatCountdown(recoveryWait())}` : extra().resendLink}
+                      </Button>
+                      {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
+                    </div>
+                    <Link href="/forgot-password/" onClick={(event) => { event.preventDefault(); setRecoverySentTo(null); setNotice(null); }}>{authLocaleCopy().useAnotherEmail}</Link>
+                  </div>
                 ) : (
                 <Form class="account-auth-form" onSubmit={submit}>
                   {props.mode === "login" || props.mode === "register" || props.mode === "forgot-password" ? (
@@ -712,6 +767,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         id="email"
                         name="email"
                         labelText={authLocaleCopy().emailAddress}
+                        hideLabel
+                        placeholder={authLocaleCopy().emailAddress}
+                        leadingIcon={<Email size={16} />}
                         type="email"
                         size="md"
                         autocomplete="email"
@@ -731,6 +789,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         id="full-name"
                         name="fullName"
                         labelText={authLocaleCopy().fullName}
+                        hideLabel
+                        placeholder={authLocaleCopy().fullName}
+                        leadingIcon={<UserAvatar size={16} />}
                         helperText={authLocaleCopy().billingOnly}
                         size="md"
                         autocomplete="name"
@@ -739,8 +800,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
 <ComboBox
   id="registration-country"
                           titleText={authLocaleCopy().country}
+  hideLabel
   helperText={registrationTimezone() !== "UTC" ? authLocaleCopy().detectedTimezone.replace("{{timezone}}", registrationTimezone()) : authLocaleCopy().detectedAutomatically}
-  placeholder="Search countries"
+  placeholder={authLocaleCopy().country}
   items={COUNTRY_OPTIONS}
   selectedItem={registrationCountry()}
   itemToString={flaggedOptionText}
@@ -751,19 +813,21 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         <TextInput
                           id="country-code"
                           name="countryCode"
-                          labelText="Calling code"
-                          helperText={authLocaleCopy().optional}
+                          labelText={extra().callingCode}
+                          hideLabel
+                          leadingIcon={<Phone size={16} />}
                           type="tel"
                           inputMode="numeric"
                           size="md"
                           autocomplete="tel-country-code"
-                          placeholder="237"
+                          placeholder="+237"
                         />
                         <TextInput
                           id="phone"
                           name="phone"
-                          labelText="Phone number"
-                          helperText={authLocaleCopy().optional}
+                          labelText={extra().phoneNumber}
+                          hideLabel
+                          placeholder={`${extra().phoneNumber} (${authLocaleCopy().optional.toLowerCase()})`}
                           type="tel"
                           inputMode="tel"
                           size="md"
@@ -773,7 +837,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       <PasswordInput
                         id="password"
                         name="password"
-                          labelText={authLocaleCopy().password}
+                        labelText={authLocaleCopy().password}
+                        hideLabel
+                        placeholder={authLocaleCopy().password}
+                        leadingIcon={<Password size={16} />}
                         size="md"
                         autocomplete="new-password"
                         required
@@ -781,7 +848,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       <PasswordInput
                         id="confirm-password"
                         name="confirmPassword"
-                          labelText={authLocaleCopy().confirmPassword}
+                        labelText={authLocaleCopy().confirmPassword}
+                        hideLabel
+                        placeholder={authLocaleCopy().confirmPassword}
+                        leadingIcon={<Password size={16} />}
                         size="md"
                         autocomplete="new-password"
                         required
@@ -794,6 +864,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       id="password"
                       name="password"
                       labelText={props.mode === "reset-password" ? authLocaleCopy().newPassword : authLocaleCopy().password}
+                      hideLabel
+                      placeholder={props.mode === "reset-password" ? authLocaleCopy().newPassword : authLocaleCopy().password}
+                      leadingIcon={<Password size={16} />}
+                      disabled={props.mode === "reset-password" && !recoveryReady()}
                       size="md"
                       autocomplete={props.mode === "login" ? "current-password" : "new-password"}
                       required
@@ -812,6 +886,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       id="confirm-password"
                       name="confirmPassword"
                       labelText={authLocaleCopy().confirmNewPassword}
+                      hideLabel
+                      placeholder={authLocaleCopy().confirmPassword}
+                      leadingIcon={<Password size={16} />}
+                      disabled={!recoveryReady()}
                       size="md"
                       autocomplete="new-password"
                       required
@@ -827,9 +905,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       {props.mode === "register"
                         ? authLocaleCopy().signUp
                         : props.mode === "forgot-password" && recoveryWait() > 0
-                          ? `${__dashCopy().locale === "fr" ? "Renvoyer dans" : "Resend in"} ${formatCountdown(recoveryWait())}`
+                          ? `${extra().resendIn} ${formatCountdown(recoveryWait())}`
                           : props.mode === "forgot-password" && recoveryCooldown().count > 0
-                            ? (__dashCopy().locale === "fr" ? "Renvoyer le lien" : "Resend link")
+                            ? extra().resendLink
                             : copy().action}
                     </Button>
                     {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
@@ -855,7 +933,6 @@ export function AuthScreen(props: { mode: AuthMode }) {
                   {props.mode !== "login" && props.mode !== "register" ? (
                     <Link href="/login/">{ui().backToSignIn}</Link>
                   ) : null}
-                  {props.mode === "reset-password" ? <Link href="/register/">{ui().createAccount}</Link> : null}
                 </div>
                 <div class="account-auth-support">
                   <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} />

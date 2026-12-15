@@ -110,7 +110,7 @@ body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *)
 // ---- 3. Sidebar follows the theme ------------------------------------------------------
 .portal-shell .dash-carbon-sidenav {
   @include carbon-theme.theme(carbon-themes.$white);
-  @include carbon-theme.theme(brand.$light);
+  @include brand.tokens(brand.$light);
   color-scheme: light;
   background-color: var(--cds-background);
   border-inline-end: 0;
@@ -118,7 +118,7 @@ body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *)
 }
 #{$dark} .portal-shell .dash-carbon-sidenav {
   @include carbon-theme.theme(carbon-themes.$g100);
-  @include carbon-theme.theme(brand.$dark);
+  @include brand.tokens(brand.$dark);
   color-scheme: dark;
   background-color: var(--cds-background);
 }

@@ -2,8 +2,9 @@
 
 Today nginx serves the Next.js static export from `/var/www/dash.kmerhosting.com`. After the
 cutover nginx proxies to one Rust binary (`kmerhosting-dash`, interface embedded) on
-`127.0.0.1:8095`. Nothing else listens on 8095, so the Rust server starts next to the live site,
-and the static files stay in place for a one-command rollback.
+`127.0.0.1:8095`, or another free port that step 2 checks (the guide never assumes a port is
+free). The Rust server starts next to the live site, and the static files stay in place for a
+one-command rollback.
 
 Supabase is not changed. Run everything as root on the production server.
 
@@ -84,16 +85,18 @@ Then start it (it runs as `www-data`, like nginx):
 
 ```sh
 cd /root/dash-rust-release
-install -m 0644 deploy/systemd/kmerhosting-dash.service /etc/systemd/system/
+port=8095                                                  # if the next line prints "taken", pick a free one
+ss -ltnH "sport = :$port" | grep -q . && echo "port $port is taken: set another port above" || echo "port $port is free"
+sed "s#127.0.0.1:8095#127.0.0.1:$port#" deploy/systemd/kmerhosting-dash.service > /etc/systemd/system/kmerhosting-dash.service
 systemctl daemon-reload && systemctl enable --now kmerhosting-dash
 ```
 
 ## 3. Health checks (all must pass)
 
 ```sh
-curl -fsS http://127.0.0.1:8095/deployment.json          # the commit of the release (COMMIT)
+curl -fsS http://127.0.0.1:$port/deployment.json          # the commit of the release (COMMIT)
 for p in / /login/ /forgot-password/ /reset-password/ /auth/callback/ /manifest.webmanifest /nope; do
-  printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8095$p)" "$p"
+  printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$port$p)" "$p"
 done                                                      # 200 everywhere, 404 for /nope
 journalctl -u kmerhosting-dash -n 50 --no-pager
 ```
@@ -102,8 +105,14 @@ journalctl -u kmerhosting-dash -n 50 --no-pager
 
 ```sh
 cd /root/dash-rust-release
-cp -a /etc/nginx/sites-available/dash.kmerhosting.com /root/dash.kmerhosting.com.nginx.before-rust
-install -m 0644 deploy/dash.kmerhosting.com.conf /etc/nginx/sites-available/dash.kmerhosting.com
+site=$(readlink -f "$(grep -Rl 'server_name dash.kmerhosting.com' /etc/nginx/sites-enabled/ /etc/nginx/conf.d/ | head -n1)"); echo "$site"
+cp -a "$site" /root/dash.kmerhosting.com.nginx.before-rust
+sed "s#127.0.0.1:8095#127.0.0.1:$port#" deploy/dash.kmerhosting.com.conf > /root/dash.kmerhosting.com.nginx.rust
+# Compare before switching: same server_name, listen and ssl_certificate lines, and nothing
+# in the old site (an extra location, a redirect) that the new one should keep.
+diff <(grep -E 'server_name|listen|ssl_certificate' "$site") <(grep -E 'server_name|listen|ssl_certificate' /root/dash.kmerhosting.com.nginx.rust)
+diff "$site" /root/dash.kmerhosting.com.nginx.rust
+install -m 0644 /root/dash.kmerhosting.com.nginx.rust "$site"
 nginx -t && systemctl reload nginx
 curl -fsS https://dash.kmerhosting.com/deployment.json
 ```
@@ -115,7 +124,7 @@ open billing, a hosting service, the LXC link and the account page, and watch
 ## Rollback (seconds)
 
 ```sh
-cp -a /root/dash.kmerhosting.com.nginx.before-rust /etc/nginx/sites-available/dash.kmerhosting.com
+cp -a /root/dash.kmerhosting.com.nginx.before-rust "$site"
 nginx -t && systemctl reload nginx
 ```
 
@@ -142,7 +151,8 @@ back at once and not retried.
 cd /root/dash-rust-release                         # the unpacked release (or a checkout) that holds deploy/
 install -d -m 0755 /etc/kmerhosting
 install -m 0755 deploy/release-deploy.sh /usr/local/sbin/kh-release-deploy
-install -m 0644 deploy/dash.kmerhosting.com.release.env /etc/kmerhosting/
+port=$(systemctl show -p Environment --value kmerhosting-dash | tr ' ' '\n' | sed -n 's/^DASH_ADDR=127.0.0.1://p'); echo "${port:?}"
+sed "s#127.0.0.1:8095#127.0.0.1:$port#" deploy/dash.kmerhosting.com.release.env > /etc/kmerhosting/dash.kmerhosting.com.release.env
 install -m 0644 deploy/systemd/dash.kmerhosting.com-release-deploy.service deploy/systemd/dash.kmerhosting.com-release-deploy.timer /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now dash.kmerhosting.com-release-deploy.timer
 systemctl start dash.kmerhosting.com-release-deploy && journalctl -u dash.kmerhosting.com-release-deploy -n 20 --no-pager

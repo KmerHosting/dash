@@ -55,6 +55,7 @@ cd server && DASH_REQUIRE_WEB=1 cargo build --release
 `deploy/` holds the nginx site, the systemd unit and the auto-deploy timer of
 `dash.kmerhosting.com`. [DEPLOY-TEST.md](DEPLOY-TEST.md) runs a copy on
 `dash-test.kmerhosting.com` next to production.
+[DEPLOY-PROD.md](DEPLOY-PROD.md) is the step-by-step switch of production to this version, with rollback.
 
 ## License
 

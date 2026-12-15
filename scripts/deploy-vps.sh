@@ -58,14 +58,27 @@ if [[ "$current_sha" == "$deployed_sha" ]]; then
   exit 0
 fi
 
-# The interface needs only the public build-time Supabase settings; they are read from the admin
-# runtime unit, as before. Each value is NAME=value, so export takes it as an assignment.
+# The interface needs only the public build-time Supabase settings. They are read from
+# BUILD_ENV (NAME=value lines) when it exists, otherwise from the Next.js admin runtime unit, as
+# before; that unit goes away once the admin dash runs in Rust, so DEPLOY-PROD.md writes BUILD_ENV.
+# Each value is NAME=value, so export takes it as an assignment.
+BUILD_ENV="${BUILD_ENV:-/etc/dash.kmerhosting.com/build.env}"
 # shellcheck disable=SC2163
 while read -r environment_value; do
   case "$environment_value" in
     NEXT_PUBLIC_SUPABASE_URL=*|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=*|NEXT_PUBLIC_TURNSTILE_SITE_KEY=*) export "$environment_value" ;;
   esac
-done < <(systemctl show admin.dash.kmerhosting.com.service -p Environment --value | tr ' ' '\n')
+done < <(
+  if [[ -f "$BUILD_ENV" ]]; then
+    grep -E '^NEXT_PUBLIC_[A-Z_]+=' "$BUILD_ENV"
+  else
+    systemctl show admin.dash.kmerhosting.com.service -p Environment --value | tr ' ' '\n'
+  fi
+)
+[[ -n "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}" ]] || {
+  echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing (write it to $BUILD_ENV)" >&2
+  exit 1
+}
 
 (
   cd web

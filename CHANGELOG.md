@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.87.1](https://github.com/KmerHosting/dash-rust/compare/v2.87.0...v2.87.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **auth:** use the recovery link only when the new password is sent ([4eadb3e](https://github.com/KmerHosting/dash-rust/commit/4eadb3e98ca765aa4ffd2068fedb1d56b459c81a))
+
 ## [2.87.0](https://github.com/KmerHosting/dash-rust/compare/v2.86.1...v2.87.0) (2026-12-15)
 
 

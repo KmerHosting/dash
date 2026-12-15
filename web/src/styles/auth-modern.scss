@@ -490,16 +490,16 @@ $kh-radius: 0.75rem;
   white-space: nowrap;
   pointer-events: auto;
 }
-// Email has no button to sit on: anchor the badge to the top-right corner of the input,
-// below the field label, exactly like the provider buttons.
+// Email has no button to sit on: the field label is visually hidden, so the badge sits on the
+// input's top border at the right, exactly like the provider buttons.
 .account-auth-email-field { position: relative; }
 .account-auth-email-field > .account-auth-last-badge {
   // +1px: provider badges are offset from inside the button's 1px border.
-  inset-block-start: calc(var(--account-auth-email-label-block, 1.5rem) - 0.625rem + 1px);
+  inset-block-start: calc(-0.625rem + 1px);
   inset-inline-end: calc(#{spacing.$spacing-04} + 1px);
 }
 
-// ---- Support icon (replaces the "Support" text link): headset button, menu with the three
+// ---- Support icon (replaces the "Support" text link): headset button, dialog with the three
 // ways to reach KmerHosting. On the brand side the icon takes the panel's light text colour.
 .kh-auth-support {
   display: inline-flex;
@@ -508,13 +508,12 @@ $kh-radius: 0.75rem;
   gap: spacing.$spacing-02;
 }
 
-.account-auth-shell .account-auth-support-menu--brand .cds--overflow-menu {
+.account-auth-shell .account-auth-support-menu--brand .account-auth-support-trigger {
   color: var(--cds-text-on-color);
 
-  .cds--overflow-menu__icon { fill: currentColor; }
+  svg { fill: currentColor; }
 
-  &:hover,
-  &.cds--overflow-menu--open { background: color-mix(in srgb, var(--cds-text-on-color) 14%, transparent); }
+  &:hover { background: color-mix(in srgb, var(--cds-text-on-color) 14%, transparent); }
 }
 
 .kh-support-error {
@@ -522,24 +521,46 @@ $kh-radius: 0.75rem;
   color: var(--cds-text-error);
 }
 
-.kh-support-options {
-  min-inline-size: 15rem;
+// Support dialog: three full-width rows, no underlines, focus ring drawn inside the row.
+.kh-support-dialog .cds--modal-content { padding-inline: 0; margin-block-end: spacing.$spacing-05; }
+.kh-support-dialog .cds--modal-header { margin-block-end: spacing.$spacing-03; }
 
-  .cds--overflow-menu-options__btn { block-size: auto; padding-block: spacing.$spacing-03; }
+.kh-support-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li { border-block-start: 1px solid var(--cds-border-subtle-01); }
 }
 
-.kh-support-row {
+.kh-support-dialog .kh-support-row {
   display: flex;
   align-items: center;
-  gap: spacing.$spacing-04;
+  gap: spacing.$spacing-05;
   inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: spacing.$spacing-04 spacing.$spacing-05;
+  border: 0;
+  background: transparent;
+  color: var(--cds-text-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover { background: var(--cds-layer-hover-01); text-decoration: none; }
+  &:active { background: var(--cds-layer-active-01); }
+  &:focus { outline: none; }
+  &:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
 }
 
-.kh-support-icon { flex: none; fill: currentColor; }
+.kh-support-icon { flex: none; fill: var(--cds-icon-primary); }
+.kh-support-end { flex: none; margin-inline-start: auto; fill: var(--cds-icon-secondary); }
 
 .kh-support-names {
   display: flex;
   flex-direction: column;
+  gap: 0.125rem;
   min-inline-size: 0;
 }
 
@@ -548,5 +569,7 @@ $kh-radius: 0.75rem;
 .kh-support-detail {
   @include type.type-style('helper-text-01');
   color: var(--cds-text-secondary);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

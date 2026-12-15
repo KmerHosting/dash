@@ -626,7 +626,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
                 <div class="account-auth-footer">
                   <span>© {copyrightYear} KmerHosting</span>
-                  <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} class="account-auth-support-menu--brand" />
+                  <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} closeLabel={ui().close} class="account-auth-support-menu--brand" />
                 </div>
               </section>
 
@@ -935,7 +935,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                   ) : null}
                 </div>
                 <div class="account-auth-support">
-                  <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} />
+                  <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} closeLabel={ui().close} />
                 </div>
               </section>
             </Layer>

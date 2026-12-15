@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, Show, splitProps, type JSX } from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show, splitProps, type JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { CarbonIcon } from './icon';
 import { Checkmark, Copy as CopyIcon } from './icons';
@@ -172,6 +172,16 @@ export function Tooltip(props: TooltipProps) {
     timer = window.setTimeout(() => setOpen(value), delay);
   };
   onCleanup(() => window.clearTimeout(timer));
+  // As Carbon does on the cloned trigger: a label names it (aria-labelledby), no label leaves a
+  // description (aria-describedby), unless the trigger brings its own.
+  let wrapper: HTMLDivElement | undefined;
+  createEffect(() => {
+    const trigger = wrapper?.firstElementChild;
+    if (!trigger) return;
+    const [attribute, other] = props.label ? ['aria-labelledby', 'aria-describedby'] : ['aria-describedby', 'aria-labelledby'];
+    if (trigger.getAttribute(other) === id) trigger.removeAttribute(other);
+    if (!trigger.hasAttribute(attribute)) trigger.setAttribute(attribute, id);
+  });
   return (
     <span
       class={cx(
@@ -195,8 +205,8 @@ export function Tooltip(props: TooltipProps) {
       }}
     >
       <div
+        ref={wrapper}
         class="cds--tooltip-trigger__wrapper"
-        aria-describedby={id}
         onMouseEnter={() => later(true, props.enterDelayMs ?? 100)}
         onFocusIn={() => setOpen(true)}
         onFocusOut={() => setOpen(false)}

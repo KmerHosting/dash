@@ -1,0 +1,9 @@
+/server/target/
+/web/node_modules/
+/web/dist/
+/web/.local-i18n/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

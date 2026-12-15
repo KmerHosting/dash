@@ -1,0 +1,40 @@
+[package]
+name = "kmerhosting-dash"
+version = "2.85.1"
+edition = "2024"
+publish = false
+description = "KmerHosting Dashboard: serves the customer dashboard (dash.kmerhosting.com)"
+license = "AGPL-3.0-only"
+repository = "https://github.com/KmerHosting/dash-rust"
+build = "build.rs"
+
+[lib]
+name = "kmerhosting_dash"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kmerhosting-dash"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "tokio"] }
+flate2 = "1.1.11"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+[build-dependencies]
+flate2 = "1.1.11"
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tower = { version = "0.5.3", features = ["util"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

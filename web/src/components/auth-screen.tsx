@@ -17,7 +17,7 @@ import {
   PasswordInput,
   TextInput,
 } from "@/carbon";
-import { Email, Login, LogoGithub, Moon, Password, Phone, Sun, UserAvatar } from "@/carbon/icons";
+import { CheckmarkFilled, Dashboard, Email, Login, LogoGithub, Moon, Password, Phone, Sun, UserAvatar } from "@/carbon/icons";
 import { authExtraCopy } from "@/lib/auth-extra-i18n";
 import Image from "@/components/next-image";
 import { useRouter } from "@/lib/router";
@@ -113,6 +113,23 @@ function pendingProduct(): Product | null {
 }
 
 /** A session opened by a recovery link. The expiry is left to Supabase, not the device clock. */
+// Set when a password reset succeeds in this tab, so coming back to /reset-password/ (Back,
+// a reload, a second tab state) shows that the password changed instead of an expired link.
+const passwordResetDoneKey = "kmerhosting_dash_password_reset_done";
+
+function markPasswordResetDone() {
+  try { window.sessionStorage.setItem(passwordResetDoneKey, String(Date.now())); } catch { /* storage off */ }
+}
+
+function passwordResetJustDone() {
+  try {
+    const at = Number(window.sessionStorage.getItem(passwordResetDoneKey) || 0);
+    return at > 0 && Date.now() - at < 30 * 60_000;
+  } catch {
+    return false;
+  }
+}
+
 async function hasRecoverySession() {
   const { data, error } = await supabaseBrowser.auth.getClaims(undefined, { allowExpired: true });
   if (error) return false;
@@ -210,6 +227,13 @@ export function AuthScreen(props: { mode: AuthMode }) {
   const [recoveryReady, setRecoveryReady] = createSignal(props.mode !== "reset-password");
   // Reset page: the recovery link could not be used (expired, already used or invalid).
   const [recoveryFailed, setRecoveryFailed] = createSignal(false);
+  // Once the new password is saved the page never goes back to the expired-link state.
+  const [recoveryDone, setRecoveryDone] = createSignal(false);
+  const failRecovery = () => {
+    if (recoveryDone()) return;
+    setRecoveryReady(false);
+    setRecoveryFailed(true);
+  };
   // Reset page: the link's token hash, used only when the new password is sent.
   let pendingRecoveryHash: string | null = null;
   // Forgot page: the address a recovery link was requested for, shown instead of the form.
@@ -252,6 +276,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
         // Recovery emails link here with a token hash on dash.kmerhosting.com;
         // older emails still carry a PKCE code.
         const tokenHash = params.get("token_hash");
+        if (!tokenHash && !code && passwordResetJustDone()) {
+          if (active) setRecoveryDone(true);
+          return;
+        }
         if (tokenHash) {
           // The link works once. Mail security scanners open links (some run the page), so
           // it is only used when the new password is sent, never when the page opens.
@@ -266,11 +294,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
         }
         if (!(await hasRecoverySession())) throw new Error("This password recovery link is invalid or has expired.");
         if (active) setRecoveryReady(true);
-      } catch (error) {
-        if (active) {
-          setRecoveryReady(false);
-          setRecoveryFailed(true);
-        }
+      } catch {
+        if (active) failRecovery();
       }
     };
     void prepareRecovery();
@@ -361,11 +386,12 @@ export function AuthScreen(props: { mode: AuthMode }) {
     return true;
   };
 
-  const completeSignIn = async (fallback: string) => {
+  const completeSignIn = async (fallback: string, options: { replace?: boolean } = {}) => {
+    const go = (path: string) => (options.replace ? router.replace(path) : router.push(path));
     rememberRequestedProduct();
     if (await needsMfaChallenge()) {
       saveMfaContinuation({ kind: "password", fallback });
-      router.push("/mfa/");
+      go("/mfa/");
       return;
     }
     const product = pendingProduct();
@@ -374,9 +400,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
     if (!product) {
       if (returnPath) {
         clearPendingReturnPath();
-        router.push(returnPath);
+        go(returnPath);
       } else {
-        router.push(fallback);
+        go(fallback);
       }
       return;
     }
@@ -476,6 +502,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
       }
 
       if (props.mode === "reset-password") {
+        if (recoveryDone()) return;
         if (!recoveryReady()) throw new DashAuthError("Open the password recovery link sent to your email first.", "recovery_required");
         if (password !== confirmation) {
           throw new DashAuthError("The new passwords do not match.", "password_mismatch");
@@ -486,8 +513,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
           // Already used in this browser (a second try): its recovery session still counts.
           if (verifyError && !(await hasRecoverySession())) {
             if (recoveryLinkSpent(verifyError)) {
-              setRecoveryReady(false);
-              setRecoveryFailed(true);
+              failRecovery();
               return;
             }
             throw verifyError;
@@ -495,18 +521,23 @@ export function AuthScreen(props: { mode: AuthMode }) {
           pendingRecoveryHash = null;
           window.history.replaceState({}, "", "/reset-password/");
           if (!(await hasRecoverySession())) {
-            setRecoveryReady(false);
-            setRecoveryFailed(true);
+            failRecovery();
             return;
           }
         }
         const { data, error } = await supabaseBrowser.auth.updateUser({ password });
         if (error) throw error;
-        const { error: signOutError } = await supabaseBrowser.auth.signOut({ scope: "others" });
-        if (signOutError) throw signOutError;
-        await dashAuth("/auth/profile/ensure", {});
+        // The password is saved: from here on the page only confirms it, whatever comes next.
+        pendingRecoveryHash = null;
+        markPasswordResetDone();
+        setRecoveryFailed(false);
+        setRecoveryDone(true);
+        if (window.location.search) window.history.replaceState({}, "", "/reset-password/");
         saveLastAuthHint("email", data.user.email);
-        await completeSignIn("/");
+        // Other devices lose their session; a failure here does not undo the new password.
+        await supabaseBrowser.auth.signOut({ scope: "others" }).catch(() => undefined);
+        await dashAuth("/auth/profile/ensure", {}).catch(() => undefined);
+        await completeSignIn("/", { replace: true });
         return;
       }
 
@@ -665,7 +696,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
               <section class="account-auth-controls" aria-label={copy().title}>
                 <div class="account-auth-mobile-heading">
-                  <h1>{props.mode === "reset-password" && recoveryFailed() ? extra().linkExpired : props.mode === "forgot-password" && recoverySentTo() ? extra().checkEmail : copy().title}</h1>
+                  <h1>{props.mode === "reset-password" && recoveryDone() ? extra().passwordChanged : props.mode === "reset-password" && recoveryFailed() ? extra().linkExpired : props.mode === "forgot-password" && recoverySentTo() ? extra().checkEmail : copy().title}</h1>
                 </div>
 
                 {showAuthSwitcher() ? (
@@ -763,6 +794,15 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
                     </div>
                     <Link href="/register/" onClick={(event) => { event.preventDefault(); changeConfirmationEmail(); }}>{confirmCopy().change}</Link>
+                  </div>
+                ) : props.mode === "reset-password" && recoveryDone() ? (
+                  <div class="account-auth-confirmation account-auth-reset-done" role="status" aria-live="polite">
+                    <span class="account-auth-confirmation__icon" aria-hidden="true"><CheckmarkFilled size={24} /></span>
+                    <p>{extra().passwordChangedBody}</p>
+                    <div class="account-auth-submit-row">
+                      <Button size="md" renderIcon={Dashboard} disabled={submitting()} onClick={() => void completeSignIn("/", { replace: true }).catch((error) => setNotice({ kind: "error", text: failure(error) }))}>{extra().continueLabel}</Button>
+                      {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
+                    </div>
                   </div>
                 ) : props.mode === "reset-password" && recoveryFailed() ? (
                   <div class="account-auth-expired" role="status" aria-live="polite">

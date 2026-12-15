@@ -91,3 +91,89 @@ describe('reset-password link', () => {
     expect(verifies).toHaveLength(0);
   });
 });
+
+// After the new password is saved the page must never fall back to "link expired": not while
+// it signs the user in, not when the user comes back to /reset-password/ (Back, a reload).
+describe('reset-password success', () => {
+  let dispose: (() => void) | undefined;
+  let observer: MutationObserver | undefined;
+  afterEach(() => {
+    observer?.disconnect();
+    observer = undefined;
+    dispose?.();
+    dispose = undefined;
+    document.body.innerHTML = '';
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const b64 = (value: unknown) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const now = Math.floor(Date.now() / 1000);
+  const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'u1', email: 'a@b.c', exp: now + 3600, iat: now, aal: 'aal1', amr: [{ method: 'recovery', timestamp: now }], session_id: 's1', role: 'authenticated' })}.c2ln`;
+  const user = { id: 'u1', email: 'a@b.c', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, factors: [], created_at: new Date().toISOString() };
+
+  const start = async (path: string, options: { logoutStatus?: number } = {}) => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input instanceof Request ? input.url : input);
+      calls.push(`${init?.method || 'GET'} ${url.replace(/^https?:\/\/[^/]+/, '')}`);
+      if (url.includes('/auth/v1/verify')) return json({ access_token: token, refresh_token: 'r1', expires_in: 3600, expires_at: now + 3600, token_type: 'bearer', user });
+      if (url.includes('/auth/v1/user')) return json(user);
+      if (url.includes('/auth/v1/logout')) return new Response(null, { status: options.logoutStatus ?? 204 });
+      if (url.includes('pwnedpasswords')) return new Response('0000000000000000000000000000000000A:1\n', { status: 200 });
+      if (url.includes('platform-status')) return json({ maintenance: false });
+      if (url.includes('/functions/v1/')) return json({ ok: true });
+      return json({}, 503);
+    }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    window.history.replaceState(null, '', path);
+    const headings: string[] = [];
+    observer = new MutationObserver(() => {
+      const text = document.querySelector('h1')?.textContent;
+      if (text) headings.push(text);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    const root = document.createElement('div');
+    document.body.append(root);
+    dispose = render(() => <App />, root);
+    await settle();
+    return { calls, headings };
+  };
+
+  const submit = async (password: string) => {
+    const form = document.querySelector<HTMLFormElement>('form.account-auth-form')!;
+    for (const name of ['password', 'confirmPassword']) form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!.value = password;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle();
+    await settle();
+  };
+
+  it('saves the password, drops the link from the address and never shows the expired screen', async () => {
+    const { calls, headings } = await start('/reset-password/?token_hash=pkce_abc123&type=recovery');
+    await submit('Correct-Horse-Battery-9');
+    expect(calls.filter((call) => call.includes('/auth/v1/verify'))).toHaveLength(1);
+    expect(calls.some((call) => call.startsWith('PUT') && call.includes('/auth/v1/user'))).toBe(true);
+    expect(headings.some((text) => /expired/i.test(text))).toBe(false);
+    expect(window.location.search).not.toContain('token_hash');
+    expect(window.location.pathname).not.toBe('/reset-password/');
+    expect(window.sessionStorage.getItem('kmerhosting_dash_password_reset_done')).not.toBeNull();
+  });
+
+  it('still confirms the change when signing out other devices fails', async () => {
+    const { headings } = await start('/reset-password/?token_hash=pkce_abc123&type=recovery', { logoutStatus: 500 });
+    await submit('Correct-Horse-Battery-9');
+    expect(headings.some((text) => /expired/i.test(text))).toBe(false);
+    expect(window.location.search).not.toContain('token_hash');
+  });
+
+  it('shows "password changed", not an expired link, when the user comes back to the page', async () => {
+    window.sessionStorage.setItem('kmerhosting_dash_password_reset_done', String(Date.now()));
+    const { calls, headings } = await start('/reset-password/');
+    expect(calls.some((call) => call.includes('/auth/v1/verify'))).toBe(false);
+    expect(headings.some((text) => /expired/i.test(text))).toBe(false);
+    expect(document.querySelector('h1')?.textContent).toMatch(/password changed/i);
+    expect(document.querySelector('.account-auth-reset-done')).not.toBeNull();
+  });
+});

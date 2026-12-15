@@ -1,11 +1,17 @@
-import { createSignal, createEffect, on } from "solid-js";
-import { Button, Checkbox, Column, Grid, InlineLoading, InlineNotification, Layer, Tag } from "@/carbon";
+import { createSignal, createEffect, on, Show, For } from "solid-js";
+import { Button, Checkbox, InlineLoading, InlineNotification } from "@/carbon";
 import { createToastOnChange } from "@/lib/notifications";
-import { Checkmark } from "@/carbon/icons";
+import { Application, Earth, Email, Information, Renew, UserAvatar, VirtualMachine, WarningAltFilled } from "@/carbon/icons";
 import { useRouter } from "@/lib/router";
-import { dashAuth, hasDashSession } from "@/lib/dash-auth-api";
+import { clearDashSession, dashAuth, hasDashSession } from "@/lib/dash-auth-api";
+import { supabaseBrowser } from "@/lib/supabase-browser";
 import { currentDashCopy } from "@/lib/dash-i18n";
-import { localizedScopeDefinition, mcpConsentCopy } from "@/lib/mcp-oauth-i18n";
+import { tr } from "@/lib/ui-i18n";
+import { useDashTheme } from "@/components/carbon-theme-provider";
+
+// The consent screen an MCP client (ChatGPT, Claude, an IDE…) opens when it connects to
+// mcp.kmerhosting.com. Only the presentation lives here: the request, the scopes sent back, the
+// denial redirect and the dangerous-scope acknowledgement are the ones dashboard-mcp-oauth expects.
 
 type AuthorizationInfo = {
   clientId: string;
@@ -20,12 +26,10 @@ type AuthorizationInfo = {
   withheldScopes?: string[];
 };
 
-type ScopeDefinition = {
-  group: string;
-  label: string;
-  description: string;
-};
+type Group = "Account" | "Domains" | "Email" | "Hosting" | "LXC" | "KVM" | "Connection" | "Other";
+type ScopeDefinition = { group: Group; label: string; description: string };
 
+// English source text; tr() translates it (web/src/lib/i18n/ui/*.json, checked for every locale).
 const scopeDefinitions: Record<string, ScopeDefinition> = {
   "account:read": { group: "Account", label: "Account details", description: "View your KmerHosting account information." },
   "account:usage:read": { group: "Account", label: "API activity", description: "View API operations, outcomes, and source IPv4 activity." },
@@ -49,11 +53,20 @@ const scopeDefinitions: Record<string, ScopeDefinition> = {
   "kvm:power:write": { group: "KVM", label: "Dangerous KVM power control", description: "Control a KVM instance." },
   "kvm:snapshots:write": { group: "KVM", label: "Dangerous KVM snapshots", description: "Change or delete KVM snapshots." },
   "kvm:subscription:write": { group: "KVM", label: "KVM subscription", description: "Manage KVM automatic renewal." },
-  offline_access: { group: "Connection", label: "Stay connected", description: "Allow ChatGPT to refresh access without asking you to sign in again." },
+  offline_access: { group: "Connection", label: "Stay connected", description: "Allow {client} to refresh access without asking you to sign in again." },
 };
 const dangerousOAuthScopes = new Set(["lxc:power:write", "lxc:snapshots:write", "lxc:credentials:write", "lxc:reinstall", "lxc:terminal:access", "kvm:credentials:write", "kvm:power:write", "kvm:snapshots:write"]);
-
-const groupOrder = ["Account", "Domains", "Email", "Hosting", "LXC", "KVM", "Connection"];
+const groupOrder: Group[] = ["Account", "Domains", "Email", "Hosting", "LXC", "KVM", "Connection", "Other"];
+const groupIcons: Record<Group, typeof Information> = {
+  Account: UserAvatar,
+  Domains: Earth,
+  Email,
+  Hosting: Application,
+  LXC: VirtualMachine,
+  KVM: VirtualMachine,
+  Connection: Renew,
+  Other: Information,
+};
 
 function queryObject() {
   return Object.fromEntries(new URLSearchParams(window.location.search).entries());
@@ -69,19 +82,20 @@ function redirectHostOf(info: AuthorizationInfo) {
 }
 
 function definitionFor(scope: string): ScopeDefinition {
-  return scopeDefinitions[scope] || { group: "Other access", label: scope, description: "Access requested by this client." };
+  return scopeDefinitions[scope] || { group: "Other", label: scope, description: "Access requested by this client." };
 }
 
 export function McpOAuthAuthorize() {
   const router = useRouter();
+  const theme = useDashTheme();
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
-  const consent = () => mcpConsentCopy(__dashCopy().locale);
   const [info, setInfo] = createSignal<AuthorizationInfo | null>(null);
   const [selectedScopes, setSelectedScopes] = createSignal<string[]>([]);
   const [loading, setLoading] = createSignal(true);
   const [submitting, setSubmitting] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
+  const [accountEmail, setAccountEmail] = createSignal("");
   createToastOnChange(error, (message) => ({ kind: "error", title: ui().authorizationFailed, subtitle: message }));
   const [dangerousAcknowledged, setDangerousAcknowledged] = createSignal(false);
 
@@ -91,6 +105,10 @@ export function McpOAuthAuthorize() {
         router.replace(`/login/?return_to=${encodeURIComponent(loginReturnPath())}`);
         return;
       }
+      void supabaseBrowser.auth.getClaims().then(({ data }) => {
+        const email = data?.claims?.email;
+        if (typeof email === "string") setAccountEmail(email);
+      }).catch(() => undefined);
       const values = queryObject();
       return dashAuth<AuthorizationInfo>("/oauth/authorize", values)
       .then((value) => {
@@ -102,6 +120,8 @@ export function McpOAuthAuthorize() {
       .finally(() => setLoading(false));
     });
   }));
+
+  const clientName = () => info()?.clientName || "";
 
   const toggleScope = (scope: string, checked: boolean) => {
     setDangerousAcknowledged(false);
@@ -136,118 +156,116 @@ export function McpOAuthAuthorize() {
     }
   };
 
-  const groups = () => groupOrder
-    .map((group) => ({ group, scopes: info()?.scopes.filter((scope) => definitionFor(scope).group === group) || [] }))
-    .filter(({ scopes }) => scopes.length > 0);
+  // Signs out here and comes back to this same request after the other account signs in.
+  const useAnotherAccount = async () => {
+    await clearDashSession().catch(() => undefined);
+    router.replace(`/login/?return_to=${encodeURIComponent(loginReturnPath())}`);
+  };
+
+  const orderedScopes = () => [...(info()?.scopes || [])].sort((a, b) => groupOrder.indexOf(definitionFor(a).group) - groupOrder.indexOf(definitionFor(b).group));
   const selectedCount = () => selectedScopes().length;
   const totalCount = () => info()?.scopes.length || 0;
+  const allSelected = () => totalCount() > 0 && selectedCount() === totalCount();
   const selectedDangerousScopes = () => selectedScopes().filter((scope) => dangerousOAuthScopes.has(scope));
+  const canAllow = () => Boolean(info()) && !submitting() && selectedCount() > 0 && (selectedDangerousScopes().length === 0 || dangerousAcknowledged());
 
   return (
-    <main class="mcp-oauth-page">
-      <Grid fullWidth class="mcp-oauth-grid">
-        <Column sm={4} md={3} lg={4} class="mcp-oauth-intro-column">
-          <section class="mcp-oauth-intro" aria-labelledby="mcp-oauth-title">
-            <p class="mcp-oauth-brand">KmerHosting</p>
-            <h1 id="mcp-oauth-title">{ui().connectAccount}</h1>
-            <p>{ui().mcpIntro}</p>
-            <div class="mcp-oauth-security-note">
-              <Checkmark size={20} aria-hidden="true" />
-              <span>{ui().oauthPkce}</span>
-            </div>
-          </section>
-        </Column>
+    <main class="mcp-consent">
+      <div class="mcp-consent__column">
+        <a class="mcp-consent__brand" href="/" aria-label="KmerHosting">
+          <img src={theme.isDark ? "/brand/logo-inline-white.png" : "/brand/logo-inline-blue.png"} alt="" width={539} height={100} />
+        </a>
 
-        <Column sm={4} md={5} lg={8} class="mcp-oauth-panel-column">
-          <Layer withBackground class="mcp-oauth-panel">
-            <header class="mcp-oauth-panel-header">
-              <p class="mcp-oauth-kicker">{ui().secureConnection}</p>
-              <h2>{ui().authorizeMcp}</h2>
-              {info() ? <p>{ui().oauthClientRequest.replace("{{client}}", info()!.clientName)}</p> : null}
-              {info() ? (
-                <div class="mcp-oauth-client-identity">
-                  <Tag type={info()!.verified ? "green" : "warm-gray"} size="sm">{info()!.verified ? consent().verifiedApp : consent().unverifiedApp}</Tag>
-                  <p class="mcp-oauth-redirect-host">{consent().redirectsTo.replace("{{host}}", redirectHostOf(info()!))}</p>
-                </div>
-              ) : null}
+        <section class="mcp-consent__panel" aria-labelledby="mcp-consent-title" aria-busy={loading()}>
+          <Show when={info()} fallback={
+            <div class="mcp-consent__loading">
+              <Show when={loading()} fallback={<p class="mcp-consent__muted">{ui().unablePrepareAuthorization}</p>}>
+                <InlineLoading description={ui().loadingAccount} />
+              </Show>
+            </div>
+          }>
+            <header class="mcp-consent__header">
+              <span class="mcp-consent__app-mark" aria-hidden="true">{clientName().trim().charAt(0).toUpperCase() || "?"}</span>
+              <h1 id="mcp-consent-title">{tr("{client} wants to access your KmerHosting account", { client: clientName() })}</h1>
+              <Show when={accountEmail()}>
+                <p class="mcp-consent__account">
+                  <span>{tr("Signed in as {email}", { email: accountEmail() })}</span>
+                  <button type="button" class="mcp-consent__link" onClick={() => void useAnotherAccount()}>{tr("Use another account")}</button>
+                </p>
+              </Show>
             </header>
 
-            <div class="mcp-oauth-panel-body">
-              {loading() ? <InlineLoading description={ui().loadingAccount} /> : null}
-              {info() ? (
-                <>
-                  {!info()!.verified ? (
-                    <InlineNotification kind="warning" lowContrast hideCloseButton title={consent().unverifiedApp} subtitle={consent().unverifiedAppBody.replace("{{host}}", redirectHostOf(info()!))} />
-                  ) : null}
-                  {info()!.withheldScopes?.length ? (
-                    <InlineNotification
-                      kind="info"
-                      lowContrast
-                      hideCloseButton
-                      title={consent().withheldTitle}
-                      subtitle={consent().withheldBody.replace("{{scopes}}", info()!.withheldScopes!.map((scope) => localizedScopeDefinition(scope, definitionFor(scope), __dashCopy().locale).label).join(", "))}
-                    />
-                  ) : null}
-                  <div class="mcp-oauth-permissions-heading">
-                    <div>
-                      <h3>{ui().choosePermissions}</h3>
-                      <p>{ui().permissionsNotIncluded}</p>
-                    </div>
-                    <div class="mcp-oauth-selection-actions">
-                      <Button kind="ghost" size="sm" onClick={() => { setSelectedScopes(info()!.scopes); setDangerousAcknowledged(false); }}>{ui().selectAll}</Button>
-                      <Button kind="ghost" size="sm" onClick={() => { setSelectedScopes([]); setDangerousAcknowledged(false); }}>{ui().clearAll}</Button>
-                    </div>
-                  </div>
+            <Show when={!info()!.verified}>
+              <InlineNotification kind="warning" lowContrast hideCloseButton class="mcp-consent__notice" title={tr("Unverified app")} subtitle={tr("KmerHosting has not reviewed this app. Only continue if you started this connection yourself and trust {host}.", { host: redirectHostOf(info()!) })} />
+            </Show>
+            <Show when={info()!.withheldScopes?.length}>
+              <InlineNotification
+                kind="info"
+                lowContrast
+                hideCloseButton
+                class="mcp-consent__notice"
+                title={tr("Some permissions are not available")}
+                subtitle={tr("Terminal, root credential and reinstall access are only granted to apps reviewed by KmerHosting. Not granted: {scopes}.", { scopes: info()!.withheldScopes!.map((scope) => tr(definitionFor(scope).label)).join(", ") })}
+              />
+            </Show>
 
-                  <div class="mcp-oauth-groups">
-                    {groups().map(({ group, scopes }) => (
-                      <section class="mcp-oauth-scope-group" aria-labelledby={`scope-group-${group}`}>
-                        <h4 id={`scope-group-${group}`}>{localizedScopeDefinition(group, { group }, __dashCopy().locale).group}</h4>
-                        <div class="mcp-oauth-scope-list">
-                          {scopes.map((scope) => {
-                            const definition = localizedScopeDefinition(scope, definitionFor(scope), __dashCopy().locale);
-                            const checked = selectedScopes().includes(scope);
-                            return (
-                              <div class={`mcp-oauth-scope-option${checked ? " is-selected" : ""}`}>
-                                <Checkbox
-                                  id={`scope-${scope.replaceAll(":", "-")}`}
-                                  labelText={definition.label}
-                                  checked={checked}
-                                  onChange={(_event, data) => toggleScope(scope, data.checked)}
-                                />
-                                <p>{definition.description}</p>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-                    ))}
-                  </div>
-
-                  {selectedDangerousScopes().length ? (
-                    <div class="mcp-oauth-dangerous-confirmation">
-                      <InlineNotification kind="warning" lowContrast hideCloseButton title={ui().dangerousPermissions} subtitle={ui().dangerousPermissionsBody} />
-                      <Checkbox id="mcp-dangerous-scope-confirm" labelText={ui().dangerousPermissionsConfirm} checked={dangerousAcknowledged()} onChange={(_event, data) => setDangerousAcknowledged(Boolean(data.checked))} />
-                    </div>
-                  ) : null}
-
-                  <p class="mcp-oauth-selection-summary" aria-live="polite">
-                    {ui().selectedPermissions.replace("{{selected}}", String(selectedCount())).replace("{{total}}", String(totalCount()))}
-                  </p>
-                  {selectedCount() === 0 ? <p class="mcp-oauth-selection-warning">{ui().selectPermission}</p> : null}
-                </>
-              ) : null}
+            <div class="mcp-consent__list-head">
+              <h2>{tr("{client} will be able to", { client: clientName() })}</h2>
+              <button type="button" class="mcp-consent__link" onClick={() => { setSelectedScopes(allSelected() ? [] : info()!.scopes); setDangerousAcknowledged(false); }}>
+                {allSelected() ? ui().clearAll : ui().selectAll}
+              </button>
             </div>
 
-            <footer class="mcp-oauth-panel-footer">
-              <Button kind="secondary" onClick={deny} disabled={!info() || submitting()}>{ui().cancel}</Button>
-              <Button renderIcon={Checkmark} onClick={() => void approve()} disabled={!info() || submitting() || selectedCount() === 0 || (selectedDangerousScopes().length > 0 && !dangerousAcknowledged())}>
-                {submitting() ? ui().submitting : ui().allowPermissions}
-              </Button>
+            <ul class="mcp-consent__scopes">
+              <For each={orderedScopes()}>
+                {(scope) => {
+                  const definition = definitionFor(scope);
+                  const id = `scope-${scope.replaceAll(":", "-")}`;
+                  const dangerous = dangerousOAuthScopes.has(scope);
+                  const Icon = dangerous ? WarningAltFilled : groupIcons[definition.group];
+                  const checked = () => selectedScopes().includes(scope);
+                  return (
+                    <li class="mcp-consent__scope" classList={{ "is-off": !checked(), "is-dangerous": dangerous }}>
+                      <span class="mcp-consent__scope-icon"><Icon size={16} aria-hidden="true" /></span>
+                      <label class="mcp-consent__scope-text" for={id}>
+                        <span class="mcp-consent__scope-label">{tr(definition.label)}</span>
+                        <span class="mcp-consent__scope-description">{tr(definition.description, { client: clientName() })}</span>
+                      </label>
+                      <Checkbox id={id} hideLabel labelText={tr(definition.label)} checked={checked()} onChange={(_event, data) => toggleScope(scope, data.checked)} class="mcp-consent__scope-check" />
+                    </li>
+                  );
+                }}
+              </For>
+            </ul>
+
+            <Show when={selectedCount() === 0}>
+              <p class="mcp-consent__hint" aria-live="polite">{ui().selectPermission}</p>
+            </Show>
+
+            <Show when={selectedDangerousScopes().length}>
+              <div class="mcp-consent__danger">
+                <p>{ui().dangerousPermissionsBody}</p>
+                <Checkbox id="mcp-dangerous-scope-confirm" labelText={ui().dangerousPermissionsConfirm} checked={dangerousAcknowledged()} onChange={(_event, data) => setDangerousAcknowledged(Boolean(data.checked))} />
+              </div>
+            </Show>
+
+            <footer class="mcp-consent__footer">
+              <div class="mcp-consent__actions">
+                <Button kind="secondary" onClick={deny} disabled={submitting()}>{ui().cancel}</Button>
+                <Button kind="primary" onClick={() => void approve()} disabled={!canAllow()}>
+                  {submitting() ? ui().submitting : tr("Allow")}
+                </Button>
+              </div>
+              <p class="mcp-consent__muted">{tr("After you allow access, you return to {host}.", { host: redirectHostOf(info()!) })}</p>
             </footer>
-          </Layer>
-        </Column>
-      </Grid>
+          </Show>
+        </section>
+
+        <p class="mcp-consent__after">
+          <span>{tr("You can remove this access at any time.")}</span>
+          <a href="/?view=account-security">{tr("Manage connected apps")}</a>
+        </p>
+      </div>
     </main>
   );
 }

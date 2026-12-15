@@ -40,7 +40,8 @@ v.requireText(challenge, 'supabaseBrowser.auth.mfa.verify(', 'MFA challenge must
 v.requireText(sessionApi, 'legacyAuthFunction = "dashboard-auth"', 'impersonation exchange must use the admin-capable auth authority');
 v.requireText(sessionApi, 'if (!accessToken && !impersonationToken)', 'billing downloads must support administrator impersonation without a customer access token');
 v.requireText(sessionApi, '"x-kmerhosting-impersonation": impersonationToken', 'billing downloads must forward the impersonation capability');
-v.requireText(consent, 'consent().unverifiedApp', 'the MCP consent screen must label unverified apps');
+v.requireText(consent, 'tr("Unverified app")', 'the MCP consent screen must label unverified apps');
+v.requireText(consent, '<Show when={!info()!.verified}>', 'the MCP consent screen must warn before an unverified app is allowed');
 v.requireText(consent, 'redirectHostOf(info', 'the MCP consent screen must show the redirect host');
 
 const supabase = supabaseDir();

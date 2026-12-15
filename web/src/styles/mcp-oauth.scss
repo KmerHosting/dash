@@ -1,235 +1,226 @@
 @use '@carbon/styles/scss/spacing' as spacing;
 @use '@carbon/styles/scss/type' as type;
-@use '@carbon/styles/scss/breakpoint' as breakpoint;
 
-.mcp-oauth-page {
+// OAuth consent for MCP clients: one centred column, one surface, the essentials only.
+
+.mcp-consent {
+  display: flex;
+  justify-content: center;
   min-block-size: 100dvh;
+  padding: spacing.$spacing-09 spacing.$spacing-05 spacing.$spacing-07;
   background: var(--cds-background);
   color: var(--cds-text-primary);
 }
 
-.mcp-oauth-grid {
-  min-block-size: 100dvh;
-  align-items: start;
-  padding-block: spacing.$spacing-05 spacing.$spacing-07;
-}
-
-.mcp-oauth-intro-column,
-.mcp-oauth-panel-column {
-  min-inline-size: 0;
-}
-
-.mcp-oauth-intro {
-  max-inline-size: 30rem;
-  margin-inline: auto;
-  padding: spacing.$spacing-05;
-}
-
-.mcp-oauth-brand {
-  margin: 0 0 spacing.$spacing-07;
-  color: var(--cds-text-primary);
-  @include type.type-style('label-02');
-}
-
-.mcp-oauth-intro h1 {
-  max-inline-size: 24rem;
-  margin: 0;
-  @include type.type-style('heading-06');
-}
-
-.mcp-oauth-intro > p:not(.mcp-oauth-brand) {
-  max-inline-size: 25rem;
-  margin: spacing.$spacing-04 0 0;
-  color: var(--cds-text-secondary);
-  @include type.type-style('body-02');
-}
-
-.mcp-oauth-security-note {
-  display: flex;
-  align-items: center;
-  gap: spacing.$spacing-03;
-  margin-block-start: spacing.$spacing-07;
-  color: var(--cds-text-secondary);
-  @include type.type-style('label-01');
-}
-
-.mcp-oauth-panel {
+.mcp-consent__column {
   inline-size: 100%;
-  max-inline-size: 58rem;
-  margin-inline: auto;
-  overflow: hidden;
+  max-inline-size: 28rem;
+}
+
+.mcp-consent__brand {
+  display: inline-flex;
+  margin-block-end: spacing.$spacing-07;
+
+  img {
+    block-size: 1.75rem;
+    inline-size: auto;
+  }
+}
+
+.mcp-consent__panel {
+  border: 1px solid var(--cds-border-subtle-01);
   background: var(--cds-layer-01);
+  padding: spacing.$spacing-07 spacing.$spacing-06 spacing.$spacing-06;
+  overflow: hidden;
 }
 
-.mcp-oauth-panel-header,
-.mcp-oauth-panel-body,
-.mcp-oauth-panel-footer {
-  padding: spacing.$spacing-05;
+.mcp-consent__loading {
+  padding-block: spacing.$spacing-05;
 }
 
-.mcp-oauth-panel-header {
-  border-block-end: 1px solid var(--cds-border-subtle-01);
+.mcp-consent__header {
+  margin-block-end: spacing.$spacing-06;
+
+  h1 {
+    margin: spacing.$spacing-05 0 0;
+    overflow-wrap: anywhere;
+    @include type.type-style('heading-03');
+  }
 }
 
-.mcp-oauth-kicker {
-  margin: 0 0 spacing.$spacing-02;
-  color: var(--cds-text-secondary);
-  text-transform: none;
-  @include type.type-style('label-01');
+.mcp-consent__app-mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius, 4px);
+  background: var(--cds-layer-02);
+  color: var(--cds-text-primary);
+  @include type.type-style('heading-02');
 }
 
-.mcp-oauth-panel-header h2 {
-  margin: 0;
-  @include type.type-style('heading-04');
-}
-
-.mcp-oauth-panel-header > p:last-child {
-  max-inline-size: 42rem;
-  margin: spacing.$spacing-03 0 0;
-  color: var(--cds-text-secondary);
-  @include type.type-style('body-compact-01');
-}
-
-.mcp-oauth-panel-body {
-  min-block-size: 20rem;
-}
-
-.mcp-oauth-permissions-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: spacing.$spacing-04;
-  margin-block-end: spacing.$spacing-05;
-}
-
-.mcp-oauth-permissions-heading h3 {
-  margin: 0;
-  @include type.type-style('heading-compact-01');
-}
-
-.mcp-oauth-permissions-heading p {
-  margin: spacing.$spacing-02 0 0;
-  color: var(--cds-text-secondary);
-  @include type.type-style('body-compact-01');
-}
-
-.mcp-oauth-selection-actions {
+.mcp-consent__account {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: spacing.$spacing-02;
-}
-
-.mcp-oauth-groups {
-  display: grid;
-  gap: spacing.$spacing-06;
-}
-
-.mcp-oauth-scope-group {
-  padding-block-start: spacing.$spacing-04;
-  border-block-start: 1px solid var(--cds-border-subtle-01);
-}
-
-.mcp-oauth-scope-group h4 {
-  margin: 0 0 spacing.$spacing-03;
+  align-items: baseline;
+  gap: spacing.$spacing-02 spacing.$spacing-03;
+  margin: spacing.$spacing-03 0 0;
   color: var(--cds-text-secondary);
-  @include type.type-style('label-01');
+  overflow-wrap: anywhere;
+  @include type.type-style('body-compact-01');
 }
 
-.mcp-oauth-scope-list {
+.mcp-consent__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cds-link-primary);
+  cursor: pointer;
+  font: inherit;
+  @include type.type-style('body-compact-01');
+
+  &:hover {
+    color: var(--cds-link-primary-hover);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 2px;
+  }
+}
+
+.mcp-consent__notice.cds--inline-notification {
+  max-inline-size: none;
+  margin-block: 0 spacing.$spacing-05;
+}
+
+.mcp-consent__list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: spacing.$spacing-05;
+  padding-block-end: spacing.$spacing-03;
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+
+  h2 {
+    margin: 0;
+    @include type.type-style('heading-compact-01');
+  }
+}
+
+.mcp-consent__scopes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcp-consent__scope {
   display: grid;
-  gap: spacing.$spacing-03;
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: spacing.$spacing-04;
+  padding-block: spacing.$spacing-04;
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+  transition: opacity 110ms ease;
+
+  &.is-off {
+    opacity: 0.55;
+  }
 }
 
-.mcp-oauth-scope-option {
-  padding: spacing.$spacing-03 spacing.$spacing-04;
-  background: var(--cds-layer-01);
-  border: 1px solid var(--cds-border-subtle-01);
-  transition: background-color 120ms ease, border-color 120ms ease;
+.mcp-consent__scope-icon {
+  display: flex;
+  padding-block-start: 0.125rem;
+  color: var(--cds-icon-secondary);
+
+  .is-dangerous & {
+    color: var(--cds-support-warning);
+  }
 }
 
-.mcp-oauth-scope-option.is-selected {
-  background: var(--cds-layer-selected-01);
-  border-color: var(--cds-border-interactive);
+.mcp-consent__scope-text {
+  display: grid;
+  gap: spacing.$spacing-01;
+  cursor: pointer;
 }
 
-.mcp-oauth-scope-option p {
-  margin: spacing.$spacing-02 0 0 spacing.$spacing-07;
+.mcp-consent__scope-label {
+  color: var(--cds-text-primary);
+  @include type.type-style('body-compact-01');
+}
+
+.mcp-consent__scope-description {
   color: var(--cds-text-secondary);
   @include type.type-style('helper-text-01');
 }
 
-.mcp-oauth-selection-summary,
-.mcp-oauth-selection-warning {
-  margin: spacing.$spacing-05 0 0;
-  color: var(--cds-text-secondary);
-  @include type.type-style('label-01');
+.mcp-consent__scope-check.cds--checkbox-wrapper {
+  margin: 0;
+  padding-block-start: 0.125rem;
 }
 
-.mcp-oauth-selection-warning {
+.mcp-consent__hint {
+  margin: spacing.$spacing-04 0 0;
   color: var(--cds-text-error);
+  @include type.type-style('helper-text-01');
 }
 
-.mcp-oauth-panel-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: spacing.$spacing-03;
-  border-block-start: 1px solid var(--cds-border-subtle-01);
+.mcp-consent__danger {
+  margin-block-start: spacing.$spacing-05;
+  padding: spacing.$spacing-04;
+  border-inline-start: 3px solid var(--cds-support-warning);
   background: var(--cds-layer-02);
-}
 
-@include breakpoint.breakpoint('md') {
-  .mcp-oauth-grid {
-    align-items: center;
-    padding-block: spacing.$spacing-07;
-  }
-
-  .mcp-oauth-intro {
-    padding: spacing.$spacing-07 spacing.$spacing-05 spacing.$spacing-07 spacing.$spacing-07;
-  }
-
-  .mcp-oauth-panel-header,
-  .mcp-oauth-panel-body,
-  .mcp-oauth-panel-footer {
-    padding-inline: spacing.$spacing-07;
-  }
-
-  .mcp-oauth-scope-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  p {
+    margin: 0 0 spacing.$spacing-04;
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
   }
 }
 
-@include breakpoint.breakpoint-down('sm') {
-  .mcp-oauth-permissions-heading {
-    flex-direction: column;
-  }
+.mcp-consent__footer {
+  margin-block-start: spacing.$spacing-06;
+}
 
-  .mcp-oauth-selection-actions {
-    justify-content: flex-start;
-  }
+.mcp-consent__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: spacing.$spacing-03;
 
-  .mcp-oauth-panel-footer {
-    flex-direction: column-reverse;
-  }
-
-  .mcp-oauth-panel-footer .cds--btn {
-    inline-size: 100%;
+  .cds--btn {
     max-inline-size: none;
+    inline-size: 100%;
   }
 }
 
-// Client identity on the consent screen: verified / unverified label and return host.
-.mcp-oauth-client-identity {
+.mcp-consent__muted {
+  margin: spacing.$spacing-04 0 0;
+  color: var(--cds-text-secondary);
+  overflow-wrap: anywhere;
+  @include type.type-style('helper-text-01');
+}
+
+.mcp-consent__after {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  gap: spacing.$spacing-02 spacing.$spacing-03;
+  margin: spacing.$spacing-05 0 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('helper-text-01');
+
+  a {
+    color: var(--cds-link-primary);
+  }
 }
 
-.mcp-oauth-redirect-host {
-  margin: 0;
-  overflow-wrap: anywhere;
-  color: var(--cds-text-secondary);
-  font-size: 0.875rem;
+@media (max-width: 41.98rem) {
+  .mcp-consent {
+    padding-block-start: spacing.$spacing-07;
+  }
+
+  .mcp-consent__panel {
+    padding: spacing.$spacing-06 spacing.$spacing-05 spacing.$spacing-05;
+  }
 }

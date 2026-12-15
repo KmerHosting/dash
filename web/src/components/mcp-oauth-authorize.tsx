@@ -53,9 +53,24 @@ const scopeDefinitions: Record<string, ScopeDefinition> = {
   "kvm:power:write": { group: "KVM", label: "Dangerous KVM power control", description: "Control a KVM instance." },
   "kvm:snapshots:write": { group: "KVM", label: "Dangerous KVM snapshots", description: "Change or delete KVM snapshots." },
   "kvm:subscription:write": { group: "KVM", label: "KVM subscription", description: "Manage KVM automatic renewal." },
+  "account:write": { group: "Account", label: "Manage account", description: "Update your profile, notifications and referral" },
+  "support:read": { group: "Account", label: "Support tickets", description: "Read support tickets" },
+  "support:write": { group: "Account", label: "Manage support tickets", description: "Open, answer, close and rate support tickets" },
+  "billing:read": { group: "Account", label: "Billing", description: "Read invoices, credit history, refunds and renewals" },
+  "billing:write": { group: "Account", label: "Manage billing", description: "Start credit recharges, request refunds and manage renewals" },
+  "orders:write": { group: "Account", label: "Dangerous purchases", description: "Dangerous: buy, renew and upgrade services with account credit" },
+  "domains:transfer:write": { group: "Domains", label: "Dangerous domain transfers", description: "Dangerous: lock, unlock and transfer domains, and reveal transfer codes" },
+  "email:credentials:write": { group: "Email", label: "Dangerous mailbox passwords", description: "Dangerous: change mailbox passwords" },
+  "hosting:write": { group: "Hosting", label: "Manage hosting", description: "Manage hosting auto-renewal and cancellation" },
+  "hosting:credentials:write": { group: "Hosting", label: "Dangerous hosting credentials", description: "Dangerous: reveal and reset hosting passwords" },
+  "reseller:read": { group: "Account", label: "Reseller program", description: "Read reseller status, catalog, orders and pools" },
+  "reseller:write": { group: "Account", label: "Manage reseller program", description: "Manage reseller orders and pool servers" },
+  "affiliate:read": { group: "Account", label: "Affiliate program", description: "Read affiliate status and payouts" },
+  "affiliate:write": { group: "Account", label: "Join the affiliate program", description: "Apply to the affiliate program" },
+  "affiliate:payouts:write": { group: "Account", label: "Dangerous affiliate payouts", description: "Dangerous: request affiliate payouts" },
   offline_access: { group: "Connection", label: "Stay connected", description: "Allow {client} to refresh access without asking you to sign in again." },
 };
-const dangerousOAuthScopes = new Set(["lxc:power:write", "lxc:snapshots:write", "lxc:credentials:write", "lxc:reinstall", "lxc:terminal:access", "kvm:credentials:write", "kvm:power:write", "kvm:snapshots:write"]);
+const dangerousOAuthScopes = new Set(["lxc:power:write", "lxc:snapshots:write", "lxc:credentials:write", "lxc:reinstall", "lxc:terminal:access", "kvm:credentials:write", "kvm:power:write", "kvm:snapshots:write", "orders:write", "domains:transfer:write", "email:credentials:write", "hosting:credentials:write", "affiliate:payouts:write"]);
 const groupOrder: Group[] = ["Account", "Domains", "Email", "Hosting", "LXC", "KVM", "Connection", "Other"];
 const groupIcons: Record<Group, typeof Information> = {
   Account: UserAvatar,

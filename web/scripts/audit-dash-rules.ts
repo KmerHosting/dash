@@ -124,7 +124,7 @@ if (/promo code[^"\n]*No charge was made|promo code is not valid for/i.test(prom
   v.push('promo-code-field: promo code messages must stay short ("This promo code is invalid.").');
 }
 
-// The same rules on the Edge Functions, which stay in KmerHosting/dash.
+// The same rules on the Edge Functions, in KmerHosting/kmerhosting-supabase.
 const supabase = supabaseDir();
 if (supabase) {
   const dashAuthV2 = readSupabase(supabase, 'functions/dashboard-auth-v2/index.ts');

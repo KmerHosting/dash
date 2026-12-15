@@ -1,7 +1,7 @@
 //! KmerHosting Dashboard server.
 //!
 //! The dashboard is a single-page application: every customer action goes from the browser to
-//! Supabase (Auth, PostgREST and the Edge Functions that stay in KmerHosting/dash). This program
+//! Supabase (Auth, PostgREST and the Edge Functions of KmerHosting/kmerhosting-supabase). This program
 //! replaces the nginx static-file rules of the former Next.js export: it serves the interface
 //! embedded at build time (or a `web/dist` folder on disk), answers every dashboard route with
 //! the application shell (with that page's title), keeps the 404 screen for unknown addresses,

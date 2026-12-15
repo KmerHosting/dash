@@ -788,9 +788,9 @@ function developerAiPrompt(item: PortalItem, client: string, locale: KmerLocale)
   const lead = client === "Others"
     ? otherClient.lead.replace("{{tool}}", tool)
     : (CLIENT_FIRST_DEVELOPER_LEADS[locale] ?? copy.lead).replace("{{tool}}", tool).replace("{{client}}", client);
-  if (item.id === "mcp") return `${lead} ${copy.mcp} https://kmerhosting.com/docs/developer/mcp https://github.com/KmerHosting/mcp`;
+  if (item.id === "mcp") return `${lead} ${copy.mcp} https://kmerhosting.com/docs/developer/mcp https://github.com/KmerHosting/mcp-rust`;
   if (item.id === "sdk") return `${lead} ${copy.sdk} https://kmerhosting.com/docs/developer/sdk https://kmerhosting.com/docs/developer/api-keys https://github.com/KmerHosting/sdk`;
-  if (item.id === "developer-api") return `${lead} ${copy.api} https://kmerhosting.com/docs/developer/rest-api https://kmerhosting.com/docs/developer/api-keys https://api.kmerhosting.com/docs https://api.kmerhosting.com/openapi.json https://github.com/KmerHosting/api`;
+  if (item.id === "developer-api") return `${lead} ${copy.api} https://kmerhosting.com/docs/developer/rest-api https://kmerhosting.com/docs/developer/api-keys https://api.kmerhosting.com/docs https://api.kmerhosting.com/openapi.json https://github.com/KmerHosting/api-rust`;
   return "";
 }
 

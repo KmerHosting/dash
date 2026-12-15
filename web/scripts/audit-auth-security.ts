@@ -1,6 +1,6 @@
 // Supabase Auth security rules. Ported from scripts/audit-auth-security.mjs of KmerHosting/dash:
 // the browser checks always run; the checks on Edge Functions, migrations and config.toml run when
-// DASH_SUPABASE_DIR names the supabase/ folder of KmerHosting/dash.
+// DASH_SUPABASE_DIR names the supabase/ folder of KmerHosting/kmerhosting-supabase.
 import { Violations, read, readSupabase, skippedBackendNote, supabaseDir } from './audit-lib';
 
 const v = new Violations();

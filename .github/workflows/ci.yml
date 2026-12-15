@@ -20,9 +20,7 @@ jobs:
       # Public build-time settings (placeholders: the build only needs them to be set).
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_example
-      # The Supabase schema and Edge Functions stay in KmerHosting/dash. With a read token for it
-      # (secret DASH_SOURCE_TOKEN), the audits also compare the dashboard with them.
-      HAS_DASH_SOURCE: ${{ secrets.DASH_SOURCE_TOKEN != '' }}
+      HAS_SUPABASE_SOURCE: ${{ secrets.SUPABASE_SOURCE_TOKEN != '' }}
       HAS_I18N_TOKEN: ${{ secrets.I18N_TOKEN != '' }}
     defaults:
       run:
@@ -31,18 +29,21 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Check out the Supabase backend (KmerHosting/dash)
-        if: env.HAS_DASH_SOURCE == 'true'
+      # The Supabase schema and Edge Functions are in the private KmerHosting/kmerhosting-supabase.
+      # With a read-only token for it (secret SUPABASE_SOURCE_TOKEN), the audits also compare the
+      # dashboard with them; without it those checks are skipped with a note.
+      - name: Check out the Supabase backend (KmerHosting/kmerhosting-supabase)
+        if: env.HAS_SUPABASE_SOURCE == 'true'
         uses: actions/checkout@v4
         with:
-          repository: KmerHosting/dash
-          token: ${{ secrets.DASH_SOURCE_TOKEN }}
-          path: dash-source
+          repository: KmerHosting/kmerhosting-supabase
+          token: ${{ secrets.SUPABASE_SOURCE_TOKEN }}
+          path: supabase-source
           sparse-checkout: supabase
 
       - name: Point the audits at the backend
-        if: env.HAS_DASH_SOURCE == 'true'
-        run: echo "DASH_SUPABASE_DIR=$GITHUB_WORKSPACE/dash-source/supabase" >> "$GITHUB_ENV"
+        if: env.HAS_SUPABASE_SOURCE == 'true'
+        run: echo "DASH_SUPABASE_DIR=$GITHUB_WORKSPACE/supabase-source/supabase" >> "$GITHUB_ENV"
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2

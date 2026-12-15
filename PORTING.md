@@ -12,7 +12,7 @@ no server actions, no middleware. Every page was a client component that talks t
 - the React pages and components became Solid ones, with the same Supabase calls (same functions,
   paths, bodies, headers, storage keys and cookies).
 
-**Supabase schema and Edge Functions remain in KmerHosting/dash**: `supabase/migrations`,
+**Supabase schema and Edge Functions remain outside this repository (now in the private KmerHosting/kmerhosting-supabase)**: `supabase/migrations`,
 `supabase/functions` and `supabase/config.toml` were not copied and nothing was changed there.
 
 ## Pages
@@ -94,7 +94,7 @@ Supabase/Edge Function calls and the same browser storage.
 
 ## Not ported (on purpose)
 
-They belong to the Supabase backend or to its operations, which stay in `KmerHosting/dash`:
+They belong to the Supabase backend or to its operations, which are in `KmerHosting/kmerhosting-supabase`:
 
 - `supabase/` (migrations, Edge Functions and their tests, `config.toml`, email templates);
 - `scripts/check-backend.sh` (Deno type-check of the functions, migration checks);

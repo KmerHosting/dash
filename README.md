@@ -23,7 +23,7 @@
 
 Services, billing, domains, account and security for KmerHosting customers, served by one
 small Rust binary. The browser talks to Supabase; the schema and the Edge Functions live in
-`KmerHosting/dash`.
+the private `KmerHosting/kmerhosting-supabase`.
 
 ## Highlights
 

@@ -75,10 +75,12 @@ In `web/`:
 | `bun run check` | All audits, typecheck, tests and build |
 | `bun run build:help-articles` | Rebuild `src/lib/help-articles.ts` from the docs site |
 
-The audits also check the Edge Functions, migrations and `config.toml` they checked before when
-`DASH_SUPABASE_DIR` names the `supabase/` folder of a `KmerHosting/dash` checkout, for example
-`DASH_SUPABASE_DIR=../../dash/supabase bun run audit`. Without it those checks are skipped with a
-note. CI runs them when the `DASH_SOURCE_TOKEN` secret (read access to `KmerHosting/dash`) is set.
+The audits also check the Edge Functions, migrations and `config.toml` of the private
+`KmerHosting/kmerhosting-supabase` when it is checked out next to this repository
+(`../kmerhosting-supabase`), or when `DASH_SUPABASE_DIR` names its `supabase/` folder. Without it
+those checks are skipped with a note. CI runs them when the `SUPABASE_SOURCE_TOKEN` secret (read-only
+access to that repository) is set. Supabase migrations and Edge Functions are deployed from that
+repository, by hand.
 
 In `server/`: `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`,
 `cargo test`, `cargo build --release`.
@@ -117,8 +119,8 @@ deploy script set it); `DASH_COMMIT` sets the commit reported at `/deployment.js
 - dependency audit: `cargo audit`;
 - ShellCheck on the shell scripts.
 
-Optional secrets: `I18N_TOKEN` (read access to `KmerHosting/i18n`), `DASH_SOURCE_TOKEN` (read
-access to `KmerHosting/dash`, for the backend audit checks).
+Optional secrets: `I18N_TOKEN` (read access to `KmerHosting/i18n`), `SUPABASE_SOURCE_TOKEN`
+(read-only access to `KmerHosting/kmerhosting-supabase`, for the backend audit checks).
 
 ## Deployment
 

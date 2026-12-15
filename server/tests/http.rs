@@ -141,7 +141,10 @@ async fn only_get_and_head() {
     let (status, headers, _) = request(Method::POST, "/login/", None).await;
     assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
     assert_eq!(headers[header::ALLOW], "GET, HEAD");
-    let (status, _, body) = request(Method::HEAD, "/login/", None).await;
+    let (status, head_headers, body) = request(Method::HEAD, "/login/", None).await;
     assert_eq!(status, StatusCode::OK);
     assert!(body.is_empty());
+    // HEAD announces the length of the page GET would send.
+    let (_, _, page) = get("/login/").await;
+    assert_eq!(head_headers[header::CONTENT_LENGTH], page.len().to_string().as_str());
 }

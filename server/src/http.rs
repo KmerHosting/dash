@@ -98,7 +98,15 @@ async fn serve(State(state): State<AppState>, method: Method, uri: Uri, headers:
     };
 
     if head {
-        let (parts, _) = response.into_parts();
+        // Same headers as GET, Content-Length included, without the body.
+        let length = axum::body::HttpBody::size_hint(response.body()).exact();
+        let (mut parts, _) = response.into_parts();
+        if let Some(length) = length {
+            parts
+                .headers
+                .entry(header::CONTENT_LENGTH)
+                .or_insert(HeaderValue::from(length));
+        }
         return Response::from_parts(parts, Body::empty());
     }
     response

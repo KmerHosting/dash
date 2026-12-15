@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.88.0](https://github.com/KmerHosting/dash-rust/compare/v2.87.3...v2.88.0) (2026-12-15)
+
+
+### Features
+
+* name the new API scopes ([#7](https://github.com/KmerHosting/dash-rust/issues/7)) ([32d1734](https://github.com/KmerHosting/dash-rust/commit/32d1734afacde81dcc6b5f861c271c87e93dde67))
+
 ## [2.87.3](https://github.com/KmerHosting/dash-rust/compare/v2.87.2...v2.87.3) (2026-12-15)
 
 

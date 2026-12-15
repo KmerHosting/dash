@@ -325,8 +325,23 @@ const apiKeyScopeOptions = [
   ["kvm:power:write", "Dangerous: control KVM instance power"],
   ["kvm:snapshots:write", "Dangerous: delete or restore KVM snapshots"],
   ["kvm:subscription:write", "Manage KVM auto-renewal"],
+  ["account:write", "Update your profile, notifications and referral"],
+  ["support:read", "Read support tickets"],
+  ["support:write", "Open, answer, close and rate support tickets"],
+  ["billing:read", "Read invoices, credit history, refunds and renewals"],
+  ["billing:write", "Start credit recharges, request refunds and manage renewals"],
+  ["orders:write", "Dangerous: buy, renew and upgrade services with account credit"],
+  ["domains:transfer:write", "Dangerous: lock, unlock and transfer domains, and reveal transfer codes"],
+  ["email:credentials:write", "Dangerous: change mailbox passwords"],
+  ["hosting:write", "Manage hosting auto-renewal and cancellation"],
+  ["hosting:credentials:write", "Dangerous: reveal and reset hosting passwords"],
+  ["reseller:read", "Read reseller status, catalog, orders and pools"],
+  ["reseller:write", "Manage reseller orders and pool servers"],
+  ["affiliate:read", "Read affiliate status and payouts"],
+  ["affiliate:write", "Apply to the affiliate program"],
+  ["affiliate:payouts:write", "Dangerous: request affiliate payouts"],
 ] as const;
-const dangerousApiKeyScopes = new Set(["lxc:power:write", "lxc:snapshots:write", "lxc:credentials:write", "lxc:reinstall", "lxc:terminal:access", "kvm:credentials:write", "kvm:power:write", "kvm:snapshots:write"]);
+const dangerousApiKeyScopes = new Set(["lxc:power:write", "lxc:snapshots:write", "lxc:credentials:write", "lxc:reinstall", "lxc:terminal:access", "kvm:credentials:write", "kvm:power:write", "kvm:snapshots:write", "orders:write", "domains:transfer:write", "email:credentials:write", "hosting:credentials:write", "affiliate:payouts:write"]);
 const apiKeyIpv4Pattern = /^(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 const apiKeyExpirationOptions = [
   ["1m", "1 minute"], ["5m", "5 minutes"], ["15m", "15 minutes"], ["30m", "30 minutes"], ["1h", "1 hour"], ["24h", "24 hours"], ["7d", "7 days"], ["1mo", "1 calendar month"], ["custom", "Custom (up to one calendar year)"],

@@ -1,3 +1,4 @@
+import { adminUrl } from "@/lib/app-urls";
 import { Keyed } from "@/components/keyed";
 import { Match, Show, Switch as SolidSwitch, createSignal, createMemo, createEffect, createRenderEffect, lazy, on, onMount, onCleanup, batch, Suspense, type ComponentProps, type JSX } from "solid-js";
 import { createRef } from "@/lib/solid-ref";
@@ -1893,7 +1894,7 @@ export function DashApp(props: { initialView?: View }) {
   const stopImpersonation = async () => {
     await dashAuth("/auth/impersonate/stop", {}).catch(() => undefined);
     clearImpersonationSession();
-    window.open("https://admin.dash.kmerhosting.com/", "_blank", "noopener,noreferrer");
+    window.open(adminUrl, "_blank", "noopener,noreferrer");
   };
 
   const copyEmail = async () => {

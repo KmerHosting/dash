@@ -1,4 +1,5 @@
 import { createMutable } from "solid-js/store";
+import { lxcUrl } from "@/lib/app-urls";
 
 export type PortalItem = {
   id: string;
@@ -45,7 +46,7 @@ export const services: PortalItem[] = createMutable<PortalItem[]>([
     description: "Linux containers with AMD EPYC compute, DDR4 RAM, NVMe storage and snapshots.",
     kind: "Service",
     status: "Available",
-    url: "https://lxc.kmerhosting.com",
+    url: lxcUrl,
     preview: "Deploy lightweight Linux containers with root and SSH access.",
     notes: ["CPU, RAM, storage and traffic limits follow the selected plan", "NVMe-backed storage and snapshots", "Root and SSH access"],
   },

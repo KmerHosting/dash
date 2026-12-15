@@ -1,3 +1,4 @@
+import { appUrl } from "@/lib/app-urls";
 import { currentSupabaseAccessToken, supabaseBrowser } from "@/lib/supabase-browser";
 import { syncDashAuthHint } from "@/lib/dash-auth-hint";
 import { tr } from "@/lib/ui-i18n";
@@ -193,7 +194,8 @@ export async function dashAuth<T>(path: string, body: Record<string, unknown>): 
     });
 
     clearProductReturnPath();
-    return result;
+    const launch = result as { authorizeUrl?: unknown };
+    return (typeof launch?.authorizeUrl === "string" ? { ...launch, authorizeUrl: appUrl(launch.authorizeUrl) } : result) as T;
   }
 
   if (path === "/account/camerpay/initiate") {

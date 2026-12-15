@@ -18,7 +18,8 @@
     "audit:api-keys": "bun scripts/audit-api-key-security.ts",
     "audit:auth": "bun scripts/audit-auth-security.ts",
     "audit:i18n": "bun scripts/audit-dash-i18n.ts",
-    "audit": "bun run audit:rules && bun run audit:design && bun run audit:api-keys && bun run audit:auth && bun run audit:i18n",
+    "audit:solid": "bun scripts/audit-solid.ts",
+    "audit": "bun run audit:rules && bun run audit:design && bun run audit:api-keys && bun run audit:auth && bun run audit:i18n && bun run audit:solid",
     "check": "bun run audit && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {

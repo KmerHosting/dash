@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.87.3](https://github.com/KmerHosting/dash-rust/compare/v2.87.2...v2.87.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **developer:** link the Rust MCP, CLI and API repositories ([2ec3967](https://github.com/KmerHosting/dash-rust/commit/2ec39672b4a17254e7ec74b35799e0315b5577f9))
+
 ## [2.87.2](https://github.com/KmerHosting/dash-rust/compare/v2.87.1...v2.87.2) (2026-12-15)
 
 

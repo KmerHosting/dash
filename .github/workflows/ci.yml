@@ -1,0 +1,170 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dash-rust-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: web (audits, typecheck, tests, build)
+    runs-on: ubuntu-24.04
+    env:
+      # Public build-time settings (placeholders: the build only needs them to be set).
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_example
+      # The Supabase schema and Edge Functions stay in KmerHosting/dash. With a read token for it
+      # (secret DASH_SOURCE_TOKEN), the audits also compare the dashboard with them.
+      HAS_DASH_SOURCE: ${{ secrets.DASH_SOURCE_TOKEN != '' }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check out the Supabase backend (KmerHosting/dash)
+        if: env.HAS_DASH_SOURCE == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: KmerHosting/dash
+          token: ${{ secrets.DASH_SOURCE_TOKEN }}
+          path: dash-source
+          sparse-checkout: supabase
+
+      - name: Point the audits at the backend
+        if: env.HAS_DASH_SOURCE == 'true'
+        run: echo "DASH_SUPABASE_DIR=$GITHUB_WORKSPACE/dash-source/supabase" >> "$GITHUB_ENV"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Dash product rules
+        run: bun run audit:rules
+
+      - name: Design system
+        run: bun run audit:design
+
+      - name: API key security
+        run: bun run audit:api-keys
+
+      - name: Authentication security
+        run: bun run audit:auth
+
+      - name: Dash translations
+        run: bun run audit:i18n
+
+      - name: SolidJS conventions
+        run: bun run audit:solid
+
+      - name: TypeScript
+        run: bun run typecheck
+
+      - name: Page smoke tests
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+
+      - name: Keep the build for the server
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  server:
+    name: server (fmt, clippy, tests, release build)
+    runs-on: ubuntu-24.04
+    needs: web
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+
+      - name: Formatting
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Fetch the web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+
+      - name: Release build (interface embedded)
+        env:
+          DASH_REQUIRE_WEB: "1"
+        run: cargo build --release --locked
+
+      - name: Serve the built interface
+        run: |
+          set -Eeuo pipefail
+          DASH_ADDR=127.0.0.1:8095 ./target/release/kmerhosting-dash &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for _ in $(seq 1 50); do curl -fsS -o /dev/null http://127.0.0.1:8095/ && break; sleep 0.2; done
+          curl -fsS http://127.0.0.1:8095/ | grep -q '<div id="root"'
+          curl -fsS http://127.0.0.1:8095/login/ | grep -q 'KmerHosting Dashboard'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8095/no-such-page/)" = 404
+          curl -fsS http://127.0.0.1:8095/deployment.json | grep -q "\"commit\":\"$GITHUB_SHA\""
+
+  dependencies:
+    name: dependency audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: RustSec advisories
+        working-directory: server
+        run: cargo audit
+
+  scripts:
+    name: shell scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: ShellCheck
+        run: |
+          set -Eeuo pipefail
+          mapfile -t scripts < <(git ls-files '*.sh')
+          shellcheck --version | head -2
+          shellcheck --severity=warning "${scripts[@]}"

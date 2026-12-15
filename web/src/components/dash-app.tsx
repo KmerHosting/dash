@@ -2684,7 +2684,7 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
   const steps = () => [
     {
       icon: Share,
-      title: fr() ? tr("Partagez votre lien") : tr("Share your link"),
+      title: tr("Share your link"),
       text: fr() ? "Envoyez votre lien à vos amis, clients ou abonnés." : tr("Send your link to friends, clients or your audience."),
     },
     {

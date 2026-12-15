@@ -1586,5 +1586,14 @@
 "{v0} vCPU": "{v0} vCPU",
 "{v0} GB RAM": "{v0} Go de RAM",
 "{v0} TB traffic per month": "{v0} To de trafic par mois",
-"{v0} snapshots": "{v0} snapshots"
+"{v0} snapshots": "{v0} snapshots",
+"Before-upgrade": "Avant l’upgrade",
+"English text": "Texte en anglais",
+"Microsoft Edge": "Microsoft Edge",
+"Notification": "Notification",
+"Premium": "Premium",
+"Signature": "Signature",
+"VPS Hosting (LXC)": "Hébergement VPS (LXC)",
+"Webmail": "Webmail",
+"What you get": "Ce qui est inclus"
 }

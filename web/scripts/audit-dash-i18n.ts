@@ -35,21 +35,21 @@ for (const locale of SUPPORTED_LOCALES) {
   for (const key of extraKeys) if (!entry[key]?.trim()) v.push(`auth-extra-i18n.ts ${locale} is missing ${key}.`);
 }
 
-// tr("English text") keys: every locale table under src/lib/i18n/ui must have each key. The keys that
-// were already missing when this check was added are listed in scripts/i18n-missing-baseline.json and
-// fall back to English; any other missing key fails. Shrink the baseline as tables are completed.
+// tr("English text") keys: every locale table under src/lib/i18n/ui must translate every key, so a
+// new text without its 24 translations fails CI instead of showing English.
 const trKeys = new Set<string>();
 for (const file of collect('src').filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))) {
   for (const match of read(file).matchAll(/\btr\(\s*"((?:[^"\\]|\\.)*)"/g)) trKeys.add(JSON.parse(`"${match[1]}"`));
 }
-const baseline = JSON.parse(read('scripts/i18n-missing-baseline.json')) as Record<string, string[]>;
 const tableFiles = readdirSync('src/lib/i18n/ui').filter((name) => name.endsWith('.json'));
 for (const locale of SUPPORTED_LOCALES.filter((code) => code !== 'en')) {
   if (!tableFiles.includes(`${locale}.json`)) { v.push(`src/lib/i18n/ui/${locale}.json is missing.`); continue; }
   const table = JSON.parse(read(`src/lib/i18n/ui/${locale}.json`)) as Record<string, string>;
-  const allowed = new Set(baseline[locale] ?? []);
   for (const key of trKeys) {
-    if (!(key in table) && !allowed.has(key)) v.push(`src/lib/i18n/ui/${locale}.json has no translation for tr(${JSON.stringify(key)}).`);
+    if (!table[key]?.trim()) v.push(`src/lib/i18n/ui/${locale}.json has no translation for tr(${JSON.stringify(key)}).`);
+    else if ((key.match(/\{\w+\}/g) ?? []).sort().join() !== (table[key].match(/\{\w+\}/g) ?? []).sort().join()) {
+      v.push(`src/lib/i18n/ui/${locale}.json changes the {placeholders} of tr(${JSON.stringify(key)}).`);
+    }
   }
 }
 

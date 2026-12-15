@@ -58,7 +58,7 @@ export function PartnerAgreementBanner() {
           subtitle={fr()
             ? `${pending()!.company} est accepté au programme partenaires KmerHosting (${pending()!.tier}). Signez le contrat ${pending()!.reference} avant le ${until()}.`
             : `${pending()!.company} is approved for the KmerHosting Partner Program (${pending()!.tier}). Sign agreement ${pending()!.reference} before ${until()}.`}
-          actionButtonLabel={fr() ? tr("Consulter et signer") : tr("Review and sign")}
+          actionButtonLabel={tr("Review and sign")}
           onActionButtonClick={() => { window.location.href = `/partner-agreement/?agreement=${encodeURIComponent(pending()!.id)}`; }}
           statusIconDescription={title()}
           aria-label={title()}

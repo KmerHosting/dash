@@ -1,5 +1,9 @@
 # Production cutover: dash.kmerhosting.com
 
+> **New server from zero:** follow `NEW-SERVER.md` in the private `KmerHosting/kmerhosting-supabase`
+> (what runs where, ports, DNS, values to copy, final checks). This file covers the switch on the
+> current server.
+
 Today nginx serves the Next.js static export from `/var/www/dash.kmerhosting.com`. After the
 cutover nginx proxies to one Rust binary (`kmerhosting-dash`, interface embedded) on
 `127.0.0.1:8095`, or another free port that step 2 checks (the guide never assumes a port is

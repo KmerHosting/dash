@@ -406,3 +406,10 @@
   inset-inline-end: 1rem;
   z-index: 20;
 }
+
+// Reset page, used link: the title says it, the action follows. No box, no icon.
+.account-auth-expired {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 0.5rem;
+}

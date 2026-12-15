@@ -17,7 +17,7 @@ import {
   PasswordInput,
   TextInput,
 } from "@/carbon";
-import { Email, Login, LogoGithub, Moon, Password, Phone, Sun, Time, UserAvatar } from "@/carbon/icons";
+import { Email, Login, LogoGithub, Moon, Password, Phone, Sun, UserAvatar } from "@/carbon/icons";
 import { authExtraCopy } from "@/lib/auth-extra-i18n";
 import Image from "@/components/next-image";
 import { useRouter } from "@/lib/router";
@@ -112,6 +112,20 @@ function pendingProduct(): Product | null {
   return product === "domain" || product === "emails" || product === "lxc" || product === "hosting" ? product : null;
 }
 
+/** A session opened by a recovery link. The expiry is left to Supabase, not the device clock. */
+async function hasRecoverySession() {
+  const { data, error } = await supabaseBrowser.auth.getClaims(undefined, { allowExpired: true });
+  if (error) return false;
+  const amr = Array.isArray(data?.claims?.amr) ? data.claims.amr : [];
+  return amr.some((entry) => entry && typeof entry === "object" && "method" in entry && entry.method === "recovery");
+}
+
+/** Supabase refused the link itself: expired, already used or unknown. Other errors are shown as they are. */
+function recoveryLinkSpent(error: { status?: number; code?: string; message?: string }) {
+  if (error.code && ["otp_expired", "otp_disabled", "flow_state_expired", "flow_state_not_found"].includes(error.code)) return true;
+  return error.status === 403 || /expired|invalid/i.test(error.message || "");
+}
+
 function failure(error: unknown) {
   if (error instanceof DashAuthError) return error.message;
   const message = error instanceof Error ? error.message : "";
@@ -196,6 +210,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
   const [recoveryReady, setRecoveryReady] = createSignal(props.mode !== "reset-password");
   // Reset page: the recovery link could not be used (expired, already used or invalid).
   const [recoveryFailed, setRecoveryFailed] = createSignal(false);
+  // Reset page: the link's token hash, used only when the new password is sent.
+  let pendingRecoveryHash: string | null = null;
   // Forgot page: the address a recovery link was requested for, shown instead of the form.
   const [recoverySentTo, setRecoverySentTo] = createSignal<string | null>(null);
   const extra = () => authExtraCopy(currentDashCopy().locale);
@@ -237,20 +253,18 @@ export function AuthScreen(props: { mode: AuthMode }) {
         // older emails still carry a PKCE code.
         const tokenHash = params.get("token_hash");
         if (tokenHash) {
-          const { error } = await supabaseBrowser.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
-          if (error) throw new Error("This password recovery link is invalid or has expired.");
-          window.history.replaceState({}, "", "/reset-password/");
-        } else if (code) {
+          // The link works once. Mail security scanners open links (some run the page), so
+          // it is only used when the new password is sent, never when the page opens.
+          pendingRecoveryHash = tokenHash;
+          if (active) setRecoveryReady(true);
+          return;
+        }
+        if (code) {
           const { error } = await supabaseBrowser.auth.exchangeCodeForSession(code);
           if (error) throw error;
           window.history.replaceState({}, "", "/reset-password/");
         }
-        const { data: claimsData, error: claimsError } = await supabaseBrowser.auth.getClaims();
-        if (claimsError) throw claimsError;
-        const amr = Array.isArray(claimsData?.claims?.amr) ? claimsData.claims.amr : [];
-        if (!amr.some((entry) => entry && typeof entry === "object" && "method" in entry && entry.method === "recovery")) {
-          throw new Error("This password recovery link is invalid or has expired.");
-        }
+        if (!(await hasRecoverySession())) throw new Error("This password recovery link is invalid or has expired.");
         if (active) setRecoveryReady(true);
       } catch (error) {
         if (active) {
@@ -467,6 +481,25 @@ export function AuthScreen(props: { mode: AuthMode }) {
           throw new DashAuthError("The new passwords do not match.", "password_mismatch");
         }
         await assertSafePassword(password);
+        if (pendingRecoveryHash) {
+          const { error: verifyError } = await supabaseBrowser.auth.verifyOtp({ token_hash: pendingRecoveryHash, type: "recovery" });
+          // Already used in this browser (a second try): its recovery session still counts.
+          if (verifyError && !(await hasRecoverySession())) {
+            if (recoveryLinkSpent(verifyError)) {
+              setRecoveryReady(false);
+              setRecoveryFailed(true);
+              return;
+            }
+            throw verifyError;
+          }
+          pendingRecoveryHash = null;
+          window.history.replaceState({}, "", "/reset-password/");
+          if (!(await hasRecoverySession())) {
+            setRecoveryReady(false);
+            setRecoveryFailed(true);
+            return;
+          }
+        }
         const { data, error } = await supabaseBrowser.auth.updateUser({ password });
         if (error) throw error;
         const { error: signOutError } = await supabaseBrowser.auth.signOut({ scope: "others" });
@@ -732,8 +765,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                     <Link href="/register/" onClick={(event) => { event.preventDefault(); changeConfirmationEmail(); }}>{confirmCopy().change}</Link>
                   </div>
                 ) : props.mode === "reset-password" && recoveryFailed() ? (
-                  <div class="account-auth-confirmation account-auth-recovery" role="status" aria-live="polite">
-                    <span class="account-auth-confirmation__icon" aria-hidden="true"><Time size={24} /></span>
+                  <div class="account-auth-expired" role="status" aria-live="polite">
                     <div class="account-auth-submit-row">
                       <Button href="/forgot-password/" size="md" renderIcon={Email}>{extra().sendNewLink}</Button>
                     </div>

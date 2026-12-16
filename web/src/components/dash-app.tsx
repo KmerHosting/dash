@@ -224,6 +224,8 @@ import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "
 import { setUiLocale, tr, trObject } from "@/lib/ui-i18n";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
+import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
+import { FailedTopupsReminder, OrdersPanel, TopupsPanel } from "@/components/billing-tabs";
 
 export type View =
   | "overview"
@@ -1208,6 +1210,11 @@ export function DashApp(props: { initialView?: View }) {
   const [requestedCheckoutAmount, setRequestedCheckoutAmount] = createSignal("");
   const [requestedContinueUrl, setRequestedContinueUrl] = createSignal<string | null>(null);
   const [showRechargeModal, setShowRechargeModal] = createSignal(false);
+  // Failed recharges settled by the next recharge (Recharges tab, failed-recharge reminder).
+  const [rechargeRetryOf, setRechargeRetryOf] = createSignal<string[]>([]);
+  // Billing documents view tabs: invoices, orders, recharges (?tab=orders|topups).
+  const billingTabs = ["documents", "orders", "topups"] as const;
+  const [billingTab, setBillingTab] = createSignal(Math.max(0, billingTabs.indexOf((typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("tab") || "") as typeof billingTabs[number])));
   const [rechargeStatusInvoice, setRechargeStatusInvoice] = createSignal<string | null>(null);
   const [rechargeReturnStatus, setRechargeReturnStatus] = createSignal<string | null>(null);
   const [rechargeReturnReason, setRechargeReturnReason] = createSignal<string | null>(null);
@@ -1783,14 +1790,20 @@ export function DashApp(props: { initialView?: View }) {
     setNotice({ kind: "success", title: tr("Profile picture removed") });
   };
 
-  const createRechargeLink = async (amountUsd: string, gateway: RechargeGateway, continueUrl: string | null, paymentCountry: string | null, paymentCurrency: string | null) => {
+  const openRecharge = (amountUsd: string, retryOf: string[]) => {
+    setRequestedCheckoutAmount(amountUsd);
+    setRechargeRetryOf(retryOf);
+    setShowRechargeModal(true);
+  };
+
+  const createRechargeLink = async (amountUsd: string, gateway: RechargeGateway, continueUrl: string | null, paymentCountry: string | null, paymentCurrency: string | null, retryOf: string[] = []) => {
     const requestKey = `${Date.now()}-${crypto.randomUUID().replaceAll("-", "")}`;
     if (gateway === "stripe") {
       return dashAuth<{ payUrl: string; invoiceId: string; status: string }>("/account/stripe/topup", { amountUsd, requestKey, ...(continueUrl ? { continueUrl } : {}) });
     }
     return dashAuth<{ payUrl: string; invoiceId: string; transactionUuid: string | null; status: string; amountXaf: number }>(
       "/account/camerpay/initiate",
-      { amountUsd, gateway, requestKey, ...(continueUrl ? { continueUrl } : {}), ...(gateway === "notchpay" && paymentCountry && paymentCurrency ? { paymentCountry, paymentCurrency } : {}) },
+      { amountUsd, gateway, requestKey, ...(continueUrl ? { continueUrl } : {}), ...(retryOf.length ? { retryOf } : {}), ...(gateway === "notchpay" && paymentCountry && paymentCurrency ? { paymentCountry, paymentCurrency } : {}) },
     );
   };
 
@@ -2402,14 +2415,30 @@ export function DashApp(props: { initialView?: View }) {
           {view() === "reseller" && <ResellerProgram locale={__dashCopy().locale} status={partnerStatus()} onStatus={setPartnerStatus} onAddFunds={() => setShowRechargeModal(true)} />}
           {view() === "affiliate" && <AffiliateProgramView data={affiliateProgram()} loading={affiliateProgramLoading()} locale={__dashCopy().locale} />}
           {view() === "billing-documents" && (
-            <>
-              <RefundRequests />
-              <BillingDocuments
-                documents={billingDocuments()}
-                loading={billingDocumentsLoading()}
-                onDownload={downloadBillingDocument}
-              />
-            </>
+            <Tabs selectedIndex={billingTab()} onChange={({ selectedIndex }) => {
+              setBillingTab(selectedIndex);
+              const url = new URL(window.location.href);
+              if (selectedIndex) url.searchParams.set("tab", billingTabs[selectedIndex]); else url.searchParams.delete("tab");
+              window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+            }}>
+              <TabList aria-label={ui().invoicesReceipts} contained={false} class="hosting-manage__tabs">
+                <Tab>{tr("Invoices")}</Tab>
+                <Tab>{tr("Orders")}</Tab>
+                <Tab>{tr("Recharges")}</Tab>
+              </TabList>
+              <TabPanels>
+                <TabPanel class="hosting-manage__panel">
+                  <RefundRequests />
+                  <BillingDocuments
+                    documents={billingDocuments()}
+                    loading={billingDocumentsLoading()}
+                    onDownload={downloadBillingDocument}
+                  />
+                </TabPanel>
+                <TabPanel class="hosting-manage__panel">{billingTab() === 1 ? <OrdersPanel /> : null}</TabPanel>
+                <TabPanel class="hosting-manage__panel">{billingTab() === 2 ? <TopupsPanel onRetry={openRecharge} refresh={showRechargeModal() ? 0 : 1} /> : null}</TabPanel>
+              </TabPanels>
+            </Tabs>
           )}
           {view() === "custom-services" && <ManagedHosting />}
           {view() === "developer-tools" && <DeveloperToolsCatalog items={developerTools} onInfo={setSelectedPortalItem} onOpen={launchService} />}
@@ -2456,7 +2485,8 @@ export function DashApp(props: { initialView?: View }) {
       <FreeGrantModal grant={openGrant()} open={grantModalOpen()} busy={grantBusy()} onClaim={() => void claimGrant()} onClose={() => setGrantModalOpen(false)} />
       <BugReportModal open={showBugReportModal()} onClose={() => setShowBugReportModal(false)} />
       {paletteReady() ? <CommandPalette open={paletteOpen()} items={paletteItems()} onClose={() => setPaletteOpen(false)} onOpened={loadPaletteTickets} /> : null}
-      <Keyed by={requestedCheckoutAmount()}><RechargeModal open={showRechargeModal()} onClose={() => setShowRechargeModal(false)} onCreateLink={createRechargeLink} initialAmount={requestedCheckoutAmount()} continueUrl={requestedContinueUrl()} onSupport={() => { setShowRechargeModal(false); setShowSupportModal(true); }} /></Keyed>
+      <Keyed by={`${requestedCheckoutAmount()}|${rechargeRetryOf().join(",")}`}><RechargeModal open={showRechargeModal()} onClose={() => { setShowRechargeModal(false); if (rechargeRetryOf().length) { setRechargeRetryOf([]); setRequestedCheckoutAmount(""); } }} onCreateLink={createRechargeLink} initialAmount={requestedCheckoutAmount()} continueUrl={requestedContinueUrl()} retryOf={rechargeRetryOf()} onSupport={() => { setShowRechargeModal(false); setShowSupportModal(true); }} /></Keyed>
+      <FailedTopupsReminder onPayNow={openRecharge} onDetails={() => { setBillingTab(2); navigateTo("billing-documents"); window.history.replaceState({}, "", "/?view=billing-documents&tab=topups"); }} />
       <RechargeStatusModal open={Boolean(rechargeStatusInvoice())} invoiceId={rechargeStatusInvoice()} returnStatus={rechargeReturnStatus()} returnReason={rechargeReturnReason()} onClose={closeRechargeStatus} />
 
       <ComposedModal open={showKeyModal()} onClose={() => setShowKeyModal(false)} size="sm">
@@ -4836,7 +4866,6 @@ function RechargeStatusModal(props: { open: boolean; invoiceId: string | null; r
 }
 
 
-type RechargeGateway = "camerpay" | "paypal" | "notchpay" | "camerpay_momo" | "stripe";
 // The direct KmerHosting Stripe checkout stays wired but is not offered for now:
 // the Stripe option in the recharge window goes through CamerPay.
 const directStripeRechargeVisible = false;
@@ -4849,30 +4878,15 @@ const minRechargeUsd = 5;
 // One-click amounts in the recharge window; any amount from $5 to $5,000 can still be typed.
 const rechargePresetsUsd = [5, 10, 25, 50, 100];
 
-/** Payment methods shown as cards: the gateway labels read "Name (what it accepts)". */
-function rechargeMethods(ui: { rechargeGatewayCamerpay: string; rechargeGatewayNotchpay: string }, directCardLabel: string | null) {
-  const split = (label: string) => {
-    const match = /^(.*?)\s*\((.*)\)\s*$/.exec(label);
-    return match ? { title: match[1], detail: match[2] } : { title: label, detail: "" };
-  };
-  const methods: Array<{ id: RechargeGateway; title: string; detail: string; logos: string[] }> = [
-    { id: "camerpay", ...split(ui.rechargeGatewayCamerpay), logos: ["Visa", "Mastercard"] },
-    { id: "paypal", ...split("PayPal (Card, Account)"), logos: ["PayPal"] },
-    { id: "notchpay", ...split(ui.rechargeGatewayNotchpay), logos: ["Orange-Money", "MTN-MoMo"] },
-    // Second Mobile Money route, through CamerPay: its page asks for the operator and number.
-    { id: "camerpay_momo", ...split("Mobile Money 2 (Orange Money, MTN MoMo)"), logos: ["Orange-Money", "MTN-MoMo"] },
-  ];
-  if (directCardLabel) methods.push({ id: "stripe", ...split(directCardLabel), logos: ["Visa", "Mastercard"] });
-  return methods;
-}
-
 function RechargeModal(props: {
   open: boolean;
   onClose: () => void;
-  onCreateLink: (amountUsd: string, gateway: RechargeGateway, continueUrl: string | null, paymentCountry: string | null, paymentCurrency: string | null) => Promise<{ payUrl: string; invoiceId: string; status: string }>;
+  onCreateLink: (amountUsd: string, gateway: RechargeGateway, continueUrl: string | null, paymentCountry: string | null, paymentCurrency: string | null, retryOf: string[]) => Promise<{ payUrl: string; invoiceId: string; status: string }>;
   onSupport: () => void;
   initialAmount?: string;
   continueUrl?: string | null;
+  /** Failed top-ups this recharge settles (Recharges tab, failed top-up reminder). */
+  retryOf?: string[];
 }) {
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
@@ -4901,7 +4915,7 @@ function RechargeModal(props: {
     setError(null);
     try {
       // Mobile Money (NotchPay) only takes payments from Cameroon in XAF, so there is nothing to choose.
-      const result = await props.onCreateLink(amountUsd().trim(), gateway(), (props.continueUrl ?? null), gateway() === "stripe" ? null : "CM", gateway() === "stripe" ? null : "XAF");
+      const result = await props.onCreateLink(amountUsd().trim(), gateway(), (props.continueUrl ?? null), gateway() === "stripe" ? null : "CM", gateway() === "stripe" ? null : "XAF", props.retryOf ?? []);
       setPayUrl(result.payUrl);
       // Opened only once the link exists. Creating it can take long enough for the browser to
       // treat the new tab as a pop-up and block it (always the case in Safari): the payment

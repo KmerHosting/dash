@@ -16,6 +16,7 @@ const OAuthCallback = lazy(() => import("@/components/oauth-callback").then((mod
 const MfaChallenge = lazy(() => import("@/components/mfa-challenge").then((module) => ({ default: module.MfaChallenge })));
 const NewsletterVerification = lazy(() => import("@/components/newsletter-verification").then((module) => ({ default: module.NewsletterVerification })));
 const NewsletterUnsubscribe = lazy(() => import("@/components/newsletter-unsubscribe").then((module) => ({ default: module.NewsletterUnsubscribe })));
+const OrderPay = lazy(() => import("@/components/order-pay").then((module) => ({ default: module.OrderPay })));
 const PartnerAgreement = lazy(() => import("@/components/partner-agreement").then((module) => ({ default: module.PartnerAgreement })));
 
 export type Page = {
@@ -66,6 +67,8 @@ const STATIC: Record<string, Page> = {
       <ChargeApproval />
     </ProtectedDash>
   )),
+  // Public on purpose: anyone with the link can pay a pending order (credit needs the owner signed in).
+  "/order/pay": page("/order/pay", () => <OrderPay />, "Pay an order"),
   "/newsletter": page("/newsletter", () => <NewsletterVerification />, "Newsletter verification"),
   "/newsletter/unsubscribe": page("/newsletter/unsubscribe", () => <NewsletterUnsubscribe />, "Newsletter preferences"),
   "/partner-agreement": page("/partner-agreement", () => <PartnerAgreement />, "Sign your partner agreement"),

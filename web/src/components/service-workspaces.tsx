@@ -43,7 +43,7 @@ import { DomainActivity } from "@/components/domain-activity";
 import { loadSpaceshipDomains, SpaceshipDomainDetail, spaceshipRowId, type SpaceshipDomain } from "@/components/spaceship-domain-detail";
 import Image from "@/components/next-image";
 import { Portal } from "solid-js/web";
-import { dashAuth, dashProduct, DashAuthError, isInsufficientCreditError } from "@/lib/dash-auth-api";
+import { dashAuth, dashProduct, DashAuthError, isInsufficientCreditError, pendingOrderPayPath } from "@/lib/dash-auth-api";
 import { createNoticeToast } from "@/lib/notifications";
 import { useConfirm } from "@/lib/confirm";
 import { PromoCodeField } from "@/components/promo-code-field";
@@ -1204,6 +1204,9 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
       await load();
     } catch (error) {
       if (isInsufficientCreditError(error)) {
+        // The checkout is kept as a pending order: finish it on its payment page.
+        const payPath = pendingOrderPayPath(error);
+        if (payPath) return window.location.assign(payPath);
         const missing = missingCreditUsd(error);
         setNotice({
           kind: "warning",
@@ -3846,6 +3849,9 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       await load();
     } catch (error) {
       if (isInsufficientCreditError(error)) {
+        // The checkout is kept as a pending order: finish it on its payment page.
+        const payPath = pendingOrderPayPath(error);
+        if (payPath) return window.location.assign(payPath);
         const missing = missingCreditUsd(error);
         setNotice({
           kind: "warning",

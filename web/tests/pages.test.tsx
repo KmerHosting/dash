@@ -30,6 +30,7 @@ const PAGES = [
   '/auth/callback/',
   '/oauth/authorize/',
   '/pay/',
+  '/order/pay/',
   '/newsletter/',
   '/newsletter/unsubscribe/',
   '/partner-agreement/',

@@ -21,6 +21,7 @@ const mcpOAuthFunction = "dashboard-mcp-oauth";
 const domainProviderFunction = "dashboard-spaceship-provider";
 const productGatewayFunction = "dashboard-product-gateway";
 const pricingFunction = "dashboard-pricing";
+const ordersFunction = "dashboard-orders";
 const productReturnPathKey = "kmerhosting_dash_sso_return_to";
 const impersonationSessionKey = "kmerhosting_dash_impersonation";
 
@@ -62,6 +63,14 @@ export function isInsufficientCreditMessage(message: unknown) {
 export function isInsufficientCreditError(error: unknown) {
   if (error instanceof DashAuthError && insufficientCreditCodes.has(error.code)) return true;
   return isInsufficientCreditMessage(error instanceof Error ? error.message : error);
+}
+
+/** Payment page of the pending order a checkout kept when credit was short, if any. */
+export function pendingOrderPayPath(error: unknown) {
+  if (!(error instanceof DashAuthError)) return null;
+  const order = error.details?.order as { payPath?: unknown } | undefined;
+  const path = typeof order?.payPath === "string" ? order.payPath : "";
+  return /^\/order\/pay\/\?t=[A-Za-z0-9_-]{43,100}$/.test(path) ? path : null;
 }
 
 export function withDashSupportGuidance(message: string) {
@@ -328,6 +337,37 @@ export async function dashProduct<T>(product: "domain" | "emails" | "hosting", s
   // A failed first call should not block or poison the next attempt.
   first.catch(() => productWarmup.delete(product));
   return first;
+}
+
+/** Orders of the signed-in customer (dashboard-orders). */
+export async function dashOrders<T>(path: "/list" | "/pay-with-credit", body: Record<string, unknown> = {}): Promise<T> {
+  return dashFunction<T>(ordersFunction, path, body);
+}
+
+/** Recharges of the signed-in customer: list and abandon (dashboard-camerpay). */
+export async function dashTopups<T>(path: "/list" | "/abandon", body: Record<string, unknown> = {}): Promise<T> {
+  return dashFunction<T>(camerpayFunction, path, body);
+}
+
+/**
+ * Public order payment page calls. The session, when there is one, is sent so the server can tell
+ * the owner apart; a missing or expired session never signs the visitor out here.
+ */
+export async function orderPublic<T>(functionName: "dashboard-orders" | "dashboard-camerpay", path: string, body: Record<string, unknown>): Promise<T> {
+  if (!apiUrl || !publishableKey) throw new DashAuthError("Dashboard authentication is not configured.", "configuration_missing");
+  const accessToken = hasDashImpersonationSession() ? null : await currentSupabaseAccessToken().catch(() => null);
+  const response = await fetch(`${apiUrl}/functions/v1/${functionName}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: publishableKey, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  if (!response) throw new DashAuthError(tr("KmerHosting could not be reached."), "network_error");
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = payload?.error;
+    throw new DashAuthError(error?.message || "Unable to complete this request.", error?.code, null, response.status);
+  }
+  return payload as T;
 }
 
 export async function dashPricing<T>(): Promise<T> {

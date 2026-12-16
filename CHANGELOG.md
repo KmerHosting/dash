@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.89.0](https://github.com/KmerHosting/dash-rust/compare/v2.88.0...v2.89.0) (2026-12-16)
+
+
+### Features
+
+* **billing:** orders and recharges tabs, public order payment page ([#9](https://github.com/KmerHosting/dash-rust/issues/9)) ([be81a22](https://github.com/KmerHosting/dash-rust/commit/be81a22cb51871397e735bd2c5bf9a44a0cbe86f))
+
 ## [2.88.0](https://github.com/KmerHosting/dash-rust/compare/v2.87.3...v2.88.0) (2026-12-15)
 
 

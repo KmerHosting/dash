@@ -82,6 +82,9 @@ async fn pages_carry_their_title() {
     let (_, _, body) = get("/partner-agreement/").await;
     assert!(body.contains("<title>Sign your partner agreement | KmerHosting Dashboard</title>"));
     assert!(body.contains("content=\"Review and sign your KmerHosting Partner Program agreement.\""));
+    let (status, _, body) = get("/order/pay/?t=abc").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.contains("<title>Pay an order | KmerHosting Dashboard</title>"));
     let (_, _, body) = get("/login/").await;
     assert!(body.contains("<title>KmerHosting Dashboard | One account for every service</title>"));
 }

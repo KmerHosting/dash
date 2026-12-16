@@ -76,3 +76,55 @@
     max-inline-size: none;
   }
 }
+
+// Pending order payment page (components/order-pay.tsx), on the same panel.
+.order-pay .charge-panel { max-inline-size: 32rem; }
+
+.order-pay__methods {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.order-pay__methods legend {
+  margin-block-end: 0.5rem;
+  color: var(--cds-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.order-pay__credit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--kh-radius-md, 0.5rem);
+  background: var(--cds-layer-02);
+  font-size: 0.875rem;
+}
+
+.order-pay__credit strong { display: block; font-weight: 600; }
+.order-pay__credit span { color: var(--cds-text-secondary); font-size: 0.8125rem; }
+
+// Failed recharges reminder (components/billing-tabs.tsx): small, one figure, two buttons.
+.topup-reminder .cds--modal-content { padding-block-end: 1rem; }
+
+.topup-reminder__amount {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.topup-reminder__count {
+  margin: 0.25rem 0 0;
+  color: var(--cds-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.topup-reminder__details.cds--btn {
+  margin-block-start: 0.5rem;
+  margin-inline-start: -1rem;
+}

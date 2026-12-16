@@ -41,6 +41,7 @@ pub const STATIC_PAGES: &[&str] = &[
     "/newsletter/unsubscribe",
     "/notifications",
     "/oauth/authorize",
+    "/order/pay",
     "/partner-agreement",
     "/pay",
     "/pricing",
@@ -93,6 +94,13 @@ const PAGE_META: &[(&str, Meta)] = &[
         Meta {
             title: "Newsletter preferences | KmerHosting Dashboard",
             description: "Manage your KmerHosting newsletter subscription.",
+        },
+    ),
+    (
+        "/order/pay",
+        Meta {
+            title: "Pay an order | KmerHosting Dashboard",
+            description: "Pay a pending KmerHosting order by card, PayPal, Mobile Money or account credit.",
         },
     ),
     (
@@ -213,6 +221,10 @@ mod tests {
             panic!("missing page")
         };
         assert_eq!(meta.description, "Manage your KmerHosting newsletter subscription.");
+        let Some(Page::App(meta)) = resolve("/order/pay/") else {
+            panic!("missing page")
+        };
+        assert_eq!(meta.title, "Pay an order | KmerHosting Dashboard");
     }
 
     #[test]

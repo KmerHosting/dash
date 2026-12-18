@@ -85,8 +85,8 @@ v.requireText(styles, '.dash-sidenav-item', 'Sidebar item icon styles are missin
 v.requireText(styles, '.support-quick-action__label', 'Quick Actions icon styles are missing.');
 v.requirePattern(
   dash,
-  /label: "Home"[\s\S]*label: "Web Hosting"[\s\S]*label: "Servers"[\s\S]*label: "Databases"[\s\S]*label: "Domains and Email"[\s\S]*label: "Billing"[\s\S]*label: "Earn"[\s\S]*label: "Account"[\s\S]*label: "Developers"[\s\S]*label: "Support"/,
-  'Dash sidebar must keep Home, Web Hosting, Servers, Databases, Domains and Email, Billing, Earn, Account, Developers and Support in that order.',
+  /label: "Home"[\s\S]*label: "Servers"[\s\S]*label: "Web Hosting"[\s\S]*label: "Databases"[\s\S]*label: "Domains and Email"[\s\S]*label: "Billing"[\s\S]*label: "Earn"[\s\S]*label: "Account"[\s\S]*label: "Developers"[\s\S]*label: "Support"/,
+  'Dash sidebar must keep Home, Servers, Web Hosting, Databases, Domains and Email, Billing, Earn, Account, Developers and Support in that order.',
 );
 v.requireText(dash, '"/account/notifications/mark-read"', 'Notifications must support marking one item as read.');
 // Icon-only buttons count too: their iconDescription is the label and the hover tooltip.

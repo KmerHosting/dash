@@ -1027,7 +1027,6 @@ function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: Ac
 const freeVpsSpecs = ["1 vCPU", "256 MB RAM", "3 GB disk", "3 GB traffic per month", "200 Mbit/s port", "Root access, LXC virtualization", "No snapshots"];
 const freeVpsRules = [
   "In the last 7 days of each month, click Renew for free on the server page. We send a reminder 3 days before.",
-  "Not renewed: the server stops, then is deleted with its data 7 days later unless you renew it.",
   "One Free VPS per account. Paid servers start at $1 per month.",
 ];
 

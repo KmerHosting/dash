@@ -1551,7 +1551,7 @@
 "Free certificates are issued and renewed automatically for domains served by your hosting or your VPS. The HTTPS check opens each site now.": "Os certificados gratuitos são emitidos e renovados automaticamente para os domínios servidos pelo seu alojamento ou VPS. A verificação HTTPS abre agora cada site.",
 "Free period": "Período gratuito",
 "Free plan": "Plano gratuito",
-"Free plans cannot be upgraded or get more storage. Order a paid plan in the last tab, then move your site.": "Os planos gratuitos não podem ser melhorados nem receber mais armazenamento. Encomende um plano pago no último separador e depois mude o seu site.",
+"To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.": "Para passar de um plano gratuito para um superior, encomende um plano pago no último separador e depois mova o seu site. O armazenamento adicional não está disponível nos planos gratuitos.",
 "Free service offers": "Ofertas de serviços gratuitos",
 "Free while you're active": "Grátis enquanto estiver ativo",
 "Get a domain": "Obter um domínio",

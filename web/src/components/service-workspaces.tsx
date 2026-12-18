@@ -4591,7 +4591,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                         ) : null}
                         </Grid>
                       ) : (
-                        <EmptyState title={tr("Free plan")} description={tr("Free plans cannot be upgraded or get more storage. Order a paid plan in the last tab, then move your site.")} />
+                        <EmptyState title={tr("Free plan")} description={tr("To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.")} />
                       )}
                     </TabPanel>
                     <TabPanel class="hosting-manage__panel">

@@ -6,7 +6,7 @@ KmerHosting is an independent hosting provider (spelled "KmerHosting", official 
 
 ## What the dashboard does
 
-- Central account: one sign-in (email and password, or social sign-in, with optional multi-factor authentication) for all KmerHosting services, including the LXC portal at https://lxc.kmerhosting.com. The interface is available in 24 languages.
+- Central account: one sign-in (email and password, or social sign-in, with optional multi-factor authentication) for all KmerHosting services, including the LXC portal at https://lxc.kmerhosting.com. The interface is available in 25 languages.
 - Services: order, view and open Shared Hosting (cPanel and DirectAdmin, including WordPress, PHP, Node.js, Python and Laravel plans), Free Hosting (which can be upgraded in place to a paid plan of the same panel), DirectAdmin Reseller Hosting, VPS Hosting (LXC) servers (Host77 in Germany and Host173 in France, both in Europe), Free VPS on request, Database Hosting, domains and DNS, Email Hosting and SSL (free with every hosting plan and VPS).
 - Billing and credit: add account credit by card, PayPal or Mobile Money, pay orders and renewals from that credit, switch automatic renewal on or off per service on the Renewals page, and download invoices and receipts as PDF.
 - Free VPS: request one free Linux server per account (share the Free VPS link in two different places, upload a screenshot of each, team review), renew it for free each month, and upgrade it to a paid plan while keeping the same server.

@@ -3581,9 +3581,12 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       : orderDomain().trim() || tr("Domain not entered");
   const upgradePlans = createMemo(() => {
     if (!data() || !selected() || !currentPlan()) return [];
-    const family = hostingPlanFamily(currentPlan()!.code);
+    const fromFree = selectedIsFree();
+    // A free plan moves up to the standard paid plans of its own panel.
+    const family = fromFree ? `${selected()!.control_panel}-standard` : hostingPlanFamily(currentPlan()!.code);
     return data()!.plans
       .filter((plan) =>
+        (!fromFree || Number(plan.monthly_price_micros || 0) > 0) &&
         plan.published !== false &&
         plan.active !== false &&
         plan.panel === selected()!.control_panel &&
@@ -4458,7 +4461,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                       </Grid>
                     </TabPanel>
                     <TabPanel class="hosting-manage__panel">
-                      {currentPlan() && Number(currentPlan()!.monthly_price_micros || 0) > 0 ? (
+                      {currentPlan() ? (
                         <Grid class="hosting-selected-service">
                         {currentPlan() && Number(currentPlan()!.monthly_price_micros || 0) > 0 ? (
                           <Column sm={4} md={8} lg={16}>
@@ -4510,11 +4513,13 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                             </Tile>
                           </Column>
                         ) : null}
-                        {currentPlan() && Number(currentPlan()!.monthly_price_micros || 0) > 0 ? (
+                        {currentPlan() ? (
                           <Column sm={4} md={8} lg={16}>
                             <Tile>
                               <h3>{tr("Upgrade")}</h3>
-                              <p class="table-secondary">{tr("Upgrades stay within the same panel and workload family. The charge is prorated for paid time remaining.")}</p>
+                              <p class="table-secondary">{selectedIsFree()
+                                ? tr("Move up from a free plan to a paid plan of the same panel. Your site stays where it is, you pay the first period now and it starts today. Extra storage is not available on free plans.")
+                                : tr("Upgrades stay within the same panel and workload family. The charge is prorated for paid time remaining.")}</p>
                               <Grid>
                                 <Column sm={4} md={3} lg={6}>
                                   <Select
@@ -4563,7 +4568,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                 <>
                                   <div class="body-copy">
                                     <p><strong>{tr("Charge now:")}</strong> {moneyMicros(upgradeQuote()!.estimatedChargeMicros)}</p>
-                                    <p><strong>{tr("Paid time remaining:")}</strong> {Number(upgradeQuote()!.remainingPaidMonthsEquivalent || 0).toFixed(1)} months equivalent</p>
+                                    {!selectedIsFree() ? <p><strong>{tr("Paid time remaining:")}</strong> {Number(upgradeQuote()!.remainingPaidMonthsEquivalent || 0).toFixed(1)} months equivalent</p> : null}
                                     <p><strong>{tr("Next renewal:")}</strong> {moneyMicros(upgradeQuote()!.nextPeriodAmountMicros)} / {upgradeQuote()!.billingMonths} month{upgradeQuote()!.billingMonths === 1 ? "" : "s"}</p>
                                   </div>
                                   <Button size="sm" disabled={busy() === "upgrade"} onClick={() => void upgrade()}>
@@ -4590,9 +4595,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                           </Column></Keyed>
                         ) : null}
                         </Grid>
-                      ) : (
-                        <EmptyState title={tr("Free plan")} description={tr("To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.")} />
-                      )}
+                      ) : null}
                     </TabPanel>
                     <TabPanel class="hosting-manage__panel">
                     {orderCard()}

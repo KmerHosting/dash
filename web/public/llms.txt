@@ -1,0 +1,44 @@
+# KmerHosting Dashboard
+
+> The KmerHosting Dashboard at https://dash.kmerhosting.com is the signed-in control center for a KmerHosting account: one place to order, pay for, renew and open every KmerHosting service. Prices are in USD.
+
+KmerHosting is an independent hosting provider (spelled "KmerHosting", official website https://kmerhosting.com). The dashboard is an application behind sign-in: its pages show account-specific data and are not meant to be crawled. Public information about products and prices is on the website and in the documentation, linked below.
+
+## What the dashboard does
+
+- Central account: one sign-in (email and password, or social sign-in, with optional multi-factor authentication) for all KmerHosting services, including the LXC portal at https://lxc.kmerhosting.com. The interface is available in 24 languages.
+- Services: order, view and open Shared Hosting (cPanel and DirectAdmin, including WordPress, PHP, Node.js, Python and Laravel plans), Free Hosting (which can be upgraded in place to a paid plan of the same panel), DirectAdmin Reseller Hosting, VPS Hosting (LXC) servers (Host77 in Germany and Host173 in France, both in Europe), Free VPS on request, Database Hosting, domains and DNS, Email Hosting and SSL (free with every hosting plan and VPS).
+- Billing and credit: add account credit by card, PayPal or Mobile Money, pay orders and renewals from that credit, switch automatic renewal on or off per service on the Renewals page, and download invoices and receipts as PDF.
+- Free VPS: request one free Linux server per account (share the Free VPS link in two different places, upload a screenshot of each, team review), renew it for free each month, and upgrade it to a paid plan while keeping the same server.
+- Partner Program: apply, sign the online agreement and buy Reseller Hosting DirectAdmin and Reseller VPS Server pools at a discount that depends on monthly recurring revenue (15% to 30%). Affiliate and referral programs are also managed here.
+- Developers: create and revoke API keys with scopes, review API-key activity, and connect the official CLI, SDKs and MCP server to the same account.
+- Notifications and account settings: profile, security and notification preferences.
+
+## Documentation (public)
+
+- [Dashboard overview](https://kmerhosting.com/docs/console/overview): sections and daily tasks.
+- [Account, billing and renewals](https://kmerhosting.com/docs/console/account-and-billing): credit, payments, renewals, cancellations.
+- [Partner program](https://kmerhosting.com/docs/console/partner-program), [Affiliate program](https://kmerhosting.com/docs/console/affiliate-program) and [Referral program](https://kmerhosting.com/docs/console/referral-program)
+- [API-key activity and analytics](https://kmerhosting.com/docs/console/api-activity)
+- [Get started](https://kmerhosting.com/docs/quickstart)
+- [All documentation for LLMs](https://kmerhosting.com/docs/llms.txt)
+
+## Developers
+
+- [Developer platform](https://kmerhosting.com/docs/developer/overview), [API keys and scopes](https://kmerhosting.com/docs/developer/api-keys)
+- [REST API](https://api.kmerhosting.com/docs) and [OpenAPI specification](https://api.kmerhosting.com/openapi.json)
+- [MCP server](https://kmerhosting.com/docs/developer/mcp) (hosted at https://mcp.kmerhosting.com/mcp), [CLI](https://kmerhosting.com/docs/developer/cli) and [SDKs](https://kmerhosting.com/docs/developer/sdk)
+
+## Public pages for products and prices
+
+- [KmerHosting website](https://kmerhosting.com/llms.txt): services, plans and USD prices (machine-readable summary).
+- [Pricing](https://kmerhosting.com/pricing) and [All services](https://kmerhosting.com/services)
+- [VPS Hosting (LXC) portal](https://lxc.kmerhosting.com/llms.txt)
+- [Support](https://kmerhosting.com/support) and [Platform status](https://status.kmerhosting.com/)
+
+## Optional
+
+- [Terms of Service](https://kmerhosting.com/terms), [Privacy Policy](https://kmerhosting.com/privacy), [Refund Policy](https://kmerhosting.com/refund)
+- [Security](https://kmerhosting.com/security)
+
+Account data, credentials, orders and billing actions are only available to the signed-in owner, through the dashboard, the official API or the official MCP server; they are never part of this file.

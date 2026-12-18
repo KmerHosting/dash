@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.90.1](https://github.com/KmerHosting/dash-rust/compare/v2.90.0...v2.90.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **dash:** Free VPS page asks for two shares with a screenshot of each ([f7c00a2](https://github.com/KmerHosting/dash-rust/commit/f7c00a2783f9ed427a19ea02ef2e1b769999572a))
+* **dash:** Free VPS page asks for two shares with a screenshot of each ([e955f2b](https://github.com/KmerHosting/dash-rust/commit/e955f2b83aec3df852e4c567685f3179035f5766))
+
 ## [2.90.0](https://github.com/KmerHosting/dash-rust/compare/v2.89.1...v2.90.0) (2026-12-18)
 
 

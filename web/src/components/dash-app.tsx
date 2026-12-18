@@ -987,7 +987,7 @@ const databasePlans = [
 ];
 
 // Database Hosting lives in the LXC portal; this page presents it and opens it with SSO.
-// Free VPS: ordered and renewed in the LXC portal (one per account, free while renewed each month).
+// Free VPS: requested (share + screenshot, reviewed by the team) and renewed in the LXC portal (one per account, free while renewed each month).
 function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: AccountService[] }) {
   const mine = () => props.services.find((service) => /free vps/i.test(service.plan || ""));
   return (
@@ -998,11 +998,12 @@ function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: Ac
           <p>{mine()
             ? `${mine()!.name} · ${tr(mine()!.status)}`
             : tr("A small Linux server with root access to learn, test and run small projects. $0, no card needed. One per account.")}</p>
+          {!mine() && <p>{tr("Share KmerHosting, upload a screenshot and choose your server: our team activates your VPS after review.")}</p>}
         </div>
         <div class="database-hosting__actions">
           {mine()
             ? <Button size="md" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/instances")}>{tr("Open my Free VPS")}</Button>
-            : <Button size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/free-vps")}>{tr("Create my Free VPS")}</Button>}
+            : <Button size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/free-vps")}>{tr("Request my Free VPS")}</Button>}
         </div>
       </Tile>
       <section>

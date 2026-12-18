@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.91.1](https://github.com/KmerHosting/dash-rust/compare/v2.91.0...v2.91.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* llms.txt language count ([#33](https://github.com/KmerHosting/dash-rust/issues/33)) ([6a0104c](https://github.com/KmerHosting/dash-rust/commit/6a0104c88966d1f5c767a5785e60d838dec13180))
+
 ## [2.91.0](https://github.com/KmerHosting/dash-rust/compare/v2.90.2...v2.91.0) (2026-12-18)
 
 

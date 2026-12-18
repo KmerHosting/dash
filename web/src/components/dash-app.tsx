@@ -637,6 +637,10 @@ const navigationGroups: Array<{ key: string; label: string; icon: typeof Dash; i
     { id: "free-hosting", label: "Free Shared Hosting", icon: Gift },
     { id: "free-vps", label: "Free VPS Server", icon: Gift },
   ] },
+  { key: "servers", label: "Servers", icon: Development, items: [
+    { id: "lxc-services", label: "VPS Server", icon: Development },
+    { id: "custom-plan", label: "Custom plan", icon: Development },
+  ] },
   { key: "hosting", label: "Web Hosting", icon: Application, items: [
     { id: "shared-cpanel", label: "Shared Hosting (cPanel)", iconSrc: "/service-logos/cpanel.svg" },
     { id: "shared-directadmin", label: "Shared Hosting (DirectAdmin)", iconSrc: "/service-logos/directadmin.svg" },
@@ -646,10 +650,6 @@ const navigationGroups: Array<{ key: string; label: string; icon: typeof Dash; i
     { id: "python-hosting", label: "Python Hosting", iconSrc: "/developer-tools/python.svg" },
     { id: "laravel-hosting", label: "Laravel Hosting", iconSrc: "/service-logos/laravel.svg" },
     { id: "reseller-hosting", label: "Reseller Hosting", iconSrc: "/service-logos/directadmin.svg" },
-  ] },
-  { key: "servers", label: "Servers", icon: Development, items: [
-    { id: "lxc-services", label: "VPS Server", icon: Development },
-    { id: "custom-plan", label: "Custom plan", icon: Development },
   ] },
   { key: "databases", label: "Databases", icon: DataBase, items: [
     { id: "database-hosting", label: "Database Hosting", icon: DataBase },

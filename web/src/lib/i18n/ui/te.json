@@ -1956,5 +1956,7 @@
 "Try again in a few minutes.": "కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
 "Instant deploy could not be reached.": "ఇన్‌స్టంట్ డిప్లాయ్‌ను చేరుకోలేకపోయాం.",
 "Check your connection and try again.": "మీ కనెక్షన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
-"The upload was interrupted.": "అప్‌లోడ్ ఆగిపోయింది."
+"The upload was interrupted.": "అప్‌లోడ్ ఆగిపోయింది.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "మేము తాత్కాలిక లేదా డిస్పోజబుల్ ఇమెయిల్ చిరునామాలను అంగీకరించలేము. దయచేసి శాశ్వత ఇమెయిల్ చిరునామాతో సైన్ అప్ చేయండి (ఉదాహరణకు Gmail, Outlook లేదా మీ కంపెనీ ఇమెయిల్).",
+"This email address doesn't look valid. Please check it and try again.": "ఈ ఇమెయిల్ చిరునామా చెల్లుబాటు అయ్యేలా కనిపించడం లేదు. దయచేసి దాన్ని తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
 }

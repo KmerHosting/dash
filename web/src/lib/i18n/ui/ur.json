@@ -1958,5 +1958,7 @@
 "Try again in a few minutes.": "چند منٹ بعد دوبارہ کوشش کریں۔",
 "Instant deploy could not be reached.": "فوری ڈپلائے تک رسائی نہیں ہو سکی۔",
 "Check your connection and try again.": "اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
-"The upload was interrupted.": "اپ لوڈ رک گیا۔"
+"The upload was interrupted.": "اپ لوڈ رک گیا۔",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "ہم عارضی یا ڈسپوزایبل ای میل پتے قبول نہیں کر سکتے۔ براہ کرم کسی مستقل ای میل پتے سے سائن اپ کریں (مثال کے طور پر Gmail، Outlook یا آپ کی کمپنی کی ای میل)۔",
+"This email address doesn't look valid. Please check it and try again.": "یہ ای میل پتہ درست نہیں لگتا۔ براہ کرم اسے چیک کریں اور دوبارہ کوشش کریں۔"
 }

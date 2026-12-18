@@ -1956,5 +1956,7 @@
 "Try again in a few minutes.": "થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
 "Instant deploy could not be reached.": "ઇન્સ્ટન્ટ ડિપ્લોય સુધી પહોંચી શકાયું નહીં.",
 "Check your connection and try again.": "તમારું કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.",
-"The upload was interrupted.": "અપલોડ અટકી ગયું."
+"The upload was interrupted.": "અપલોડ અટકી ગયું.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "અમે કામચલાઉ અથવા ડિસ્પોઝેબલ ઇમેઇલ સરનામાં સ્વીકારી શકતા નથી. કૃપા કરીને કાયમી ઇમેઇલ સરનામાથી સાઇન અપ કરો (ઉદાહરણ તરીકે Gmail, Outlook અથવા તમારી કંપનીનો ઇમેઇલ).",
+"This email address doesn't look valid. Please check it and try again.": "આ ઇમેઇલ સરનામું માન્ય લાગતું નથી. કૃપા કરીને તેને તપાસો અને ફરી પ્રયાસ કરો."
 }

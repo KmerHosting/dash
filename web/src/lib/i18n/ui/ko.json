@@ -1959,5 +1959,7 @@
 "Try again in a few minutes.": "몇 분 후 다시 시도하세요.",
 "Instant deploy could not be reached.": "즉시 배포에 연결할 수 없습니다.",
 "Check your connection and try again.": "연결을 확인하고 다시 시도하세요.",
-"The upload was interrupted.": "업로드가 중단되었습니다."
+"The upload was interrupted.": "업로드가 중단되었습니다.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "임시 또는 일회용 이메일 주소는 사용할 수 없습니다. 영구적인 이메일 주소(예: Gmail, Outlook 또는 회사 이메일)로 가입해 주세요.",
+"This email address doesn't look valid. Please check it and try again.": "이 이메일 주소가 올바르지 않은 것 같습니다. 확인 후 다시 시도해 주세요."
 }

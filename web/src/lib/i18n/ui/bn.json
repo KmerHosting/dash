@@ -1956,5 +1956,7 @@
 "Try again in a few minutes.": "কয়েক মিনিট পরে আবার চেষ্টা করুন।",
 "Instant deploy could not be reached.": "ইনস্ট্যান্ট ডিপ্লয়ে পৌঁছানো যায়নি।",
 "Check your connection and try again.": "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
-"The upload was interrupted.": "আপলোড থেমে গেছে।"
+"The upload was interrupted.": "আপলোড থেমে গেছে।",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "আমরা অস্থায়ী বা ডিসপোজেবল ইমেল ঠিকানা গ্রহণ করতে পারি না। অনুগ্রহ করে একটি স্থায়ী ইমেল ঠিকানা দিয়ে সাইন আপ করুন (যেমন Gmail, Outlook বা আপনার কোম্পানির ইমেল)।",
+"This email address doesn't look valid. Please check it and try again.": "এই ইমেল ঠিকানাটি সঠিক বলে মনে হচ্ছে না। অনুগ্রহ করে এটি যাচাই করে আবার চেষ্টা করুন।"
 }

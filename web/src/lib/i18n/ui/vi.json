@@ -1955,5 +1955,7 @@
 "Try again in a few minutes.": "Hãy thử lại sau vài phút.",
 "Instant deploy could not be reached.": "Không kết nối được Triển khai tức thì.",
 "Check your connection and try again.": "Kiểm tra kết nối và thử lại.",
-"The upload was interrupted.": "Quá trình tải lên bị gián đoạn."
+"The upload was interrupted.": "Quá trình tải lên bị gián đoạn.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Chúng tôi không thể chấp nhận địa chỉ email tạm thời hoặc dùng một lần. Vui lòng đăng ký bằng địa chỉ email cố định (ví dụ Gmail, Outlook hoặc email công ty của bạn).",
+"This email address doesn't look valid. Please check it and try again.": "Địa chỉ email này có vẻ không hợp lệ. Vui lòng kiểm tra và thử lại."
 }

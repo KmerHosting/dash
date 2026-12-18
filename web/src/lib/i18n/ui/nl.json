@@ -1949,5 +1949,7 @@
 "Try again in a few minutes.": "Probeer het over een paar minuten opnieuw.",
 "Instant deploy could not be reached.": "Direct deployen is niet bereikbaar.",
 "Check your connection and try again.": "Controleer je verbinding en probeer het opnieuw.",
-"The upload was interrupted.": "De upload is onderbroken."
+"The upload was interrupted.": "De upload is onderbroken.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "We kunnen geen tijdelijke of wegwerp-e-mailadressen accepteren. Meld je aan met een permanent e-mailadres (bijvoorbeeld Gmail, Outlook of je zakelijke e-mail).",
+"This email address doesn't look valid. Please check it and try again.": "Dit e-mailadres lijkt niet geldig. Controleer het en probeer het opnieuw."
 }

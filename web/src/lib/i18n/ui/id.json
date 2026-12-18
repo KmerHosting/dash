@@ -1951,5 +1951,7 @@
 "Try again in a few minutes.": "Coba lagi dalam beberapa menit.",
 "Instant deploy could not be reached.": "Deploy instan tidak dapat dijangkau.",
 "Check your connection and try again.": "Periksa koneksi Anda dan coba lagi.",
-"The upload was interrupted.": "Unggahan terputus."
+"The upload was interrupted.": "Unggahan terputus.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Kami tidak dapat menerima alamat email sementara atau sekali pakai. Silakan daftar dengan alamat email permanen (misalnya Gmail, Outlook, atau email perusahaan Anda).",
+"This email address doesn't look valid. Please check it and try again.": "Alamat email ini tampaknya tidak valid. Silakan periksa dan coba lagi."
 }

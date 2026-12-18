@@ -8,6 +8,8 @@ import {
   pendingReturnPath,
 } from "@/lib/dash-auth-api";
 import { supabaseBrowser } from "@/lib/supabase-browser";
+import { signupEmailErrorFromServer } from "@/lib/signup-email-guard";
+import { tr } from "@/lib/ui-i18n";
 import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaContinuation } from "@/lib/mfa-auth";
 import { currentDashCopy } from "@/lib/dash-i18n";
 import { saveLastAuthHint } from "@/lib/last-auth-hint";
@@ -40,6 +42,8 @@ function socialFailureMessage(code: string, description: string, provider: OAuth
   const normalizedCode = code.trim().toLowerCase() || "provider_sign_in_failed";
   const normalizedDescription = description.toLowerCase();
   console.warn("Provider sign-in failed", { code: normalizedCode, description });
+  const guard = signupEmailErrorFromServer(description);
+  if (guard) return tr(guard);
   if (normalizedCode === "identity_already_exists" || normalizedDescription.includes("identity is already linked")) {
     return `This ${providerName(provider)} account is already linked to another KmerHosting account.`;
   }

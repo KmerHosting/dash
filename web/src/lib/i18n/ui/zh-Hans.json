@@ -2031,5 +2031,7 @@
 "Try again in a few minutes.": "请几分钟后重试。",
 "Instant deploy could not be reached.": "无法连接即时部署。",
 "Check your connection and try again.": "请检查网络连接后重试。",
-"The upload was interrupted.": "上传已中断。"
+"The upload was interrupted.": "上传已中断。",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "我们不接受临时或一次性电子邮件地址。请使用永久电子邮件地址注册（例如 Gmail、Outlook 或您的公司邮箱）。",
+"This email address doesn't look valid. Please check it and try again.": "此电子邮件地址似乎无效。请检查后重试。"
 }

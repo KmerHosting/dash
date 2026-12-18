@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.94.0](https://github.com/KmerHosting/dash-rust/compare/v2.93.0...v2.94.0) (2026-12-18)
+
+
+### Features
+
+* **auth:** clear message for disposable or invalid signup emails ([2b17638](https://github.com/KmerHosting/dash-rust/commit/2b176381f41c18088088a616dc2a372298e8cc49))
+* **auth:** clear message for disposable or invalid signup emails ([b4ebd38](https://github.com/KmerHosting/dash-rust/commit/b4ebd388cad4a50930643b57d4784978ce104432)), closes [#41](https://github.com/KmerHosting/dash-rust/issues/41)
+
 ## [2.93.0](https://github.com/KmerHosting/dash-rust/compare/v2.92.0...v2.93.0) (2026-12-18)
 
 

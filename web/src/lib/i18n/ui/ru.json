@@ -1956,5 +1956,7 @@
 "Try again in a few minutes.": "Повторите попытку через несколько минут.",
 "Instant deploy could not be reached.": "Мгновенный деплой недоступен по сети.",
 "Check your connection and try again.": "Проверьте подключение и повторите попытку.",
-"The upload was interrupted.": "Загрузка прервана."
+"The upload was interrupted.": "Загрузка прервана.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Мы не принимаем временные или одноразовые адреса электронной почты. Зарегистрируйтесь с постоянным адресом (например, Gmail, Outlook или рабочей почтой).",
+"This email address doesn't look valid. Please check it and try again.": "Этот адрес электронной почты выглядит недействительным. Проверьте его и попробуйте снова."
 }

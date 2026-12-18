@@ -1954,5 +1954,7 @@
 "Try again in a few minutes.": "Versuchen Sie es in ein paar Minuten erneut.",
 "Instant deploy could not be reached.": "Sofort-Deployment ist nicht erreichbar.",
 "Check your connection and try again.": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-"The upload was interrupted.": "Der Upload wurde unterbrochen."
+"The upload was interrupted.": "Der Upload wurde unterbrochen.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Wir können keine temporären oder Wegwerf-E-Mail-Adressen akzeptieren. Bitte registrieren Sie sich mit einer dauerhaften E-Mail-Adresse (zum Beispiel Gmail, Outlook oder Ihrer Firmen-E-Mail).",
+"This email address doesn't look valid. Please check it and try again.": "Diese E-Mail-Adresse scheint nicht gültig zu sein. Bitte überprüfen Sie sie und versuchen Sie es erneut."
 }

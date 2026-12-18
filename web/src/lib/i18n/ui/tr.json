@@ -1956,5 +1956,7 @@
 "Try again in a few minutes.": "Birkaç dakika sonra tekrar deneyin.",
 "Instant deploy could not be reached.": "Anında dağıtıma ulaşılamadı.",
 "Check your connection and try again.": "Bağlantınızı kontrol edip tekrar deneyin.",
-"The upload was interrupted.": "Yükleme kesildi."
+"The upload was interrupted.": "Yükleme kesildi.",
+"We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Geçici veya tek kullanımlık e-posta adreslerini kabul edemiyoruz. Lütfen kalıcı bir e-posta adresiyle kaydolun (örneğin Gmail, Outlook veya şirket e-postanız).",
+"This email address doesn't look valid. Please check it and try again.": "Bu e-posta adresi geçerli görünmüyor. Lütfen kontrol edip tekrar deneyin."
 }

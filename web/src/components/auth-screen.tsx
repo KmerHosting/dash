@@ -33,6 +33,8 @@ import {
   hasDashSession,
 } from "@/lib/dash-auth-api";
 import { supabaseBrowser } from "@/lib/supabase-browser";
+import { signupEmailErrorFromServer, signupEmailProblem } from "@/lib/signup-email-guard";
+import { tr } from "@/lib/ui-i18n";
 import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaContinuation } from "@/lib/mfa-auth";
 import { AuthLanguageMenu } from "@/components/auth-language-menu";
 import { AuthSupportMenu } from "@/components/auth-support-menu";
@@ -146,6 +148,8 @@ function recoveryLinkSpent(error: { status?: number; code?: string; message?: st
 function failure(error: unknown) {
   if (error instanceof DashAuthError) return error.message;
   const message = error instanceof Error ? error.message : "";
+  const guard = signupEmailErrorFromServer(message);
+  if (guard) return tr(guard);
   if (/captcha|turnstile/i.test(message)) {
     return "Bot verification could not be validated. Complete the verification again and retry.";
   }
@@ -444,6 +448,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
       }
 
       if (props.mode === "register") {
+        const emailProblem = signupEmailProblem(email);
+        if (emailProblem) throw new DashAuthError(tr(emailProblem), "email_rejected");
         if (password !== confirmation) {
           throw new DashAuthError("The passwords do not match.", "password_mismatch");
         }

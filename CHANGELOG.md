@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.89.1](https://github.com/KmerHosting/dash-rust/compare/v2.89.0...v2.89.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **dash:** accurate free hosting upgrade text; drop renewal note ([9b71a3d](https://github.com/KmerHosting/dash-rust/commit/9b71a3d3ff2825a4cb36b4a949342f9a9b336b1b))
+* **dash:** accurate free hosting upgrade text; drop renewal note ([40d207c](https://github.com/KmerHosting/dash-rust/commit/40d207cf9ed643c8a7b955d1f6dab8afd17bec2a)), closes [#15](https://github.com/KmerHosting/dash-rust/issues/15)
+
 ## [2.89.0](https://github.com/KmerHosting/dash-rust/compare/v2.88.0...v2.89.0) (2026-12-16)
 
 

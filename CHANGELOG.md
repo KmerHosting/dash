@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.93.0](https://github.com/KmerHosting/dash-rust/compare/v2.92.0...v2.93.0) (2026-12-18)
+
+
+### Features
+
+* **dash:** instant deploy ([a7e54d3](https://github.com/KmerHosting/dash-rust/commit/a7e54d31cb00a27ebb954aa746dba9a246f26e40))
+* **dash:** instant deploy ([42fd493](https://github.com/KmerHosting/dash-rust/commit/42fd493702f721c41b22d642f28a4d3974b43445)), closes [#38](https://github.com/KmerHosting/dash-rust/issues/38)
+
 ## [2.92.0](https://github.com/KmerHosting/dash-rust/compare/v2.91.1...v2.92.0) (2026-12-18)
 
 

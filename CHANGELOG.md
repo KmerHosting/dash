@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.90.2](https://github.com/KmerHosting/dash-rust/compare/v2.90.1...v2.90.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* audit expects Servers before Web Hosting ([#27](https://github.com/KmerHosting/dash-rust/issues/27)) ([3dd8192](https://github.com/KmerHosting/dash-rust/commit/3dd81929197666d85b3ba5ecd21ca909c896cea7)), closes [#26](https://github.com/KmerHosting/dash-rust/issues/26)
+* show Servers before Web Hosting in the sidebar ([#25](https://github.com/KmerHosting/dash-rust/issues/25)) ([455a206](https://github.com/KmerHosting/dash-rust/commit/455a206f4a2637d34532c73957cb609bb971c347)), closes [#24](https://github.com/KmerHosting/dash-rust/issues/24)
+
 ## [2.90.1](https://github.com/KmerHosting/dash-rust/compare/v2.90.0...v2.90.1) (2026-12-18)
 
 

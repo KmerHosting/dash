@@ -700,3 +700,44 @@ a.cds--side-nav__link:focus:not(:focus-visible),
 .cds--tag.cds--tag.kh-dot.cds--tag--red::before { background: var(--cds-support-error); }
 .cds--tag.cds--tag.kh-dot.cds--tag--warm-gray::before { background: var(--cds-support-warning); }
 .cds--tag.cds--tag.kh-dot:is(.cds--tag--blue, .cds--tag--purple)::before { background: var(--cds-support-info); }
+
+// ---- Instant deploy -------------------------------------------------------------------------------
+.instant-panel { display: grid; gap: 1rem; padding: 1.5rem; border-radius: var(--kh-radius-lg, 1rem); }
+.instant-panel h3 { display: flex; align-items: center; gap: 0.5rem; }
+.instant-muted { color: var(--cds-text-secondary); }
+.instant-error-text { margin-block-start: 0.5rem; color: var(--cds-text-error); }
+.instant-drop {
+  display: grid; justify-items: center; gap: 0.5rem; inline-size: 100%; padding: 3rem 1.5rem;
+  border: 2px dashed var(--cds-border-strong-01); border-radius: var(--kh-radius-lg, 1rem);
+  background: transparent; color: var(--cds-text-primary); font: inherit; text-align: center; cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.instant-drop span { color: var(--cds-text-secondary); }
+.instant-drop svg { fill: var(--cds-interactive, #1a73e8); }
+.instant-drop:hover, .instant-drop--over { background: var(--cds-layer-hover-01); }
+.instant-drop--over { border-color: var(--cds-interactive, #1a73e8); }
+.instant-drop:disabled { cursor: not-allowed; opacity: 0.6; }
+.instant-drop--compact { padding: 1.5rem; }
+.instant-form { display: grid; gap: 1rem; }
+.instant-form__row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.instant-help { display: grid; gap: 0.375rem; padding-inline-start: 1.25rem; list-style: disc; color: var(--cds-text-secondary); font-size: 0.875rem; }
+.instant-list { display: grid; gap: 0.5rem; }
+.instant-row {
+  display: grid; align-items: center; gap: 0.5rem 1rem; padding: 0.875rem 1rem;
+  grid-template-columns: minmax(8rem, 1.5fr) minmax(6rem, 1fr) minmax(6rem, auto) minmax(10rem, 1.5fr) minmax(8rem, auto);
+  border-radius: var(--kh-radius, 0.75rem); background: var(--cds-layer-01); cursor: pointer; transition: background-color 120ms ease;
+}
+.instant-row:hover { background: var(--cds-layer-hover-01); }
+.instant-row--static { cursor: default; grid-template-columns: minmax(8rem, 1fr) auto minmax(10rem, 2fr) auto auto; }
+.instant-row--static:hover { background: var(--cds-layer-01); }
+.instant-row__name { overflow-wrap: anywhere; }
+@media (max-width: 42rem) { .instant-row, .instant-row--static { grid-template-columns: 1fr; } }
+.instant-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.instant-logs {
+  max-block-size: 24rem; overflow: auto; margin: 0; padding: 1rem; border-radius: var(--kh-radius, 0.75rem);
+  background: var(--cds-layer-02); font-family: "Roboto Mono", monospace; font-size: 0.8125rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.instant-env { display: grid; gap: 0.5rem; border: 0; padding: 0; margin: 0; }
+.instant-env legend { margin-block-end: 0.5rem; font-weight: 600; }
+.instant-env__row { display: grid; gap: 0.5rem; grid-template-columns: minmax(8rem, 1fr) minmax(10rem, 2fr) auto; align-items: start; }
+.instant-upsell { background: var(--cds-layer-accent-01); }

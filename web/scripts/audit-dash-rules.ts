@@ -41,6 +41,7 @@ v.requireText(dash, '{ id: "email-hosting", label: "Email Hosting"', 'Dash servi
 v.requireText(dash, '{ id: "shared-cpanel", label: "Shared Hosting (cPanel)"', 'Dash service navigation must expose Shared Hosting (cPanel).');
 v.requireText(dash, '{ id: "shared-directadmin", label: "Shared Hosting (DirectAdmin)"', 'Dash service navigation must expose Shared Hosting (DirectAdmin).');
 v.requireText(dash, '{ id: "free-hosting", label: "Free Shared Hosting"', 'Dash service navigation must expose Free Shared Hosting.');
+v.requirePattern(dash, /\{ key: "free", label: "Free services"[^\]]*id: "free-hosting"[^\]]*id: "free-vps"[^\]]*id: "instant-deploy", label: "Instant deploy"/, 'Free services must list Free Shared Hosting, Free VPS Server and Instant deploy in that order.');
 v.requireText(dash, '{ key: "hosting", label: "Web Hosting",', 'Dash must group hosting stacks in the Web Hosting sidebar group.');
 v.requireText(dash, '{ key: "billing", label: "Billing",', 'Dash must expose the Billing sidebar group.');
 v.requireText(dash, '{ key: "account", label: "Account",', 'Dash must expose the Account sidebar group.');

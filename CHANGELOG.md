@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.92.0](https://github.com/KmerHosting/dash-rust/compare/v2.91.1...v2.92.0) (2026-12-18)
+
+
+### Features
+
+* **dash:** Free VPS request asks for three shares of the VPS link, country and review time ([#36](https://github.com/KmerHosting/dash-rust/issues/36)) ([b53eded](https://github.com/KmerHosting/dash-rust/commit/b53ededb421869096b5ca165159ebd5a5fb129d1)), closes [#35](https://github.com/KmerHosting/dash-rust/issues/35)
+
 ## [2.91.1](https://github.com/KmerHosting/dash-rust/compare/v2.91.0...v2.91.1) (2026-12-18)
 
 

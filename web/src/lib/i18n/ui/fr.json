@@ -141,7 +141,7 @@
 "Order another service": "Commander un autre service",
 "Manage {v0}": "Gérer {v0}",
 "Free plan": "Offre gratuite",
-"To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.": "Pour passer à une offre supérieure depuis une offre gratuite, commandez une offre payante dans le dernier onglet, puis déplacez votre site. Le stockage supplémentaire n’est pas disponible sur les offres gratuites.",
+"Move up from a free plan to a paid plan of the same panel. Your site stays where it is, you pay the first period now and it starts today. Extra storage is not available on free plans.": "Passez d’une offre gratuite à une offre payante du même panneau. Votre site reste en place, vous payez la première période maintenant et elle commence aujourd’hui. Le stockage supplémentaire n’est pas disponible sur les offres gratuites.",
 "Not available yet": "Pas encore disponible",
 "Plan changes are available once the service is active.": "Les changements d’offre sont disponibles une fois le service actif.",
 "Aliases and forwarding": "Alias et redirections",

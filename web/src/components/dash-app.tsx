@@ -172,6 +172,7 @@ import { ManagedHosting } from "@/components/managed-hosting";
 import { NotificationEmailsPanel } from "@/components/notification-emails-panel";
 import { OffersView } from "@/components/offers-view";
 import { CustomPlanView } from "@/components/custom-plan-view";
+import { InstantDeployView } from "@/components/instant-deploy";
 import { DomainsWorkspace, EmailHostingWorkspace, FreeHostingQuickStart, ResellerHostingWorkspace, SharedHostingWorkspace, type HostingStack } from "@/components/service-workspaces";
 import { PricingWorkspace, type PricingScope } from "@/components/pricing-workspace";
 import { CarbonBarChart, CarbonDonutChart, CarbonLineChart } from "@/components/carbon-data-visualization";
@@ -269,6 +270,7 @@ export type View =
   | "account-connected"
   | "account-security"
   | "free-vps"
+  | "instant-deploy"
   | "database-hosting"
   | "custom-plan"
   | "ip-addresses"
@@ -604,6 +606,7 @@ const pageCopy: Record<
   "account-billing": { title: "Billing details", description: "The billing address and details used on your invoices." },
   "account-connected": { title: "Connected accounts", description: "Sign-in providers linked to your central account." },
   "account-security": { title: "Security", description: "Password, two-factor authentication, sessions and connected apps." },
+  "instant-deploy": { title: "Instant deploy", description: "Drop a project or give a Git URL: we detect the framework, build it and put it online with a free domain." },
   "free-vps": { title: "Free VPS Server", description: "A small free Linux server on LXC virtualization to learn, test and run small projects." },
   "ip-addresses": { title: "IP addresses", description: "The IP addresses of your hosting and servers, with the server each one belongs to." },
   "ssl-certificates": { title: "SSL certificates", description: "Free SSL for the domains served by your hosting and servers, with a live HTTPS check." },
@@ -636,6 +639,7 @@ const navigationGroups: Array<{ key: string; label: string; icon: typeof Dash; i
   { key: "free", label: "Free services", icon: Gift, items: [
     { id: "free-hosting", label: "Free Shared Hosting", icon: Gift },
     { id: "free-vps", label: "Free VPS Server", icon: Gift },
+    { id: "instant-deploy", label: "Instant deploy", icon: Launch },
   ] },
   { key: "servers", label: "Servers", icon: Development, items: [
     { id: "lxc-services", label: "VPS Server", icon: Development },
@@ -2378,6 +2382,7 @@ export function DashApp(props: { initialView?: View }) {
           {view() === "email-hosting" && <EmailHostingWorkspace />}
           {view() === "shared-hosting" && <><SharedHostingWorkspace /><NotificationEmailsPanel /></>}
           {hostingStackForView(view()) ? <SharedHostingWorkspace stack={hostingStackForView(view())} /> : null}
+          {view() === "instant-deploy" && <InstantDeployView />}
           {view() === "free-vps" && <FreeVpsView onOpen={openLxcPath} services={account()?.services || []} />}
           {view() === "database-hosting" && <DatabaseHostingView onOpen={openLxcPath} />}
           {view() === "custom-plan" && <CustomPlanView onOpen={openLxcPath} onAsk={() => setShowSupportModal(true)} />}

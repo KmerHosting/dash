@@ -1554,7 +1554,7 @@
 "Free certificates are issued and renewed automatically for domains served by your hosting or your VPS. The HTTPS check opens each site now.": "आपकी होस्टिंग या VPS पर चल रहे डोमेन के लिए मुफ़्त प्रमाणपत्र अपने-आप जारी और नवीनीकृत होते हैं। HTTPS जाँच अभी हर साइट को खोलकर देखती है।",
 "Free period": "मुफ़्त अवधि",
 "Free plan": "मुफ़्त प्लान",
-"Free plans cannot be upgraded or get more storage. Order a paid plan in the last tab, then move your site.": "मुफ़्त प्लान अपग्रेड नहीं किए जा सकते और न ही उनमें स्टोरेज बढ़ाया जा सकता है। आखिरी टैब में सशुल्क प्लान ऑर्डर करें, फिर अपनी साइट वहाँ ले जाएँ।",
+"To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.": "मुफ़्त प्लान से आगे बढ़ने के लिए अंतिम टैब में सशुल्क प्लान ऑर्डर करें, फिर अपनी साइट ले जाएँ। मुफ़्त प्लान में अतिरिक्त स्टोरेज उपलब्ध नहीं है।",
 "Free service offers": "मुफ़्त सेवा ऑफ़र",
 "Free while you're active": "सक्रिय रहने तक मुफ़्त",
 "Get a domain": "डोमेन लें",

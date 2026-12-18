@@ -1554,7 +1554,7 @@
 "Free certificates are issued and renewed automatically for domains served by your hosting or your VPS. The HTTPS check opens each site now.": "আপনার হোস্টিং বা VPS-এ চলা ডোমেনের জন্য বিনামূল্যের সার্টিফিকেট স্বয়ংক্রিয়ভাবে ইস্যু ও নবায়ন করা হয়। HTTPS যাচাই এখনই প্রতিটি সাইট খুলে দেখে।",
 "Free period": "বিনামূল্যের সময়কাল",
 "Free plan": "ফ্রি প্ল্যান",
-"Free plans cannot be upgraded or get more storage. Order a paid plan in the last tab, then move your site.": "ফ্রি প্ল্যান আপগ্রেড করা যায় না এবং এতে স্টোরেজও বাড়ানো যায় না। শেষ ট্যাবে একটি পেইড প্ল্যান অর্ডার করুন, তারপর আপনার সাইট সেখানে সরান।",
+"To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.": "ফ্রি প্ল্যান থেকে উপরে যেতে শেষ ট্যাবে একটি পেইড প্ল্যান অর্ডার করুন, তারপর আপনার সাইট সরান। ফ্রি প্ল্যানে অতিরিক্ত স্টোরেজ পাওয়া যায় না।",
 "Free service offers": "বিনামূল্যের পরিষেবা অফার",
 "Free while you're active": "সক্রিয় থাকা পর্যন্ত বিনামূল্যে",
 "Get a domain": "ডোমেন নিন",

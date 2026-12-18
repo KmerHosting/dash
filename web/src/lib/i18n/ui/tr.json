@@ -1544,7 +1544,7 @@
 "Free certificates are issued and renewed automatically for domains served by your hosting or your VPS. The HTTPS check opens each site now.": "Hostinginizin veya VPS'inizin sunduğu alan adları için ücretsiz sertifikalar otomatik olarak verilir ve yenilenir. HTTPS kontrolü her siteyi şimdi açar.",
 "Free period": "Ücretsiz dönem",
 "Free plan": "Ücretsiz paket",
-"Free plans cannot be upgraded or get more storage. Order a paid plan in the last tab, then move your site.": "Ücretsiz paketler yükseltilemez ve ek depolama alamaz. Son sekmeden ücretli bir paket sipariş edin, ardından sitenizi taşıyın.",
+"To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.": "Ücretsiz plandan yükseltmek için son sekmeden ücretli bir plan sipariş edin, ardından sitenizi taşıyın. Ücretsiz planlarda ek depolama bulunmaz.",
 "Free service offers": "Ücretsiz hizmet teklifleri",
 "Free while you're active": "Etkin olduğunuz sürece ücretsiz",
 "Get a domain": "Alan adı al",

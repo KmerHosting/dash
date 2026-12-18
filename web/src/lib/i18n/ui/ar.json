@@ -1556,7 +1556,7 @@
 "Free certificates are issued and renewed automatically for domains served by your hosting or your VPS. The HTTPS check opens each site now.": "تُصدَر الشهادات المجانية وتُجدَّد تلقائيًا للنطاقات التي تخدمها استضافتك أو VPS الخاص بك. يفتح فحص HTTPS كل موقع الآن.",
 "Free period": "الفترة المجانية",
 "Free plan": "باقة مجانية",
-"Free plans cannot be upgraded or get more storage. Order a paid plan in the last tab, then move your site.": "لا يمكن ترقية الباقات المجانية أو إضافة تخزين إليها. اطلب باقة مدفوعة من علامة التبويب الأخيرة، ثم انقل موقعك.",
+"To move up from a free plan, order a paid plan in the last tab, then move your site. Extra storage is not available on free plans.": "للانتقال من باقة مجانية، اطلب باقة مدفوعة من علامة التبويب الأخيرة ثم انقل موقعك. التخزين الإضافي غير متاح في الباقات المجانية.",
 "Free service offers": "عروض الخدمات المجانية",
 "Free while you're active": "مجاني ما دمت نشطًا",
 "Get a domain": "احصل على نطاق",

@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.90.0](https://github.com/KmerHosting/dash-rust/compare/v2.89.1...v2.90.0) (2026-12-18)
+
+
+### Features
+
+* **hosting:** show the upgrade card for free hosting plans ([7ab44f8](https://github.com/KmerHosting/dash-rust/commit/7ab44f8f8fa7fcd8c6f919c08a5e2144a4034cc2))
+* **hosting:** show the upgrade card for free hosting plans ([68c1da1](https://github.com/KmerHosting/dash-rust/commit/68c1da13ab9823e985f240c24c95061155a4cb4f))
+
 ## [2.89.1](https://github.com/KmerHosting/dash-rust/compare/v2.89.0...v2.89.1) (2026-12-18)
 
 

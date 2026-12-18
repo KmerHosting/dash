@@ -6,9 +6,9 @@ import type { Session, User } from "@supabase/supabase-js";
  * authorize an API request; Supabase remains the only source of truth.
  *
  * The cookie is host-only (dash.kmerhosting.com). It must never be scoped to
- * `.kmerhosting.com`: other subdomains (Runverse previews `rv-*.kmerhosting.com`)
- * run user code and could read it. The public website gets the same data through
- * the /auth-state iframe and postMessage instead.
+ * `.kmerhosting.com`: other subdomains (for example customer-facing
+ * preview or app subdomains that run user code) could read it. The public
+ * website gets the same data through the /auth-state iframe and postMessage instead.
  */
 export const dashAuthHintCookie = "kmerhosting_auth_hint";
 

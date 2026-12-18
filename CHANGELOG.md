@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.91.0](https://github.com/KmerHosting/dash-rust/compare/v2.90.2...v2.91.0) (2026-12-18)
+
+
+### Features
+
+* add llms.txt to the dashboard ([#30](https://github.com/KmerHosting/dash-rust/issues/30)) ([dc23d23](https://github.com/KmerHosting/dash-rust/commit/dc23d231601c02930799923897ff698200e6bfc8))
+
 ## [2.90.2](https://github.com/KmerHosting/dash-rust/compare/v2.90.1...v2.90.2) (2026-12-18)
 
 

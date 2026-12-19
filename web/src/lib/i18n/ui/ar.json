@@ -1960,5 +1960,10 @@
 "Check your connection and try again.": "تحقق من اتصالك وحاول مرة أخرى.",
 "The upload was interrupted.": "انقطع الرفع.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "لا يمكننا قبول عناوين البريد الإلكتروني المؤقتة أو المستهلكة. يُرجى التسجيل بعنوان بريد إلكتروني دائم (مثل Gmail أو Outlook أو بريد شركتك).",
-"This email address doesn't look valid. Please check it and try again.": "لا يبدو أن عنوان البريد الإلكتروني هذا صالح. يُرجى التحقق منه والمحاولة مرة أخرى."
+"This email address doesn't look valid. Please check it and try again.": "لا يبدو أن عنوان البريد الإلكتروني هذا صالح. يُرجى التحقق منه والمحاولة مرة أخرى.",
+"Enter a valid country calling code, for example 237.": "أدخل رمز اتصال دولي صالحًا، مثل 237.",
+"Phone calling code": "رمز اتصال الدولة",
+"Suggested: +{{code}}": "مقترح: +{{code}}",
+"This calling code does not match the selected country.": "هذا الرمز لا يطابق الدولة المحددة.",
+"This calling code does not match your country.": "هذا الرمز لا يطابق بلدك."
 }

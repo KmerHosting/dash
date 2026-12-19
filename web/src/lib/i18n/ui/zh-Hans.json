@@ -2033,5 +2033,10 @@
 "Check your connection and try again.": "请检查网络连接后重试。",
 "The upload was interrupted.": "上传已中断。",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "我们不接受临时或一次性电子邮件地址。请使用永久电子邮件地址注册（例如 Gmail、Outlook 或您的公司邮箱）。",
-"This email address doesn't look valid. Please check it and try again.": "此电子邮件地址似乎无效。请检查后重试。"
+"This email address doesn't look valid. Please check it and try again.": "此电子邮件地址似乎无效。请检查后重试。",
+"Enter a valid country calling code, for example 237.": "请输入有效的国家/地区区号，例如 237。",
+"Phone calling code": "电话国家/地区区号",
+"Suggested: +{{code}}": "建议：+{{code}}",
+"This calling code does not match the selected country.": "此区号与所选国家/地区不符。",
+"This calling code does not match your country.": "此区号与您的国家/地区不符。"
 }

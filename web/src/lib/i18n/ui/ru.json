@@ -1958,5 +1958,10 @@
 "Check your connection and try again.": "Проверьте подключение и повторите попытку.",
 "The upload was interrupted.": "Загрузка прервана.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Мы не принимаем временные или одноразовые адреса электронной почты. Зарегистрируйтесь с постоянным адресом (например, Gmail, Outlook или рабочей почтой).",
-"This email address doesn't look valid. Please check it and try again.": "Этот адрес электронной почты выглядит недействительным. Проверьте его и попробуйте снова."
+"This email address doesn't look valid. Please check it and try again.": "Этот адрес электронной почты выглядит недействительным. Проверьте его и попробуйте снова.",
+"Enter a valid country calling code, for example 237.": "Введите действительный телефонный код страны, например 237.",
+"Phone calling code": "Телефонный код страны",
+"Suggested: +{{code}}": "Подсказка: +{{code}}",
+"This calling code does not match the selected country.": "Этот код не соответствует выбранной стране.",
+"This calling code does not match your country.": "Этот код не соответствует вашей стране."
 }

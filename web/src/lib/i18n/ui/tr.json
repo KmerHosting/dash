@@ -1958,5 +1958,10 @@
 "Check your connection and try again.": "Bağlantınızı kontrol edip tekrar deneyin.",
 "The upload was interrupted.": "Yükleme kesildi.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Geçici veya tek kullanımlık e-posta adreslerini kabul edemiyoruz. Lütfen kalıcı bir e-posta adresiyle kaydolun (örneğin Gmail, Outlook veya şirket e-postanız).",
-"This email address doesn't look valid. Please check it and try again.": "Bu e-posta adresi geçerli görünmüyor. Lütfen kontrol edip tekrar deneyin."
+"This email address doesn't look valid. Please check it and try again.": "Bu e-posta adresi geçerli görünmüyor. Lütfen kontrol edip tekrar deneyin.",
+"Enter a valid country calling code, for example 237.": "Geçerli bir ülke arama kodu girin, örneğin 237.",
+"Phone calling code": "Telefon ülke kodu",
+"Suggested: +{{code}}": "Öneri: +{{code}}",
+"This calling code does not match the selected country.": "Bu arama kodu seçilen ülkeyle eşleşmiyor.",
+"This calling code does not match your country.": "Bu arama kodu ülkenizle eşleşmiyor."
 }

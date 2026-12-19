@@ -1955,5 +1955,10 @@
 "Check your connection and try again.": "Verifique a ligação e tente novamente.",
 "The upload was interrupted.": "O envio foi interrompido.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Não podemos aceitar endereços de e-mail temporários ou descartáveis. Cadastre-se com um endereço de e-mail permanente (por exemplo Gmail, Outlook ou o e-mail da sua empresa).",
-"This email address doesn't look valid. Please check it and try again.": "Este endereço de e-mail não parece válido. Verifique-o e tente novamente."
+"This email address doesn't look valid. Please check it and try again.": "Este endereço de e-mail não parece válido. Verifique-o e tente novamente.",
+"Enter a valid country calling code, for example 237.": "Introduza um indicativo de país válido, por exemplo 237.",
+"Phone calling code": "Indicativo telefónico",
+"Suggested: +{{code}}": "Sugestão: +{{code}}",
+"This calling code does not match the selected country.": "Este indicativo não corresponde ao país selecionado.",
+"This calling code does not match your country.": "Este indicativo não corresponde ao seu país."
 }

@@ -1951,5 +1951,10 @@
 "Check your connection and try again.": "Controleer je verbinding en probeer het opnieuw.",
 "The upload was interrupted.": "De upload is onderbroken.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "We kunnen geen tijdelijke of wegwerp-e-mailadressen accepteren. Meld je aan met een permanent e-mailadres (bijvoorbeeld Gmail, Outlook of je zakelijke e-mail).",
-"This email address doesn't look valid. Please check it and try again.": "Dit e-mailadres lijkt niet geldig. Controleer het en probeer het opnieuw."
+"This email address doesn't look valid. Please check it and try again.": "Dit e-mailadres lijkt niet geldig. Controleer het en probeer het opnieuw.",
+"Enter a valid country calling code, for example 237.": "Voer een geldige landcode in, bijvoorbeeld 237.",
+"Phone calling code": "Telefoonlandcode",
+"Suggested: +{{code}}": "Suggestie: +{{code}}",
+"This calling code does not match the selected country.": "Deze landcode komt niet overeen met het geselecteerde land.",
+"This calling code does not match your country.": "Deze landcode komt niet overeen met uw land."
 }

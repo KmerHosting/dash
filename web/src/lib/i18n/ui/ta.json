@@ -1958,5 +1958,10 @@
 "Check your connection and try again.": "இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
 "The upload was interrupted.": "பதிவேற்றம் தடைபட்டது.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "தற்காலிக அல்லது ஒருமுறை பயன்படுத்தும் மின்னஞ்சல் முகவரிகளை எங்களால் ஏற்க முடியாது. நிரந்தர மின்னஞ்சல் முகவரியுடன் பதிவு செய்யவும் (எடுத்துக்காட்டாக Gmail, Outlook அல்லது உங்கள் நிறுவன மின்னஞ்சல்).",
-"This email address doesn't look valid. Please check it and try again.": "இந்த மின்னஞ்சல் முகவரி சரியானதாகத் தெரியவில்லை. சரிபார்த்து மீண்டும் முயலவும்."
+"This email address doesn't look valid. Please check it and try again.": "இந்த மின்னஞ்சல் முகவரி சரியானதாகத் தெரியவில்லை. சரிபார்த்து மீண்டும் முயலவும்.",
+"Enter a valid country calling code, for example 237.": "சரியான நாட்டு அழைப்புக் குறியீட்டை உள்ளிடவும், எ.கா. 237.",
+"Phone calling code": "தொலைபேசி நாட்டுக் குறியீடு",
+"Suggested: +{{code}}": "பரிந்துரை: +{{code}}",
+"This calling code does not match the selected country.": "இந்தக் குறியீடு தேர்ந்தெடுத்த நாட்டுடன் பொருந்தவில்லை.",
+"This calling code does not match your country.": "இந்தக் குறியீடு உங்கள் நாட்டுடன் பொருந்தவில்லை."
 }

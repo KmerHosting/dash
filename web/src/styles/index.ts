@@ -17,6 +17,8 @@ import './status-screens.css';
 import './dash-feel.scss';
 // Promotional banner set from the admin console (components/promo-banner.tsx).
 import './promo-banner.scss';
+// Language suggestion card (components/language-suggestion.tsx).
+import './language-suggestion.scss';
 // Rounded hovers, outlined fields, themed sidebar, Google fonts, litePanel skeletons.
 import './dash-refine.scss';
 // No focus outline after a mouse click (keyboard focus keeps its ring). Only the density layer, which

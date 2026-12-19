@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.95.0](https://github.com/KmerHosting/dash-rust/compare/v2.94.0...v2.95.0) (2026-12-19)
+
+
+### Features
+
+* keep the visitor language at sign-up and suggest languages by country ([#45](https://github.com/KmerHosting/dash-rust/issues/45)) ([b9aaa13](https://github.com/KmerHosting/dash-rust/commit/b9aaa134527f565cb9c32fd4bc7222cdd2ba1b3a)), closes [#12](https://github.com/KmerHosting/dash-rust/issues/12)
+
 ## [2.94.0](https://github.com/KmerHosting/dash-rust/compare/v2.93.0...v2.94.0) (2026-12-18)
 
 

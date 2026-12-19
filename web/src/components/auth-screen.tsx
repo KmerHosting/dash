@@ -26,6 +26,8 @@ import { authConfirmCopy } from "@/lib/auth-confirm-i18n";
 import { AuthTurnstile, authCaptchaEnabled } from "@/components/auth-turnstile";
 import {
   dashAuth,
+  reportLoginAttempt,
+  reportSignupFailure,
   captureRequestedReturnPath,
   DashAuthError,
   pendingReturnPath,
@@ -497,7 +499,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
             },
           },
         });
-        if (error) throw error;
+        if (error) {
+          reportSignupFailure(email, error);
+          throw error;
+        }
         if (data.session) {
           await dashAuth("/auth/profile/ensure", ensureLanguageBody());
           await attachPendingReferral();
@@ -558,6 +563,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         // The password is saved: from here on the page only confirms it, whatever comes next.
         pendingRecoveryHash = null;
         markPasswordResetDone();
+        reportLoginAttempt("password_reset", "success", data.user.email || "");
         setRecoveryFailed(false);
         setRecoveryDone(true);
         if (window.location.search) window.history.replaceState({}, "", "/reset-password/");
@@ -574,6 +580,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         password,
         options: { captchaToken: captchaToken() || undefined },
       });
+      reportLoginAttempt("password", error ? "failure" : "success", email, error?.code || "");
       if (error?.code === "email_not_confirmed") {
         const { error: resendError } = await supabaseBrowser.auth.resend({
           type: "signup",

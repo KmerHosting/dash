@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.96.0](https://github.com/KmerHosting/dash-rust/compare/v2.95.0...v2.96.0) (2026-12-19)
+
+
+### Features
+
+* **security:** report sign-in and sign-up outcomes to the login journal ([#47](https://github.com/KmerHosting/dash-rust/issues/47)) ([6e6874d](https://github.com/KmerHosting/dash-rust/commit/6e6874d64338fae73b3326858dd3d92b4858dfdf))
+
 ## [2.95.0](https://github.com/KmerHosting/dash-rust/compare/v2.94.0...v2.95.0) (2026-12-19)
 
 

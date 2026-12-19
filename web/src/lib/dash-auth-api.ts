@@ -179,7 +179,12 @@ function withoutRepeatedServers<T>(result: T): T {
  * the request. Never waits and never fails the sign-in.
  */
 export function reportLoginAttempt(method: "password" | "google" | "github" | "password_reset", result: "success" | "failure", email: string, reason = "") {
-  void dashFunction(legacyAuthFunction, "/auth/attempt", { method, result, email, reason }).catch(() => undefined);
+  void dashFunction(legacyAuthFunction, "/auth/attempt", { method, result, email, reason, page: currentPage() }).catch(() => undefined);
+}
+
+/** Page the attempt was made on (entry path in the journal), without the query string. */
+function currentPage() {
+  return typeof window === "undefined" ? "" : window.location.pathname.slice(0, 60);
 }
 
 /**
@@ -190,7 +195,7 @@ export function reportSignupFailure(email: string, error: { code?: string; messa
   const message = String(error.message || "");
   if (/disposable email|doesn't look valid/i.test(message)) return;
   const reason = String(error.code || (error.status ? `http_${error.status}` : "unknown"));
-  void dashFunction(legacyAuthFunction, "/auth/attempt", { method: "signup", result: "failure", email, reason }).catch(() => undefined);
+  void dashFunction(legacyAuthFunction, "/auth/attempt", { method: "signup", result: "failure", email, reason, provider: "email", page: currentPage() }).catch(() => undefined);
 }
 
 export async function dashAuth<T>(path: string, body: Record<string, unknown>): Promise<T> {

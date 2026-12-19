@@ -1958,5 +1958,10 @@
 "Check your connection and try again.": "तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
 "The upload was interrupted.": "अपलोड थांबले.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "आम्ही तात्पुरते किंवा डिस्पोजेबल ईमेल पत्ते स्वीकारू शकत नाही. कृपया कायमस्वरूपी ईमेल पत्त्याने साइन अप करा (उदाहरणार्थ Gmail, Outlook किंवा तुमच्या कंपनीचा ईमेल).",
-"This email address doesn't look valid. Please check it and try again.": "हा ईमेल पत्ता वैध वाटत नाही. कृपया तो तपासा आणि पुन्हा प्रयत्न करा."
+"This email address doesn't look valid. Please check it and try again.": "हा ईमेल पत्ता वैध वाटत नाही. कृपया तो तपासा आणि पुन्हा प्रयत्न करा.",
+"Enter a valid country calling code, for example 237.": "वैध देश कोड टाका, उदा. 237.",
+"Phone calling code": "फोन देश कोड",
+"Suggested: +{{code}}": "सूचना: +{{code}}",
+"This calling code does not match the selected country.": "हा कोड निवडलेल्या देशाशी जुळत नाही.",
+"This calling code does not match your country.": "हा कोड तुमच्या देशाशी जुळत नाही."
 }

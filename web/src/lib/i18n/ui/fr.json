@@ -1804,5 +1804,10 @@
 "Check your connection and try again.": "Vérifiez votre connexion et réessayez.",
 "The upload was interrupted.": "L'envoi a été interrompu.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Nous ne pouvons pas accepter les adresses e-mail temporaires ou jetables. Veuillez vous inscrire avec une adresse e-mail permanente (par exemple Gmail, Outlook ou l'e-mail de votre entreprise).",
-"This email address doesn't look valid. Please check it and try again.": "Cette adresse e-mail ne semble pas valide. Veuillez la vérifier et réessayer."
+"This email address doesn't look valid. Please check it and try again.": "Cette adresse e-mail ne semble pas valide. Veuillez la vérifier et réessayer.",
+"Enter a valid country calling code, for example 237.": "Saisissez un indicatif pays valide, par exemple 237.",
+"Phone calling code": "Indicatif téléphonique",
+"Suggested: +{{code}}": "Suggestion : +{{code}}",
+"This calling code does not match the selected country.": "Cet indicatif ne correspond pas au pays sélectionné.",
+"This calling code does not match your country.": "Cet indicatif ne correspond pas à votre pays."
 }

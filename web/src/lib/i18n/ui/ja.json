@@ -1961,5 +1961,10 @@
 "Check your connection and try again.": "接続を確認してもう一度お試しください。",
 "The upload was interrupted.": "アップロードが中断されました。",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "一時的または使い捨てのメールアドレスはご利用いただけません。恒久的なメールアドレス（Gmail、Outlook、会社のメールなど）で登録してください。",
-"This email address doesn't look valid. Please check it and try again.": "このメールアドレスは有効ではないようです。確認してもう一度お試しください。"
+"This email address doesn't look valid. Please check it and try again.": "このメールアドレスは有効ではないようです。確認してもう一度お試しください。",
+"Enter a valid country calling code, for example 237.": "有効な国番号を入力してください（例：237）。",
+"Phone calling code": "電話の国番号",
+"Suggested: +{{code}}": "候補：+{{code}}",
+"This calling code does not match the selected country.": "この国番号は選択した国と一致しません。",
+"This calling code does not match your country.": "この国番号はお住まいの国と一致しません。"
 }

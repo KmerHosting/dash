@@ -1960,5 +1960,10 @@
 "Check your connection and try again.": "اتصال خود را بررسی و دوباره تلاش کنید.",
 "The upload was interrupted.": "بارگذاری قطع شد.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "ما نمی‌توانیم نشانی‌های ایمیل موقت یا یک‌بارمصرف را بپذیریم. لطفاً با یک نشانی ایمیل دائمی ثبت‌نام کنید (برای مثال Gmail، Outlook یا ایمیل شرکت خود).",
-"This email address doesn't look valid. Please check it and try again.": "این نشانی ایمیل معتبر به نظر نمی‌رسد. لطفاً آن را بررسی کرده و دوباره تلاش کنید."
+"This email address doesn't look valid. Please check it and try again.": "این نشانی ایمیل معتبر به نظر نمی‌رسد. لطفاً آن را بررسی کرده و دوباره تلاش کنید.",
+"Enter a valid country calling code, for example 237.": "یک کد تلفن کشور معتبر وارد کنید، مثلاً 237.",
+"Phone calling code": "کد تلفن کشور",
+"Suggested: +{{code}}": "پیشنهاد: +{{code}}",
+"This calling code does not match the selected country.": "این کد با کشور انتخاب‌شده مطابقت ندارد.",
+"This calling code does not match your country.": "این کد با کشور شما مطابقت ندارد."
 }

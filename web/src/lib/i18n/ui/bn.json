@@ -1958,5 +1958,10 @@
 "Check your connection and try again.": "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
 "The upload was interrupted.": "আপলোড থেমে গেছে।",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "আমরা অস্থায়ী বা ডিসপোজেবল ইমেল ঠিকানা গ্রহণ করতে পারি না। অনুগ্রহ করে একটি স্থায়ী ইমেল ঠিকানা দিয়ে সাইন আপ করুন (যেমন Gmail, Outlook বা আপনার কোম্পানির ইমেল)।",
-"This email address doesn't look valid. Please check it and try again.": "এই ইমেল ঠিকানাটি সঠিক বলে মনে হচ্ছে না। অনুগ্রহ করে এটি যাচাই করে আবার চেষ্টা করুন।"
+"This email address doesn't look valid. Please check it and try again.": "এই ইমেল ঠিকানাটি সঠিক বলে মনে হচ্ছে না। অনুগ্রহ করে এটি যাচাই করে আবার চেষ্টা করুন।",
+"Enter a valid country calling code, for example 237.": "একটি বৈধ দেশের কোড দিন, যেমন 237।",
+"Phone calling code": "ফোনের দেশ কোড",
+"Suggested: +{{code}}": "পরামর্শ: +{{code}}",
+"This calling code does not match the selected country.": "এই কোড নির্বাচিত দেশের সাথে মেলে না।",
+"This calling code does not match your country.": "এই কোড আপনার দেশের সাথে মেলে না।"
 }

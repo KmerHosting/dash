@@ -1960,5 +1960,10 @@
 "Check your connection and try again.": "اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
 "The upload was interrupted.": "اپ لوڈ رک گیا۔",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "ہم عارضی یا ڈسپوزایبل ای میل پتے قبول نہیں کر سکتے۔ براہ کرم کسی مستقل ای میل پتے سے سائن اپ کریں (مثال کے طور پر Gmail، Outlook یا آپ کی کمپنی کی ای میل)۔",
-"This email address doesn't look valid. Please check it and try again.": "یہ ای میل پتہ درست نہیں لگتا۔ براہ کرم اسے چیک کریں اور دوبارہ کوشش کریں۔"
+"This email address doesn't look valid. Please check it and try again.": "یہ ای میل پتہ درست نہیں لگتا۔ براہ کرم اسے چیک کریں اور دوبارہ کوشش کریں۔",
+"Enter a valid country calling code, for example 237.": "درست ملکی کوڈ درج کریں، مثلاً 237۔",
+"Phone calling code": "فون کا ملکی کوڈ",
+"Suggested: +{{code}}": "تجویز: +{{code}}",
+"This calling code does not match the selected country.": "یہ کوڈ منتخب ملک سے مطابقت نہیں رکھتا۔",
+"This calling code does not match your country.": "یہ کوڈ آپ کے ملک سے مطابقت نہیں رکھتا۔"
 }

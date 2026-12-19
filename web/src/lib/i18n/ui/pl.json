@@ -1956,5 +1956,10 @@
 "Check your connection and try again.": "Sprawdź połączenie i spróbuj ponownie.",
 "The upload was interrupted.": "Wysyłanie zostało przerwane.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Nie możemy akceptować tymczasowych ani jednorazowych adresów e-mail. Zarejestruj się, używając stałego adresu e-mail (na przykład Gmail, Outlook lub firmowego adresu e-mail).",
-"This email address doesn't look valid. Please check it and try again.": "Ten adres e-mail wygląda na nieprawidłowy. Sprawdź go i spróbuj ponownie."
+"This email address doesn't look valid. Please check it and try again.": "Ten adres e-mail wygląda na nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+"Enter a valid country calling code, for example 237.": "Podaj prawidłowy numer kierunkowy kraju, na przykład 237.",
+"Phone calling code": "Numer kierunkowy telefonu",
+"Suggested: +{{code}}": "Sugestia: +{{code}}",
+"This calling code does not match the selected country.": "Ten numer kierunkowy nie pasuje do wybranego kraju.",
+"This calling code does not match your country.": "Ten numer kierunkowy nie pasuje do Twojego kraju."
 }

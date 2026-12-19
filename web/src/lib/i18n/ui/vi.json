@@ -1957,5 +1957,10 @@
 "Check your connection and try again.": "Kiểm tra kết nối và thử lại.",
 "The upload was interrupted.": "Quá trình tải lên bị gián đoạn.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Chúng tôi không thể chấp nhận địa chỉ email tạm thời hoặc dùng một lần. Vui lòng đăng ký bằng địa chỉ email cố định (ví dụ Gmail, Outlook hoặc email công ty của bạn).",
-"This email address doesn't look valid. Please check it and try again.": "Địa chỉ email này có vẻ không hợp lệ. Vui lòng kiểm tra và thử lại."
+"This email address doesn't look valid. Please check it and try again.": "Địa chỉ email này có vẻ không hợp lệ. Vui lòng kiểm tra và thử lại.",
+"Enter a valid country calling code, for example 237.": "Nhập mã quốc gia điện thoại hợp lệ, ví dụ 237.",
+"Phone calling code": "Mã quốc gia điện thoại",
+"Suggested: +{{code}}": "Gợi ý: +{{code}}",
+"This calling code does not match the selected country.": "Mã này không khớp với quốc gia đã chọn.",
+"This calling code does not match your country.": "Mã này không khớp với quốc gia của bạn."
 }

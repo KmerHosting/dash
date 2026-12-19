@@ -40,6 +40,7 @@ import { AuthLanguageMenu } from "@/components/auth-language-menu";
 import { AuthSupportMenu } from "@/components/auth-support-menu";
 import { COMMON_MESSAGES, type KmerLocale } from "@kmerhosting/i18n";
 import { COUNTRY_OPTIONS, detectBrowserLocale, flaggedOptionFilter, flaggedOptionText, type CountryOption } from "@/lib/locale-country";
+import { callingCodeForCountry, callingCodeMatchesCountry, normalizeCallingCode, normalizeCustomerCountry } from "@/lib/phone-country";
 import { currentDashCopy } from "@/lib/dash-i18n";
 import { authCopy } from "@/lib/auth-i18n";
 import { readLastAuthHint, saveLastAuthHint, type LastAuthHint } from "@/lib/last-auth-hint";
@@ -222,6 +223,14 @@ export function AuthScreen(props: { mode: AuthMode }) {
   const copyrightYear = new Date().getFullYear();
   const [registrationTimezone, setRegistrationTimezone] = createSignal("UTC");
   const [registrationCountry, setRegistrationCountry] = createSignal<CountryOption | null>(null);
+  // Calling code of the phone number, digits only. Follows the selected country until the customer edits it.
+  const [registrationCallingCode, setRegistrationCallingCode] = createSignal("");
+  const [callingCodeEdited, setCallingCodeEdited] = createSignal(false);
+  const selectRegistrationCountry = (country: CountryOption | null) => {
+    setRegistrationCountry(country);
+    if (!callingCodeEdited()) setRegistrationCallingCode(callingCodeForCountry(country?.id));
+  };
+  const callingCodeMismatch = () => !callingCodeMatchesCountry(normalizeCallingCode(registrationCallingCode()), registrationCountry()?.id);
   const [registrationExpanded, setRegistrationExpanded] = createSignal(false);
   const [newsletterOptIn, setNewsletterOptIn] = createSignal(false);
   const [lastAuthHint, setLastAuthHint] = createSignal<LastAuthHint | null>(null);
@@ -249,7 +258,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
   const timer = window.setTimeout(() => {
     const locale = detectBrowserLocale();
     setRegistrationTimezone(locale.timezone);
-    setRegistrationCountry(locale.country);
+    selectRegistrationCountry(locale.country);
   }, 0);
   onCleanup(() => window.clearTimeout(timer));
 }));
@@ -455,9 +464,16 @@ export function AuthScreen(props: { mode: AuthMode }) {
         }
         await assertSafePassword(password);
         const locale = detectBrowserLocale();
+        // The country is saved explicitly as an ISO code; nothing is guessed from the browser here.
+        const normalized = normalizeCustomerCountry({ country: registrationCountry()?.id, callingCode: registrationCallingCode() });
+        if (!normalized.ok) {
+          throw new DashAuthError(
+            tr(normalized.problem === "country_required" ? "Choose your country." : "Enter a valid country calling code, for example 237."),
+            normalized.problem,
+          );
+        }
         const fullName = String(values.get("fullName") || "").trim();
         const phone = String(values.get("phone") || "").trim();
-        const countryCode = String(values.get("countryCode") || "").trim();
         const { data, error } = await supabaseBrowser.auth.signUp({
           email,
           password,
@@ -467,8 +483,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
             data: {
               full_name: fullName,
               phone,
-              country_code: countryCode,
-              country: registrationCountry()?.label || locale.country?.label || "",
+              // country: ISO 3166-1 alpha-2 (CM). country_code: phone calling code, digits only (237).
+              country_code: normalized.callingCode,
+              country: normalized.country,
               timezone: locale.timezone || registrationTimezone(),
               source: "kmerhosting_dash",
               newsletter_opt_in: newsletterOptIn(),
@@ -885,7 +902,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
   selectedItem={registrationCountry()}
   itemToString={flaggedOptionText}
   shouldFilterItem={flaggedOptionFilter((item) => item.search)}
-  onChange={({ selectedItem }) => setRegistrationCountry(selectedItem ?? null)}
+  onChange={({ selectedItem }) => selectRegistrationCountry(selectedItem ?? null)}
 />
 <div class="account-auth-phone-row">
                         <TextInput
@@ -899,6 +916,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
                           size="md"
                           autocomplete="tel-country-code"
                           placeholder="+237"
+                          value={registrationCallingCode() ? `+${registrationCallingCode()}` : ""}
+                          onInput={(event) => { setCallingCodeEdited(true); setRegistrationCallingCode(normalizeCallingCode(event.currentTarget.value)); }}
+                          invalid={callingCodeMismatch()}
+                          invalidText={tr("This calling code does not match the selected country.")}
                         />
                         <TextInput
                           id="phone"

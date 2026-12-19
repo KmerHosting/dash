@@ -1954,5 +1954,10 @@
 "Check your connection and try again.": "Controlla la connessione e riprova.",
 "The upload was interrupted.": "Il caricamento è stato interrotto.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Non possiamo accettare indirizzi email temporanei o usa e getta. Registrati con un indirizzo email permanente (ad esempio Gmail, Outlook o l'email della tua azienda).",
-"This email address doesn't look valid. Please check it and try again.": "Questo indirizzo email non sembra valido. Controllalo e riprova."
+"This email address doesn't look valid. Please check it and try again.": "Questo indirizzo email non sembra valido. Controllalo e riprova.",
+"Enter a valid country calling code, for example 237.": "Inserisci un prefisso internazionale valido, ad esempio 237.",
+"Phone calling code": "Prefisso telefonico",
+"Suggested: +{{code}}": "Suggerimento: +{{code}}",
+"This calling code does not match the selected country.": "Questo prefisso non corrisponde al paese selezionato.",
+"This calling code does not match your country.": "Questo prefisso non corrisponde al tuo paese."
 }

@@ -190,6 +190,7 @@ import {
 } from "@/lib/dash-auth-api";
 import { CreditRechargeLink } from "@/components/credit-recharge-link";
 import { COUNTRY_OPTIONS, countryOptionForValue, flaggedOptionFilter, flaggedOptionText } from "@/lib/locale-country";
+import { callingCodeForCountry, callingCodeMatchesCountry, normalizeCallingCode, normalizeCustomerCountry } from "@/lib/phone-country";
 import { LanguageFlag } from "@/components/language-flag";
 import { isRtl, LOCALES, localeCookie, normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
 import { currentAccountCopy } from "@/lib/account-i18n";
@@ -5960,6 +5961,7 @@ function AccountSettings(props: {
     full_name: profile()?.fullName || "",
     username: profile()?.username || "",
     phone: profile()?.phone || "",
+    country_code: normalizeCallingCode(profile()?.countryCode),
     whatsapp: profile()?.whatsapp || "",
     company_name: profile()?.companyName || "",
     preferred_contact_method: profile()?.preferredContactMethod || "email",
@@ -6004,6 +6006,7 @@ function AccountSettings(props: {
       full_name: profile()!.fullName || "",
       username: profile()!.username || "",
       phone: profile()!.phone || "",
+      country_code: normalizeCallingCode(profile()!.countryCode),
       whatsapp: profile()!.whatsapp || "",
       company_name: profile()!.companyName || "",
       preferred_contact_method: profile()!.preferredContactMethod || "email",
@@ -6085,7 +6088,27 @@ function AccountSettings(props: {
       setContactWarning(missing);
       return;
     }
-    await save(personal());
+    // country_code is the phone calling code, digits only. It is sent only when it changed, so a
+    // legacy value is never rewritten behind the customer's back.
+    const { country_code: callingCodeInput, ...details } = personal();
+    const callingCode = normalizeCallingCode(callingCodeInput);
+    const stored = normalizeCallingCode(profile()?.countryCode);
+    if (callingCode !== stored) {
+      const checked = normalizeCustomerCountry({ country: profile()?.country, callingCode, requireCountry: false });
+      if (!checked.ok) {
+        setError(tr("Enter a valid country calling code, for example 237."));
+        return;
+      }
+      await save({ ...details, country_code: checked.callingCode });
+      return;
+    }
+    await save(details);
+  };
+
+  // Billing country is saved as an ISO alpha-2 code; a legacy label already on the profile is converted.
+  const saveBillingDetails = async () => {
+    const checked = normalizeCustomerCountry({ country: billing().country, callingCode: "", requireCountry: false });
+    await save({ ...billing(), country: checked.ok ? checked.country : billing().country });
   };
 
   const changeLanguage = async (preferredLanguage: typeof LANGUAGE_OPTIONS[number]["id"]) => {
@@ -6216,6 +6239,7 @@ function AccountSettings(props: {
                   <Column sm={4} md={4} lg={8}><TextInput id="as-full-name" labelText={copy().fullName} value={personal().full_name} onChange={(event) => setPersonal({ ...personal(), full_name: event.target.value })} /></Column>
                   <Column sm={4} md={4} lg={8}><TextInput id="as-username" labelText={copy().username} value={personal().username} onChange={(event) => setPersonal({ ...personal(), username: event.target.value })} /></Column>
                   <Column sm={4} md={4} lg={8}><TextInput id="as-email" labelText={copy().emailAddress} value={profile()?.email || ""} readOnly helperText={<>{copy().emailSupportReview.split("{{support}}")[0]}<Link href="#" inline class="account-support-link" onClick={(event: MouseEvent) => { event.preventDefault(); props.onContactSupport(); }}>{copy().emailSupportWord}</Link>{copy().emailSupportReview.split("{{support}}")[1]}</>} /></Column>
+                  <Column sm={4} md={4} lg={8}><TextInput id="as-calling-code" labelText={tr("Phone calling code")} placeholder="+237" inputMode="numeric" value={personal().country_code ? `+${personal().country_code}` : ""} invalid={!callingCodeMatchesCountry(personal().country_code, profile()?.country)} invalidText={tr("This calling code does not match your country.")} helperText={profile()?.country && !personal().country_code ? tr("Suggested: +{{code}}").replace("{{code}}", callingCodeForCountry(profile()?.country)) : undefined} onChange={(event) => setPersonal({ ...personal(), country_code: normalizeCallingCode(event.target.value) })} /></Column>
                   <Column sm={4} md={4} lg={8}><TextInput id="as-phone" labelText={copy().phone} value={personal().phone} onChange={(event) => setPersonal({ ...personal(), phone: event.target.value })} /></Column>
                   <Column sm={4} md={4} lg={8}><TextInput id="as-whatsapp" labelText={copy().whatsapp} value={personal().whatsapp} onChange={(event) => setPersonal({ ...personal(), whatsapp: event.target.value })} /></Column>
                   <Column sm={4} md={4} lg={8}><TextInput id="as-company" labelText={copy().company} value={personal().company_name} onChange={(event) => setPersonal({ ...personal(), company_name: event.target.value })} /></Column>
@@ -6257,14 +6281,14 @@ function AccountSettings(props: {
     selectedItem={countryOptionForValue(billing().country)}
     itemToString={flaggedOptionText}
     shouldFilterItem={flaggedOptionFilter((item) => item.search)}
-    onChange={({ selectedItem }) => setBilling({ ...billing(), country: selectedItem?.label || "" })}
+    onChange={({ selectedItem }) => setBilling({ ...billing(), country: selectedItem?.id || "" })}
   />
 </Column>
                   <Column sm={4} md={4} lg={8}><Select id="as-timezone" labelText={copy().timezone} value={billing().timezone} onChange={(event) => setBilling({ ...billing(), timezone: event.target.value })}>{TIME_ZONES.map((timeZone) => <SelectItem value={timeZone} text={timeZone} />)}</Select></Column>
                   <Column sm={4} md={8} lg={16}><TextArea id="as-bio" labelText={copy().bio} rows={4} value={billing().bio} onChange={(event) => setBilling({ ...billing(), bio: event.target.value })} /></Column>
                   <Column sm={4} md={8} lg={16}><TextInput id="as-website" labelText={copy().website} value={billing().website} onChange={(event) => setBilling({ ...billing(), website: event.target.value })} /></Column>
                 </Grid>
-                <FormAction saving={saving()} label={copy().saveBilling} onClick={() => void save(billing())} />
+                <FormAction saving={saving()} label={copy().saveBilling} onClick={() => void saveBillingDetails()} />
               </Form>
             </Layer>
           </TabPanel>

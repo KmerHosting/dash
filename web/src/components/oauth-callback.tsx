@@ -12,6 +12,7 @@ import { signupEmailErrorFromServer } from "@/lib/signup-email-guard";
 import { tr } from "@/lib/ui-i18n";
 import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaContinuation } from "@/lib/mfa-auth";
 import { currentDashCopy } from "@/lib/dash-i18n";
+import { ensureLanguageBody } from "@/lib/language-preference";
 import { saveLastAuthHint } from "@/lib/last-auth-hint";
 import { HandoffScreen } from "@/components/handoff-screen";
 import { pendingReferralSubKey } from "@/components/referral-capture";
@@ -100,7 +101,7 @@ export function OAuthCallback() {
 
       const finishSession = async (provider: OAuthProvider | null, linkedProvider: OAuthProvider | null) => {
         const newsletterOptIn = window.sessionStorage.getItem(pendingNewsletterConsentKey) === "1";
-        await dashAuth("/auth/profile/ensure", { newsletterOptIn });
+        await dashAuth("/auth/profile/ensure", Object.assign({ newsletterOptIn }, ensureLanguageBody()));
         window.sessionStorage.removeItem(pendingNewsletterConsentKey);
         const referralCode = window.sessionStorage.getItem(pendingReferralKey);
         if (referralCode) {

@@ -78,6 +78,13 @@ async fn serve(State(state): State<AppState>, method: Method, uri: Uri, headers:
             .header(header::CACHE_CONTROL, "no-store")
             .body(Body::from(state.deployment.to_string()))
             .unwrap_or_default()
+    } else if path == "/geo.json" {
+        // Visitor country from Cloudflare, for the language suggestion card. Never cached.
+        Response::builder()
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::CACHE_CONTROL, "no-store")
+            .body(Body::from(geo_json(&headers)))
+            .unwrap_or_default()
     } else if let Some(asset) = (!path.ends_with('/') && path != "/index.html")
         .then(|| state.store.get(path))
         .flatten()
@@ -110,6 +117,21 @@ async fn serve(State(state): State<AppState>, method: Method, uri: Uri, headers:
         return Response::from_parts(parts, Body::empty());
     }
     response
+}
+
+/// `{"country":"CM"}` from the Cloudflare `CF-IPCountry` header, `{"country":null}` when it is
+/// missing or not a two-letter code (Cloudflare sends `XX` or `T1` for unknown and Tor visitors).
+fn geo_json(headers: &HeaderMap) -> String {
+    let country = headers
+        .get("cf-ipcountry")
+        .and_then(|value| value.to_str().ok())
+        .map(|value| value.trim().to_ascii_uppercase())
+        .filter(|value| value.len() == 2 && value.bytes().all(|byte| byte.is_ascii_uppercase()))
+        .filter(|value| value != "XX" && value != "T1");
+    match country {
+        Some(code) => format!(r#"{{"country":"{code}"}}"#),
+        None => r#"{"country":null}"#.to_string(),
+    }
 }
 
 fn accepts_gzip(headers: &HeaderMap) -> bool {

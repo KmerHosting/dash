@@ -42,6 +42,7 @@ import { COMMON_MESSAGES, type KmerLocale } from "@kmerhosting/i18n";
 import { COUNTRY_OPTIONS, detectBrowserLocale, flaggedOptionFilter, flaggedOptionText, type CountryOption } from "@/lib/locale-country";
 import { callingCodeForCountry, callingCodeMatchesCountry, normalizeCallingCode, normalizeCustomerCountry } from "@/lib/phone-country";
 import { currentDashCopy } from "@/lib/dash-i18n";
+import { ensureLanguageBody, signupLanguage } from "@/lib/language-preference";
 import { authCopy } from "@/lib/auth-i18n";
 import { readLastAuthHint, saveLastAuthHint, type LastAuthHint } from "@/lib/last-auth-hint";
 import { assertSafePassword } from "@/lib/password-security";
@@ -474,6 +475,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
         }
         const fullName = String(values.get("fullName") || "").trim();
         const phone = String(values.get("phone") || "").trim();
+        // The visitor's language (kh_locale cookie, then the browser) becomes the profile language.
+        const language = signupLanguage();
         const { data, error } = await supabaseBrowser.auth.signUp({
           email,
           password,
@@ -489,12 +492,14 @@ export function AuthScreen(props: { mode: AuthMode }) {
               timezone: locale.timezone || registrationTimezone(),
               source: "kmerhosting_dash",
               newsletter_opt_in: newsletterOptIn(),
+              preferred_language: language.language,
+              preferred_language_source: language.source,
             },
           },
         });
         if (error) throw error;
         if (data.session) {
-          await dashAuth("/auth/profile/ensure", {});
+          await dashAuth("/auth/profile/ensure", ensureLanguageBody());
           await attachPendingReferral();
           saveLastAuthHint("email", email);
           await completeSignIn("/?view=getting-started");
@@ -559,7 +564,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         saveLastAuthHint("email", data.user.email);
         // Other devices lose their session; a failure here does not undo the new password.
         await supabaseBrowser.auth.signOut({ scope: "others" }).catch(() => undefined);
-        await dashAuth("/auth/profile/ensure", {}).catch(() => undefined);
+        await dashAuth("/auth/profile/ensure", ensureLanguageBody()).catch(() => undefined);
         await completeSignIn("/", { replace: true });
         return;
       }
@@ -592,7 +597,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
       // callback. When that hand-off did not complete (link opened in another
       // browser, verifier lost), this sign-in is the first session the account
       // gets, so the profile is ensured here as well. The call is idempotent.
-      await dashAuth("/auth/profile/ensure", {});
+      await dashAuth("/auth/profile/ensure", ensureLanguageBody());
       await attachPendingReferral();
       saveLastAuthHint("email", email);
       await completeSignIn("/");

@@ -1,0 +1,97 @@
+// Language suggestion card (components/language-suggestion.tsx): bottom start corner, so it does
+// not cover the campaign banner at the top or the support/chat button at the bottom end.
+.language-suggestion {
+  position: fixed;
+  z-index: 8000;
+  inset-block-end: 1rem;
+  inset-inline-start: 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0.75rem;
+  inline-size: min(24rem, calc(100vw - 4rem));
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--cds-layer-01) 88%, transparent);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 18%);
+  -webkit-backdrop-filter: blur(1.25rem) saturate(1.5);
+  backdrop-filter: blur(1.25rem) saturate(1.5);
+}
+
+// Attention pulse: border and glow only, text and buttons stay readable. 1 cycle per second,
+// 5 cycles (WCAG 2.3.1: under 3 flashes per second). Added and removed by the component.
+@keyframes kh-lang-blink {
+  0%, 100% {
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 18%), 0 0 0 0 transparent;
+    outline-color: transparent;
+  }
+
+  50% {
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 18%), 0 0 0.75rem 0.25rem var(--cds-focus);
+    outline-color: var(--cds-focus);
+  }
+}
+
+.language-suggestion--attention {
+  outline: 2px solid transparent;
+  animation: kh-lang-blink 1s ease-in-out 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-suggestion--attention {
+    animation: none;
+  }
+}
+
+.language-suggestion__intro {
+  grid-column: 1;
+  align-self: center;
+  margin: 0;
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.language-suggestion__close {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.language-suggestion__list {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.language-suggestion__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cds-layer-02);
+  color: var(--cds-text-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+
+  &:hover { background: var(--cds-layer-hover-02); }
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 1px;
+  }
+}
+
+@media (max-width: 65.99rem) {
+  .language-suggestion {
+    inset-inline: 0.5rem;
+    inset-block-end: 0.5rem;
+    inline-size: auto;
+  }
+}

@@ -217,6 +217,8 @@ import { AccountActivity } from "@/components/account-activity";
 import { assertSafePassword } from "@/lib/password-security";
 import { syncDashAuthHintFromSession } from "@/lib/dash-auth-hint";
 import { PromoBanner } from "@/components/promo-banner";
+import { LanguageSuggestionCard } from "@/components/language-suggestion";
+import { cookieLocaleToKeep, localeFromCookie, normalizeLanguageSource, type LanguageSource } from "@/lib/language-preference";
 import { RenewalCreditBanner } from "@/components/renewal-credit-banner";
 import { PartnerAgreementBanner } from "@/components/partner-agreement-banner";
 import { AffiliatePayouts } from "@/components/affiliate-payouts";
@@ -526,6 +528,9 @@ type DashAccount = {
     postalCode: string;
     country: string;
     preferredLanguage: string;
+    // Who set the language: `default` (column default), `detected` (cookie or browser) or `user`.
+    // Absent until the backend reports it.
+    preferredLanguageSource?: LanguageSource;
     timezone: string;
     preferredContactMethod: string;
     customerId: string;
@@ -1273,8 +1278,23 @@ export function DashApp(props: { initialView?: View }) {
 
   const sideNavPinned = () => sideNavMode() === "pinned" && !compactSideNav();
 
-  createEffect(on([() => account()?.profile.preferredLanguage], () => {
-    const locale = normalizeLocale(account()?.profile.preferredLanguage) || "en";
+  // The profile language drives the dash language, with one exception: while the language was
+  // never chosen (source `default`), the kh_locale cookie of the website wins and is saved to the
+  // profile as `detected`. A language the customer chose (`user`) is never overridden.
+  let savedCookieLanguage = false;
+  createEffect(on([() => account()?.profile.preferredLanguage, () => account()?.profile.preferredLanguageSource], () => {
+    const profile = account()?.profile;
+    // Account still loading: keep the language the page already uses (the cookie).
+    if (!profile) return;
+    let locale = normalizeLocale(profile.preferredLanguage) || "en";
+    const keep = cookieLocaleToKeep(profile.preferredLanguage, normalizeLanguageSource(profile.preferredLanguageSource), localeFromCookie(document.cookie));
+    if (keep) {
+      locale = keep;
+      if (!savedCookieLanguage) {
+        savedCookieLanguage = true;
+        void saveLanguage(keep, "detected").catch(() => undefined);
+      }
+    }
     document.documentElement.lang = locale;
     document.documentElement.dir = isRtl(locale) ? "rtl" : "ltr";
     // Keep every dash surface in sync when the account preference changes.
@@ -1775,6 +1795,31 @@ export function DashApp(props: { initialView?: View }) {
     setNotice({ kind: "success", title: tr("Account changes saved") });
   };
 
+  // Saves the profile language with its source. The source is sent only once the backend reports
+  // one, so the dash keeps working before that backend change is deployed.
+  const saveLanguage = async (language: string, source: LanguageSource) => {
+    const reportsSource = account()?.profile.preferredLanguageSource !== undefined;
+    const result = await dashAuth<{ profile: DashAccount["profile"] }>("/account/profile/update", {
+      preferred_language: language,
+      ...(reportsSource ? { preferred_language_source: source } : {}),
+    });
+    setAccount((current) => current ? { ...current, profile: result.profile } : current);
+  };
+
+  // Choice made in the language suggestion card: switch at once, keep it for the website and the
+  // dash (shared cookie) and save it to the profile as the customer's own choice.
+  const chooseSuggestedLanguage = async (code: KmerLocale) => {
+    document.cookie = localeCookie(code, window.location.hostname.endsWith("kmerhosting.com") ? ".kmerhosting.com" : undefined);
+    document.documentElement.lang = code;
+    document.documentElement.dir = isRtl(code) ? "rtl" : "ltr";
+    window.dispatchEvent(new CustomEvent("kmerhosting:language-change", { detail: code }));
+    try {
+      await saveLanguage(code, "user");
+    } catch (error) {
+      setNotice({ kind: "error", title: tr("Unable to save changes."), subtitle: error instanceof DashAuthError ? error.message : tr("Try again in a moment.") });
+    }
+  };
+
   const savePhoto = async (photo: string) => {
     const result = await dashAuth<{ profilePhotoUrl: string | null }>("/account/profile/photo", { dataUrl: photo });
     setProfilePhoto(result.profilePhotoUrl);
@@ -2088,6 +2133,13 @@ export function DashApp(props: { initialView?: View }) {
   return (
     <div class="portal-shell">
       <PromoBanner locale={__dashCopy().locale} surface="dash" offers={account()?.profile.notificationPreferences.marketingOffers !== false} onTopUp={() => setShowRechargeModal(true)} />
+      <Show when={account()}>
+        <LanguageSuggestionCard
+          locale={__dashCopy().locale as KmerLocale}
+          userChose={account()?.profile.preferredLanguageSource === "user"}
+          onChoose={chooseSuggestedLanguage}
+        />
+      </Show>
       {/* The header and sidebar are rendered directly (not through Carbon HeaderContainer's render
           prop, which remounts them on every render and sent the sidebar back to its top). */}
             <Header aria-label={tr("KmerHosting Dashboard")}>
@@ -6117,7 +6169,11 @@ function AccountSettings(props: {
     setPersonal((current) => ({ ...current, preferred_language: next.id }));
     document.cookie = localeCookie(next.id, ".kmerhosting.com");
     window.dispatchEvent(new CustomEvent("kmerhosting:language-change", { detail: next.id }));
-    await save({ preferred_language: next.id });
+    // The source is sent only once the backend reports one (see saveLanguage in DashApp).
+    await save({
+      preferred_language: next.id,
+      ...(profile()?.preferredLanguageSource !== undefined ? { preferred_language_source: "user" } : {}),
+    });
   };
 
   const downloadAccountData = async (format: "json" | "csv") => {

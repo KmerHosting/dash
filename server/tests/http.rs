@@ -151,3 +151,26 @@ async fn only_get_and_head() {
     let (_, _, page) = get("/login/").await;
     assert_eq!(head_headers[header::CONTENT_LENGTH], page.len().to_string().as_str());
 }
+
+#[tokio::test]
+async fn geo_reports_the_cloudflare_country() {
+    async fn geo(country: Option<&str>) -> (StatusCode, axum::http::HeaderMap, String) {
+        let mut builder = Request::builder().uri("/geo.json");
+        if let Some(country) = country {
+            builder = builder.header("cf-ipcountry", country);
+        }
+        let response = app().oneshot(builder.body(Body::empty()).unwrap()).await.unwrap();
+        let status = response.status();
+        let headers = response.headers().clone();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (status, headers, String::from_utf8_lossy(&bytes).into_owned())
+    }
+    let (status, headers, body) = geo(Some("cm")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers[header::CACHE_CONTROL], "no-store");
+    assert_eq!(body, r#"{"country":"CM"}"#);
+    for unknown in [None, Some("XX"), Some("T1"), Some("CMR"), Some("1A")] {
+        let (_, _, body) = geo(unknown).await;
+        assert_eq!(body, r#"{"country":null}"#, "{unknown:?}");
+    }
+}

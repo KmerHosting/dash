@@ -3,6 +3,7 @@ import { useSessionLink } from "@/components/session-link";
 import { useRouter } from "@/lib/router";
 import {
   dashAuth,
+  reportLoginAttempt,
   clearPendingReturnPath,
   DashAuthError,
   pendingReturnPath,
@@ -193,6 +194,7 @@ export function OAuthCallback() {
             router.replace(`/login/?oauth_recovery=${encodeURIComponent(recoveryProvider)}`);
             return;
           }
+          if (pendingProvider && !linkProvider) reportLoginAttempt(pendingProvider, "failure", "", providerErrorCode);
           setFailed(true);
           setMessage(socialFailureMessage(providerErrorCode, providerErrorDescription, linkProvider || pendingProvider));
           return;
@@ -226,6 +228,7 @@ export function OAuthCallback() {
         const rawProvider = linkProvider || data.session.user.app_metadata?.provider || pendingProvider;
         const provider: OAuthProvider | null = asOAuthProvider(rawProvider);
         if (provider) saveLastAuthHint(provider, data.session.user.email);
+        if (provider && !linkProvider) reportLoginAttempt(provider, "success", data.session.user.email || "");
 
         if (await needsMfaChallenge()) {
           saveMfaContinuation({
@@ -241,6 +244,7 @@ export function OAuthCallback() {
 
         await finishSession(provider, linkProvider);
       } catch (error) {
+        if (pendingProvider && !linkProvider && !resumeMfa) reportLoginAttempt(pendingProvider, "failure", "", caughtErrorDetails(error).code);
         setFailed(true);
         if (error instanceof DashAuthError) {
           setMessage(socialFailureMessage(error.code || "dash_auth_error", error.message, linkProvider || pendingProvider));

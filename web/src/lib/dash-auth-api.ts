@@ -173,6 +173,26 @@ function withoutRepeatedServers<T>(result: T): T {
   return { ...(payload as object), services } as T;
 }
 
+/**
+ * Login-attempt journal (KmerHosting/kmerhosting-supabase#44): sign-ins go from the browser to
+ * Supabase Auth, so the outcome is reported to dashboard-auth, which adds the IP and country from
+ * the request. Never waits and never fails the sign-in.
+ */
+export function reportLoginAttempt(method: "password" | "google" | "github" | "password_reset", result: "success" | "failure", email: string, reason = "") {
+  void dashFunction(legacyAuthFunction, "/auth/attempt", { method, result, email, reason }).catch(() => undefined);
+}
+
+/**
+ * Failed sign-up (rate limit, captcha, other Supabase Auth errors), for the Admin Console. The
+ * Auth hook records its own refusals (blocked domain, invalid address), so those are skipped here.
+ */
+export function reportSignupFailure(email: string, error: { code?: string; message?: string; status?: number }) {
+  const message = String(error.message || "");
+  if (/disposable email|doesn't look valid/i.test(message)) return;
+  const reason = String(error.code || (error.status ? `http_${error.status}` : "unknown"));
+  void dashFunction(legacyAuthFunction, "/auth/attempt", { method: "signup", result: "failure", email, reason }).catch(() => undefined);
+}
+
 export async function dashAuth<T>(path: string, body: Record<string, unknown>): Promise<T> {
   captureRequestedReturnPath();
 

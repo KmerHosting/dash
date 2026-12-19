@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.97.0](https://github.com/KmerHosting/dash-rust/compare/v2.96.0...v2.97.0) (2026-12-19)
+
+
+### Features
+
+* **auth:** send the page with sign-in attempt reports ([#49](https://github.com/KmerHosting/dash-rust/issues/49)) ([448d21f](https://github.com/KmerHosting/dash-rust/commit/448d21fcf477ab2e79ca0afeb2098a32829a4155))
+
 ## [2.96.0](https://github.com/KmerHosting/dash-rust/compare/v2.95.0...v2.96.0) (2026-12-19)
 
 

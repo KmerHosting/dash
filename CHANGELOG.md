@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.97.1](https://github.com/KmerHosting/dash-rust/compare/v2.97.0...v2.97.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **signup:** distinct message for refused email providers ([#51](https://github.com/KmerHosting/dash-rust/issues/51)) ([516b3aa](https://github.com/KmerHosting/dash-rust/commit/516b3aabd591b5294baf1fd8e6b3e48e06e775d6))
+
 ## [2.97.0](https://github.com/KmerHosting/dash-rust/compare/v2.96.0...v2.97.0) (2026-12-19)
 
 

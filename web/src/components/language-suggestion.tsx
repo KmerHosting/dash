@@ -1,5 +1,5 @@
 // Small card at the bottom start corner that offers the languages of the visitor's country
-// (same card as web/src/components/language-suggestion.tsx of KmerHosting/website-rust, adapted to
+// (same card as web/src/components/language-suggestion.tsx of KmerHosting/website, adapted to
 // the dashboard). Shown only to signed-in customers who have not chosen their language, so it
 // never appears on the sign-in screens (those have their own language menu).
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";

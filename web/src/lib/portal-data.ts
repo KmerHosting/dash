@@ -146,10 +146,10 @@ export const developerTools: PortalItem[] = [
     url: "https://kmerhosting.com/docs/developer/mcp",
     preview: "Recommended: use hosted OAuth 2.1 + PKCE for the fastest remote MCP setup. Use local stdio only when the client needs to launch the server on your machine.",
     notes: ["Hosted MCP endpoint with OAuth 2.1 and PKCE", "Local stdio for clients that can launch MCP servers", "Scope-based access with explicit confirmation for sensitive actions"],
-    githubUrl: "https://github.com/KmerHosting/mcp-rust",
+    githubUrl: "https://github.com/KmerHosting/mcp",
     setup: [
       { label: "Hosted OAuth (recommended)", description: "Fast setup: connect an OAuth 2.1-compatible MCP client to the hosted endpoint, then sign in and approve only the scopes it needs.", code: "https://mcp.kmerhosting.com/mcp" },
-      { label: "Local stdio", description: "Install the server locally and keep the API key in your MCP client's protected environment.", code: "cargo install --locked --git https://github.com/KmerHosting/mcp-rust\n\n{\n  \"mcpServers\": {\n    \"kmerhosting\": {\n      \"command\": \"kmerhosting-mcp\",\n      \"env\": { \"KMERHOSTING_API_KEY\": \"kh_live_...\" }\n    }\n  }\n}" },
+      { label: "Local stdio", description: "Install the server locally and keep the API key in your MCP client's protected environment.", code: "cargo install --locked --git https://github.com/KmerHosting/mcp\n\n{\n  \"mcpServers\": {\n    \"kmerhosting\": {\n      \"command\": \"kmerhosting-mcp\",\n      \"env\": { \"KMERHOSTING_API_KEY\": \"kh_live_...\" }\n    }\n  }\n}" },
     ],
   },
   {
@@ -178,9 +178,9 @@ export const developerTools: PortalItem[] = [
     url: "https://kmerhosting.com/docs/developer/cli",
     preview: "Use the CLI for repeatable terminal and CI workflows without writing a full API client.",
     notes: ["Account, domain, hosting, LXC and KVM commands", "JSON output for automation and CI", "Scoped API-key authentication"],
-    githubUrl: "https://github.com/KmerHosting/cli-rust",
+    githubUrl: "https://github.com/KmerHosting/cli",
     setup: [
-      { label: "Install and authenticate", description: "Install the CLI, then set the key only in your shell or secret manager.", code: "cargo install --locked --git https://github.com/KmerHosting/cli-rust\nexport KMERHOSTING_API_KEY='kh_live_...'\nkmerhosting account get" },
+      { label: "Install and authenticate", description: "Install the CLI, then set the key only in your shell or secret manager.", code: "cargo install --locked --git https://github.com/KmerHosting/cli\nexport KMERHOSTING_API_KEY='kh_live_...'\nkmerhosting account get" },
     ],
   },
   {
@@ -192,7 +192,7 @@ export const developerTools: PortalItem[] = [
     url: "https://kmerhosting.com/docs/developer/rest-api",
     preview: "Use direct HTTPS requests when you need full control over requests, responses and integration behavior.",
     notes: ["Versioned REST endpoints under /v1", "Scoped API keys and idempotency for supported writes", "OpenAPI reference is authoritative for request and response shapes"],
-    githubUrl: "https://github.com/KmerHosting/api-rust",
+    githubUrl: "https://github.com/KmerHosting/api",
     setup: [
       { label: "Make a first request", description: "Use a scoped API key and the documented REST endpoint.", code: "curl --fail-with-body \\\n  https://api.kmerhosting.com/v1/account \\\n  -H \"Authorization: Bearer $KMERHOSTING_API_KEY\"" },
     ],

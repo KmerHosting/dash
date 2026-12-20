@@ -62,7 +62,7 @@ Production has no compiler and needs none: the interface is compiled into the on
 
 ```sh
 install -d /root/dash-rust-release && cd /root/dash-rust-release
-base=https://github.com/KmerHosting/dash-rust/releases/latest/download   # or .../releases/download/<tag>
+base=https://github.com/KmerHosting/dash/releases/latest/download   # or .../releases/download/<tag>
 curl -fsSLO "$base/kmerhosting-dash-x86_64-linux.tar.gz" && curl -fsSLO "$base/kmerhosting-dash-x86_64-linux.tar.gz.sha256"
 sha256sum -c kmerhosting-dash-x86_64-linux.tar.gz.sha256 && tar -xzf kmerhosting-dash-x86_64-linux.tar.gz
 cat VERSION COMMIT
@@ -73,7 +73,7 @@ install -m 0755 bin/kmerhosting-dash /usr/local/bin/kmerhosting-dash
 
 ```sh
 # On host77, with the three lines of /etc/dash.kmerhosting.com/build.env exported:
-git clone https://github.com/KmerHosting/dash-rust && cd dash-rust
+git clone https://github.com/KmerHosting/dash && cd dash
 (cd web && bun install --frozen-lockfile && bun run check)
 grep -rlF "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" web/dist/assets | head -n1   # a file: the key is compiled in
 (cd server && cargo test --locked && DASH_REQUIRE_WEB=1 DASH_COMMIT=$(git rev-parse HEAD) cargo build --release --locked)

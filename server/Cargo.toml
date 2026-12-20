@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 description = "KmerHosting Dashboard: serves the customer dashboard (dash.kmerhosting.com)"
 license = "AGPL-3.0-only"
-repository = "https://github.com/KmerHosting/dash-rust"
+repository = "https://github.com/KmerHosting/dash"
 build = "build.rs"
 
 [lib]

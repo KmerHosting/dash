@@ -35,7 +35,7 @@ test domain. The publishable key and the Turnstile site key are public: take the
 production dashboard's environment.
 
 ```sh
-git clone https://github.com/KmerHosting/dash-rust /opt/kmerhosting-test/dash-rust
+git clone https://github.com/KmerHosting/dash /opt/kmerhosting-test/dash-rust
 cd /opt/kmerhosting-test/dash-rust/web
 bun install --frozen-lockfile
 NEXT_PUBLIC_SUPABASE_URL=https://dash-test.kmerhosting.com/supabase \

@@ -1,4 +1,4 @@
--- Dashboard language source (KmerHosting/dash-rust#12).
+-- Dashboard language source (KmerHosting/dash#12).
 --
 -- NOT APPLIED. The Supabase backend lives in KmerHosting/kmerhosting-supabase: copy this file to
 -- supabase/migrations/<timestamp>_dashboard_language_source.sql there and apply it with the

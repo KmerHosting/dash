@@ -17,7 +17,7 @@ Supabase is not changed. Run everything as root on the production server.
 | | Next.js export (now) | Rust |
 | --- | --- | --- |
 | Served by | nginx `root /var/www/dash.kmerhosting.com` | `kmerhosting-dash.service` → `127.0.0.1:8095` |
-| Code | `/opt/dash.kmerhosting.com` | release in `/root/dash-rust-release` (no checkout, no compiler) |
+| Code | `/opt/dash.kmerhosting.com` | release in `/root/dash-release` (no checkout, no compiler) |
 | Binary | | `/usr/local/bin/kmerhosting-dash` |
 | Auto-deploy | `dash.kmerhosting.com-auto-deploy.timer` (builds on the server) | `dash.kmerhosting.com-release-deploy.timer` (downloads GitHub releases) |
 | Health | `/deployment.json` | `/deployment.json` (same) |
@@ -61,7 +61,7 @@ Production has no compiler and needs none: the interface is compiled into the on
 **From a GitHub release.** Check that the repository variables match `build.env`, then:
 
 ```sh
-install -d /root/dash-rust-release && cd /root/dash-rust-release
+install -d /root/dash-release && cd /root/dash-release
 base=https://github.com/KmerHosting/dash/releases/latest/download   # or .../releases/download/<tag>
 curl -fsSLO "$base/kmerhosting-dash-x86_64-linux.tar.gz" && curl -fsSLO "$base/kmerhosting-dash-x86_64-linux.tar.gz.sha256"
 sha256sum -c kmerhosting-dash-x86_64-linux.tar.gz.sha256 && tar -xzf kmerhosting-dash-x86_64-linux.tar.gz
@@ -77,9 +77,9 @@ git clone https://github.com/KmerHosting/dash && cd dash
 (cd web && bun install --frozen-lockfile && bun run check)
 grep -rlF "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" web/dist/assets | head -n1   # a file: the key is compiled in
 (cd server && cargo test --locked && DASH_REQUIRE_WEB=1 DASH_COMMIT=$(git rev-parse HEAD) cargo build --release --locked)
-ssh root@PRODUCTION install -d /root/dash-rust-release
+ssh root@PRODUCTION install -d /root/dash-release
 scp server/target/release/kmerhosting-dash root@PRODUCTION:/usr/local/bin/
-scp -r deploy root@PRODUCTION:/root/dash-rust-release/
+scp -r deploy root@PRODUCTION:/root/dash-release/
 ```
 
 A glibc build from host77 runs on production when host77's Ubuntu is not newer
@@ -88,7 +88,7 @@ A glibc build from host77 runs on production when host77's Ubuntu is not newer
 Then start it (it runs as `www-data`, like nginx):
 
 ```sh
-cd /root/dash-rust-release
+cd /root/dash-release
 port=8095                                                  # if the next line prints "taken", pick a free one
 ss -ltnH "sport = :$port" | grep -q . && echo "port $port is taken: set another port above" || echo "port $port is free"
 sed "s#127.0.0.1:8095#127.0.0.1:$port#" deploy/systemd/kmerhosting-dash.service > /etc/systemd/system/kmerhosting-dash.service
@@ -108,9 +108,9 @@ journalctl -u kmerhosting-dash -n 50 --no-pager
 ## 4. Switch nginx
 
 ```sh
-cd /root/dash-rust-release
+cd /root/dash-release
 site=$(readlink -f "$(grep -Rl 'server_name dash.kmerhosting.com' /etc/nginx/sites-enabled/ /etc/nginx/conf.d/ | head -n1)"); echo "$site"
-cp -a "$site" /root/dash.kmerhosting.com.nginx.before-rust
+cp -a "$site" /root/dash.kmerhosting.com.nginx.before-switch
 sed "s#127.0.0.1:8095#127.0.0.1:$port#" deploy/dash.kmerhosting.com.conf > /root/dash.kmerhosting.com.nginx.rust
 # Compare before switching: same server_name, listen and ssl_certificate lines, and nothing
 # in the old site (an extra location, a redirect) that the new one should keep.
@@ -134,7 +134,7 @@ open billing, a hosting service, the LXC link and the account page, and watch
 ## Rollback (seconds)
 
 ```sh
-cp -a /root/dash.kmerhosting.com.nginx.before-rust "$site"
+cp -a /root/dash.kmerhosting.com.nginx.before-switch "$site"
 nginx -t && systemctl reload nginx
 ```
 
@@ -159,7 +159,7 @@ repository). The timer checks every five minutes; a release whose health check f
 back at once and not retried.
 
 ```sh
-cd /root/dash-rust-release                         # the unpacked release (or a checkout) that holds deploy/
+cd /root/dash-release                         # the unpacked release (or a checkout) that holds deploy/
 install -d -m 0755 /etc/kmerhosting
 install -m 0755 deploy/release-deploy.sh /usr/local/sbin/kh-release-deploy
 port=$(systemctl show -p Environment --value kmerhosting-dash | tr ' ' '\n' | sed -n 's/^DASH_ADDR=127.0.0.1://p'); echo "${port:?}"

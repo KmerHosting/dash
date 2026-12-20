@@ -16,7 +16,7 @@ in it is real.
 
 | What | Where |
 | --- | --- |
-| Checkout | `/opt/kmerhosting-test/dash-rust` |
+| Checkout | `/opt/kmerhosting-test/dash` |
 | Binary | `/opt/kmerhosting-test/bin/kmerhosting-dash` (interface embedded) |
 | Unit | `kmerhosting-dash-test.service` ([deploy/test/](deploy/test/kmerhosting-dash-test.service)) |
 | Port | `127.0.0.1:18095` (`DASH_ADDR`); check it is free with `ss -ltn` |
@@ -35,8 +35,8 @@ test domain. The publishable key and the Turnstile site key are public: take the
 production dashboard's environment.
 
 ```sh
-git clone https://github.com/KmerHosting/dash /opt/kmerhosting-test/dash-rust
-cd /opt/kmerhosting-test/dash-rust/web
+git clone https://github.com/KmerHosting/dash /opt/kmerhosting-test/dash
+cd /opt/kmerhosting-test/dash/web
 bun install --frozen-lockfile
 NEXT_PUBLIC_SUPABASE_URL=https://dash-test.kmerhosting.com/supabase \
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<production publishable key> \
@@ -78,7 +78,7 @@ If certbot cannot answer the challenge before the site exists, issue the certifi
 ## Update
 
 ```sh
-cd /opt/kmerhosting-test/dash-rust && git pull --ff-only
+cd /opt/kmerhosting-test/dash && git pull --ff-only
 # then the Build section again, and:
 systemctl restart kmerhosting-dash-test
 ```

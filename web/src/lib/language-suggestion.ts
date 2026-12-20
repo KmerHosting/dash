@@ -1,7 +1,7 @@
 import { SUPPORTED_LOCALES, type KmerLocale } from "@kmerhosting/i18n";
 
 // Languages to suggest from the visitor's country (Cloudflare CF-IPCountry).
-// KEEP IN SYNC with `byCountry` in KmerHosting/website-rust (web/src/lib/language-suggestion.ts):
+// KEEP IN SYNC with `byCountry` in KmerHosting/website (web/src/lib/language-suggestion.ts):
 // the website and the dashboard offer the same languages for the same country.
 export const byCountry: Record<string, readonly string[]> = {
   IN: ["hi", "ta", "te", "bn", "mr", "gu", "pa"],

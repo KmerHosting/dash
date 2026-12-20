@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dash-rust-ci-${{ github.ref }}
+  group: dash-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -50,14 +50,14 @@ jobs:
         with:
           bun-version: 1.4.0
 
-      # @kmerhosting/i18n is pinned to a tarball of the private KmerHosting/i18n repository. With a
+      # @kmerhosting/i18n is pinned to a tarball of the KmerHosting/i18n-legacy repository. With a
       # read token for it (secret I18N_TOKEN), the pinned tag is checked out into web/.local-i18n
       # and installed from there, as in KmerHosting/dash; otherwise the tarball is fetched directly.
       - name: Check out @kmerhosting/i18n
         if: env.HAS_I18N_TOKEN == 'true'
         uses: actions/checkout@v4
         with:
-          repository: KmerHosting/i18n
+          repository: KmerHosting/i18n-legacy
           ref: v0.4.0
           token: ${{ secrets.I18N_TOKEN }}
           path: web/.local-i18n
@@ -66,7 +66,7 @@ jobs:
         if: env.HAS_I18N_TOKEN == 'true'
         run: |
           set -Eeuo pipefail
-          sed -i 's#"@kmerhosting/i18n": "https://codeload.github.com/KmerHosting/i18n/tar.gz/refs/tags/v0.4.0"#"@kmerhosting/i18n": "file:./.local-i18n"#' package.json
+          sed -i 's#"@kmerhosting/i18n": "https://codeload.github.com/KmerHosting/i18n-legacy/tar.gz/refs/tags/v0.4.0"#"@kmerhosting/i18n": "file:./.local-i18n"#' package.json
           grep -q '"@kmerhosting/i18n": "file:./.local-i18n"' package.json
           bun install --no-save
 

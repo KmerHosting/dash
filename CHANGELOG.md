@@ -1,159 +1,159 @@
 # Changelog
 
-## [2.97.1](https://github.com/KmerHosting/dash-rust/compare/v2.97.0...v2.97.1) (2026-12-20)
+## [2.97.1](https://github.com/KmerHosting/dash/compare/v2.97.0...v2.97.1) (2026-12-20)
 
 
 ### Bug Fixes
 
-* **signup:** distinct message for refused email providers ([#51](https://github.com/KmerHosting/dash-rust/issues/51)) ([516b3aa](https://github.com/KmerHosting/dash-rust/commit/516b3aabd591b5294baf1fd8e6b3e48e06e775d6))
+* **signup:** distinct message for refused email providers ([#51](https://github.com/KmerHosting/dash/issues/51)) ([516b3aa](https://github.com/KmerHosting/dash/commit/516b3aabd591b5294baf1fd8e6b3e48e06e775d6))
 
-## [2.97.0](https://github.com/KmerHosting/dash-rust/compare/v2.96.0...v2.97.0) (2026-12-19)
-
-
-### Features
-
-* **auth:** send the page with sign-in attempt reports ([#49](https://github.com/KmerHosting/dash-rust/issues/49)) ([448d21f](https://github.com/KmerHosting/dash-rust/commit/448d21fcf477ab2e79ca0afeb2098a32829a4155))
-
-## [2.96.0](https://github.com/KmerHosting/dash-rust/compare/v2.95.0...v2.96.0) (2026-12-19)
+## [2.97.0](https://github.com/KmerHosting/dash/compare/v2.96.0...v2.97.0) (2026-12-19)
 
 
 ### Features
 
-* **security:** report sign-in and sign-up outcomes to the login journal ([#47](https://github.com/KmerHosting/dash-rust/issues/47)) ([6e6874d](https://github.com/KmerHosting/dash-rust/commit/6e6874d64338fae73b3326858dd3d92b4858dfdf))
+* **auth:** send the page with sign-in attempt reports ([#49](https://github.com/KmerHosting/dash/issues/49)) ([448d21f](https://github.com/KmerHosting/dash/commit/448d21fcf477ab2e79ca0afeb2098a32829a4155))
 
-## [2.95.0](https://github.com/KmerHosting/dash-rust/compare/v2.94.0...v2.95.0) (2026-12-19)
-
-
-### Features
-
-* keep the visitor language at sign-up and suggest languages by country ([#45](https://github.com/KmerHosting/dash-rust/issues/45)) ([b9aaa13](https://github.com/KmerHosting/dash-rust/commit/b9aaa134527f565cb9c32fd4bc7222cdd2ba1b3a)), closes [#12](https://github.com/KmerHosting/dash-rust/issues/12)
-
-## [2.94.0](https://github.com/KmerHosting/dash-rust/compare/v2.93.0...v2.94.0) (2026-12-18)
+## [2.96.0](https://github.com/KmerHosting/dash/compare/v2.95.0...v2.96.0) (2026-12-19)
 
 
 ### Features
 
-* **auth:** clear message for disposable or invalid signup emails ([2b17638](https://github.com/KmerHosting/dash-rust/commit/2b176381f41c18088088a616dc2a372298e8cc49))
-* **auth:** clear message for disposable or invalid signup emails ([b4ebd38](https://github.com/KmerHosting/dash-rust/commit/b4ebd388cad4a50930643b57d4784978ce104432)), closes [#41](https://github.com/KmerHosting/dash-rust/issues/41)
+* **security:** report sign-in and sign-up outcomes to the login journal ([#47](https://github.com/KmerHosting/dash/issues/47)) ([6e6874d](https://github.com/KmerHosting/dash/commit/6e6874d64338fae73b3326858dd3d92b4858dfdf))
 
-## [2.93.0](https://github.com/KmerHosting/dash-rust/compare/v2.92.0...v2.93.0) (2026-12-18)
-
-
-### Features
-
-* **dash:** instant deploy ([a7e54d3](https://github.com/KmerHosting/dash-rust/commit/a7e54d31cb00a27ebb954aa746dba9a246f26e40))
-* **dash:** instant deploy ([42fd493](https://github.com/KmerHosting/dash-rust/commit/42fd493702f721c41b22d642f28a4d3974b43445)), closes [#38](https://github.com/KmerHosting/dash-rust/issues/38)
-
-## [2.92.0](https://github.com/KmerHosting/dash-rust/compare/v2.91.1...v2.92.0) (2026-12-18)
+## [2.95.0](https://github.com/KmerHosting/dash/compare/v2.94.0...v2.95.0) (2026-12-19)
 
 
 ### Features
 
-* **dash:** Free VPS request asks for three shares of the VPS link, country and review time ([#36](https://github.com/KmerHosting/dash-rust/issues/36)) ([b53eded](https://github.com/KmerHosting/dash-rust/commit/b53ededb421869096b5ca165159ebd5a5fb129d1)), closes [#35](https://github.com/KmerHosting/dash-rust/issues/35)
+* keep the visitor language at sign-up and suggest languages by country ([#45](https://github.com/KmerHosting/dash/issues/45)) ([b9aaa13](https://github.com/KmerHosting/dash/commit/b9aaa134527f565cb9c32fd4bc7222cdd2ba1b3a)), closes [#12](https://github.com/KmerHosting/dash/issues/12)
 
-## [2.91.1](https://github.com/KmerHosting/dash-rust/compare/v2.91.0...v2.91.1) (2026-12-18)
+## [2.94.0](https://github.com/KmerHosting/dash/compare/v2.93.0...v2.94.0) (2026-12-18)
+
+
+### Features
+
+* **auth:** clear message for disposable or invalid signup emails ([2b17638](https://github.com/KmerHosting/dash/commit/2b176381f41c18088088a616dc2a372298e8cc49))
+* **auth:** clear message for disposable or invalid signup emails ([b4ebd38](https://github.com/KmerHosting/dash/commit/b4ebd388cad4a50930643b57d4784978ce104432)), closes [#41](https://github.com/KmerHosting/dash/issues/41)
+
+## [2.93.0](https://github.com/KmerHosting/dash/compare/v2.92.0...v2.93.0) (2026-12-18)
+
+
+### Features
+
+* **dash:** instant deploy ([a7e54d3](https://github.com/KmerHosting/dash/commit/a7e54d31cb00a27ebb954aa746dba9a246f26e40))
+* **dash:** instant deploy ([42fd493](https://github.com/KmerHosting/dash/commit/42fd493702f721c41b22d642f28a4d3974b43445)), closes [#38](https://github.com/KmerHosting/dash/issues/38)
+
+## [2.92.0](https://github.com/KmerHosting/dash/compare/v2.91.1...v2.92.0) (2026-12-18)
+
+
+### Features
+
+* **dash:** Free VPS request asks for three shares of the VPS link, country and review time ([#36](https://github.com/KmerHosting/dash/issues/36)) ([b53eded](https://github.com/KmerHosting/dash/commit/b53ededb421869096b5ca165159ebd5a5fb129d1)), closes [#35](https://github.com/KmerHosting/dash/issues/35)
+
+## [2.91.1](https://github.com/KmerHosting/dash/compare/v2.91.0...v2.91.1) (2026-12-18)
 
 
 ### Bug Fixes
 
-* llms.txt language count ([#33](https://github.com/KmerHosting/dash-rust/issues/33)) ([6a0104c](https://github.com/KmerHosting/dash-rust/commit/6a0104c88966d1f5c767a5785e60d838dec13180))
+* llms.txt language count ([#33](https://github.com/KmerHosting/dash/issues/33)) ([6a0104c](https://github.com/KmerHosting/dash/commit/6a0104c88966d1f5c767a5785e60d838dec13180))
 
-## [2.91.0](https://github.com/KmerHosting/dash-rust/compare/v2.90.2...v2.91.0) (2026-12-18)
-
-
-### Features
-
-* add llms.txt to the dashboard ([#30](https://github.com/KmerHosting/dash-rust/issues/30)) ([dc23d23](https://github.com/KmerHosting/dash-rust/commit/dc23d231601c02930799923897ff698200e6bfc8))
-
-## [2.90.2](https://github.com/KmerHosting/dash-rust/compare/v2.90.1...v2.90.2) (2026-12-18)
-
-
-### Bug Fixes
-
-* audit expects Servers before Web Hosting ([#27](https://github.com/KmerHosting/dash-rust/issues/27)) ([3dd8192](https://github.com/KmerHosting/dash-rust/commit/3dd81929197666d85b3ba5ecd21ca909c896cea7)), closes [#26](https://github.com/KmerHosting/dash-rust/issues/26)
-* show Servers before Web Hosting in the sidebar ([#25](https://github.com/KmerHosting/dash-rust/issues/25)) ([455a206](https://github.com/KmerHosting/dash-rust/commit/455a206f4a2637d34532c73957cb609bb971c347)), closes [#24](https://github.com/KmerHosting/dash-rust/issues/24)
-
-## [2.90.1](https://github.com/KmerHosting/dash-rust/compare/v2.90.0...v2.90.1) (2026-12-18)
-
-
-### Bug Fixes
-
-* **dash:** Free VPS page asks for two shares with a screenshot of each ([f7c00a2](https://github.com/KmerHosting/dash-rust/commit/f7c00a2783f9ed427a19ea02ef2e1b769999572a))
-* **dash:** Free VPS page asks for two shares with a screenshot of each ([e955f2b](https://github.com/KmerHosting/dash-rust/commit/e955f2b83aec3df852e4c567685f3179035f5766))
-
-## [2.90.0](https://github.com/KmerHosting/dash-rust/compare/v2.89.1...v2.90.0) (2026-12-18)
+## [2.91.0](https://github.com/KmerHosting/dash/compare/v2.90.2...v2.91.0) (2026-12-18)
 
 
 ### Features
 
-* **hosting:** show the upgrade card for free hosting plans ([7ab44f8](https://github.com/KmerHosting/dash-rust/commit/7ab44f8f8fa7fcd8c6f919c08a5e2144a4034cc2))
-* **hosting:** show the upgrade card for free hosting plans ([68c1da1](https://github.com/KmerHosting/dash-rust/commit/68c1da13ab9823e985f240c24c95061155a4cb4f))
+* add llms.txt to the dashboard ([#30](https://github.com/KmerHosting/dash/issues/30)) ([dc23d23](https://github.com/KmerHosting/dash/commit/dc23d231601c02930799923897ff698200e6bfc8))
 
-## [2.89.1](https://github.com/KmerHosting/dash-rust/compare/v2.89.0...v2.89.1) (2026-12-18)
+## [2.90.2](https://github.com/KmerHosting/dash/compare/v2.90.1...v2.90.2) (2026-12-18)
 
 
 ### Bug Fixes
 
-* **dash:** accurate free hosting upgrade text; drop renewal note ([9b71a3d](https://github.com/KmerHosting/dash-rust/commit/9b71a3d3ff2825a4cb36b4a949342f9a9b336b1b))
-* **dash:** accurate free hosting upgrade text; drop renewal note ([40d207c](https://github.com/KmerHosting/dash-rust/commit/40d207cf9ed643c8a7b955d1f6dab8afd17bec2a)), closes [#15](https://github.com/KmerHosting/dash-rust/issues/15)
+* audit expects Servers before Web Hosting ([#27](https://github.com/KmerHosting/dash/issues/27)) ([3dd8192](https://github.com/KmerHosting/dash/commit/3dd81929197666d85b3ba5ecd21ca909c896cea7)), closes [#26](https://github.com/KmerHosting/dash/issues/26)
+* show Servers before Web Hosting in the sidebar ([#25](https://github.com/KmerHosting/dash/issues/25)) ([455a206](https://github.com/KmerHosting/dash/commit/455a206f4a2637d34532c73957cb609bb971c347)), closes [#24](https://github.com/KmerHosting/dash/issues/24)
 
-## [2.89.0](https://github.com/KmerHosting/dash-rust/compare/v2.88.0...v2.89.0) (2026-12-16)
+## [2.90.1](https://github.com/KmerHosting/dash/compare/v2.90.0...v2.90.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **dash:** Free VPS page asks for two shares with a screenshot of each ([f7c00a2](https://github.com/KmerHosting/dash/commit/f7c00a2783f9ed427a19ea02ef2e1b769999572a))
+* **dash:** Free VPS page asks for two shares with a screenshot of each ([e955f2b](https://github.com/KmerHosting/dash/commit/e955f2b83aec3df852e4c567685f3179035f5766))
+
+## [2.90.0](https://github.com/KmerHosting/dash/compare/v2.89.1...v2.90.0) (2026-12-18)
 
 
 ### Features
 
-* **billing:** orders and recharges tabs, public order payment page ([#9](https://github.com/KmerHosting/dash-rust/issues/9)) ([be81a22](https://github.com/KmerHosting/dash-rust/commit/be81a22cb51871397e735bd2c5bf9a44a0cbe86f))
+* **hosting:** show the upgrade card for free hosting plans ([7ab44f8](https://github.com/KmerHosting/dash/commit/7ab44f8f8fa7fcd8c6f919c08a5e2144a4034cc2))
+* **hosting:** show the upgrade card for free hosting plans ([68c1da1](https://github.com/KmerHosting/dash/commit/68c1da13ab9823e985f240c24c95061155a4cb4f))
 
-## [2.88.0](https://github.com/KmerHosting/dash-rust/compare/v2.87.3...v2.88.0) (2026-12-15)
+## [2.89.1](https://github.com/KmerHosting/dash/compare/v2.89.0...v2.89.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **dash:** accurate free hosting upgrade text; drop renewal note ([9b71a3d](https://github.com/KmerHosting/dash/commit/9b71a3d3ff2825a4cb36b4a949342f9a9b336b1b))
+* **dash:** accurate free hosting upgrade text; drop renewal note ([40d207c](https://github.com/KmerHosting/dash/commit/40d207cf9ed643c8a7b955d1f6dab8afd17bec2a)), closes [#15](https://github.com/KmerHosting/dash/issues/15)
+
+## [2.89.0](https://github.com/KmerHosting/dash/compare/v2.88.0...v2.89.0) (2026-12-16)
 
 
 ### Features
 
-* name the new API scopes ([#7](https://github.com/KmerHosting/dash-rust/issues/7)) ([32d1734](https://github.com/KmerHosting/dash-rust/commit/32d1734afacde81dcc6b5f861c271c87e93dde67))
+* **billing:** orders and recharges tabs, public order payment page ([#9](https://github.com/KmerHosting/dash/issues/9)) ([be81a22](https://github.com/KmerHosting/dash/commit/be81a22cb51871397e735bd2c5bf9a44a0cbe86f))
 
-## [2.87.3](https://github.com/KmerHosting/dash-rust/compare/v2.87.2...v2.87.3) (2026-12-15)
-
-
-### Bug Fixes
-
-* **developer:** link the Rust MCP, CLI and API repositories ([2ec3967](https://github.com/KmerHosting/dash-rust/commit/2ec39672b4a17254e7ec74b35799e0315b5577f9))
-
-## [2.87.2](https://github.com/KmerHosting/dash-rust/compare/v2.87.1...v2.87.2) (2026-12-15)
-
-
-### Bug Fixes
-
-* **auth:** confirm a password reset instead of showing an expired link ([98dc976](https://github.com/KmerHosting/dash-rust/commit/98dc976107fca1dcf8940f5af4c81da5c2bc40c4))
-
-## [2.87.1](https://github.com/KmerHosting/dash-rust/compare/v2.87.0...v2.87.1) (2026-12-15)
-
-
-### Bug Fixes
-
-* **auth:** use the recovery link only when the new password is sent ([4eadb3e](https://github.com/KmerHosting/dash-rust/commit/4eadb3e98ca765aa4ffd2068fedb1d56b459c81a))
-
-## [2.87.0](https://github.com/KmerHosting/dash-rust/compare/v2.86.1...v2.87.0) (2026-12-15)
+## [2.88.0](https://github.com/KmerHosting/dash/compare/v2.87.3...v2.88.0) (2026-12-15)
 
 
 ### Features
 
-* **oauth:** sober MCP consent screen ([4a83ffd](https://github.com/KmerHosting/dash-rust/commit/4a83ffd7ad0cfedbc93a59d9d1b6cf784e4464b5))
+* name the new API scopes ([#7](https://github.com/KmerHosting/dash/issues/7)) ([32d1734](https://github.com/KmerHosting/dash/commit/32d1734afacde81dcc6b5f861c271c87e93dde67))
+
+## [2.87.3](https://github.com/KmerHosting/dash/compare/v2.87.2...v2.87.3) (2026-12-15)
 
 
 ### Bug Fixes
 
-* **auth:** support opens a small dialog, Last used badge back on the email border ([0f80900](https://github.com/KmerHosting/dash-rust/commit/0f80900aee17c3d111b423061f36936dcb36f602))
+* **developer:** link the Rust MCP, CLI and API repositories ([2ec3967](https://github.com/KmerHosting/dash/commit/2ec39672b4a17254e7ec74b35799e0315b5577f9))
 
-## [2.86.1](https://github.com/KmerHosting/dash-rust/compare/v2.86.0...v2.86.1) (2026-12-15)
+## [2.87.2](https://github.com/KmerHosting/dash/compare/v2.87.1...v2.87.2) (2026-12-15)
 
 
 ### Bug Fixes
 
-* **deploy:** keep certificate renewal on the dash vhost ([28c0378](https://github.com/KmerHosting/dash-rust/commit/28c03786a56aefcfd6fe0eb0da1608cc8b2cc88e))
+* **auth:** confirm a password reset instead of showing an expired link ([98dc976](https://github.com/KmerHosting/dash/commit/98dc976107fca1dcf8940f5af4c81da5c2bc40c4))
 
-## [2.86.0](https://github.com/KmerHosting/dash-rust/compare/v2.85.1...v2.86.0) (2026-12-15)
+## [2.87.1](https://github.com/KmerHosting/dash/compare/v2.87.0...v2.87.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **auth:** use the recovery link only when the new password is sent ([4eadb3e](https://github.com/KmerHosting/dash/commit/4eadb3e98ca765aa4ffd2068fedb1d56b459c81a))
+
+## [2.87.0](https://github.com/KmerHosting/dash/compare/v2.86.1...v2.87.0) (2026-12-15)
 
 
 ### Features
 
-* **deploy:** static release builds from GitHub, installed without a compiler ([2eabb3d](https://github.com/KmerHosting/dash-rust/commit/2eabb3db687e6e32f3a5656613a5bcf1e96ff9e9))
+* **oauth:** sober MCP consent screen ([4a83ffd](https://github.com/KmerHosting/dash/commit/4a83ffd7ad0cfedbc93a59d9d1b6cf784e4464b5))
+
+
+### Bug Fixes
+
+* **auth:** support opens a small dialog, Last used badge back on the email border ([0f80900](https://github.com/KmerHosting/dash/commit/0f80900aee17c3d111b423061f36936dcb36f602))
+
+## [2.86.1](https://github.com/KmerHosting/dash/compare/v2.86.0...v2.86.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deploy:** keep certificate renewal on the dash vhost ([28c0378](https://github.com/KmerHosting/dash/commit/28c03786a56aefcfd6fe0eb0da1608cc8b2cc88e))
+
+## [2.86.0](https://github.com/KmerHosting/dash/compare/v2.85.1...v2.86.0) (2026-12-15)
+
+
+### Features
+
+* **deploy:** static release builds from GitHub, installed without a compiler ([2eabb3d](https://github.com/KmerHosting/dash/commit/2eabb3db687e6e32f3a5656613a5bcf1e96ff9e9))

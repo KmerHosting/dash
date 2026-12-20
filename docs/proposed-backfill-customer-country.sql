@@ -1,4 +1,4 @@
--- PROPOSED backfill for KmerHosting/dash-rust#11. NOT applied. Review, then run by hand against
+-- PROPOSED backfill for KmerHosting/dash#11. NOT applied. Review, then run by hand against
 -- the Supabase project (it belongs in the supabase repo's migrations once approved).
 --
 -- Target definition (matches the web code in this PR):
@@ -110,5 +110,5 @@ commit;
 --  * dashboard_sync_domain_profile copies country_code to public.domain_users and registrar
 --    contacts use it as the phone prefix. Digits-only is what registrars expect; check the trigger
 --    still reads country (ISO) correctly before running step 2c.
---  * KmerHosting/lxc-hosting-rust server/src/routes/auth.rs:120 must stop using countryCode as a
+--  * KmerHosting/lxc-hosting server/src/routes/auth.rs:120 must stop using countryCode as a
 --    fallback for yts_users.country, then yts_users.country gets the same cleanup.

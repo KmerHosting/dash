@@ -1809,5 +1809,6 @@
 "Phone calling code": "Indicatif téléphonique",
 "Suggested: +{{code}}": "Suggestion : +{{code}}",
 "This calling code does not match the selected country.": "Cet indicatif ne correspond pas au pays sélectionné.",
-"This calling code does not match your country.": "Cet indicatif ne correspond pas à votre pays."
+"This calling code does not match your country.": "Cet indicatif ne correspond pas à votre pays.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "Les inscriptions avec ce fournisseur d'e-mail ne sont pas acceptées. Veuillez utiliser une autre adresse (par exemple Gmail, Outlook ou l'e-mail de votre entreprise), ou contacter le support."
 }

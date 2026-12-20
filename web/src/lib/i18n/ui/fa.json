@@ -1965,5 +1965,6 @@
 "Phone calling code": "کد تلفن کشور",
 "Suggested: +{{code}}": "پیشنهاد: +{{code}}",
 "This calling code does not match the selected country.": "این کد با کشور انتخاب‌شده مطابقت ندارد.",
-"This calling code does not match your country.": "این کد با کشور شما مطابقت ندارد."
+"This calling code does not match your country.": "این کد با کشور شما مطابقت ندارد.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "ثبت‌نام با این ارائه‌دهندهٔ ایمیل پذیرفته نمی‌شود. لطفاً از نشانی دیگری استفاده کنید (مثلاً Gmail، Outlook یا ایمیل شرکت خود) یا با پشتیبانی تماس بگیرید."
 }

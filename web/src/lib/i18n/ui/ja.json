@@ -1966,5 +1966,6 @@
 "Phone calling code": "電話の国番号",
 "Suggested: +{{code}}": "候補：+{{code}}",
 "This calling code does not match the selected country.": "この国番号は選択した国と一致しません。",
-"This calling code does not match your country.": "この国番号はお住まいの国と一致しません。"
+"This calling code does not match your country.": "この国番号はお住まいの国と一致しません。",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "このメールプロバイダーでの登録は受け付けていません。別のアドレス（Gmail、Outlook、会社のメールなど）を使用するか、サポートにお問い合わせください。"
 }

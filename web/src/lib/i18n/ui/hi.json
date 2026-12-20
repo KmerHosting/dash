@@ -1963,5 +1963,6 @@
 "Phone calling code": "फ़ोन देश कोड",
 "Suggested: +{{code}}": "सुझाव: +{{code}}",
 "This calling code does not match the selected country.": "यह कोड चुने गए देश से मेल नहीं खाता।",
-"This calling code does not match your country.": "यह कोड आपके देश से मेल नहीं खाता।"
+"This calling code does not match your country.": "यह कोड आपके देश से मेल नहीं खाता।",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "इस ईमेल प्रदाता से साइन-अप स्वीकार नहीं किए जाते। कृपया कोई दूसरा पता इस्तेमाल करें (जैसे Gmail, Outlook या आपकी कंपनी का ईमेल), या सपोर्ट से संपर्क करें।"
 }

@@ -1963,5 +1963,6 @@
 "Phone calling code": "Телефонный код страны",
 "Suggested: +{{code}}": "Подсказка: +{{code}}",
 "This calling code does not match the selected country.": "Этот код не соответствует выбранной стране.",
-"This calling code does not match your country.": "Этот код не соответствует вашей стране."
+"This calling code does not match your country.": "Этот код не соответствует вашей стране.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "Регистрация с этим почтовым сервисом не принимается. Используйте другой адрес (например, Gmail, Outlook или рабочую почту) или обратитесь в поддержку."
 }

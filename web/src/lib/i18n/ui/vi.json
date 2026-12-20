@@ -1962,5 +1962,6 @@
 "Phone calling code": "Mã quốc gia điện thoại",
 "Suggested: +{{code}}": "Gợi ý: +{{code}}",
 "This calling code does not match the selected country.": "Mã này không khớp với quốc gia đã chọn.",
-"This calling code does not match your country.": "Mã này không khớp với quốc gia của bạn."
+"This calling code does not match your country.": "Mã này không khớp với quốc gia của bạn.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "Không chấp nhận đăng ký bằng nhà cung cấp email này. Vui lòng dùng địa chỉ khác (ví dụ Gmail, Outlook hoặc email công ty của bạn) hoặc liên hệ bộ phận hỗ trợ."
 }

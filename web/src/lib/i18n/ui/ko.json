@@ -1966,5 +1966,6 @@
 "Phone calling code": "전화 국가 코드",
 "Suggested: +{{code}}": "추천: +{{code}}",
 "This calling code does not match the selected country.": "이 국가 코드는 선택한 국가와 일치하지 않습니다.",
-"This calling code does not match your country.": "이 국가 코드는 회원님의 국가와 일치하지 않습니다."
+"This calling code does not match your country.": "이 국가 코드는 회원님의 국가와 일치하지 않습니다.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "이 이메일 서비스로는 가입할 수 없습니다. 다른 주소(예: Gmail, Outlook 또는 회사 이메일)를 사용하거나 지원팀에 문의해 주세요."
 }

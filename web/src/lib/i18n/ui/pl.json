@@ -1961,5 +1961,6 @@
 "Phone calling code": "Numer kierunkowy telefonu",
 "Suggested: +{{code}}": "Sugestia: +{{code}}",
 "This calling code does not match the selected country.": "Ten numer kierunkowy nie pasuje do wybranego kraju.",
-"This calling code does not match your country.": "Ten numer kierunkowy nie pasuje do Twojego kraju."
+"This calling code does not match your country.": "Ten numer kierunkowy nie pasuje do Twojego kraju.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "Rejestracje z tym dostawcą poczty nie są akceptowane. Użyj innego adresu (na przykład Gmail, Outlook lub firmowego e-maila) albo skontaktuj się z pomocą techniczną."
 }

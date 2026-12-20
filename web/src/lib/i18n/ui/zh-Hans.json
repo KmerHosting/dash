@@ -2038,5 +2038,6 @@
 "Phone calling code": "电话国家/地区区号",
 "Suggested: +{{code}}": "建议：+{{code}}",
 "This calling code does not match the selected country.": "此区号与所选国家/地区不符。",
-"This calling code does not match your country.": "此区号与您的国家/地区不符。"
+"This calling code does not match your country.": "此区号与您的国家/地区不符。",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "不接受使用此邮箱服务商注册。请使用其他邮箱地址（例如 Gmail、Outlook 或公司邮箱），或联系客服。"
 }

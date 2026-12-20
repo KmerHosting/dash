@@ -1960,5 +1960,6 @@
 "Phone calling code": "Prefijo telefónico",
 "Suggested: +{{code}}": "Sugerencia: +{{code}}",
 "This calling code does not match the selected country.": "Este prefijo no coincide con el país seleccionado.",
-"This calling code does not match your country.": "Este prefijo no coincide con tu país."
+"This calling code does not match your country.": "Este prefijo no coincide con tu país.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "No se aceptan registros con este proveedor de correo. Usa otra dirección (por ejemplo Gmail, Outlook o el correo de tu empresa) o contacta con soporte."
 }

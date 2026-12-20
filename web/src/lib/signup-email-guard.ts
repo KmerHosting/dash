@@ -4,7 +4,15 @@
 
 export const DISPOSABLE_EMAIL_MESSAGE =
   "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).";
+export const NOT_ACCEPTED_EMAIL_MESSAGE =
+  "Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.";
 export const INVALID_EMAIL_MESSAGE = "This email address doesn't look valid. Please check it and try again.";
+
+// Permanent providers refused by hand (blocked_email_domains rows with reason 'manual').
+const NOT_ACCEPTED = new Set([
+  "proton.me", "protonmail.com", "protonmail.ch", "pm.me", "tutamail.com", "mailfence.com", "atomicmail.io",
+  "boxentra.com", "euploading.com", "fastmeo.eu.org",
+]);
 
 // The most common throwaway services; the server holds the full list (about 12,000 domains).
 const COMMON_DISPOSABLE = new Set([
@@ -33,7 +41,9 @@ export function signupEmailProblem(input: string): string | null {
   }
   const labels = domain.split(".");
   for (let i = 0; i < labels.length - 1; i += 1) {
-    if (COMMON_DISPOSABLE.has(labels.slice(i).join("."))) return DISPOSABLE_EMAIL_MESSAGE;
+    const suffix = labels.slice(i).join(".");
+    if (NOT_ACCEPTED.has(suffix)) return NOT_ACCEPTED_EMAIL_MESSAGE;
+    if (COMMON_DISPOSABLE.has(suffix)) return DISPOSABLE_EMAIL_MESSAGE;
   }
   return null;
 }
@@ -41,6 +51,7 @@ export function signupEmailProblem(input: string): string | null {
 /** The guard's message when an Auth error came from the signup hook, else null. */
 export function signupEmailErrorFromServer(message: string): string | null {
   if (/temporary or disposable email/i.test(message)) return DISPOSABLE_EMAIL_MESSAGE;
+  if (/email provider aren.t accepted/i.test(message)) return NOT_ACCEPTED_EMAIL_MESSAGE;
   if (/email address doesn.t look valid/i.test(message)) return INVALID_EMAIL_MESSAGE;
   return null;
 }

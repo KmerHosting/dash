@@ -1959,5 +1959,6 @@
 "Phone calling code": "Prefisso telefonico",
 "Suggested: +{{code}}": "Suggerimento: +{{code}}",
 "This calling code does not match the selected country.": "Questo prefisso non corrisponde al paese selezionato.",
-"This calling code does not match your country.": "Questo prefisso non corrisponde al tuo paese."
+"This calling code does not match your country.": "Questo prefisso non corrisponde al tuo paese.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "Le registrazioni con questo provider email non sono accettate. Usa un altro indirizzo (ad esempio Gmail, Outlook o l'email aziendale) oppure contatta l'assistenza."
 }

@@ -1965,5 +1965,6 @@
 "Phone calling code": "رمز اتصال الدولة",
 "Suggested: +{{code}}": "مقترح: +{{code}}",
 "This calling code does not match the selected country.": "هذا الرمز لا يطابق الدولة المحددة.",
-"This calling code does not match your country.": "هذا الرمز لا يطابق بلدك."
+"This calling code does not match your country.": "هذا الرمز لا يطابق بلدك.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "لا نقبل التسجيل باستخدام مزوّد البريد هذا. يُرجى استخدام عنوان آخر (مثل Gmail أو Outlook أو بريد شركتك) أو التواصل مع الدعم."
 }

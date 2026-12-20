@@ -1961,5 +1961,6 @@
 "Phone calling code": "Telefon-Landesvorwahl",
 "Suggested: +{{code}}": "Vorschlag: +{{code}}",
 "This calling code does not match the selected country.": "Diese Vorwahl passt nicht zum ausgewählten Land.",
-"This calling code does not match your country.": "Diese Vorwahl passt nicht zu Ihrem Land."
+"This calling code does not match your country.": "Diese Vorwahl passt nicht zu Ihrem Land.",
+"Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.": "Registrierungen mit diesem E-Mail-Anbieter werden nicht akzeptiert. Bitte verwenden Sie eine andere Adresse (zum Beispiel Gmail, Outlook oder Ihre Firmen-E-Mail) oder wenden Sie sich an den Support."
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.99.2](https://github.com/KmerHosting/dash/compare/v2.99.1...v2.99.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** keep a waiting free offer visible until it is claimed ([#72](https://github.com/KmerHosting/dash/issues/72)) ([a266937](https://github.com/KmerHosting/dash/commit/a26693721c942fd8ebdc58c9c503e1e0926ce9e6))
+
 ## [2.99.1](https://github.com/KmerHosting/dash/compare/v2.99.0...v2.99.1) (2026-12-22)
 
 

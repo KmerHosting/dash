@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.99.1](https://github.com/KmerHosting/dash/compare/v2.99.0...v2.99.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* reload open tabs after an update ([#67](https://github.com/KmerHosting/dash/issues/67)) ([9669d2b](https://github.com/KmerHosting/dash/commit/9669d2b1a72789ab758a3196b3cd183f124756ed))
+
 ## [2.99.0](https://github.com/KmerHosting/dash/compare/v2.98.1...v2.99.0) (2026-12-22)
 
 

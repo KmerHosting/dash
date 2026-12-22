@@ -3910,7 +3910,6 @@ function OverviewSkeleton() {
           </div>
           <div class="home-hero__actions">
             <ButtonSkeleton />
-            <ButtonSkeleton />
           </div>
         </div>
       </Column>

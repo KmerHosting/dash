@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.99.3](https://github.com/KmerHosting/dash/compare/v2.99.2...v2.99.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** show one window at a time and pause the recharge reminder on any choice ([#75](https://github.com/KmerHosting/dash/issues/75)) ([605d62e](https://github.com/KmerHosting/dash/commit/605d62e0c87761f454c56b8c20293b1e617dc764))
+
 ## [2.99.2](https://github.com/KmerHosting/dash/compare/v2.99.1...v2.99.2) (2026-12-22)
 
 

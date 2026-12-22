@@ -2,7 +2,8 @@
 // not cover the campaign banner at the top or the support/chat button at the bottom end.
 .language-suggestion {
   position: fixed;
-  z-index: 8000;
+  // Above the header and the sidebar (both 8000) and the campaign banner (8100), below dialogs (9000).
+  z-index: 8200;
   inset-block-end: 1rem;
   inset-inline-start: 1rem;
   display: grid;
@@ -51,6 +52,9 @@
   line-height: 1.25rem;
 }
 
+// The close button sits in a tooltip wrapper, which is the grid item.
+.language-suggestion > :has(> .language-suggestion__close),
+.language-suggestion > :has(> * > .language-suggestion__close),
 .language-suggestion__close {
   grid-column: 2;
   grid-row: 1;
@@ -94,4 +98,9 @@
     inset-block-end: 0.5rem;
     inline-size: auto;
   }
+}
+
+// Phones: an open header panel (account, help, notifications) fills the screen, so it stays in front.
+@media (max-width: 41.99rem) {
+  .portal-shell:has(.cds--header-panel--expanded) .language-suggestion { z-index: 7000; }
 }

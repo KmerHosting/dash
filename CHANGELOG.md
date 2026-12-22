@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.98.0](https://github.com/KmerHosting/dash/compare/v2.97.1...v2.98.0) (2026-12-22)
+
+
+### Features
+
+* **web:** simplify the account menu, service, SSL and credit pages ([#58](https://github.com/KmerHosting/dash/issues/58)) ([ebd2e20](https://github.com/KmerHosting/dash/commit/ebd2e20cc70dbe62ceb87789971ff5ae19b10364)), closes [#57](https://github.com/KmerHosting/dash/issues/57)
+
 ## [2.97.1](https://github.com/KmerHosting/dash/compare/v2.97.0...v2.97.1) (2026-12-20)
 
 

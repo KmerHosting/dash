@@ -1,5 +1,6 @@
+import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, createEffect, on, Show, For } from "solid-js";
-import { Button, Checkbox, InlineLoading, InlineNotification } from "@/carbon";
+import { Button, Checkbox, InlineNotification } from "@/carbon";
 import { createToastOnChange } from "@/lib/notifications";
 import { Application, Earth, Email, Information, Renew, UserAvatar, VirtualMachine, WarningAltFilled } from "@/carbon/icons";
 import { useRouter } from "@/lib/router";
@@ -195,7 +196,7 @@ export function McpOAuthAuthorize() {
           <Show when={info()} fallback={
             <div class="mcp-consent__loading">
               <Show when={loading()} fallback={<p class="mcp-consent__muted">{ui().unablePrepareAuthorization}</p>}>
-                <InlineLoading description={ui().loadingAccount} />
+                <SectionSkeleton lines={6} />
               </Show>
             </div>
           }>

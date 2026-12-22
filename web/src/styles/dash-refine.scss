@@ -590,7 +590,7 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 .portal-shell .home-kpi.cds--tile:hover,
 .portal-shell .home-step.cds--tile:hover { background: var(--cds-layer-hover-01); }
 .portal-shell .account-menu__credit.cds--tile:hover,
-.account-menu__credit.cds--tile:hover { background: var(--cds-layer-hover-02); }
+.account-menu__credit.cds--tile:hover { background: var(--cds-layer-hover-01); }
 .portal-shell .home-list .cds--contained-list-item--clickable .cds--contained-list-item__content:hover {
   background: var(--cds-layer-hover-01);
 }
@@ -741,3 +741,126 @@ a.cds--side-nav__link:focus:not(:focus-visible),
 .instant-env legend { margin-block-end: 0.5rem; font-weight: 600; }
 .instant-env__row { display: grid; gap: 0.5rem; grid-template-columns: minmax(8rem, 1fr) minmax(10rem, 2fr) auto; align-items: start; }
 .instant-upsell { background: var(--cds-layer-accent-01); }
+
+// ---- VPS servers: cards straight on the page, no box around them -------------------------------
+.vps-page { display: grid; gap: 1rem; }
+.vps-page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 { margin: 0; font-size: 1.125rem; font-weight: 500; }
+}
+.vps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1rem; }
+.portal-shell .vps-card.cds--tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  min-block-size: 0;
+  margin: 0;
+  padding: 1.75rem 1rem 1.25rem;
+  border-radius: var(--kh-radius-lg);
+  text-align: center;
+
+  &:hover { background: var(--cds-layer-hover-01); }
+}
+// Neighbouring tiles get a top margin elsewhere; in this grid the gap does the spacing.
+.portal-shell .vps-grid > .vps-card.cds--tile { margin: 0 !important; }
+.vps-card__picture { display: grid; place-items: center; block-size: 4.5rem; }
+.service-picture { object-fit: contain; fill: var(--cds-icon-secondary); }
+.vps-card__name { max-inline-size: 100%; margin-block-start: 0.875rem; overflow: hidden; font-size: 1rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.vps-card__meta { color: var(--cds-text-secondary); font-size: 0.8125rem; }
+.vps-card-skeleton.cds--skeleton__placeholder { inline-size: 100%; block-size: 13rem; }
+.vps-empty {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-block: 4rem;
+  text-align: center;
+
+  h2 { margin: 0; font-size: 1.125rem; font-weight: 500; }
+}
+.server-drawing { color: var(--cds-icon-secondary); }
+.server-drawing__unit { fill: var(--cds-layer-02); stroke: currentColor; stroke-width: 1.5; }
+.server-drawing__line { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.5; opacity: 0.6; }
+.server-drawing__light { fill: var(--cds-text-helper); }
+.server-drawing--green .server-drawing__light { fill: var(--cds-support-success); }
+.server-drawing--red .server-drawing__light { fill: var(--cds-support-error); }
+.server-drawing--warm-gray .server-drawing__light { fill: var(--cds-support-warning); }
+
+// ---- Free VPS: one centred column, no box ------------------------------------------------------
+.fvps {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  padding-block: 3rem;
+  text-align: center;
+
+  h2 { margin: 0.5rem 0 0; font-size: 1.5rem; font-weight: 400; }
+  p { margin: 0; }
+}
+.fvps__lead { color: var(--cds-text-secondary); }
+.fvps__specs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+
+  li { padding: 0.375rem 0.875rem; border-radius: 999px; background: var(--cds-layer-01); font-size: 0.875rem; }
+}
+.fvps__note { margin-block-start: 0.5rem !important; color: var(--cds-text-helper); font-size: 0.8125rem; }
+
+// ---- SSL certificates: one list per place the domain is served from ------------------------------
+.ssl-page { display: grid; gap: 1.5rem; }
+.ssl-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+
+  h2 { margin: 0; font-size: 1.125rem; font-weight: 500; }
+  p { margin: 0.125rem 0 0; color: var(--cds-text-secondary); font-size: 0.875rem; }
+}
+.ssl-group h3 { margin: 0 0 0.5rem; color: var(--cds-text-secondary); font-size: 0.8125rem; font-weight: 400; }
+.ssl-group ul { margin: 0; padding: 0.25rem 0; border-radius: var(--kh-radius-lg); background: var(--cds-layer-01); list-style: none; }
+.ssl-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(7rem, auto) minmax(9rem, auto);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+
+  > svg { fill: var(--cds-icon-secondary); }
+  .cds--tag { justify-self: start; margin: 0; }
+  .cds--btn { justify-self: end; }
+}
+.ssl-row__name {
+  display: grid;
+  min-inline-size: 0;
+
+  strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  span { color: var(--cds-text-secondary); font-size: 0.8125rem; overflow-wrap: anywhere; }
+}
+@media (max-width: 41.98rem) {
+  .ssl-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 0.25rem; }
+  .ssl-row > :nth-child(n + 3) { grid-column: 2; justify-self: start; }
+  .ssl-row > .cds--btn { margin-inline-start: -1rem; }
+}
+.ssl-help { padding-inline-start: 1.25rem; list-style: disc; color: var(--cds-text-secondary); }
+
+// ---- Loading pages: blocks line up with each other and with the loaded page ----------------------
+.home-charts-skeleton { margin-block-start: 1rem; }
+.home-charts-skeleton .cds--skeleton__placeholder { inline-size: 100%; block-size: 18rem; }
+// Referral and affiliate hero: a panel with the same edges as the blocks below it.
+.portal-shell .affiliate-hero.affiliate-hero { padding: 1.5rem; border: 0; border-radius: var(--kh-radius-lg); background: var(--cds-layer-01); }
+.affiliate-hero__link-skeleton { display: flex; align-items: center; gap: 0.5rem; }
+.affiliate-hero__link-skeleton .cds--skeleton__placeholder { flex: 1 1 auto; inline-size: auto; block-size: 2rem; }
+.affiliate-hero__link-skeleton .cds--btn { flex: none; }
+.home-list-skeleton + .cds--btn.cds--skeleton { margin-block-start: 0.75rem; }

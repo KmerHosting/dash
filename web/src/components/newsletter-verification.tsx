@@ -1,7 +1,8 @@
+import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, createEffect, on, onMount } from "solid-js";
 import { createRef } from "@/lib/solid-ref";
 import { createToastOnChange } from "@/lib/notifications";
-import { Button, Column, Form, Grid, InlineLoading,  Layer, Link, TextInput } from "@/carbon";
+import { Button, Column, Form, Grid, InlineLoading, Layer, Link, TextInput } from "@/carbon";
 import { Checkmark, Launch } from "@/carbon/icons";
 import Image from "@/components/next-image";
 import { NewsletterApiError, requestNewsletterOtp, verifyNewsletterOtp } from "@/lib/newsletter-api";
@@ -128,7 +129,7 @@ export function NewsletterVerification() {
                 </div>
 
                 {!ready() ? (
-                  <InlineLoading description="Preparing verification…" />
+                  <SectionSkeleton lines={2} />
                 ) : !email() ? (
                   <Button href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{ui().returnToWebsite}</Button>
                 ) : subscribed() ? (

@@ -1,6 +1,7 @@
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
-import { Button, InlineNotification, Select, SelectItem, SkeletonText, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, Tag } from "@/carbon";
+import { Button, InlineNotification, Select, SelectItem, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "@/carbon";
 import { ChevronLeft, ChevronRight } from "@/carbon/icons";
+import { SectionSkeleton } from "@/components/loading-skeletons";
 import { dashAuth } from "@/lib/dash-auth-api";
 import { creditHistoryCopy } from "@/lib/credit-history-i18n";
 
@@ -42,35 +43,38 @@ export function CreditHistory(props: { locale: string }) {
           <h2 id="credit-history-title" class="credit-page__heading">{copy().title}</h2>
           <p class="credit-history__intro">{copy().intro}</p>
         </div>
-        <Select id="credit-history-type" size="sm" labelText={copy().filterLabel} value={type()} onChange={(event) => { setPage(0); setType(event.target.value); }}>
-          <SelectItem value="" text={copy().all} />
+        <Select id="credit-history-type" size="sm" labelText={copy().filterLabel} hideLabel value={type()} onChange={(event) => { setPage(0); setType(event.target.value); }}>
+          <SelectItem value="" text={`${copy().filterLabel}: ${copy().all}`} />
           {TYPES.map((item) => <SelectItem value={item} text={copy().types[item] ?? item} />)}
         </Select>
       </div>
       {failed() ? <InlineNotification kind="error" lowContrast hideCloseButton title={copy().failed} /> : null}
-      {!data() && !failed() ? <SkeletonText paragraph lineCount={4} /> : null}
+      {!data() && !failed() ? <SectionSkeleton table={{ columns: 4, rows: 4 }} /> : null}
       {data() ? (
         <TableContainer>
           <Table size="md" aria-label={copy().title}>
             <TableHead>
               <TableRow>
-                <TableHeader>{copy().date}</TableHeader>
-                <TableHeader>{copy().type}</TableHeader>
                 <TableHeader>{copy().description}</TableHeader>
-                <TableHeader>{copy().amount}</TableHeader>
-                <TableHeader>{copy().balance}</TableHeader>
+                <TableHeader>{copy().date}</TableHeader>
+                <TableHeader class="credit-history__number">{copy().amount}</TableHeader>
+                <TableHeader class="credit-history__number">{copy().balance}</TableHeader>
               </TableRow>
             </TableHead>
             <TableBody>
               {data()!.entries.length === 0 ? (
-                <TableRow><TableCell colSpan={5}>{copy().empty}</TableCell></TableRow>
+                <TableRow><TableCell colSpan={4}>{copy().empty}</TableCell></TableRow>
               ) : data()!.entries.map((entry) => (
                 <TableRow>
+                  <TableCell>
+                    <span class="credit-history__what">
+                      <strong>{entry.description || copy().products[entry.product] || entry.product}</strong>
+                      <span>{copy().types[entry.type] ?? entry.type}</span>
+                    </span>
+                  </TableCell>
                   <TableCell>{formatDate(entry.createdAt)}</TableCell>
-                  <TableCell><Tag size="sm" type={entry.amountMicros > 0 ? "green" : "gray"}>{copy().types[entry.type] ?? entry.type}</Tag></TableCell>
-                  <TableCell>{entry.description || copy().products[entry.product] || entry.product}</TableCell>
-                  <TableCell>{entry.amountMicros > 0 ? "+" : "-"}{usd(Math.abs(entry.amountMicros))}</TableCell>
-                  <TableCell>{usd(entry.balanceAfterMicros)}</TableCell>
+                  <TableCell class={`credit-history__number${entry.amountMicros > 0 ? " credit-history__number--in" : ""}`}>{entry.amountMicros > 0 ? "+" : "-"}{usd(Math.abs(entry.amountMicros))}</TableCell>
+                  <TableCell class="credit-history__number">{usd(entry.balanceAfterMicros)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

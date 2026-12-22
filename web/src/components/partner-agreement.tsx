@@ -1,6 +1,7 @@
+import { PanelSkeleton } from "@/components/loading-skeletons";
 import { createSignal, onMount, onCleanup , createRenderEffect } from "solid-js";
 import { createRef } from "@/lib/solid-ref";
-import { Button, Checkbox, ContentSwitcher, Form, InlineLoading, InlineNotification, Layer, Switch, TextInput, Tile } from "@/carbon";
+import { Button, Checkbox, ContentSwitcher, Form, InlineNotification, Layer, Switch, TextInput, Tile } from "@/carbon";
 import { Checkmark, Document, Download, Erase, Launch } from "@/carbon/icons";
 import Image from "@/components/next-image";
 import { PartnerRequestError, partnerProgramAccount, partnerProgramPublic } from "@/lib/dash-auth-api";
@@ -219,7 +220,7 @@ export function PartnerAgreement() {
       </header>
       <main id="main-content" class="partner-sign__main">
         {source() === null && !error() ? (
-          <InlineLoading description={tr("Opening your agreement…")} />
+          <PanelSkeleton lines={6} />
         ) : signed() ? (
           <Layer withBackground class="partner-sign__card partner-sign__done">
             <Checkmark size={32} class="partner-sign__done-icon" aria-hidden="true" />

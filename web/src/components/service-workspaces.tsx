@@ -8,7 +8,6 @@ import {
   Column,
   ContentSwitcher,
   Grid,
-  InlineLoading,
   InlineNotification,
   Layer,
   PasswordInput,
@@ -4099,7 +4098,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                   placeholder="example.com"
                   helperText={tr("Allowed: .com, .org, .pro and .net. Premium domains are not included.")}
                 />
-                {includedHostingChecking() ? <InlineLoading description={tr("Checking live availability")} /> : includedHostingResult() ? (
+                {includedHostingChecking() ? <SectionSkeleton lines={1} /> : includedHostingResult() ? (
                   <Tag class="kh-dot" type={Boolean(includedHostingResult()!.registrar?.available || includedHostingResult()!.registrar?.isAvailable) && !includedHostingResult()!.registrar?.isPremium ? "green" : "red"}>
                     {includedHostingResult()!.registrar?.isPremium ? tr("Premium, not included") : Boolean(includedHostingResult()!.registrar?.available || includedHostingResult()!.registrar?.isAvailable) ? tr("Available, included") : tr("Taken")}
                   </Tag>

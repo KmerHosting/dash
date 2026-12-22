@@ -1,5 +1,6 @@
+import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
-import { Button, Column, Grid, InlineLoading,  Layer, Link, TextInput } from "@/carbon";
+import { Button, Column, Grid,  Layer, Link, TextInput } from "@/carbon";
 import { createToastOnChange } from "@/lib/notifications";
 import Image from "@/components/next-image";
 import { useRouter } from "@/lib/router";
@@ -146,7 +147,7 @@ export function MfaChallenge() {
                   <h1>Two-factor authentication</h1>
                   <p>Enter the six-digit code from your authenticator app.</p>
                 </div>
-                                {loading() ? <InlineLoading description="Preparing verification…" /> : (
+                                {loading() ? <SectionSkeleton lines={3} /> : (
                   <>
                     {factors().length > 1 ? (
                       <div class="account-security-mfa-actions">

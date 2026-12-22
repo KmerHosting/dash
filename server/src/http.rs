@@ -60,6 +60,33 @@ async fn security_headers(mut response: Response<Body>) -> Response<Body> {
     response
 }
 
+/// A page opened before an update still asks for the files of the version it was loaded with.
+/// Answering 404 would leave it on an error screen, so a missing script reloads the page instead,
+/// which then loads the current version. It does so once per 20 seconds, to never loop.
+const STALE_SCRIPT: &str = r#"const key = "kh-stale-reload";
+let last = 0;
+try { last = Number(sessionStorage.getItem(key)) || 0; } catch {}
+if (Date.now() - last < 20000) throw new Error("This file is not part of the current version.");
+let saved = false;
+try { sessionStorage.setItem(key, String(Date.now())); saved = true; } catch {}
+if (!saved) throw new Error("This file is not part of the current version.");
+location.reload();
+await new Promise(() => {});
+export {};
+"#;
+
+/// Content type and body for a built script or style sheet this version does not have.
+fn stale_asset(path: &str) -> Option<(&'static str, &'static str)> {
+    let name = path.strip_prefix("/assets/")?;
+    if name.ends_with(".js") {
+        Some(("text/javascript; charset=utf-8", STALE_SCRIPT))
+    } else if name.ends_with(".css") {
+        Some(("text/css; charset=utf-8", ""))
+    } else {
+        None
+    }
+}
+
 async fn serve(State(state): State<AppState>, method: Method, uri: Uri, headers: HeaderMap) -> Response<Body> {
     if method != Method::GET && method != Method::HEAD {
         return Response::builder()
@@ -90,6 +117,12 @@ async fn serve(State(state): State<AppState>, method: Method, uri: Uri, headers:
         .flatten()
     {
         asset_response(path, asset, accepts_gzip(&headers))
+    } else if let Some((mime, body)) = stale_asset(path) {
+        Response::builder()
+            .header(header::CONTENT_TYPE, mime)
+            .header(header::CACHE_CONTROL, "no-store")
+            .body(Body::from(body))
+            .unwrap_or_default()
     } else {
         match pages::resolve(path) {
             Some(Page::App(meta)) => shell(&state.store, meta, StatusCode::OK),
@@ -222,6 +255,16 @@ fn escape(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_build_files_reload_the_page() {
+        let (mime, body) = stale_asset("/assets/old-abc123.js").unwrap();
+        assert!(mime.starts_with("text/javascript"));
+        assert!(body.contains("location.reload()"));
+        assert_eq!(stale_asset("/assets/old-abc123.css").unwrap().1, "");
+        assert!(stale_asset("/assets/logo.png").is_none());
+        assert!(stale_asset("/old.js").is_none());
+    }
 
     #[test]
     fn meta_is_replaced() {

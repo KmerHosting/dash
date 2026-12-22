@@ -64,18 +64,18 @@ function PageError(props: { children: JSX.Element }) {
 }
 
 /** src/app/global-error.tsx: last resort when the layout itself fails; it brings its own styles. */
-function GlobalError(props: { error: unknown; reset: () => void }) {
+function GlobalError(props: { error: unknown }) {
   console.error(props.error);
   return (
     <main style={{ display: "grid", "min-height": "100dvh", "place-items": "center", padding: "2rem", "text-align": "center", "font-family": "'IBM Plex Sans', system-ui, sans-serif", background: "Canvas", color: "CanvasText" }}>
       <div style={{ display: "grid", gap: "1rem", "max-width": "34rem", "justify-items": "center" }}>
-        <h1 style={{ margin: 0, "font-size": "2rem", "font-weight": 300 }}>500 Internal Server Error</h1>
+        <h1 style={{ margin: 0, "font-size": "2rem", "font-weight": 300 }}>Internal Server Error</h1>
         <p style={{ margin: 0, opacity: 0.75, "line-height": 1.5 }}>The page could not be displayed. Try again in a moment.</p>
         <a
           href="#retry"
           onClick={(event) => {
             event.preventDefault();
-            props.reset();
+            window.location.reload();
           }}
           style={{ padding: "0.875rem 1.5rem", "border-radius": "0.75rem", background: "LinkText", color: "Canvas", "text-decoration": "none", "font-weight": 600 }}
         >
@@ -89,7 +89,7 @@ function GlobalError(props: { error: unknown; reset: () => void }) {
 /** src/app/layout.tsx: the providers around every page, in the same order. */
 function Layout(props: { children?: JSX.Element }) {
   return (
-    <ErrorBoundary fallback={(error, reset) => <GlobalError error={error} reset={reset} />}>
+    <ErrorBoundary fallback={(error) => <GlobalError error={error} />}>
       <SwitcherThumbs />
       <CarbonThemeProvider>
         <NotificationProvider>

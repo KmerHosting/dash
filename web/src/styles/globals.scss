@@ -2603,7 +2603,8 @@ textarea {
 }
 
 .home-hero__text--skeleton {
-  flex: 1;
+  // Below 14rem the button goes under the text, as on the loaded page, instead of squeezing it.
+  flex: 1 1 14rem;
   max-inline-size: 32rem;
 }
 

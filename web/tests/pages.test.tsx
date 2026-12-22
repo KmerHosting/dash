@@ -127,7 +127,7 @@ describe('dashboard pages render signed in', () => {
       await settle();
       expect(window.location.pathname + window.location.search).toBe(path);
       expect(errors.filter((entry) => !String(entry).includes('offline'))).toEqual([]);
-      expect(root.textContent).not.toContain('500 Internal Server Error');
+      expect(root.textContent).not.toContain('Internal Server Error');
       expect(root.querySelector(path === '/pay/' ? 'main' : '.portal-shell #main-content')).not.toBeNull();
     });
   }

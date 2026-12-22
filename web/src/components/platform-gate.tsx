@@ -6,6 +6,7 @@ import { StatusScreen } from "@/components/status-screen";
 import { hasDashImpersonationSession } from "@/lib/dash-auth-api";
 import { fetchPlatformState, formatExpectedEnd, type PlatformState } from "@/lib/platform-status";
 import { statusCopy, statusTitle } from "@/lib/status-copy";
+import { createRetry } from "@/lib/error-retry";
 
 // Language of the status screens. They render outside the Dashboard shell (and when it has
 // crashed), so they read the saved language themselves instead of going through its copy.
@@ -34,6 +35,7 @@ type StatusKind = "notFound" | "forbidden" | "error";
 export function DashStatusScreen(props: { kind: StatusKind; onRetry?: () => void; fullPage?: boolean }) {
   const locale = createStatusLocale();
   const copy = () => statusCopy(locale());
+  const retry = createRetry(() => props.onRetry);
   const home = () => ({ label: copy().home, href: "/", icon: Home });
   const support = () => ({ label: copy().support, href: "mailto:support@kmerhosting.com", kind: "tertiary" as const, icon: Headset });
   return <>{(props.kind === "notFound") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="404" title={statusTitle(404)} text={copy().notFoundBody} actions={[home(), support()]} />) : (props.kind === "forbidden") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="403" title={statusTitle(403)} text={copy().forbiddenBody} actions={[home(), support()]} />) : ((
@@ -43,7 +45,7 @@ export function DashStatusScreen(props: { kind: StatusKind; onRetry?: () => void
       code="500"
       title={statusTitle(500)}
       text={copy().errorBody}
-      actions={[{ label: copy().retry, onClick: props.onRetry ?? (() => window.location.reload()), icon: Renew }, { ...home(), kind: "tertiary" }]}
+      actions={[{ label: copy().retry, onClick: retry, icon: Renew }, { ...home(), kind: "tertiary" }]}
     />
   ))}</>;
 }

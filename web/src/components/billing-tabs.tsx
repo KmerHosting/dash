@@ -284,8 +284,17 @@ export function TopupsPanel(props: { onRetry: (amountUsd: string, topupIds: stri
 const reminderKey = "kh-failed-topups-reminder";
 const reminderPauseMs = 24 * 3600_000;
 
-/** Small window after sign-in when failed recharges are waiting: amount, pay now, later, details. */
-export function FailedTopupsReminder(props: { onPayNow: (amountUsd: string, topupIds: string[]) => void; onDetails: () => void }) {
+/**
+ * Small window after sign-in when failed recharges are waiting: amount, pay now, later, details.
+ * Any choice pauses it for 24 hours. It waits for the account (`ready`) and gives way to another
+ * window (`otherWindow`), to open on a later visit instead of on top of it.
+ */
+export function FailedTopupsReminder(props: {
+  ready: boolean;
+  otherWindow: () => boolean;
+  onPayNow: (amountUsd: string, topupIds: string[]) => void;
+  onDetails: () => void;
+}) {
   const [summary, setSummary] = createSignal<{ count: number; amountUsdMicros: number; ids: string[] } | null>(null);
   const [open, setOpen] = createSignal(false);
 
@@ -299,27 +308,33 @@ export function FailedTopupsReminder(props: { onPayNow: (amountUsd: string, topu
     dashTopups<TopupList>("/list").then((result) => {
       if (!result.failed.count) return;
       setSummary({ ...result.failed, ids: result.topups.filter((topup) => topup.retryable).map((topup) => topup.id) });
-      setOpen(true);
     }).catch(() => undefined);
   });
 
-  const later = () => {
+  let decided = false;
+  createEffect(on([() => props.ready, summary], () => {
+    if (decided || !props.ready || !summary()) return;
+    decided = true;
+    if (!props.otherWindow()) setOpen(true);
+  }));
+
+  const pause = () => {
     window.localStorage.setItem(reminderKey, String(Date.now() + reminderPauseMs));
     setOpen(false);
   };
 
   return (
     <Show when={summary()}>
-      <ComposedModal open={open()} onClose={later} size="xs" class="topup-reminder">
-        <ModalHeader label={tr("Recharges")} title={tr("Unpaid recharges")} closeModal={later} />
+      <ComposedModal open={open()} onClose={pause} size="xs" class="topup-reminder">
+        <ModalHeader label={tr("Recharges")} title={tr("Unpaid recharges")} closeModal={pause} />
         <ModalBody>
           <p class="topup-reminder__amount">{usd(summary()!.amountUsdMicros)}</p>
           <p class="topup-reminder__count">{summary()!.count === 1 ? tr("1 failed attempt") : tr("{v0} failed attempts", { v0: String(summary()!.count) })}</p>
-          <Button kind="ghost" size="sm" class="topup-reminder__details" onClick={() => { setOpen(false); props.onDetails(); }}>{tr("View details")}</Button>
+          <Button kind="ghost" size="sm" class="topup-reminder__details" onClick={() => { pause(); props.onDetails(); }}>{tr("View details")}</Button>
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" onClick={later}>{tr("Later")}</Button>
-          <Button data-modal-primary-focus onClick={() => { setOpen(false); props.onPayNow(retryAmountUsd(summary()!.amountUsdMicros), summary()!.ids); }}>{tr("Pay now")}</Button>
+          <Button kind="secondary" onClick={pause}>{tr("Later")}</Button>
+          <Button data-modal-primary-focus onClick={() => { pause(); props.onPayNow(retryAmountUsd(summary()!.amountUsdMicros), summary()!.ids); }}>{tr("Pay now")}</Button>
         </ModalFooter>
       </ComposedModal>
     </Show>

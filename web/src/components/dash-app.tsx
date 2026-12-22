@@ -167,7 +167,7 @@ function AnalyticsDonut(props: ComponentProps<typeof LazyDonut>) {
 function HomeServicesCharts(props: ComponentProps<typeof LazyHomeServicesCharts>) {
   return <Suspense fallback={<DataTableSkeleton columnCount={3} rowCount={4} showHeader={false} showToolbar={false} />}><LazyHomeServicesCharts {...props} /></Suspense>;
 }
-import { FreeGrantModal, type FreeGrant } from "@/components/free-grant-modal";
+import { FreeGrantBanner, FreeGrantModal, waitingFreeGrant, type FreeGrant } from "@/components/free-grant-modal";
 import { ManagedHosting } from "@/components/managed-hosting";
 import { NotificationEmailsPanel } from "@/components/notification-emails-panel";
 import { OffersView } from "@/components/offers-view";
@@ -1973,23 +1973,26 @@ export function DashApp(props: { initialView?: View }) {
   };
 
   // Free offer waiting on the account (a contest prize such as the Grok Bot Meetup winners; not
-  // the promo code banner): shown once per browser session, until it is claimed, revoked
+  // the promo code banner): shown until the customer closes it, once per browser session (a
+  // reload shows it again), and kept as a banner on the overview until it is claimed, revoked
   // (free_grants_for_user leaves revoked grants out) or past its claim deadline.
+  const grantClosedKey = (id: string) => `kh-free-grant-closed:${id}`;
   const [grantId, setGrantId] = createSignal<string | null>(null);
   const openGrant = createMemo(() => account()?.freeGrants?.find((grant) => grant.id === grantId() && !grant.claimed) || null);
   const [grantModalOpen, setGrantModalOpen] = createSignal(false);
   const [grantBusy, setGrantBusy] = createSignal(false);
   createEffect(on([() => account()?.freeGrants, () => account()?.impersonation], () => {
     if (account()?.impersonation) return;
-    // The deadline is checked here, not during render (Date.now() is impure).
-    const grant = account()?.freeGrants?.find((item) => !item.claimed && Date.parse(item.claimDeadline) > Date.now());
-    if (!grant) return;
-    const key = `kh-free-grant-seen:${grant.id}`;
-    if (window.sessionStorage.getItem(key)) return;
-    window.sessionStorage.setItem(key, "1");
+    const grant = waitingFreeGrant(account()?.freeGrants);
+    if (!grant || window.sessionStorage.getItem(grantClosedKey(grant.id))) return;
     setGrantId(grant.id);
     setGrantModalOpen(true);
   }));
+  const closeGrantModal = () => {
+    if (grantId()) window.sessionStorage.setItem(grantClosedKey(grantId()!), "1");
+    setGrantModalOpen(false);
+  };
+  const waitingGrant = createMemo(() => (account()?.impersonation ? null : waitingFreeGrant(account()?.freeGrants)));
   const claimOffer = async (offer: { product: string; planCode: string; freeMonths: number }) => {
     if (offer.product === "shared") {
       setGrantModalOpen(false);
@@ -2014,7 +2017,8 @@ export function DashApp(props: { initialView?: View }) {
   };
 
   const claimGrant = async () => {
-    if (openGrant()) await claimOffer(openGrant()!);
+    const grant = openGrant() ?? waitingGrant();
+    if (grant) await claimOffer(grant);
   };
 
   // Opens a page of the LXC portal (VPS Server and Database Hosting) with single sign-on.
@@ -2373,6 +2377,7 @@ export function DashApp(props: { initialView?: View }) {
         ) : null}
 
         {account() && view() === "overview" ? <PartnerAgreementBanner /> : null}
+        {view() === "overview" && waitingGrant() ? <FreeGrantBanner grant={waitingGrant()!} busy={grantBusy()} onClaim={() => void claimGrant()} /> : null}
 
         <Keyed by={view()}><div class="portal-view">
           {view() === "overview" && (
@@ -2514,7 +2519,7 @@ export function DashApp(props: { initialView?: View }) {
 
       <PortalItemModal item={selectedPortalItem()} onClose={() => setSelectedPortalItem(null)} onOpen={launchService} />
       <SupportRequestModal open={showSupportModal()} onClose={() => setShowSupportModal(false)} />
-      <FreeGrantModal grant={openGrant()} open={grantModalOpen()} busy={grantBusy()} onClaim={() => void claimGrant()} onClose={() => setGrantModalOpen(false)} />
+      <FreeGrantModal grant={openGrant()} open={grantModalOpen()} busy={grantBusy()} onClaim={() => void claimGrant()} onClose={closeGrantModal} />
       <BugReportModal open={showBugReportModal()} onClose={() => setShowBugReportModal(false)} />
       {paletteReady() ? <CommandPalette open={paletteOpen()} items={paletteItems()} onClose={() => setPaletteOpen(false)} onOpened={loadPaletteTickets} /> : null}
       <Keyed by={`${requestedCheckoutAmount()}|${rechargeRetryOf().join(",")}`}><RechargeModal open={showRechargeModal()} onClose={() => { setShowRechargeModal(false); if (rechargeRetryOf().length) { setRechargeRetryOf([]); setRequestedCheckoutAmount(""); } }} onCreateLink={createRechargeLink} initialAmount={requestedCheckoutAmount()} continueUrl={requestedContinueUrl()} retryOf={rechargeRetryOf()} onSupport={() => { setShowRechargeModal(false); setShowSupportModal(true); }} /></Keyed>

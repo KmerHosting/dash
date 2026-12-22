@@ -30,6 +30,40 @@ export function freeGrantProductName(grant: FreeGrant) {
   return grant.product === "shared" ? "Shared Hosting" : "VPS Hosting (LXC)";
 }
 
+/** First offer still to be claimed, before its deadline. */
+export function waitingFreeGrant(grants: FreeGrant[] | undefined): FreeGrant | null {
+  return grants?.find((grant) => !grant.claimed && Date.parse(grant.claimDeadline) > Date.now()) ?? null;
+}
+
+/** Fills an offer text. Function replacers, so a "$" in a value is never read as a replacement pattern. */
+function fillGrantText(text: string, grant: FreeGrant, planName = freeGrantPlanName(grant)) {
+  return text
+    .replaceAll("{{campaign}}", () => grant.campaignTitle)
+    .replaceAll("{{product}}", () => freeGrantProductName(grant))
+    .replaceAll("{{plan}}", () => planName)
+    .replaceAll("{{months}}", () => String(grant.freeMonths))
+    .replaceAll("{{date}}", () => new Date(grant.claimDeadline).toLocaleDateString(currentDashCopy().locale, { dateStyle: "long" }));
+}
+
+function grantTitle(text: string, grant: FreeGrant) {
+  const plan = freeGrantPlanName(grant);
+  return fillGrantText(text, grant, TITLE_PLAN_LABELS[plan] ?? plan);
+}
+
+/** Stays on the overview until the offer is claimed, so closing or missing the window loses nothing. */
+export function FreeGrantBanner(props: { grant: FreeGrant; busy: boolean; onClaim: () => void }) {
+  const ui = () => currentDashCopy().copy.strings;
+  return (
+    <div class="free-grant-banner">
+      <div>
+        <strong>{grantTitle(ui().freeGrantTitle, props.grant)}</strong>
+        <span>{fillGrantText(ui().freeGrantDeadline, props.grant)}</span>
+      </div>
+      <Button kind="primary" size="sm" disabled={props.busy} onClick={props.onClaim}>{props.busy ? ui().freeGrantOpening : ui().freeGrantClaim}</Button>
+    </div>
+  );
+}
+
 /** Shown after sign-in while a free offer is waiting, with a button to the order page. */
 export function FreeGrantModal(props: {
   grant: FreeGrant | null;
@@ -40,18 +74,10 @@ export function FreeGrantModal(props: {
 }) {
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
-  
-  const deadline = () => new Date(props.grant!.claimDeadline).toLocaleDateString(__dashCopy().locale, { dateStyle: "long" });
-  // Function replacers, so a "$" in a value is never read as a replacement pattern.
-  const fill = (text: string) => text
-    .replaceAll("{{campaign}}", () => props.grant!.campaignTitle)
-    .replaceAll("{{product}}", () => freeGrantProductName(props.grant!))
-    .replaceAll("{{plan}}", () => freeGrantPlanName(props.grant!))
-    .replaceAll("{{months}}", () => String(props.grant!.freeMonths))
-    .replaceAll("{{date}}", () => deadline());
+  const fill = (text: string) => fillGrantText(text, props.grant!);
   return <>{(!props.grant) ? (null) : ((
     <ComposedModal open={props.open} size="sm" onClose={props.onClose} class="free-grant-modal" preventCloseOnClickOutside>
-      <ModalHeader label={props.grant.campaignTitle} title={fill(ui().freeGrantTitle).replace(freeGrantPlanName(props.grant), () => TITLE_PLAN_LABELS[freeGrantPlanName(props.grant!)] ?? freeGrantPlanName(props.grant!))} />
+      <ModalHeader label={props.grant.campaignTitle} title={grantTitle(ui().freeGrantTitle, props.grant)} />
       <ModalBody>
         <div class="free-grant-modal__body">
           <span class="free-grant-modal__icon" aria-hidden="true"><Gift size={24} /></span>

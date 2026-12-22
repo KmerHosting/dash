@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.99.0](https://github.com/KmerHosting/dash/compare/v2.98.1...v2.99.0) (2026-12-22)
+
+
+### Features
+
+* **web:** open in the light theme by default ([#64](https://github.com/KmerHosting/dash/issues/64)) ([24157ea](https://github.com/KmerHosting/dash/commit/24157eae8abdf7779aaadc681cd26bd548e77971)), closes [#63](https://github.com/KmerHosting/dash/issues/63)
+
 ## [2.98.1](https://github.com/KmerHosting/dash/compare/v2.98.0...v2.98.1) (2026-12-22)
 
 

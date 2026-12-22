@@ -1,5 +1,7 @@
 import { createSignal, createMemo, createEffect, on, onMount } from "solid-js";
 import {
+  Accordion,
+  AccordionItem,
   Button,
   CopyButton,
   InlineNotification,
@@ -13,11 +15,11 @@ import {
   Tag,
   Tile,
 } from "@/carbon";
-import { Launch, Renew } from "@/carbon/icons";
+import { Certificate, Launch, Renew } from "@/carbon/icons";
 import { dashAuth, dashProduct } from "@/lib/dash-auth-api";
 import { tr } from "@/lib/ui-i18n";
 import { useSessionLink } from "@/components/session-link";
-import { KpiRowSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
+import { KpiRowSkeleton, PanelSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 
 type IpKind = "shared" | "public-shared" | "private" | "dedicated";
 type NetworkIp = {
@@ -231,6 +233,13 @@ function httpsTag(cert: NetworkCertificate) {
   return <Tag class="kh-dot" size="sm" type="gray">{tr("Not checked")}</Tag>;
 }
 
+// One status per domain: a certificate problem first, then what the live HTTPS check found.
+function rowStatus(cert: NetworkCertificate) {
+  const status = certStatus(cert);
+  const issue = status.type === "red" || status.type === "blue" || (cert.source === "registered" && cert.https !== "valid");
+  return issue ? <Tag class="kh-dot" size="sm" type={status.type}>{tr(status.label)}</Tag> : httpsTag(cert);
+}
+
 export function SslCertificatesView(props: { onOpenLxc: (path: string) => void; onNavigateDomains: () => void }) {
   
   const __network = createNetwork();
@@ -239,7 +248,6 @@ export function SslCertificatesView(props: { onOpenLxc: (path: string) => void; 
   const [actionError, setActionError] = createSignal("");
   const certs = createMemo(() => __network.data?.certificates || []);
   const secure = () => certs().filter((cert) => cert.https === "valid").length;
-  const covered = () => certs().filter((cert) => cert.source !== "registered").length;
 
   const openPanel = async (cert: NetworkCertificate) => {
     setBusy(cert.domain);
@@ -258,91 +266,67 @@ export function SslCertificatesView(props: { onOpenLxc: (path: string) => void; 
 
   
 
-  return <>{(__network.loading && !__network.data) ? (<div class="network-page"><KpiRowSkeleton count={3} /><SectionSkeleton table={{ columns: 6, rows: 4 }} lines={1} /></div>) : ((
-    <div class="network-page">
+  // Domains grouped by where they are served from; empty groups are left out.
+  const groups = createMemo(() => [
+    { label: tr("Web Hosting"), items: certs().filter((cert) => cert.source === "hosting") },
+    { label: tr("VPS Server"), items: certs().filter((cert) => cert.source === "vps-domain") },
+    { label: tr("Not connected to a service"), items: certs().filter((cert) => cert.source === "registered") },
+  ].filter((group) => group.items.length));
+
+  const action = (cert: NetworkCertificate) => cert.source === "hosting" ? (
+    <Button kind="ghost" size="sm" renderIcon={Launch} disabled={busy() === cert.domain} onClick={() => void openPanel(cert)}>{tr("Manage")}</Button>
+  ) : cert.source === "vps-domain" && cert.lxcInstanceId ? (
+    <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpenLxc(`/dashboard/instances/${cert.lxcInstanceId}`)}>{tr("Manage")}</Button>
+  ) : (
+    <Button kind="ghost" size="sm" onClick={props.onNavigateDomains}>{tr("Connect domain")}</Button>
+  );
+
+  return <>{(__network.loading && !__network.data) ? (<div class="ssl-page"><PanelSkeleton lines={4} /><PanelSkeleton lines={3} /></div>) : ((
+    <div class="ssl-page">
       {__network.error ? <InlineNotification kind="error" lowContrast title={tr("Unable to load your certificates")} subtitle={__network.error} hideCloseButton /> : null}
       {actionError() ? <InlineNotification kind="error" lowContrast title={tr("Unable to open the hosting panel")} subtitle={actionError()} onCloseButtonClick={() => setActionError("")} /> : null}
-      <Kpis items={[
-        { label: tr("Domains"), value: certs().length },
-        { label: tr("With free SSL"), value: covered() },
-        { label: tr("Secure right now"), value: secure() },
-      ]} />
-      <Tile class="network-panel">
-        <div class="network-panel__head">
-          <div>
-            <h3>{tr("SSL certificates")}</h3>
-            <p>{tr("Free certificates are issued and renewed automatically for domains served by your hosting or your VPS. The HTTPS check opens each site now.")}</p>
-          </div>
-          <Button kind="ghost" size="sm" renderIcon={Renew} disabled={__network.loading} onClick={() => void __network.load()}>{__network.loading ? tr("Checking...") : tr("Check again")}</Button>
+      <div class="ssl-page__head">
+        <div>
+          <h2>{tr("SSL certificates")}</h2>
+          {certs().length ? <p>{tr("Secure right now")}: {secure()} / {certs().length}</p> : null}
         </div>
-        {certs().length ? (
-          <TableContainer>
-            <Table size="md" useZebraStyles={false}>
-              <TableHead>
-                <TableRow>
-                  <TableHeader>{tr("Domain")}</TableHeader>
-                  <TableHeader>{tr("Served by")}</TableHeader>
-                  <TableHeader>{tr("Certificate")}</TableHeader>
-                  <TableHeader>{tr("Status")}</TableHeader>
-                  <TableHeader>{tr("HTTPS check")}</TableHeader>
-                  <TableHeader>{tr("Manage")}</TableHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {certs().map((cert) => {
-                  const status = certStatus(cert);
-                  return (
-                    <TableRow>
-                      <TableCell class="network-nowrap">
-                        <strong class="network-strong">{cert.domain}</strong>
-                        {cert.address ? <span class="network-muted network-block">{cert.address}</span> : null}
-                      </TableCell>
-                      <TableCell>
-                        {cert.source === "registered" ? <span class="network-muted">{tr("Not connected to a service")}</span> : (
-                          <>
-                            <span>{cert.serviceName}</span>
-                            <span class="network-muted network-block">{serviceKindLabel(cert.serviceType)}{cert.serverName ? ` · ${cert.serverName}` : ""}</span>
-                          </>
-                        )}
-                      </TableCell>
-                      <TableCell>{cert.issuer ? tr(cert.issuer) : "-"}</TableCell>
-                      <TableCell>
-                        <Tag class="kh-dot" size="sm" type={status.type}>{tr(status.label)}</Tag>
-                        {cert.error ? <span class="network-muted network-block">{cert.error}</span> : null}
-                      </TableCell>
-                      <TableCell>{httpsTag(cert)}</TableCell>
-                      <TableCell>
-                        {cert.source === "hosting" ? (
-                          <Button kind="ghost" size="sm" renderIcon={Launch} disabled={busy() === cert.domain} onClick={() => void openPanel(cert)}>
-                            {tr("Manage SSL in {v0}", { v0: cert.managedIn || tr("panel") })}
-                          </Button>
-                        ) : cert.source === "vps-domain" && cert.lxcInstanceId ? (
-                          <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpenLxc(`/dashboard/instances/${cert.lxcInstanceId}`)}>{tr("Manage on server")}</Button>
-                        ) : (
-                          <Button kind="ghost" size="sm" onClick={props.onNavigateDomains}>{tr("Connect domain")}</Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        ) : (
-          <div class="network-empty">
-            <p>{tr("No domain yet. Add a domain to your hosting or your VPS and its free certificate appears here.")}</p>
-            <Button size="sm" onClick={props.onNavigateDomains}>{tr("Go to domains")}</Button>
-          </div>
-        )}
-      </Tile>
-      <Tile class="network-panel network-help">
-        <h4>{tr("How SSL works at KmerHosting")}</h4>
-        <ul>
-          <li>{tr("Shared hosting: AutoSSL in cPanel or DirectAdmin issues a free certificate once the domain points to the hosting server. Install your own certificate from the panel if you need one.")}</li>
-          <li>{tr("VPS Server: each domain added on the server page gets a free Let's Encrypt certificate, renewed automatically.")}</li>
-          <li>{tr("A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.")}</li>
-        </ul>
-      </Tile>
+        <Button kind="ghost" size="sm" renderIcon={Renew} disabled={__network.loading} onClick={() => void __network.load()}>{__network.loading ? tr("Checking...") : tr("Check again")}</Button>
+      </div>
+      {groups().map((group) => (
+        <section class="ssl-group">
+          <h3>{group.label}</h3>
+          <ul>
+            {group.items.map((cert) => (
+              <li class="ssl-row">
+                <Certificate size={20} aria-hidden="true" />
+                <div class="ssl-row__name">
+                  <strong title={cert.domain}>{cert.domain}</strong>
+                  {cert.source !== "registered" ? <span>{[cert.serviceName, cert.issuer ? tr(cert.issuer) : null].filter(Boolean).join(" · ")}</span> : null}
+                  {cert.error ? <span>{cert.error}</span> : null}
+                </div>
+                {rowStatus(cert)}
+                {action(cert)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!certs().length && !__network.error ? (
+        <div class="vps-empty">
+          <Certificate size={48} aria-hidden="true" />
+          <p>{tr("No domain yet. Add a domain to your hosting or your VPS and its free certificate appears here.")}</p>
+          <Button size="sm" onClick={props.onNavigateDomains}>{tr("Go to domains")}</Button>
+        </div>
+      ) : null}
+      <Accordion>
+        <AccordionItem title={tr("How SSL works at KmerHosting")}>
+          <ul class="ssl-help">
+            <li>{tr("Shared hosting: AutoSSL in cPanel or DirectAdmin issues a free certificate once the domain points to the hosting server. Install your own certificate from the panel if you need one.")}</li>
+            <li>{tr("VPS Server: each domain added on the server page gets a free Let's Encrypt certificate, renewed automatically.")}</li>
+            <li>{tr("A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.")}</li>
+          </ul>
+        </AccordionItem>
+      </Accordion>
     </div>
   ))}</>;
 }

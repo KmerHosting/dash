@@ -404,7 +404,6 @@
 .credit-summary__item + .credit-summary__item { padding-inline-start: spacing.$spacing-07; border-inline-start: 1px solid var(--cds-border-subtle-01); }
 .credit-summary__label { @include type.type-style('label-01'); color: var(--cds-text-secondary); }
 .credit-summary__value { font-size: 1.25rem; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
-.credit-summary__item--main .credit-summary__value { font-size: 1.5rem; }
 .credit-summary__item--debt .credit-summary__value { color: var(--cds-text-error); }
 .credit-summary__actions { display: flex; flex-wrap: wrap; gap: spacing.$spacing-03; margin-inline-start: auto; }
 @include breakpoint.breakpoint-down('md') {
@@ -600,6 +599,26 @@
 .cashback-progress__bar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--cds-support-success); }
 .cashback-progress__note { @include type.type-style('helper-text-01'); color: var(--cds-text-helper); }
 
-.credit-history__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.credit-history { padding: spacing.$spacing-06; border-radius: var(--kh-radius-lg); background: var(--cds-layer-01); }
+.credit-history .cds--data-table-container { overflow-x: auto; padding: 0; background: transparent; }
+.credit-history .cds--data-table :is(th, td) { background: transparent; }
+.credit-history .cds--data-table :is(th, td):first-child { padding-inline-start: 0; }
+.credit-history .cds--data-table :is(th, td):last-child { padding-inline-end: 0; }
+.credit-history .cds--data-table td { padding-block: 0.625rem; }
+.portal-shell .credit-history .credit-page__heading { margin: 0 0 0.125rem; }
+.credit-history__what { display: grid; }
+.credit-history__what strong { color: var(--cds-text-primary); font-weight: 600; }
+.credit-history__what span { color: var(--cds-text-secondary); font-size: 0.8125rem; }
+.credit-history .cds--data-table .credit-history__number { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.credit-history .cds--data-table .credit-history__number .cds--table-header-label { text-align: end; }
+.credit-history .cds--data-table .credit-history__number--in { color: var(--cds-support-success); }
+// Phones: the balance column goes, so the description and the date keep their room.
+@include breakpoint.breakpoint-down('md') {
+  .credit-history { padding: spacing.$spacing-05; }
+  .credit-history .cds--data-table :is(th, td):nth-child(4) { display: none; }
+  .credit-history .cds--data-table :is(th, td):nth-child(3) { padding-inline-end: 0; }
+}
+.credit-history__head .cds--form-item { flex: 0 0 auto; inline-size: 14rem; }
+.credit-history__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .credit-history__intro { margin: 0; color: var(--cds-text-secondary); }
 .credit-history__pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; padding-top: 0.75rem; color: var(--cds-text-secondary); }

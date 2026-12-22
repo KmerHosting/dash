@@ -1,3 +1,4 @@
+import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { Button, InlineLoading, InlineNotification, Layer, RadioTile } from "@/carbon";
 import { Login, Purchase, Wallet } from "@/carbon/icons";
@@ -167,7 +168,7 @@ export function OrderPay() {
           <div class="charge-actions"><Button kind="secondary" href="/">{tr("Back to the dashboard")}</Button></div>
         </Show>
 
-        <Show when={!view() && !missing() && !error()}><InlineLoading description={ui().loading} /></Show>
+        <Show when={!view() && !missing() && !error()}><SectionSkeleton lines={4} /></Show>
         <Show when={error()}>
           <InlineNotification kind="error" lowContrast hideCloseButton title={tr("The payment did not go through")} subtitle={error()!} />
         </Show>

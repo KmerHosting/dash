@@ -1,5 +1,6 @@
+import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
-import { Button, InlineLoading, InlineNotification, Layer } from "@/carbon";
+import { Button, InlineNotification, Layer } from "@/carbon";
 import { Checkmark, Wallet } from "@/carbon/icons";
 import { useRouter } from "@/lib/router";
 import { DashAuthError, clearDashSession, dashAuth } from "@/lib/dash-auth-api";
@@ -92,7 +93,7 @@ export function ChargeApproval() {
         <p class="charge-brand">KmerHosting</p>
         <h1>{view() ? withMerchant(copy().title) : copy().loadingTitle}</h1>
 
-        {!view() && !missing() && !error() ? <InlineLoading description={copy().loading} /> : null}
+        {!view() && !missing() && !error() ? <SectionSkeleton lines={4} /> : null}
 
         {missing() ? (
           <>

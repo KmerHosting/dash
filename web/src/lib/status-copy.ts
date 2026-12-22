@@ -47,8 +47,9 @@ export function statusCopy(locale: string | null | undefined): StatusCopy {
   return copy[locale ?? 'en'] ?? copy.en
 }
 
-// Official HTTP reason phrases (RFC 9110). They are the title of every status screen, always
-// with the numeric code, and are never translated; only the explanatory line below is.
+// Official HTTP reason phrases (RFC 9110). They are the title of every status screen and
+// are never translated; only the explanatory line below is. The numeric code is not repeated here:
+// the screen already draws it in large digits behind the message.
 export const STATUS_PHRASES = {
   400: "Bad Request",
   401: "Unauthorized",
@@ -66,5 +67,5 @@ export const STATUS_PHRASES = {
 export type StatusCode = keyof typeof STATUS_PHRASES
 
 export function statusTitle(code: StatusCode): string {
-  return `${code} ${STATUS_PHRASES[code]}`
+  return STATUS_PHRASES[code]
 }

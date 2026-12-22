@@ -997,48 +997,37 @@ const databasePlans = [
 ];
 
 // Database Hosting lives in the LXC portal; this page presents it and opens it with SSO.
-// Free VPS: requested (three shares + a screenshot of each + country, reviewed by the team) and renewed in the LXC portal (one per account, free while renewed each month).
-function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: AccountService[] }) {
-  const mine = () => props.services.find((service) => /free vps/i.test(service.plan || ""));
-  return (
-    <div class="database-hosting">
-      <Tile class="database-hosting__intro">
-        <div>
-          <h2>{mine() ? tr("Your Free VPS") : tr("Get a free VPS")}</h2>
-          <p>{mine()
-            ? `${mine()!.name} · ${tr(mine()!.status)}`
-            : tr("A small Linux server with root access to learn, test and run small projects. $0, no card needed. One per account.")}</p>
-          {!mine() && <p>{tr("Share our VPS link in three different groups or social posts, upload a screenshot of each, choose your server and enter your country. Screenshots are only used to check your request and are deleted once reviewed. Review takes 5 minutes to 1 hour.")}</p>}
-        </div>
-        <div class="database-hosting__actions">
-          {mine()
-            ? <Button size="md" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/instances")}>{tr("Open my Free VPS")}</Button>
-            : <Button size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/free-vps")}>{tr("Request my Free VPS")}</Button>}
-        </div>
-      </Tile>
-      <section>
-        <h3 class="database-hosting__title">{tr("What you get")}</h3>
-        <div class="database-hosting__grid">
-          {freeVpsSpecs.map((item) => (
-            <Tile class="database-hosting__engine"><strong>{tr(item)}</strong></Tile>
-          ))}
-        </div>
-      </section>
-      <section>
-        <h3 class="database-hosting__title">{tr("How it stays free")}</h3>
-        <ul class="coming-soon-product__points">
-          {freeVpsRules.map((rule) => <li>{tr(rule)}</li>)}
-        </ul>
-      </section>
-    </div>
-  );
-}
+// Free VPS: requested and renewed in the LXC portal (one per account, free while renewed each month).
+const freeVpsSpecs = ["1 vCPU", "256 MB RAM", "3 GB disk", "3 GB traffic per month"];
 
-const freeVpsSpecs = ["1 vCPU", "256 MB RAM", "3 GB disk", "3 GB traffic per month", "200 Mbit/s port", "Root access, LXC virtualization", "No snapshots"];
-const freeVpsRules = [
-  "In the last 7 days of each month, click Renew for free on the server page. We send a reminder 3 days before.",
-  "One Free VPS per account. Paid servers start at $1 per month.",
-];
+function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: AccountService[]; loading: boolean }) {
+  const mine = () => props.services.find((service) => /free vps/i.test(service.plan || ""));
+  return <>{props.loading ? (
+    <div class="fvps" aria-busy="true">
+      <ServerDrawing />
+      <SkeletonText heading width="12rem" />
+      <SkeletonText width="20rem" />
+      <ButtonSkeleton />
+    </div>
+  ) : (
+    <div class="fvps">
+      <ServerDrawing tone="green" />
+      <h2>{mine() ? tr("Your Free VPS") : tr("Get a free VPS")}</h2>
+      {mine() ? (
+        <p class="fvps__lead">{mine()!.name} <Tag class="kh-dot" size="sm" type={inventoryStatusType(mine()!.status)}>{tr(mine()!.status)}</Tag></p>
+      ) : (
+        <p class="fvps__lead">{tr("Share our link in 3 groups about hosting, programming or any other computer science topic, then send a screenshot of each.")}</p>
+      )}
+      <ul class="fvps__specs">
+        {freeVpsSpecs.map((item) => <li>{tr(item)}</li>)}
+      </ul>
+      {mine()
+        ? <Button size="md" renderIcon={Launch} onClick={() => props.onOpen(vpsPortalPath(mine()!))}>{tr("Open my Free VPS")}</Button>
+        : <Button size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/free-vps")}>{tr("Request my Free VPS")}</Button>}
+      <p class="fvps__note">{tr("In the last 7 days of each month, click Renew for free on the server page. We send a reminder 3 days before.")}</p>
+    </div>
+  )}</>;
+}
 
 function DatabaseHostingView(props: { onOpen: (returnPath: string) => void }) {
   return (
@@ -1977,12 +1966,6 @@ export function DashApp(props: { initialView?: View }) {
     window.open(adminUrl, "_blank", "noopener,noreferrer");
   };
 
-  const copyEmail = async () => {
-    if (!account()?.profile.email) return;
-    await navigator.clipboard?.writeText(account()!.profile.email);
-    setNotice({ kind: "success", title: tr("Email copied") });
-  };
-
   const openCatalogItem = (id: string) => {
     const item = services.find((candidate) => candidate.id === id);
     if (!item) return;
@@ -2257,9 +2240,8 @@ export function DashApp(props: { initialView?: View }) {
                   account={account()}
                   profilePhoto={profilePhoto()}
                   onClose={() => setActiveHeaderPanel(null)}
-                  onCopyEmail={copyEmail}
-                  onOpenSettings={() => { setView("account"); setActiveHeaderPanel(null); }}
-                  onOpenCredit={() => { navigateTo("credit"); setActiveHeaderPanel(null); }}
+                  labels={Object.fromEntries(navigationGroups().flatMap((group) => group.items).map((item) => [item.id, item.label]))}
+                  onNavigate={navigateTo}
                   onLogOut={logOut}
                 />
               ) : null}
@@ -2411,32 +2393,24 @@ export function DashApp(props: { initialView?: View }) {
                   onRefreshLive={() => void refreshLive()}
                 />
           )}
-          {view() === "services" && (
-            <Layer withBackground class="dash-section">
-              {accountLoading()
-                ? <ServiceGridSkeleton count={4} lg={4} />
-                : <AccountServiceGrid items={account()?.services ?? []} onNavigate={navigateTo} onOrder={() => navigateTo("getting-started")} lg={4} />}
-            </Layer>
+          {view() === "services" && (accountLoading()
+            ? <ServiceGridSkeleton count={6} />
+            : <AccountServiceGrid items={account()?.services ?? []} onNavigate={navigateTo} onOrder={() => navigateTo("getting-started")} />
           )}
           {view() === "lxc-services" && (
-            <Layer withBackground class="dash-section">
-              <LxcServicesWorkspace
-                items={account()?.services ?? []}
-                loading={accountLoading()}
-                onManage={() => {
-                  const lxcPortal = services.find((item) => item.id === "lxc");
-                  if (lxcPortal) void launchService(lxcPortal);
-                }}
-                onPricing={() => navigateTo("pricing-lxc")}
-              />
-            </Layer>
+            <LxcServicesWorkspace
+              items={account()?.services ?? []}
+              loading={accountLoading()}
+              onOpen={(path) => void openLxcPath(path)}
+              onPricing={() => navigateTo("pricing-lxc")}
+            />
           )}
           {view() === "domains" && <DomainsWorkspace onSupport={() => setShowSupportModal(true)} />}
           {view() === "email-hosting" && <EmailHostingWorkspace />}
           {view() === "shared-hosting" && <><SharedHostingWorkspace /><NotificationEmailsPanel /></>}
           {hostingStackForView(view()) ? <SharedHostingWorkspace stack={hostingStackForView(view())} /> : null}
           {view() === "instant-deploy" && <InstantDeployView />}
-          {view() === "free-vps" && <FreeVpsView onOpen={openLxcPath} services={account()?.services || []} />}
+          {view() === "free-vps" && <FreeVpsView onOpen={openLxcPath} services={account()?.services || []} loading={accountLoading()} />}
           {view() === "database-hosting" && <DatabaseHostingView onOpen={openLxcPath} />}
           {view() === "custom-plan" && <CustomPlanView onOpen={openLxcPath} onAsk={() => setShowSupportModal(true)} />}
           {view() === "ip-addresses" && <IpAddressesView onOpenLxc={openLxcPath} onOrder={() => navigateTo("lxc-services")} />}
@@ -2594,7 +2568,7 @@ export function DashApp(props: { initialView?: View }) {
               </div>
               <div class="modal-field">
                 <TextArea id="api-key-allowed-ipv4" labelText={ui().allowedIpv4} helperText={ui().allowedIpv4Help} value={apiKeyAllowedIpv4()} onChange={(event) => setApiKeyAllowedIpv4(event.target.value)} />
-                {apiKeyCurrentIpv4Loading() ? <InlineLoading description={ui().detectingIpv4} /> : apiKeyCurrentIpv4() ? <p class="table-secondary">{ui().currentIpv4Help.replace("{{ip}}", apiKeyCurrentIpv4())}</p> : <p class="table-secondary">{ui().noIpv4}</p>}
+                {apiKeyCurrentIpv4Loading() ? <SectionSkeleton lines={1} /> : apiKeyCurrentIpv4() ? <p class="table-secondary">{ui().currentIpv4Help.replace("{{ip}}", apiKeyCurrentIpv4())}</p> : <p class="table-secondary">{ui().noIpv4}</p>}
                 {apiKeyIpv4Invalid() ? <InlineNotification kind="error" lowContrast hideCloseButton title={ui().invalidIpv4} subtitle={ui().invalidIpv4Help} /> : null}
               </div>
               {apiKeyHasDangerousScopes() ? (
@@ -2961,15 +2935,21 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
   );
 }
 
+// Same blocks as the loaded page; every block shares the same left and right edges.
 function AffiliateSkeleton() {
-  return <div class="affiliate-page" aria-busy="true">
-    <Layer withBackground class="affiliate-hero">
-      <div class="affiliate-hero__text"><SkeletonText width="20%" /><SkeletonText heading width="70%" /><SkeletonText width="50%" /></div>
-      <div class="affiliate-hero__link"><SkeletonText width="100%" /><ButtonSkeleton /></div>
-    </Layer>
-    <div class="affiliate-kpis">{[0, 1, 2, 3].map((item) => <Tile class="affiliate-kpi"><SkeletonText width="50%" /><SkeletonText heading width="40%" /></Tile>)}</div>
-    <DataTableSkeleton columnCount={5} rowCount={3} showToolbar={false} />
-  </div>;
+  return (
+    <div class="affiliate-page" aria-busy="true">
+      <Layer withBackground class="affiliate-hero">
+        <div class="affiliate-hero__text"><SkeletonText width="30%" /><SkeletonText heading width="85%" /><SkeletonText width="60%" /></div>
+        <div class="affiliate-hero__link-skeleton"><SkeletonPlaceholder /><ButtonSkeleton /></div>
+      </Layer>
+      <div class="affiliate-kpis">{[0, 1, 2, 3].map(() => <Tile class="affiliate-kpi"><SkeletonText width="50%" /><SkeletonText heading width="40%" /></Tile>)}</div>
+      <Layer withBackground class="dash-section affiliate-activity">
+        <div><SkeletonText heading width="12rem" /><SkeletonText width="20rem" /></div>
+        <SectionSkeleton table={{ columns: 5, rows: 3 }} />
+      </Layer>
+    </div>
+  );
 }
 
 const NOTIFICATION_PAGE_SIZE = 25;
@@ -3868,37 +3848,50 @@ function BugReportModal(props: { open: boolean; onClose: () => void }) {
   );
 }
 
+// Same layout as the Help menu: a heading, then a grid of icon tiles.
 function AccountPanel(props: {
   account: DashAccount | null;
   profilePhoto: string | null;
+  labels: Record<string, string>;
   onClose: () => void;
-  onCopyEmail: () => Promise<void>;
-  onOpenSettings: () => void;
-  onOpenCredit: () => void;
+  onNavigate: (view: View) => void;
   onLogOut: () => Promise<void>;
 }) {
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
+  const actions: { view: View; icon: typeof Add }[] = [
+    { view: "account", icon: UserAvatar },
+    { view: "account-security", icon: Password },
+    { view: "billing-documents", icon: DocumentPdf },
+    { view: "renewals", icon: Renew },
+    { view: "keys", icon: Api },
+  ];
+  const name = () => props.account?.profile.fullName || props.account?.user.fullName || ui().customer;
   return (
-    <div class="account-menu">
-      <div class="account-menu__identity">
-        <ProfileAvatar src={props.profilePhoto || props.account?.profile.profilePhotoUrl || null} name={props.account?.profile.fullName || props.account?.user.fullName} email={props.account?.profile.email} size={40} />
-        <div>
-          <strong>{props.account?.user.fullName || ui().customer}</strong>
-          <span>{props.account?.profile.email || ""}</span>
+    <div class="header-panel-content">
+      <div class="header-panel-heading account-menu__heading">
+        <div class="account-menu__identity">
+          <ProfileAvatar src={props.profilePhoto || props.account?.profile.profilePhotoUrl || null} name={name()} size={32} />
+          <h2>{name()}</h2>
         </div>
+        <PanelClose onClose={props.onClose} />
       </div>
-      <ClickableTile class="account-menu__credit" onClick={props.onOpenCredit}>
+      <ClickableTile class="account-menu__credit" onClick={() => props.onNavigate("credit")}>
+        <Wallet size={20} aria-hidden="true" />
         <span>{ui().accountCredit}</span>
         <strong>{currency(props.account?.credit.balanceCents ?? 0)}</strong>
-        <small>{ui().accountViewCredit}</small>
       </ClickableTile>
-      <ul class="account-menu__list">
-        <li><Button kind="ghost" size="md" renderIcon={Settings} onClick={props.onOpenSettings}>{ui().accountSettings}</Button></li>
-        <li><Button kind="ghost" size="md" renderIcon={Copy} onClick={() => void props.onCopyEmail()}>{ui().copyEmail}</Button></li>
-      </ul>
-      <div class="account-menu__footer">
-        <Button kind="ghost" size="md" renderIcon={Logout} onClick={() => void props.onLogOut()} class="account-menu__logout">{ui().logOut}</Button>
+      <div class="support-quick-actions">
+        {actions.map(({ view, icon: Icon }) => (
+          <Button kind="ghost" class="quick-action" onClick={() => props.onNavigate(view)}>
+            <Icon size={32} class="quick-action__icon" aria-hidden="true" />
+            <span class="support-quick-action__label">{props.labels[view]}</span>
+          </Button>
+        ))}
+        <Button kind="ghost" class="quick-action" onClick={() => void props.onLogOut()}>
+          <Logout size={32} class="quick-action__icon" aria-hidden="true" />
+          <span class="support-quick-action__label">{ui().logOut}</span>
+        </Button>
       </div>
     </div>
   );
@@ -3934,7 +3927,11 @@ function OverviewSkeleton() {
         <Layer withBackground class="dash-section home-panel">
           <SkeletonText heading width="30%" />
           <SkeletonText width="65%" />
-          <ServiceGridSkeleton count={2} lg={5} />
+          <div class="home-charts__grid home-charts-skeleton">
+            <SkeletonPlaceholder />
+            <SkeletonPlaceholder />
+            <SkeletonPlaceholder class="home-charts__cell--wide" />
+          </div>
         </Layer>
       </Column>
       <Column sm={4} md={8} lg={6} class="home-cell home-side-column">
@@ -3955,55 +3952,35 @@ function OverviewSkeleton() {
   );
 }
 
-// Same footprint as AccountServiceGrid cards: status, category, name, plan, features, renewal, action.
-function ServiceGridSkeleton(props: { count: number; lg: number }) {
+// Same footprint as the service cards.
+function ServiceGridSkeleton(props: { count: number }) {
   return (
-    <Grid fullWidth narrow class="account-service-grid" aria-busy="true">
-      {Array.from({ length: props.count }, (_, item) => (
-        <Column sm={4} md={4} lg={props.lg}>
-          <Tile class="account-service-card">
-            <SkeletonText width="20%" />
-            <SkeletonText width="40%" />
-            <SkeletonText heading width="70%" />
-            <SkeletonText width="50%" />
-            <SkeletonText paragraph lineCount={4} width="60%" />
-            <SkeletonText width="35%" />
-            <ButtonSkeleton size="sm" />
-          </Tile>
-        </Column>
-      ))}
-    </Grid>
+    <div class="vps-grid" aria-busy="true">
+      {Array.from({ length: props.count }, () => <SkeletonPlaceholder class="vps-card-skeleton" />)}
+    </div>
   );
 }
 
-// Same layout as the Credit page: balance card, two side stats, then the three "how it works" tiles.
+// Same layout as the Credit page: the balance strip, the history, then the "how it works" tiles.
 function CreditSkeleton() {
   return (
     <Grid fullWidth narrow class="credit-page" aria-busy="true">
-      <Column sm={4} md={8} lg={10} class="credit-page__cell">
-        <Layer withBackground class="credit-hero">
-          <SkeletonText width="25%" />
-          <SkeletonText heading width="30%" />
-          <SkeletonText width="55%" />
-          <div class="credit-hero__actions">
-            <ButtonSkeleton />
-            <ButtonSkeleton />
-          </div>
-        </Layer>
-      </Column>
-      <Column sm={4} md={8} lg={6} class="credit-page__cell credit-page__side">
-        {[0, 1].map((item) => (
-          <Tile class="credit-stat">
-            <SkeletonText width="45%" />
-            <SkeletonText heading width="35%" />
-            <SkeletonText width="55%" />
-          </Tile>
-        ))}
+      <Column sm={4} md={8} lg={16} class="credit-page__cell">
+        <div class="credit-summary">
+          {[0, 1].map(() => <div class="credit-summary__item"><SkeletonText width="7rem" /><SkeletonText heading width="5rem" /></div>)}
+          <div class="credit-summary__actions"><ButtonSkeleton size="sm" /><ButtonSkeleton size="sm" /></div>
+        </div>
       </Column>
       <Column sm={4} md={8} lg={16} class="credit-page__cell">
-        <SkeletonText heading width="20%" />
+        <div class="credit-history">
+          <SkeletonText heading width="12rem" />
+          <SectionSkeleton table={{ columns: 4, rows: 4 }} />
+        </div>
+      </Column>
+      <Column sm={4} md={8} lg={16} class="credit-page__cell">
+        <SkeletonText heading width="12rem" />
         <div class="credit-page__how">
-          {[0, 1, 2].map((item) => (
+          {[0, 1, 2].map(() => (
             <Tile class="credit-how">
               <SkeletonText heading width="50%" />
               <SkeletonText paragraph lineCount={2} width="90%" />
@@ -4014,8 +3991,6 @@ function CreditSkeleton() {
     </Grid>
   );
 }
-
-
 
 function upcomingRenewalPricing(analysis: AccountAnalysis | null) {
   if (!analysis) return { amount: 0, priced: 0, unpriced: 0 };
@@ -4211,96 +4186,101 @@ function serviceCardText(item: AccountService) {
   return { title, plan, details };
 }
 
-function AccountServiceGrid(props: { items: AccountService[]; onNavigate: (view: View) => void; onOrder?: () => void; lg?: number }) {
-  const clientNav = createClientNav();
+// Picture of a service: the server drawing for a VPS, the panel logo for hosting, an icon for the rest.
+function ServicePicture(props: { item: AccountService }) {
+  const kind = () => `${props.item.category} ${props.item.plan || ""} ${props.item.name}`.toLowerCase();
+  if (/vps|lxc|kvm/.test(props.item.category.toLowerCase())) return <ServerDrawing tone={inventoryStatusType(props.item.status)} />;
+  if (/cpanel/.test(kind())) return <img class="service-picture" src="/service-logos/cpanel.svg" alt="" width="56" height="56" />;
+  if (/directadmin/.test(kind())) return <img class="service-picture" src="/service-logos/directadmin.svg" alt="" width="56" height="56" />;
+  const Icon = /domain/.test(props.item.category.toLowerCase()) ? Earth : /mail/.test(props.item.category.toLowerCase()) ? Email : Application;
+  return <Icon size={48} class="service-picture" aria-hidden="true" />;
+}
+
+// One service: picture, name, plan and renewal, status. The whole card opens it.
+function ServiceCard(props: { item: AccountService; renewsLabel: string; title: string; onOpen: () => void }) {
+  return (
+    <ClickableTile class="vps-card" title={props.title} onClick={props.onOpen}>
+      <span class="vps-card__picture"><ServicePicture item={props.item} /></span>
+      <strong class="vps-card__name">{serviceCardText(props.item).title}</strong>
+      <span class="vps-card__meta">
+        {[props.item.plan || props.item.category, props.item.renewsAt ? `${props.renewsLabel} ${new Date(props.item.renewsAt).toLocaleDateString()}` : null].filter(Boolean).join(" · ")}
+      </span>
+      <Tag class="kh-dot" size="sm" type={inventoryStatusType(props.item.status)}>{props.item.status}</Tag>
+    </ClickableTile>
+  );
+}
+
+function AccountServiceGrid(props: { items: AccountService[]; onNavigate: (view: View) => void; onOrder?: () => void }) {
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
-  
-  return <>{(!props.items.length) ? ((
-      <div class="account-service-empty-state">
-        <InlineNotification kind="info" lowContrast hideCloseButton title={ui().noServicesYet} subtitle={ui().noServicesYetDescription} />
-        {props.onOrder ? <Button renderIcon={Add} onClick={props.onOrder}>{ui().chooseService}</Button> : null}
-      </div>
-    )) : ((
-    <Grid fullWidth narrow class="account-service-grid">
+  return <>{!props.items.length ? (
+    <div class="vps-empty">
+      <ServerDrawing />
+      <h2>{ui().noServicesYet}</h2>
+      {props.onOrder ? <Button renderIcon={Add} onClick={props.onOrder}>{ui().chooseService}</Button> : null}
+    </div>
+  ) : (
+    <div class="vps-grid">
       {props.items.map((item) => (
-        <Column sm={4} md={4} lg={(props.lg ?? 5)}>
-          <Tile class="account-service-card">
-            <div class="service-preview__status">
-              <Tag class="kh-dot" size="sm" type={inventoryStatusType(item.status)}>{item.status}</Tag>
-            </div>
-            <span class="account-service-card__category">{item.category}</span>
-            <h3 title={item.name}>{serviceCardText(item).title}</h3>
-            {serviceCardText(item).plan ? <p class="account-service-card__plan">{serviceCardText(item).plan}</p> : null}
-            {serviceCardText(item).details.length ? <ul>{serviceCardText(item).details.map((feature) => <li>{feature}</li>)}</ul> : null}
-            {item.renewsAt ? <p class="account-service-card__renewal">{ui().renews} {new Date(item.renewsAt).toLocaleDateString()}</p> : null}
-            {item.status.toLowerCase() === "active" && item.plan?.toLowerCase().startsWith("free hosting") ? (
-              <Button kind="tertiary" size="sm" href="/shared-hosting/" onClick={(event: MouseEvent) => clientNav(event, "/shared-hosting/")}>
-                {tr("Explore paid")} {item.category.toLowerCase().includes("cpanel") ? "cPanel" : "DirectAdmin"} plans
-              </Button>
-            ) : null}
-            <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onNavigate(accountServiceDetailView(item))}>{ui().viewDetails}</Button>
-          </Tile>
-        </Column>
+        <ServiceCard item={item} renewsLabel={ui().renews} title={ui().viewDetails} onOpen={() => props.onNavigate(accountServiceDetailView(item))} />
       ))}
-    </Grid>
-  ))}</>;
+    </div>
+  )}</>;
+}
+
+// "lxc:<instance id>" opens that server in the LXC portal; anything else opens the server list.
+function vpsPortalPath(item: AccountService) {
+  return item.id.startsWith("lxc:") ? `/dashboard/instances/${encodeURIComponent(item.id.slice(4))}` : "/dashboard/instances";
+}
+
+// A small rack server; its lights take the colour of the status.
+function ServerDrawing(props: { tone?: "green" | "red" | "warm-gray" | "gray" }) {
+  return (
+    <svg class={`server-drawing server-drawing--${props.tone ?? "gray"}`} viewBox="0 0 96 72" width="96" height="72" aria-hidden="true">
+      {[4, 27, 50].map((y) => (
+        <g>
+          <rect class="server-drawing__unit" x="4" y={y} width="88" height="18" rx="5" />
+          <circle class="server-drawing__light" cx="15" cy={y + 9} r="2.5" />
+          <path class="server-drawing__line" d={`M24 ${y + 9}h20M66 ${y + 6}v6M72 ${y + 6}v6M78 ${y + 6}v6M84 ${y + 6}v6`} />
+        </g>
+      ))}
+    </svg>
+  );
 }
 
 function LxcServicesWorkspace(props: {
   items: AccountService[];
   loading: boolean;
-  onManage: () => void;
+  onOpen: (path: string) => void;
   onPricing: () => void;
 }) {
   const __dashCopy = currentDashCopy;
   const pages = () => __dashCopy().copy.pages;
-
-  
-
   const lxcServices = () => props.items.filter((item) =>
     item.id.toLowerCase().startsWith("lxc:") || item.category.toLowerCase().includes("lxc"),
   );
 
-  
-
-  return <>{(props.loading) ? (<WorkspaceSkeleton tabs={0} />) : (!lxcServices().length) ? ((
-      <div class="account-service-empty-state">
-        <InlineNotification
-          kind="info"
-          lowContrast
-          hideCloseButton
-          title={pages().lxcServicesEmpty}
-          subtitle={pages().lxcServicesEmptyDescription}
-        />
-        <Button renderIcon={Application} onClick={props.onPricing}>{pages().lxcServicesViewPlans}</Button>
+  return <>{props.loading ? (
+    <ServiceGridSkeleton count={3} />
+  ) : !lxcServices().length ? (
+    <div class="vps-empty">
+      <ServerDrawing />
+      <h2>{pages().lxcServicesEmpty}</h2>
+      <Button renderIcon={Add} onClick={props.onPricing}>{pages().lxcServicesViewPlans}</Button>
+    </div>
+  ) : (
+    <div class="vps-page">
+      <div class="vps-page__head">
+        <h2>{pages().lxcServicesInstances}</h2>
+        <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/instances")}>{pages().lxcServicesOpenPortal}</Button>
       </div>
-    )) : ((
-    <>
-      <SectionHeading
-        title={pages().lxcServicesInstances}
-        description={pages().lxcServicesInstancesDescription}
-        action={<Button kind="secondary" size="sm" renderIcon={Launch} onClick={props.onManage}>{pages().lxcServicesOpenPortal}</Button>}
-      />
-      <Grid fullWidth narrow class="account-service-grid">
+      <div class="vps-grid">
         {lxcServices().map((item) => (
-          <Column sm={4} md={4} lg={5}>
-            <Tile class="account-service-card">
-              <div class="service-preview__status">
-                <Tag class="kh-dot" size="sm" type={inventoryStatusType(item.status)}>{item.status}</Tag>
-              </div>
-              <span class="account-service-card__category">{item.category}</span>
-              <h3 title={item.name}>{serviceCardText(item).title}</h3>
-              {serviceCardText(item).plan ? <p class="account-service-card__plan">{serviceCardText(item).plan}</p> : null}
-              {serviceCardText(item).details.length ? <ul>{serviceCardText(item).details.map((feature) => <li>{feature}</li>)}</ul> : null}
-              {item.renewsAt ? <p class="account-service-card__renewal">{__dashCopy().copy.renewal} {new Date(item.renewsAt).toLocaleDateString()}</p> : null}
-              <Button size="sm" renderIcon={Launch} onClick={props.onManage}>{pages().lxcServicesManage}</Button>
-            </Tile>
-          </Column>
+          <ServiceCard item={item} renewsLabel={__dashCopy().copy.renewal} title={pages().lxcServicesManage} onOpen={() => props.onOpen(vpsPortalPath(item))} />
         ))}
-      </Grid>
-    </>
-  ))}</>;
+      </div>
+    </div>
+  )}</>;
 }
 
 function AccountServiceDetail(props: {
@@ -4912,7 +4892,7 @@ function RechargeStatusModal(props: { open: boolean; invoiceId: string | null; r
     <ComposedModal open={props.open} onClose={props.onClose} size="sm">
       <ModalHeader title={ui().rechargeStatusTitle} label={ui().accountCredit} closeModal={props.onClose} />
       <ModalBody>
-        {status() === "loading" ? <InlineLoading description={ui().rechargeStatusLoading} /> : <InlineNotification kind={notification().kind} lowContrast hideCloseButton title={notification().title} subtitle={notification().subtitle} />}
+        {status() === "loading" ? <SectionSkeleton lines={2} /> : <InlineNotification kind={notification().kind} lowContrast hideCloseButton title={notification().title} subtitle={notification().subtitle} />}
       </ModalBody>
       <ModalFooter>
         <Button kind="secondary" onClick={props.onClose}>{ui().rechargeStatusClose}</Button>
@@ -6403,7 +6383,7 @@ function AccountSettings(props: {
                 <h3>{copy().accountDeletion}</h3>
                 <p>{copy().deletionAvailability}</p>
               </div>
-              {deletionStatusLoading() ? <InlineLoading description={copy().checkingDeletion} /> : null}
+              {deletionStatusLoading() ? <SectionSkeleton lines={3} /> : null}
               {deletionStatus() ? (
                 <>
                   <div class="account-deletion-metrics">

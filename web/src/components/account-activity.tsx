@@ -1,5 +1,5 @@
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
-import { Button, InlineLoading, InlineNotification, Tag, Tile } from "@/carbon";
+import { Button, InlineNotification, Tag, Tile } from "@/carbon";
 import { Renew } from "@/carbon/icons";
 import { dashAuth } from "@/lib/dash-auth-api";
 import { tr } from "@/lib/ui-i18n";
@@ -130,7 +130,7 @@ export function AccountActivity(props: { active: boolean }) {
       {items().length < total() ? (
         <div class="form-action">
           <Button kind="tertiary" size="sm" disabled={loading()} onClick={() => void load(items().length)}>{tr("Load more")}</Button>
-          {loading() && loaded() ? <InlineLoading description={tr("Loading account activity")} /> : null}
+          {loading() && loaded() ? <SectionSkeleton lines={2} /> : null}
         </div>
       ) : null}
     </Tile>

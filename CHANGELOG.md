@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.98.1](https://github.com/KmerHosting/dash/compare/v2.98.0...v2.98.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** keep the language pop-up above the sidebar ([#61](https://github.com/KmerHosting/dash/issues/61)) ([07ab326](https://github.com/KmerHosting/dash/commit/07ab326eea9b932c4907e115ebd4f6e79cc7a6de)), closes [#60](https://github.com/KmerHosting/dash/issues/60)
+
 ## [2.98.0](https://github.com/KmerHosting/dash/compare/v2.97.1...v2.98.0) (2026-12-22)
 
 

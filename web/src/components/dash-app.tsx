@@ -1981,10 +1981,12 @@ export function DashApp(props: { initialView?: View }) {
   const openGrant = createMemo(() => account()?.freeGrants?.find((grant) => grant.id === grantId() && !grant.claimed) || null);
   const [grantModalOpen, setGrantModalOpen] = createSignal(false);
   const [grantBusy, setGrantBusy] = createSignal(false);
+  const waitingGrant = createMemo(() => (account()?.impersonation ? null : waitingFreeGrant(account()?.freeGrants)));
+  const grantWindowDue = () => Boolean(waitingGrant() && !window.sessionStorage.getItem(grantClosedKey(waitingGrant()!.id)));
   createEffect(on([() => account()?.freeGrants, () => account()?.impersonation], () => {
     if (account()?.impersonation) return;
     const grant = waitingFreeGrant(account()?.freeGrants);
-    if (!grant || window.sessionStorage.getItem(grantClosedKey(grant.id))) return;
+    if (!grant || !grantWindowDue()) return;
     setGrantId(grant.id);
     setGrantModalOpen(true);
   }));
@@ -1992,7 +1994,6 @@ export function DashApp(props: { initialView?: View }) {
     if (grantId()) window.sessionStorage.setItem(grantClosedKey(grantId()!), "1");
     setGrantModalOpen(false);
   };
-  const waitingGrant = createMemo(() => (account()?.impersonation ? null : waitingFreeGrant(account()?.freeGrants)));
   const claimOffer = async (offer: { product: string; planCode: string; freeMonths: number }) => {
     if (offer.product === "shared") {
       setGrantModalOpen(false);
@@ -2523,7 +2524,7 @@ export function DashApp(props: { initialView?: View }) {
       <BugReportModal open={showBugReportModal()} onClose={() => setShowBugReportModal(false)} />
       {paletteReady() ? <CommandPalette open={paletteOpen()} items={paletteItems()} onClose={() => setPaletteOpen(false)} onOpened={loadPaletteTickets} /> : null}
       <Keyed by={`${requestedCheckoutAmount()}|${rechargeRetryOf().join(",")}`}><RechargeModal open={showRechargeModal()} onClose={() => { setShowRechargeModal(false); if (rechargeRetryOf().length) { setRechargeRetryOf([]); setRequestedCheckoutAmount(""); } }} onCreateLink={createRechargeLink} initialAmount={requestedCheckoutAmount()} continueUrl={requestedContinueUrl()} retryOf={rechargeRetryOf()} onSupport={() => { setShowRechargeModal(false); setShowSupportModal(true); }} /></Keyed>
-      <FailedTopupsReminder onPayNow={openRecharge} onDetails={() => { setBillingTab(2); navigateTo("billing-documents"); window.history.replaceState({}, "", "/?view=billing-documents&tab=topups"); }} />
+      <FailedTopupsReminder ready={Boolean(account())} otherWindow={grantWindowDue} onPayNow={openRecharge} onDetails={() => { setBillingTab(2); navigateTo("billing-documents"); window.history.replaceState({}, "", "/?view=billing-documents&tab=topups"); }} />
       <RechargeStatusModal open={Boolean(rechargeStatusInvoice())} invoiceId={rechargeStatusInvoice()} returnStatus={rechargeReturnStatus()} returnReason={rechargeReturnReason()} onClose={closeRechargeStatus} />
 
       <ComposedModal open={showKeyModal()} onClose={() => setShowKeyModal(false)} size="sm">

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.101.0](https://github.com/KmerHosting/dash/compare/v2.100.3...v2.101.0) (2026-12-23)
+
+
+### Features
+
+* loading bar and support pop-up on the status screens ([#90](https://github.com/KmerHosting/dash/issues/90)) ([f8331f5](https://github.com/KmerHosting/dash/commit/f8331f519d97f4bd4cbefeff6aacd5fc926e3b9e)), closes [#89](https://github.com/KmerHosting/dash/issues/89)
+
 ## [2.100.3](https://github.com/KmerHosting/dash/compare/v2.100.2...v2.100.3) (2026-12-23)
 
 

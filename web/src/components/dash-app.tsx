@@ -997,7 +997,7 @@ const databasePlans = [
 ];
 
 // Database Hosting lives in the LXC portal; this page presents it and opens it with SSO.
-// Free VPS: requested and renewed in the LXC portal (one per account, free while renewed each month).
+// Free VPS: requested in the LXC portal, one per account, free indefinitely while it is used.
 const freeVpsSpecs = ["1 vCPU", "256 MB RAM", "3 GB disk", "3 GB traffic per month"];
 
 function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: AccountService[]; loading: boolean }) {
@@ -1022,7 +1022,7 @@ function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: Ac
       {mine()
         ? <Button size="md" renderIcon={Launch} onClick={() => props.onOpen(vpsPortalPath(mine()!))}>{tr("Open my Free VPS")}</Button>
         : <Button size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/free-vps")}>{tr("Request my Free VPS")}</Button>}
-      <p class="fvps__note">{tr("In the last 7 days of each month, click Renew for free on the server page. We send a reminder 3 days before.")}</p>
+      <p class="fvps__note">{tr("Free indefinitely.")} {tr("It becomes inactive after 30 days without use. You can reactivate it with one click.")} {tr("If it stays inactive for 30 more days, it is deleted with its data.")}</p>
     </div>
   )}</>;
 }
@@ -2630,11 +2630,11 @@ function CreatePanel(props: { onClose: () => void; onPick: (target: CreateTarget
       { label: tr("Python Hosting"), note: tr("Python apps"), iconSrc: "/developer-tools/python.svg", target: view("python-hosting") },
       { label: tr("Laravel Hosting"), note: tr("Laravel apps"), iconSrc: "/service-logos/laravel.svg", target: view("laravel-hosting") },
       { label: tr("Reseller Hosting"), note: tr("Host your own clients"), iconSrc: "/service-logos/directadmin.svg", target: view("reseller-hosting") },
-      { label: tr("Free Shared Hosting"), note: tr("Free while you're active"), icon: Gift, target: view("free-hosting", false) },
+      { label: tr("Free Shared Hosting"), note: tr("Free indefinitely"), icon: Gift, target: view("free-hosting", false) },
     ] },
     { label: tr("Servers and databases"), items: [
       { label: tr("VPS Server"), note: tr("Linux server with root access"), icon: Development, target: { kind: "lxc", path: "/deploy" } },
-      { label: tr("Free VPS Server"), note: tr("One small server, renewed for free"), icon: Gift, target: { kind: "lxc", path: "/dashboard/free-vps" } },
+      { label: tr("Free VPS Server"), note: tr("Free indefinitely"), icon: Gift, target: { kind: "lxc", path: "/dashboard/free-vps" } },
       { label: tr("Database"), note: tr("PostgreSQL, MariaDB, MongoDB, Redis, SQLite"), icon: DataBase, target: { kind: "lxc", path: "/dashboard/databases/new" } },
     ] },
     { label: tr("Domains and Email"), items: [

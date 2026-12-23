@@ -78,7 +78,7 @@ export const services: PortalItem[] = createMutable<PortalItem[]>([
     status: "Available",
     url: "https://dash.kmerhosting.com/?view=free-hosting",
     preview: "Check whether your free hosting service is already claimed, then continue directly to the live setup flow.",
-    notes: ["Current Free Hosting packages come from the live hosting catalog", "One Free Hosting subscription per KmerHosting account", "50 MB storage and one website on the current free offer", "Current mailbox, database and traffic limits are shown during setup", "Free while you’re active"],
+    notes: ["Current Free Hosting packages come from the live hosting catalog", "One Free Hosting subscription per KmerHosting account", "50 MB storage and one website on the current free offer", "Current mailbox, database and traffic limits are shown during setup", "Free indefinitely"],
   },
   {
     id: "kvm",

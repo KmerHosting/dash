@@ -1441,6 +1441,8 @@
 "This free offer has already been claimed.": "Dit gratis aanbod is al gebruikt.",
 "This free offer has expired.": "Dit gratis aanbod is verlopen.",
 "This promo code is not active yet.": "Deze kortingscode is nog niet actief.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "Deze promocode geldt alleen voor bestellingen van 12 maanden. Kies 12 maanden om hem te gebruiken.",
+"This promo code needs a longer billing period. Choose more months to use it.": "Deze promocode vereist een langere factureringsperiode. Kies meer maanden om hem te gebruiken.",
 "You have already used this promo code.": "Je hebt deze kortingscode al gebruikt.",
 "Free services": "Gratis diensten",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "Een domein zonder dienst heeft geen certificaat. Verwijs het naar uw hosting of voeg het toe aan uw VPS om het te beveiligen.",

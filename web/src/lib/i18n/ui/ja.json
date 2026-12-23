@@ -1471,6 +1471,8 @@
 "This free offer has already been claimed.": "この無料特典はすでに使用されています。",
 "This free offer has expired.": "この無料特典は有効期限が切れています。",
 "This promo code is not active yet.": "このプロモーションコードはまだ有効になっていません。",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "このプロモコードは12か月の注文専用です。利用するには12か月を選択してください。",
+"This promo code needs a longer billing period. Choose more months to use it.": "このプロモコードにはより長い請求期間が必要です。利用するには月数を増やしてください。",
 "You have already used this promo code.": "このプロモーションコードはすでに使用済みです。",
 "Free services": "無料サービス",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "サービスに接続されていないドメインには証明書がありません。保護するには、ドメインをホスティングに向けるか、VPS に追加してください。",

@@ -1467,6 +1467,8 @@
 "This free offer has already been claimed.": "Это бесплатное предложение уже использовано.",
 "This free offer has expired.": "Срок действия этого бесплатного предложения истёк.",
 "This promo code is not active yet.": "Этот промокод ещё не действует.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "Этот промокод действует только для заказов на 12 месяцев. Выберите 12 месяцев, чтобы использовать его.",
+"This promo code needs a longer billing period. Choose more months to use it.": "Для этого промокода нужен более длительный период оплаты. Выберите больше месяцев, чтобы использовать его.",
 "You have already used this promo code.": "Вы уже использовали этот промокод.",
 "Free services": "Бесплатные услуги",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "У домена без сервиса нет сертификата. Направьте его на свой хостинг или добавьте на свой VPS, чтобы защитить.",

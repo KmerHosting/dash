@@ -1439,6 +1439,8 @@
 "This free offer has already been claimed.": "Penawaran gratis ini sudah diklaim.",
 "This free offer has expired.": "Penawaran gratis ini sudah kedaluwarsa.",
 "This promo code is not active yet.": "Kode promo ini belum aktif.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "Kode promo ini hanya untuk pesanan 12 bulan. Pilih 12 bulan untuk menggunakannya.",
+"This promo code needs a longer billing period. Choose more months to use it.": "Kode promo ini memerlukan periode penagihan yang lebih lama. Pilih lebih banyak bulan untuk menggunakannya.",
 "You have already used this promo code.": "Anda sudah menggunakan kode promo ini.",
 "Free services": "Layanan gratis",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "Domain tanpa layanan tidak memiliki sertifikat. Arahkan ke hosting Anda atau tambahkan ke VPS Anda untuk mengamankannya.",

@@ -1468,6 +1468,8 @@
 "This free offer has already been claimed.": "यह मुफ़्त ऑफ़र पहले ही लिया जा चुका है।",
 "This free offer has expired.": "इस मुफ़्त ऑफ़र की अवधि समाप्त हो गई है।",
 "This promo code is not active yet.": "यह प्रोमो कोड अभी सक्रिय नहीं है।",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "यह प्रोमो कोड केवल 12 महीने के ऑर्डर के लिए है। इस्तेमाल करने के लिए 12 महीने चुनें।",
+"This promo code needs a longer billing period. Choose more months to use it.": "इस प्रोमो कोड के लिए लंबी बिलिंग अवधि चाहिए। इस्तेमाल करने के लिए ज़्यादा महीने चुनें।",
 "You have already used this promo code.": "आप यह प्रोमो कोड पहले ही इस्तेमाल कर चुके हैं।",
 "Free services": "मुफ़्त सेवाएं",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "सेवा से न जुड़े डोमेन का कोई प्रमाणपत्र नहीं होता। इसे सुरक्षित करने के लिए इसे अपनी होस्टिंग पर पॉइंट करें या अपने VPS में जोड़ें।",

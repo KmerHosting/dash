@@ -1457,6 +1457,8 @@
 "This free offer has already been claimed.": "Bu ücretsiz teklif zaten kullanıldı.",
 "This free offer has expired.": "Bu ücretsiz teklifin süresi doldu.",
 "This promo code is not active yet.": "Bu promosyon kodu henüz etkin değil.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "Bu promosyon kodu yalnızca 12 aylık siparişler içindir. Kullanmak için 12 ay seçin.",
+"This promo code needs a longer billing period. Choose more months to use it.": "Bu promosyon kodu daha uzun bir faturalandırma dönemi gerektirir. Kullanmak için daha fazla ay seçin.",
 "You have already used this promo code.": "Bu promosyon kodunu zaten kullandınız.",
 "Free services": "Ücretsiz hizmetler",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "Bir hizmete bağlı olmayan alan adının sertifikası olmaz. Güvenli hale getirmek için hostinginize yönlendirin veya VPS'inize ekleyin.",

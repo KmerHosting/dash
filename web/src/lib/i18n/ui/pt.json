@@ -1464,6 +1464,8 @@
 "This free offer has already been claimed.": "Esta oferta gratuita já foi utilizada.",
 "This free offer has expired.": "Esta oferta gratuita expirou.",
 "This promo code is not active yet.": "Este código promocional ainda não está ativo.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "Este código promocional é apenas para pedidos de 12 meses. Escolha 12 meses para usá-lo.",
+"This promo code needs a longer billing period. Choose more months to use it.": "Este código promocional requer um período de faturamento mais longo. Escolha mais meses para usá-lo.",
 "You have already used this promo code.": "Você já usou este código promocional.",
 "Free services": "Serviços gratuitos",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "Um domínio sem serviço não tem certificado. Aponte-o para o seu alojamento ou adicione-o ao seu VPS para o proteger.",

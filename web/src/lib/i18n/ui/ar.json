@@ -1470,6 +1470,8 @@
 "This free offer has already been claimed.": "تمت المطالبة بهذا العرض المجاني بالفعل.",
 "This free offer has expired.": "انتهت صلاحية هذا العرض المجاني.",
 "This promo code is not active yet.": "رمز الترويج هذا غير نشط بعد.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "رمز العرض هذا مخصص للطلبات لمدة 12 شهرًا فقط. اختر 12 شهرًا لاستخدامه.",
+"This promo code needs a longer billing period. Choose more months to use it.": "يتطلب رمز العرض هذا فترة فوترة أطول. اختر عددًا أكبر من الأشهر لاستخدامه.",
 "You have already used this promo code.": "لقد استخدمت رمز الترويج هذا من قبل.",
 "Free services": "خدمات مجانية",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "لا توجد شهادة لنطاق غير مرتبط بخدمة. وجّهه إلى استضافتك أو أضفه إلى VPS الخاص بك لتأمينه.",

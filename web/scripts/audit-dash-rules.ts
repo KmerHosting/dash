@@ -144,10 +144,10 @@ if (supabase) {
     [gateway, 'message: "This promo code has expired."', 'product gateway promo messages'],
     [gateway, 'code: "promo_code_not_started", message: "This promo code is not active yet."', 'product gateway promo messages'],
     [authFunction, '"promo_code_not_started", "This promo code is not active yet."', 'promo quote messages'],
-    [gateway, 'promoDiscountMicros(payload.promoCode, "domain", requiredMicros, centralUserId)', 'credit shortfall after a promo discount'],
+    [gateway, 'promoDiscountMicros(payload.promoCode, "domain", requiredMicros, centralUserId, 12)', 'credit shortfall after a promo discount'],
     [gateway, 'code: "promo_code_already_used", message: "You have already used this promo code."', 'product gateway promo messages'],
     [authFunction, '"promo_code_already_used", "You have already used this promo code."', 'promo quote messages'],
-    [authFunction, 'db.rpc("promo_discount_micros_for_user"', 'promo quote checks one use per account'],
+    [authFunction, 'db.rpc("promo_discount_micros_for_order"', 'promo quote checks one use per account'],
     [authFunction, '"promo_code_invalid", "This promo code is invalid."', 'promo quote messages'],
     [authFunction, '"promo_code_expired", "This promo code has expired."', 'promo quote messages'],
   ] as const) {

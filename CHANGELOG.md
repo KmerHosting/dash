@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.100.2](https://github.com/KmerHosting/dash/compare/v2.100.1...v2.100.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* read the platform status from the website ([#84](https://github.com/KmerHosting/dash/issues/84)) ([25d27b3](https://github.com/KmerHosting/dash/commit/25d27b34963042a1c78551d289eab387f657507c))
+
 ## [2.100.1](https://github.com/KmerHosting/dash/compare/v2.100.0...v2.100.1) (2026-12-23)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.103.0](https://github.com/KmerHosting/dash/compare/v2.102.0...v2.103.0) (2026-12-23)
+
+
+### Features
+
+* free indefinitely, and a Reactivate button for inactive free sites ([#96](https://github.com/KmerHosting/dash/issues/96)) ([94c61e9](https://github.com/KmerHosting/dash/commit/94c61e9c3f95117003a2572c4fda8526b9ed9373)), closes [#95](https://github.com/KmerHosting/dash/issues/95)
+
 ## [2.102.0](https://github.com/KmerHosting/dash/compare/v2.101.0...v2.102.0) (2026-12-23)
 
 

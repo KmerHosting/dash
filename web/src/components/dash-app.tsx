@@ -1013,9 +1013,8 @@ function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: Ac
     <div class="fvps">
       <ServerDrawing tone="green" />
       <h2>{mine() ? tr("Your Free VPS") : tr("Get a free VPS")}</h2>
-      {mine() ? (
+      {mine() && (
         <p class="fvps__lead">{mine()!.name} <Tag class="kh-dot" size="sm" type={inventoryStatusType(mine()!.status)}>{tr(mine()!.status)}</Tag></p>
-      ) : (
       )}
       <ul class="fvps__specs">
         {freeVpsSpecs.map((item) => <li>{tr(item)}</li>)}

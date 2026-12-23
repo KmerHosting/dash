@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.104.0](https://github.com/KmerHosting/dash/compare/v2.103.0...v2.104.0) (2026-12-23)
+
+
+### Features
+
+* promo codes for a minimum billing period ([#99](https://github.com/KmerHosting/dash/issues/99)) ([0016c2c](https://github.com/KmerHosting/dash/commit/0016c2c1a04c1c0ef53563e49495f5ae57820733)), closes [#98](https://github.com/KmerHosting/dash/issues/98)
+
+
+### Bug Fixes
+
+* follow the new promo code function in the rule check ([#101](https://github.com/KmerHosting/dash/issues/101)) ([d885b5d](https://github.com/KmerHosting/dash/commit/d885b5dc0ef935fad7228939770757582091ee86)), closes [#100](https://github.com/KmerHosting/dash/issues/100)
+
 ## [2.103.0](https://github.com/KmerHosting/dash/compare/v2.102.0...v2.103.0) (2026-12-23)
 
 

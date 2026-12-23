@@ -110,6 +110,23 @@ html:root .cds--side-nav {
   block-size: calc(100% - 3rem - var(--kh-promo-offset, 0px));
 }
 
+// Signed-out pages: full height less the banner, and the floating language and theme buttons under it.
+html :is(.account-auth-shell, .account-auth-main),
+html .account-auth-shell :is(.account-auth-grid, .account-auth-panel) {
+  min-block-size: calc(100dvh - var(--kh-promo-offset, 0px));
+}
+
+html .account-auth-shell :is(.account-auth-theme-toggle.cds--btn, .account-auth-language.cds--overflow-menu) {
+  inset-block-start: calc(1rem + var(--kh-promo-offset, 0px));
+}
+
+// Small screens: the two buttons sit in the short brand band.
+@media (max-width: 65.98rem) {
+  html .account-auth-shell :is(.account-auth-theme-toggle.cds--btn, .account-auth-language.cds--overflow-menu) {
+    inset-block-start: calc(0.25rem + var(--kh-promo-offset, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .promo-banner__viewport.is-scrolling .promo-banner__track {
     animation: none;

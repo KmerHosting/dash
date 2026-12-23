@@ -1,6 +1,6 @@
 import { createSignal, onMount, onCleanup, type Accessor, type JSX } from "solid-js";
 import { Button } from "@/carbon";
-import { Home, Moon, Renew, Sun } from "@/carbon/icons";
+import { Home, Launch, Moon, Renew, Sun } from "@/carbon/icons";
 import { StatusSupportButton } from "@/components/auth-support-menu";
 import { useDashTheme } from "@/components/carbon-theme-provider";
 import Image from "@/components/next-image";
@@ -9,7 +9,7 @@ import { StatusScreen } from "@/components/status-screen";
 import { hasDashImpersonationSession } from "@/lib/dash-auth-api";
 import { fetchPlatformState, formatExpectedEnd, type PlatformState } from "@/lib/platform-status";
 import { statusCopy, statusTitle } from "@/lib/status-copy";
-import { STATUS_HOME_URL, statusSupportCopy } from "@/lib/status-support";
+import { STATUS_HOME_URL, STATUS_PAGE_URL, statusSupportCopy } from "@/lib/status-support";
 import { createRetry } from "@/lib/error-retry";
 
 // Language of the status screens. They render outside the Dashboard shell (and when it has
@@ -99,6 +99,7 @@ export function PlatformGate(props: { children: JSX.Element }) {
         <StatusScreen
           fullPage
           loading
+          statusLink={<a class="kh-status__status-link" href={STATUS_PAGE_URL} target="_blank" rel="noopener noreferrer">{statusSupportCopy(locale()).status}<Launch size={16} aria-hidden="true" /></a>}
           tools={<StatusTools locale={locale()} homeLabel={copy().home} />}
           logo={<StatusLogo />}
           code="503"

@@ -1016,7 +1016,7 @@ function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: Ac
       {mine() ? (
         <p class="fvps__lead">{mine()!.name} <Tag class="kh-dot" size="sm" type={inventoryStatusType(mine()!.status)}>{tr(mine()!.status)}</Tag></p>
       ) : (
-        <p class="fvps__lead">{tr("Share our link in 3 groups about hosting, programming or any other computer science topic, then send a screenshot of each.")}</p>
+        <p class="fvps__lead">{tr("Sharing is optional: if you want to help us, you can share our link in up to 3 groups.")}</p>
       )}
       <ul class="fvps__specs">
         {freeVpsSpecs.map((item) => <li>{tr(item)}</li>)}

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.100.0](https://github.com/KmerHosting/dash/compare/v2.99.3...v2.100.0) (2026-12-23)
+
+
+### Features
+
+* say that Free VPS sharing is optional ([#78](https://github.com/KmerHosting/dash/issues/78)) ([96e4b1e](https://github.com/KmerHosting/dash/commit/96e4b1e2ddfbdd27362fd9e0b16d55b1b0f93679))
+
 ## [2.99.3](https://github.com/KmerHosting/dash/compare/v2.99.2...v2.99.3) (2026-12-22)
 
 

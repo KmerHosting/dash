@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.100.1](https://github.com/KmerHosting/dash/compare/v2.100.0...v2.100.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* align the notification bar icon and restore its colours ([#80](https://github.com/KmerHosting/dash/issues/80)) ([dd9692f](https://github.com/KmerHosting/dash/commit/dd9692fca9cc9c878dade95b207c9a967402ee15))
+
 ## [2.100.0](https://github.com/KmerHosting/dash/compare/v2.99.3...v2.100.0) (2026-12-23)
 
 

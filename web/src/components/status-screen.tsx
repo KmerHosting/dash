@@ -23,6 +23,12 @@ type StatusScreenProps = {
   fullPage?: boolean
   /** Brand mark shown above the title. */
   logo?: JSX.Element
+  /** Shows a moving bar instead of the title, which stays for screen readers (503). */
+  loading?: boolean
+  /** Buttons in the top corner (503). */
+  tools?: JSX.Element
+  /** Last button of the row: opens the support pop-up. */
+  support?: JSX.Element
   children?: JSX.Element
 }
 
@@ -33,9 +39,11 @@ export function StatusScreen(props: StatusScreenProps) {
     <section class={`kh-status${props.fullPage ? ' kh-status--page' : ''}`} aria-labelledby="kh-status-title">
       <div class="kh-status__glow" aria-hidden="true" />
       {props.code ? <p class="kh-status__code" aria-hidden="true">{props.code}</p> : null}
+      {props.tools ? <div class="kh-status__tools">{props.tools}</div> : null}
       <div class="kh-status__body">
         {props.logo ? <div class="kh-status__logo">{props.logo}</div> : null}
-        <h1 id="kh-status-title" class="kh-status__title">{props.title}</h1>
+        <h1 id="kh-status-title" class={props.loading ? 'cds--visually-hidden' : 'kh-status__title'}>{props.title}</h1>
+        {props.loading ? <div class="kh-status__bar" aria-hidden="true" /> : null}
         <p class="kh-status__text">{props.text}</p>
         {props.meta ? <p class="kh-status__meta"><Time size={16} aria-hidden="true" />{props.meta}</p> : null}
         {props.children}
@@ -51,6 +59,7 @@ export function StatusScreen(props: StatusScreenProps) {
                 {action.label}
               </Button>
             ))}
+            {props.support}
           </div>
         ) : null}
       </div>

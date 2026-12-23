@@ -1470,6 +1470,8 @@
 "This free offer has already been claimed.": "این پیشنهاد رایگان قبلاً دریافت شده است.",
 "This free offer has expired.": "این پیشنهاد رایگان منقضی شده است.",
 "This promo code is not active yet.": "این کد تخفیف هنوز فعال نشده است.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "این کد تخفیف فقط برای سفارش‌های ۱۲ ماهه است. برای استفاده، ۱۲ ماه را انتخاب کنید.",
+"This promo code needs a longer billing period. Choose more months to use it.": "این کد تخفیف به دوره صورتحساب طولانی‌تری نیاز دارد. برای استفاده، ماه‌های بیشتری انتخاب کنید.",
 "You have already used this promo code.": "شما قبلاً از این کد تخفیف استفاده کرده‌اید.",
 "Free services": "سرویس‌های رایگان",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "دامنه‌ای که به سرویسی متصل نیست گواهی ندارد. برای ایمن‌سازی، آن را به هاست خود متصل کنید یا به VPS خود اضافه کنید.",

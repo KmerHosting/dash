@@ -1444,6 +1444,8 @@
 "This free offer has already been claimed.": "Cette offre gratuite a déjà été utilisée.",
 "This free offer has expired.": "Cette offre gratuite a expiré.",
 "This promo code is not active yet.": "Ce code promo n’est pas encore actif.",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "Ce code promo est réservé aux commandes de 12 mois. Choisissez 12 mois pour l’utiliser.",
+"This promo code needs a longer billing period. Choose more months to use it.": "Ce code promo demande une période de facturation plus longue. Choisissez plus de mois pour l’utiliser.",
 "You have already used this promo code.": "Vous avez déjà utilisé ce code promo.",
 "Web Hosting": "Hébergement web",
 "Servers": "Serveurs",

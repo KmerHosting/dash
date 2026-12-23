@@ -1471,6 +1471,8 @@
 "This free offer has already been claimed.": "此免费优惠已被领取。",
 "This free offer has expired.": "此免费优惠已过期。",
 "This promo code is not active yet.": "此优惠码尚未生效。",
+"This promo code is for 12-month orders only. Choose 12 months to use it.": "此优惠码仅适用于 12 个月的订单。请选择 12 个月以使用。",
+"This promo code needs a longer billing period. Choose more months to use it.": "此优惠码需要更长的计费周期。请选择更多月数以使用。",
 "You have already used this promo code.": "您已使用过此优惠码。",
 "Free services": "免费服务",
 "A domain without a service has no certificate. Point it to your hosting or add it to your VPS to secure it.": "未关联服务的域名没有证书。请将其指向您的主机，或添加到您的 VPS，以启用安全保护。",

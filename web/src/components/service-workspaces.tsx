@@ -2741,7 +2741,7 @@ export function EmailHostingWorkspace() {
               applied={emailPromo()?.code || null}
               discountLabel={emailPromo() ? `−${moneyMicros(emailPromo()!.discountMicros)}` : null}
               disabled={busy() === "email-purchase"}
-              onApply={async (code) => { setEmailPromo(await previewPromo(code, "email", orderFullTotal())); }}
+              onApply={async (code) => { setEmailPromo(await previewPromo(code, "email", orderFullTotal(), Number(orderTerm()))); }}
               onRemove={() => setEmailPromo(null)}
             />
           ) : null}
@@ -3226,9 +3226,9 @@ function HostingDnsGuide(props: {
 }
 
 // Promo code preview on an amount the form already shows; the purchase recomputes it on the server.
-async function previewPromo(code: string, product: "domain" | "email", amountUsd: number): Promise<PromoPreview> {
+async function previewPromo(code: string, product: "domain" | "email", amountUsd: number, months?: number): Promise<PromoPreview> {
   const result = await dashAuth<{ code: string; discountMicros: number; amountMicros: number; totalMicros: number }>("/account/promo/quote", {
-    code, product, amountMicros: Math.round(amountUsd * 1_000_000),
+    code, product, months, amountMicros: Math.round(amountUsd * 1_000_000),
   });
   return { code: result.code, discountMicros: result.discountMicros, fullAmountMicros: result.amountMicros, totalMicros: result.totalMicros };
 }

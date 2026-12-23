@@ -345,9 +345,10 @@ $kh-radius: 0.75rem;
 
 .account-auth-theme-toggle.cds--btn.cds--btn--icon-only { padding: 0; inline-size: 2rem; block-size: 2rem; min-block-size: 2rem; }
 
-// The icon-only theme switch is wrapped by Carbon in an inline tooltip container. The switch itself is
-// fixed, but the empty container still made a line of blank space above the screen and a useless scroll.
-// Taking the container out of the flow removes both.
+// The icon-only theme switch and the language menu are wrapped by Carbon in inline containers. The
+// buttons are fixed, but the empty containers still made a line of blank space above the screen and a
+// useless scroll. Taking the containers out of the flow removes both.
+.account-auth-shell > .cds--overflow-menu__wrapper,
 .account-auth-shell > .cds--popover-container,
 .account-auth-shell > .cds--icon-tooltip,
 .account-auth-status-shell > .cds--popover-container,
@@ -572,4 +573,50 @@ $kh-radius: 0.75rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+// ---- One view, no page scroll -----------------------------------------------------------------
+// The screen is exactly the window (less the promo banner, which pads the body). When the form is
+// taller than that (short window, phone, long registration form), only the form side scrolls.
+.account-auth-shell,
+.account-auth-shell .account-auth-main,
+.account-auth-shell .account-auth-grid,
+.account-auth-shell .account-auth-panel {
+  block-size: calc(100dvh - var(--kh-promo-offset, 0px));
+  min-block-size: 0;
+}
+
+.account-auth-shell {
+  overflow: hidden;
+
+  .account-auth-panel { grid-template-rows: minmax(0, 1fr); }
+
+  .account-auth-controls {
+    // The full column scrolls, so its scrollbar is at the window edge; the padding keeps the form 30rem wide.
+    max-inline-size: none;
+    min-block-size: 0;
+    padding-inline: max(#{spacing.$spacing-07}, calc((100% - 30rem) / 2 + #{spacing.$spacing-07}));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    justify-content: safe center;
+
+    > * { flex: none; }
+  }
+}
+
+@include breakpoint.breakpoint-down('lg') {
+  .account-auth-shell {
+    .account-auth-panel { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+
+    .account-auth-controls {
+      justify-content: flex-start;
+      padding-block-end: spacing.$spacing-07;
+      padding-inline: max(#{spacing.$spacing-05}, calc((100% - 30rem) / 2 + #{spacing.$spacing-05}));
+    }
+  }
+}
+
+// Less empty space above and below the form before it has to scroll.
+@media (max-height: 50rem) {
+  .account-auth-shell .account-auth-controls { padding-block: spacing.$spacing-07; }
 }

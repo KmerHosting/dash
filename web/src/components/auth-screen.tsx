@@ -41,6 +41,7 @@ import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaCo
 import { AuthLanguageMenu } from "@/components/auth-language-menu";
 import { AuthSupportMenu } from "@/components/auth-support-menu";
 import { COMMON_MESSAGES, type KmerLocale } from "@kmerhosting/i18n";
+import { PromoBanner } from "@/components/promo-banner";
 import { COUNTRY_OPTIONS, detectBrowserLocale, flaggedOptionFilter, flaggedOptionText, type CountryOption } from "@/lib/locale-country";
 import { callingCodeForCountry, callingCodeMatchesCountry, normalizeCallingCode, normalizeCustomerCountry } from "@/lib/phone-country";
 import { currentDashCopy } from "@/lib/dash-i18n";
@@ -692,6 +693,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
   return (
     <div class="account-auth-shell">
+      <PromoBanner locale={__dashCopy().locale} surface="dash" />
       <AuthLanguageMenu locale={__dashCopy().locale as KmerLocale} label={COMMON_MESSAGES[__dashCopy().locale as keyof typeof COMMON_MESSAGES]?.language ?? "Language"} />
       <Button class="account-auth-theme-toggle" kind="ghost" size="sm" hasIconOnly renderIcon={__dashTheme.isDark ? Sun : Moon} tooltipPosition="bottom" onClick={__dashTheme.toggleTheme} iconDescription={__dashTheme.isDark ? __dashCopy().copy.useLightTheme : __dashCopy().copy.useDarkTheme} />
       <Modal

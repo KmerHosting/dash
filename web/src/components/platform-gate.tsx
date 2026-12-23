@@ -1,11 +1,15 @@
 import { createSignal, onMount, onCleanup, type Accessor, type JSX } from "solid-js";
-import { Headset, Home, Renew } from "@/carbon/icons";
+import { Button } from "@/carbon";
+import { Home, Moon, Renew, Sun } from "@/carbon/icons";
+import { StatusSupportButton } from "@/components/auth-support-menu";
+import { useDashTheme } from "@/components/carbon-theme-provider";
 import Image from "@/components/next-image";
 import { ConnectionStatus } from "@/components/connection-status";
 import { StatusScreen } from "@/components/status-screen";
 import { hasDashImpersonationSession } from "@/lib/dash-auth-api";
 import { fetchPlatformState, formatExpectedEnd, type PlatformState } from "@/lib/platform-status";
 import { statusCopy, statusTitle } from "@/lib/status-copy";
+import { STATUS_HOME_URL, statusSupportCopy } from "@/lib/status-support";
 import { createRetry } from "@/lib/error-retry";
 
 // Language of the status screens. They render outside the Dashboard shell (and when it has
@@ -29,6 +33,18 @@ export function StatusLogo() {
   return <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} />;
 }
 
+// Top corner of the maintenance screen: the KmerHosting home page and the light/dark switch.
+function StatusTools(props: { locale: string; homeLabel: string }) {
+  const dashTheme = useDashTheme();
+  const copy = () => statusSupportCopy(props.locale);
+  return (
+    <>
+      <Button kind="ghost" hasIconOnly renderIcon={Home} href={STATUS_HOME_URL} iconDescription={props.homeLabel} tooltipPosition="bottom" />
+      <Button kind="ghost" hasIconOnly renderIcon={dashTheme.isDark ? Sun : Moon} iconDescription={dashTheme.isDark ? copy().lightTheme : copy().darkTheme} tooltipPosition="bottom" onClick={dashTheme.toggleTheme} />
+    </>
+  );
+}
+
 type StatusKind = "notFound" | "forbidden" | "error";
 
 // 404, 403 and 500 screens of the Dashboard.
@@ -37,8 +53,8 @@ export function DashStatusScreen(props: { kind: StatusKind; onRetry?: () => void
   const copy = () => statusCopy(locale());
   const retry = createRetry(() => props.onRetry);
   const home = () => ({ label: copy().home, href: "/", icon: Home });
-  const support = () => ({ label: copy().support, href: "mailto:support@kmerhosting.com", kind: "tertiary" as const, icon: Headset });
-  return <>{(props.kind === "notFound") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="404" title={statusTitle(404)} text={copy().notFoundBody} actions={[home(), support()]} />) : (props.kind === "forbidden") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="403" title={statusTitle(403)} text={copy().forbiddenBody} actions={[home(), support()]} />) : ((
+  const support = () => <StatusSupportButton label={copy().support} locale={locale()} />;
+  return <>{(props.kind === "notFound") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="404" title={statusTitle(404)} text={copy().notFoundBody} actions={[home()]} support={support()} />) : (props.kind === "forbidden") ? (<StatusScreen fullPage={(props.fullPage ?? true)} logo={<StatusLogo />} code="403" title={statusTitle(403)} text={copy().forbiddenBody} actions={[home()]} support={support()} />) : ((
     <StatusScreen
       fullPage={(props.fullPage ?? true)}
       logo={<StatusLogo />}
@@ -82,6 +98,8 @@ export function PlatformGate(props: { children: JSX.Element }) {
       {state()?.maintenance ? (
         <StatusScreen
           fullPage
+          loading
+          tools={<StatusTools locale={locale()} homeLabel={copy().home} />}
           logo={<StatusLogo />}
           code="503"
           title={statusTitle(503)}
@@ -90,10 +108,8 @@ export function PlatformGate(props: { children: JSX.Element }) {
             const end = formatExpectedEnd(state()!.expectedEnd, locale());
             return end ? copy().maintenanceBack.replace("{{time}}", end) : copy().maintenanceSoon;
           })()}
-          actions={[
-            { label: copy().reload, onClick: () => window.location.reload(), icon: Renew },
-            { label: copy().support, href: "mailto:support@kmerhosting.com", kind: "tertiary", icon: Headset },
-          ]}
+          actions={[{ label: copy().reload, onClick: () => window.location.reload(), icon: Renew }]}
+          support={<StatusSupportButton label={copy().support} locale={locale()} />}
         />
       ) : props.children}
       <ConnectionStatus offlineLabel={copy().offlineTitle} onlineLabel={copy().backOnline} />

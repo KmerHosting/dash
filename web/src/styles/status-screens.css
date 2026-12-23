@@ -205,3 +205,47 @@
 .kh-handoff__logo { margin-block-end: 1.5rem; }
 .kh-status__logo img.kh-handoff__logo-img { inline-size: 7.5rem; block-size: auto; }
 .kh-status__logo img.kh-handoff__logo-img--dark { filter: brightness(0) invert(1); }
+
+/* Maintenance (503): a moving bar in place of the title, and the home and theme buttons in the
+   top corner. The title stays in the page for screen readers. */
+.kh-status__bar {
+  position: relative;
+  overflow: hidden;
+  inline-size: min(20rem, 70vw);
+  block-size: 0.375rem;
+  margin-block: 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cds-interactive) 20%, transparent);
+}
+
+.kh-status__bar::after {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  inline-size: 40%;
+  border-radius: inherit;
+  background: var(--cds-interactive);
+  content: "";
+  animation: kh-status-load 1.6s ease-in-out infinite;
+}
+
+@keyframes kh-status-load {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-status__bar::after { animation-duration: 4s; }
+}
+
+.kh-status__tools {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.kh-status__tools .cds--btn { border-radius: 999px; color: var(--cds-icon-primary); }
+.kh-status__tools .cds--btn svg { fill: currentColor; }

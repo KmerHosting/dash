@@ -154,7 +154,7 @@ export function ActionableNotification(
         }}
       >
         <div class="cds--actionable-notification__details">
-          <NotificationIcon kind={kind()} class="cds--actionable-notification__icon" />
+          <NotificationIcon kind={kind()} class="cds--inline-notification__icon" />
           <div class="cds--actionable-notification__text-wrapper">
             <div class="cds--actionable-notification__content">
               <Show when={props.title}>

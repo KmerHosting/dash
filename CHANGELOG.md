@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.102.0](https://github.com/KmerHosting/dash/compare/v2.101.0...v2.102.0) (2026-12-23)
+
+
+### Features
+
+* link to the status page on the 503 screen ([#92](https://github.com/KmerHosting/dash/issues/92)) ([12ebafe](https://github.com/KmerHosting/dash/commit/12ebafed1bffab3402c0048457303dad2b7a3f80)), closes [#91](https://github.com/KmerHosting/dash/issues/91)
+
 ## [2.101.0](https://github.com/KmerHosting/dash/compare/v2.100.3...v2.101.0) (2026-12-23)
 
 

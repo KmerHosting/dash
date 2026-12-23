@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.100.3](https://github.com/KmerHosting/dash/compare/v2.100.2...v2.100.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* remove the sharing note from the Free VPS page ([#87](https://github.com/KmerHosting/dash/issues/87)) ([dd54f63](https://github.com/KmerHosting/dash/commit/dd54f63bdb42ab8e1477319182cbd05a3a4e5205))
+
 ## [2.100.2](https://github.com/KmerHosting/dash/compare/v2.100.1...v2.100.2) (2026-12-23)
 
 

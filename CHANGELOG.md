@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.105.0](https://github.com/KmerHosting/dash/compare/v2.104.0...v2.105.0) (2026-12-23)
+
+
+### Features
+
+* promo banner on the sign-in pages, which now fit in one view ([#104](https://github.com/KmerHosting/dash/issues/104)) ([4594d57](https://github.com/KmerHosting/dash/commit/4594d57abdf63b5c9df39ce9c54d7ff87689fe57)), closes [#103](https://github.com/KmerHosting/dash/issues/103)
+
 ## [2.104.0](https://github.com/KmerHosting/dash/compare/v2.103.0...v2.104.0) (2026-12-23)
 
 

@@ -3134,7 +3134,7 @@ function PlanIncludedFeatures(props: { planName: string; features: unknown; free
       </ul>
       {(props.free ?? false) ? (
         <p class="plan-included__free-note">
-          {tr("Free while you’re active.")}{" "}
+          {tr("Free indefinitely.")}{" "}
           <Link href={FREE_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">{tr("Learn about the inactivity rules")}</Link>
         </p>
       ) : null}
@@ -3159,6 +3159,7 @@ type HostingPlan = {
 type HostingService = {
   id: string;
   status: string;
+  suspension_source?: string | null;
   auto_renew?: boolean;
   plan_name: string;
   billing_months: number;
@@ -3561,6 +3562,8 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   const currentPlan = createMemo(() => data()?.plans.find((plan) => plan.code === selected()?.current_plan_code) || null);
   const orderPlanDetails = createMemo(() => data()?.plans.find((plan) => plan.code === orderPlan()) || null);
   const selectedIsFree = () => Boolean(currentPlan() && Number(currentPlan()!.monthly_price_micros) === 0);
+  // Not used for 30 days. A free site suspended for another reason cannot be reactivated here.
+  const selectedIsInactive = () => selectedIsFree() && String(selected()?.status).toLowerCase() === "suspended" && selected()?.suspension_source === "inactivity";
   const orderPlanIsFree = () => Boolean(orderPlanDetails() && Number(orderPlanDetails()!.monthly_price_micros) === 0);
   createEffect(on([() => orderPlanIsFree(), orderMonths], () => {
     if (orderPlanIsFree() && orderMonths() !== "1") setOrderMonths("1");
@@ -4294,17 +4297,23 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                             <MetaLine
                               class="table-secondary"
                               items={selectedIsFree()
-                                ? [selected()!.renews_at ? tr("Renews {v0}", { v0: formatDate(selected()!.renews_at) }) : null, "Free ($0)", tr("Renews automatically while active")]
+                                ? ["Free ($0)", tr("Free indefinitely")]
                                 : [tr("Renews {v0}", { v0: formatDate(selected()!.renews_at) }), selected()!.renewal_price != null ? `Renewal ${moneyUsd(selected()!.renewal_price)}` : tr("Renewal price unavailable")]}
                             />
                             {panelBlockedReason(selected()!.status, selectedIsFree()) ? (
                               <p class="hosting-panel-blocked">{panelBlockedReason(selected()!.status, selectedIsFree())}</p>
                             ) : (
+                              <>
+                              {/* Opening the panel is what reactivates an inactive free site. */}
+                              {selectedIsInactive() ? (
+                                <p class="hosting-panel-blocked">{tr("It was not used for 30 days, so it is inactive. Its data is kept.")} {tr("If it stays inactive for 30 more days, it is deleted with its data.")}</p>
+                              ) : null}
                               <div class="button-row">
-                                <Button size="sm" renderIcon={Launch} disabled={busy() === "panel"} onClick={() => void openPanel("panel")}>{tr("Open panel")}</Button>
+                                <Button size="sm" renderIcon={Launch} disabled={busy() === "panel"} onClick={() => void openPanel("panel")}>{selectedIsInactive() ? (busy() === "panel" ? tr("Reactivating…") : tr("Reactivate")) : tr("Open panel")}</Button>
                                 <Button kind="secondary" size="sm" renderIcon={Launch} disabled={busy() === "filemanager"} onClick={() => void openPanel("filemanager")}>{tr("File manager")}</Button>
                                 <Button kind="ghost" size="sm" disabled={busy() === "stats"} onClick={() => void loadStats(selected()!.id)}>{tr("Usage")}</Button>
                               </div>
+                              </>
                             )}
                             <Keyed by={selected()?.id}><HostingPanelLogin
                               serviceId={selected()!.id}
@@ -5189,7 +5198,7 @@ export function FreeHostingQuickStart(props: {
             ) : null}
 
             {/* Carbon notifications must not contain links, so the docs link sits below. */}
-            <InlineNotification kind="info" lowContrast hideCloseButton title={tr("Free while you’re active.")} />
+            <InlineNotification kind="info" lowContrast hideCloseButton title={tr("Free indefinitely.")} />
             <p class="plan-included__free-note">
               <Link href={FREE_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">{tr("Learn about the inactivity rules")}</Link>
             </p>

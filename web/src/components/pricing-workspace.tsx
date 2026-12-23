@@ -570,7 +570,7 @@ export function PricingWorkspace(props: {
                             <PricingFeatures features={sharedPlanFeatures(plan)} />
                             {Number(plan.monthly_price_micros || 0) === 0 ? (
                               <p class="pricing-card__free-note">
-                                {tr("Free while you’re active.")}{" "}
+                                {tr("Free indefinitely.")}{" "}
                                 <Link
                                   href="https://kmerhosting.com/docs/services/free-hosting#inactivity-lifecycle"
                                   target="_blank"

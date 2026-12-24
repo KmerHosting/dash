@@ -196,9 +196,13 @@ export function AuthScreen(props: { mode: AuthMode }) {
   // the same address would start a new PKCE flow, and a rejected retry deletes
   // the code verifier the link already sent depends on.
   const [confirmationSentTo, setConfirmationSentTo] = createSignal("");
+  // Sign-in with an unverified email: send a new link as soon as a fresh bot check is ready.
+  const [autoResend, setAutoResend] = createSignal(false);
   const [recoveryCooldown, setRecoveryCooldown] = createSignal<RecoveryCooldown>({ count: 0, until: 0, first: 0 });
   const [nowMs, setNowMs] = createSignal((Date.now()));
   createEffect(on([() => props.mode], () => {
+    setAutoResend(false);
+    setConfirmationSentTo("");
     if (props.mode !== "forgot-password" && props.mode !== "register") return;
     // Read after hydration so the server-rendered button label stays the same.
     const timer = window.setTimeout(() => {
@@ -583,21 +587,15 @@ export function AuthScreen(props: { mode: AuthMode }) {
       });
       reportLoginAttempt("password", error ? "failure" : "success", email, error?.code || "");
       if (error?.code === "email_not_confirmed") {
-        const { error: resendError } = await supabaseBrowser.auth.resend({
-          type: "signup",
-          email,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback/` },
-        });
-        if (resendError) {
-          throw new DashAuthError(
-            "Your email is not verified. Use the confirmation email already sent to you, or try again later.",
-            "email_not_confirmed",
-          );
-        }
-        setNotice({
-          kind: "info",
-          text: "Your email is not verified. A new confirmation link has been sent to your email.",
-        });
+        // The bot check token was spent by the sign-in and works once, so a link cannot be sent
+        // here. The "Check your email" panel runs a new check, sends the link and can resend it.
+        setCaptchaToken(null);
+        setNowMs(Date.now());
+        setRecoveryCooldown(readRecoveryCooldown(signupCooldownKey));
+        setConfirmationSentTo(email);
+        // A link sent moments ago is still on its way: the panel shows when to ask again.
+        setAutoResend(resendWait() <= 0);
+        setNotice({ kind: "info", text: "Your email is not verified. Open the confirmation link we send you to finish creating your account." });
         return;
       }
       if (error) throw new DashAuthError("Email or password is invalid.", "invalid_credentials");
@@ -618,7 +616,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
   };
 
   const confirmCopy = () => authConfirmCopy(__dashCopy().locale);
-  const showConfirmation = () => props.mode === "register" && Boolean(confirmationSentTo());
+  const showConfirmation = () => (props.mode === "register" || props.mode === "login") && Boolean(confirmationSentTo());
   const resendWait = () => recoveryWait();
 
   const resendConfirmation = async () => {
@@ -646,6 +644,13 @@ export function AuthScreen(props: { mode: AuthMode }) {
     }
   };
 
+  createEffect(on([autoResend, captchaToken, submitting], () => {
+    if (!autoResend() || submitting() || !confirmationSentTo()) return;
+    if (authCaptchaEnabled && !captchaToken()) return;
+    setAutoResend(false);
+    void resendConfirmation();
+  }));
+
   const resendRecovery = async () => {
     const email = recoverySentTo();
     if (!email || recoveryWait() > 0) return;
@@ -671,6 +676,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
   };
 
   const changeConfirmationEmail = () => {
+    setAutoResend(false);
     setConfirmationSentTo("");
     setNotice(null);
     try {
@@ -830,7 +836,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       </Button>
                       {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
                     </div>
-                    <Link href="/register/" onClick={(event) => { event.preventDefault(); changeConfirmationEmail(); }}>{confirmCopy().change}</Link>
+                    <Link href={props.mode === "login" ? "/login/" : "/register/"} onClick={(event) => { event.preventDefault(); changeConfirmationEmail(); }}>{confirmCopy().change}</Link>
                   </div>
                 ) : props.mode === "reset-password" && recoveryDone() ? (
                   <div class="account-auth-confirmation account-auth-reset-done" role="status" aria-live="polite">

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.108.1](https://github.com/KmerHosting/dash/compare/v2.108.0...v2.108.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* send a new confirmation link when signing in with an unverified email ([#119](https://github.com/KmerHosting/dash/issues/119)) ([fe3f7e2](https://github.com/KmerHosting/dash/commit/fe3f7e2ef777ece8549c0f1cf20bb95d21062aeb))
+
 ## [2.108.0](https://github.com/KmerHosting/dash/compare/v2.107.1...v2.108.0) (2026-12-24)
 
 

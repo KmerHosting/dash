@@ -489,7 +489,15 @@ export async function partnerProgramAccount<T>(body: Record<string, unknown>): P
   return payload as T;
 }
 
-// Refund requests under the 30-day money-back guarantee (dashboard-auth-v2, logic in _shared/refund-requests.ts).
+// Review invitation (dashboard-auth-v2, logic in _shared/review-invite.ts). Off until a link is set.
+export async function dashReviewInvite() {
+  return dashAuth<{ show: boolean; url: string | null }>("/account/review-invite", {});
+}
+export async function dashReviewInviteAnswer(answer: "opened" | "declined") {
+  return dashAuth<{ ok: boolean }>("/account/review-invite/answer", { answer });
+}
+
+// Refund requests: 30 days for Shared Hosting, 72 hours for the first paid VPS (dashboard-auth-v2, logic in _shared/refund-requests.ts).
 export async function dashRefunds<T>(path: "/account/refunds" | "/account/refunds/create", body: Record<string, unknown> = {}): Promise<T> {
   return dashAuth<T>(path, body);
 }

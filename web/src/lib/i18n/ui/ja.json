@@ -1971,5 +1971,9 @@
 "If it stays inactive for 30 more days, it is deleted with its data.": "さらに 30 日間非アクティブのままの場合、データとともに削除されます。",
 "Reactivate": "再有効化",
 "Reactivating…": "再有効化しています…",
-"It was not used for 30 days, so it is inactive. Its data is kept.": "30 日間使用されなかったため、非アクティブです。データは保持されています。"
+"It was not used for 30 days, so it is inactive. Its data is kept.": "30 日間使用されなかったため、非アクティブです。データは保持されています。",
+"Your honest review helps us": "率直なレビューが私たちの助けになります",
+"You have used KmerHosting for a month or more. Tell others what you think, good or bad.": "KmerHosting のご利用が 1 か月以上になりました。良い点も悪い点も、ご意見を他の方にお伝えください。",
+"Write a review": "レビューを書く",
+"No thanks": "いいえ、結構です"
 }

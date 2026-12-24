@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.108.0](https://github.com/KmerHosting/dash/compare/v2.107.1...v2.108.0) (2026-12-24)
+
+
+### Features
+
+* VPS refund deadline and review invitation card ([#116](https://github.com/KmerHosting/dash/issues/116)) ([3856295](https://github.com/KmerHosting/dash/commit/38562959a032b75f544a46fc87a39d0d80c0efd6))
+
 ## [2.107.1](https://github.com/KmerHosting/dash/compare/v2.107.0...v2.107.1) (2026-12-24)
 
 

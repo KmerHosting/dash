@@ -3452,7 +3452,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   const [orderMonths, setOrderMonths] = createSignal("1");
   const [orderSupport, setOrderSupport] = createSignal("unmanaged");
   const [orderDomain, setOrderDomain] = createSignal("");
-  const [domainMode, setDomainMode] = createSignal<"owned" | "included" | "temporary">("owned");
+  const [domainMode, setDomainMode] = createSignal<"owned" | "included">("owned");
   const [includedHostingDomain, setIncludedHostingDomain] = createSignal("");
   const [includedHostingResult, setIncludedHostingResult] = createSignal<DomainSearchResult | null>(null);
   const [includedHostingChecking, setIncludedHostingChecking] = createSignal(false);
@@ -3505,7 +3505,6 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       setOrderPlan(plan.code);
       setOrderMonths(data()!.billingPeriods.includes(requestedMonths) ? String(requestedMonths) : "1");
       setOrderSupport(Number(plan.monthly_price_micros || 0) === 0 ? "unmanaged" : requestedSupport);
-      if (Number(plan.monthly_price_micros || 0) === 0) setDomainMode("temporary");
       // Arriving from a domain checkout: annual billing with that domain as the included one.
       const requestedDomain = String(params.get("domain") || "").trim().toLowerCase();
       if (requestedDomain && Number(plan.monthly_price_micros || 0) > 0) {
@@ -3524,7 +3523,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         setOrderPlan(grant.planCode);
         setOrderMonths(String(grant.freeMonths));
         setOrderSupport("unmanaged");
-        setDomainMode("temporary");
+        setDomainMode("owned");
         setUseFreeGrant(true);
       }
     }
@@ -3576,9 +3575,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   const freeOwnedDnsReady = () => Boolean(dnsCheck()?.aMatches && dnsCheck()!.domain === orderDomain().trim().toLowerCase());
   const includedDomainEligible = () => !orderPlanIsFree() && !freeOrder() && Number(orderMonths()) === 12;
   const allowedIncludedTlds = () => data()?.includedDomainPolicy?.allowedTlds || ["com", "org", "pro", "net"];
-  const orderDomainLabel = () => domainMode() === "temporary"
-    ? tr("Temporary KmerHosting subdomain")
-    : domainMode() === "included"
+  const orderDomainLabel = () => domainMode() === "included"
       ? includedHostingDomain().trim() || tr("Included domain not entered")
       : orderDomain().trim() || tr("Domain not entered");
   const upgradePlans = createMemo(() => {
@@ -3637,7 +3634,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   const orderTotalMicros = () => freeOrder() ? 0 : orderQuote()?.promo?.totalMicros ?? orderQuote()?.amountMicros ?? 0;
 
   createEffect(on([() => freeOrder(), domainMode], () => {
-    if (freeOrder() && domainMode() === "included") setDomainMode("temporary");
+    if (freeOrder() && domainMode() === "included") setDomainMode("owned");
   }));
 
   createEffect(on([domainMode, () => includedDomainEligible()], () => {
@@ -3989,7 +3986,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             <strong>{tr("Free offer:")} {data()!.freeGrants![0].campaignTitle}</strong>
             <span>{tr("You can get {v0} free for {v1} months. Use it before {v2}.", { v0: data()!.plans.find((item) => item.code === data()!.freeGrants?.[0]?.planCode)?.name || data()!.freeGrants![0].planCode, v1: data()!.freeGrants![0].freeMonths, v2: new Date(data()!.freeGrants![0].claimDeadline).toLocaleDateString(undefined, { dateStyle: "long" }) })}</span>
           </div>
-          <Button kind="primary" size="sm" onClick={() => { const grant = data()!.freeGrants![0]; setOrderPlan(grant.planCode); setOrderMonths(String(grant.freeMonths)); setOrderSupport("unmanaged"); setDomainMode("temporary"); setUseFreeGrant(true); setAppliedPromo(null); }}>
+          <Button kind="primary" size="sm" onClick={() => { const grant = data()!.freeGrants![0]; setOrderPlan(grant.planCode); setOrderMonths(String(grant.freeMonths)); setOrderSupport("unmanaged"); setDomainMode("owned"); setUseFreeGrant(true); setAppliedPromo(null); }}>
             {tr("Use my free offer")}
           </Button>
         </div>
@@ -4001,7 +3998,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             <strong>{tr("Free offer:")} {orderGrant()!.campaignTitle}</strong>
             <span>
               {freeOrder()
-                ? tr("{v0} is free for {v1} months, on a KmerHosting subdomain or a domain you already own. Nothing is charged and auto-renew stays off.", { v0: orderPlanDetails()?.name || tr("This plan"), v1: orderGrant()!.freeMonths })
+                ? tr("{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.", { v0: orderPlanDetails()?.name || tr("This plan"), v1: orderGrant()!.freeMonths })
                 : tr("You can get {v0} free for {v1} months. Use it before {v2}.", { v0: orderPlanDetails()?.name || tr("this plan"), v1: orderGrant()!.freeMonths, v2: new Date(orderGrant()!.claimDeadline).toLocaleDateString(undefined, { dateStyle: "long" }) })}
             </span>
           </div>
@@ -4039,16 +4036,14 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
           <div class="hosting-order-card__domain">
             <div class="hosting-order-card__section-title">
               <strong>{tr("Domain")}</strong>
-              <span>{freeOrder()
-                ? tr("The free offer runs on a temporary KmerHosting subdomain or on a domain you already own. A new domain is not included.")
-                : tr("Annual paid plans include one first-year .com, .org, .pro or .net domain. You can also use your own domain or a temporary KmerHosting subdomain.")}</span>
+              <span>{freeOrder() ? null : <>{tr("Annual paid plans include one first-year .com, .org, .pro or .net domain.")} </>}{tr("Free KmerHosting subdomains are no longer available. Use your own domain.")}</span>
             </div>
             <ContentSwitcher
-              selectedIndex={domainMode() === "owned" ? 0 : domainMode() === "included" ? 1 : 2}
+              selectedIndex={domainMode() === "owned" ? 0 : 1}
               size="sm"
               aria-label={tr("Hosting domain option")}
               onChange={({ name }) => {
-                const next = name === "included" ? "included" : name === "temporary" ? "temporary" : "owned";
+                const next = name === "included" ? "included" : "owned";
                 setDomainMode(next);
                 if (next !== "owned") setDnsAcknowledged(false);
                 if (next !== "included") setIncludedHostingResult(null);
@@ -4056,7 +4051,6 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             >
               <Switch name="owned" text={tr("Domain I own")} />
               <Switch name="included" text={tr("Included domain")} disabled={!includedDomainEligible()} />
-              <Switch name="temporary" text={tr("Temporary subdomain")} />
             </ContentSwitcher>
 
             {domainMode() === "owned" ? (
@@ -4152,14 +4146,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                 ) : null}
                 <p class="table-secondary">{tr("Registration is $0 for the first year. From year two, the domain renews at the normal live domain renewal price.")}</p>
               </div>
-            ) : (
-              <div class="hosting-order-card__temporary">
-                <strong>{tr("KmerHosting temporary subdomain")}</strong>
-                <span>{freeOrder()
-                  ? tr("No domain configuration is required. You can connect a domain you own later from the hosting panel.")
-                  : tr("No domain configuration is required now. On an annual paid plan, your included first-year domain remains claimable until the end of the first year.")}</span>
-              </div>
-            )}
+            ) : null}
           </div>
         </div>
 
@@ -4695,7 +4682,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
   const renewalQuoteFor = (service: ResellerService) => data()?.renewalQuotesByService?.[service.id]?.[Number(renewalMonths())] ?? null;
 
   const purchase = async () => {
-    if (!selectedPlan() || !quote()) return;
+    if (!selectedPlan() || !quote() || !primaryDomain().trim()) return;
     setBusy("purchase");
     setNotice(null);
     try {
@@ -4703,11 +4690,11 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
         planCode: selectedPlan()!.code,
         billingMonths: Number(billingMonths()),
         extraStorageGb: 0,
-        primaryDomain: primaryDomain().trim() || undefined,
+        primaryDomain: primaryDomain().trim(),
         promoCode: resellerPromo() || undefined,
         idempotencyKey: crypto.randomUUID(),
       });
-      setNotice({ kind: "success", title: tr("Reseller Hosting order confirmed"), subtitle: tr("Activation is in progress. DirectAdmin access will appear here when ready. A temporary KmerHosting domain is assigned when no domain is entered.") });
+      setNotice({ kind: "success", title: tr("Reseller Hosting order confirmed"), subtitle: tr("Activation is in progress. DirectAdmin access will appear here when ready.") });
       setPrimaryDomain("");
       await load();
     } catch (error) {
@@ -4803,7 +4790,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
               {[1, 3, 6, 12].map((months) => <SelectItem value={String(months)} text={months === 1 ? tr("Monthly") : tr("{v0} months ({v1}% off)", { v0: months, v1: months === 3 ? 5 : months === 6 ? 10 : 15 })} />)}
             </Select>
           </div>
-          <TextInput id="reseller-primary-domain" labelText={tr("Primary domain (optional)")} placeholder="example.com" value={primaryDomain()} onChange={(event) => setPrimaryDomain(event.target.value)} helperText={tr("Enter a domain you already own, or leave blank to receive a temporary KmerHosting domain.")} />
+          <TextInput id="reseller-primary-domain" labelText={tr("Primary domain")} placeholder="example.com" value={primaryDomain()} onChange={(event) => setPrimaryDomain(event.target.value)} helperText={tr("Free KmerHosting subdomains are no longer available. Use your own domain.")} />
           {selectedPlan() ? <PlanIncludedFeatures planName={selectedPlan()!.name} features={selectedPlan()!.features} /> : null}
         </div>
 
@@ -4826,7 +4813,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
               <div><dt>{tr("Plan price")}</dt><dd>{moneyMicros(selectedPlan()!.monthly_price_micros)}/mo</dd></div>
               <div><dt>{tr("Billing")}</dt><dd>{Number(billingMonths()) === 1 ? tr("Monthly") : `${billingMonths()} months`}{quote()?.discountPercent ? ` (-${quote()!.discountPercent}%)` : ""}</dd></div>
               <div><dt>{tr("Annual domain")}</dt><dd>{selectedPlan()!.code.endsWith("-pro") || selectedPlan()!.code.endsWith("-agency") ? ".com, .net, .org" : ".com"}</dd></div>
-              <div><dt>{tr("Primary domain")}</dt><dd>{primaryDomain().trim().toLowerCase() || tr("Temporary domain")}</dd></div>
+              <div><dt>{tr("Primary domain")}</dt><dd>{primaryDomain().trim().toLowerCase() || tr("Domain not entered")}</dd></div>
               {quote()?.promo ? <div><dt>Discount ({quote()!.promo!.code})</dt><dd>−{moneyMicros(quote()!.promo!.discountMicros)}</dd></div> : null}
             </dl>
             <PromoCodeField
@@ -4841,7 +4828,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
               <span>{tr("Due now")}</span>
               <strong>{quote() ? moneyMicros(quote()!.promo?.totalMicros ?? quote()!.amountMicros) : tr("Calculating…")}</strong>
             </div>
-            <Button disabled={!quote() || busy() === "purchase" || selectedPlan()!.active === false} onClick={() => void purchase()}>
+            <Button disabled={!quote() || !primaryDomain().trim() || busy() === "purchase" || selectedPlan()!.active === false} onClick={() => void purchase()}>
               {busy() === "purchase" ? tr("Submitting order…") : tr("Order reseller hosting")}
             </Button>
             <p class="table-secondary">{tr("Eligible annual plan holders can claim the domain now or later in Domains. After the included first year, the domain renews at the standard domain price.")}</p>
@@ -5180,7 +5167,7 @@ export function FreeHostingQuickStart(props: {
                         </div>
                         {!available ? <Tag class="kh-dot" type="red">{tr("Out of stock")}</Tag> : null}
                       </div>
-                      <p>{tr("Use a temporary KmerHosting subdomain for the fastest setup, or connect a domain you already own.")}</p>
+                      <p>{tr("Free KmerHosting subdomains are no longer available. Use your own domain.")}</p>
                       <div class="free-hosting-plan__limits">
                         <span>{plan.storage_mb ? tr("{v0} MB storage", { v0: plan.storage_mb }) : "50 MB storage"}</span>
                         <span>{hostingLimit(plan.email_accounts)} email account{Number(plan.email_accounts || 1) === 1 ? "" : "s"}</span>

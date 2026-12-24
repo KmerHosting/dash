@@ -7,6 +7,7 @@
 .portal-page-head,
 .page-notification,
 .renewal-credit-banner,
+.review-invite-card,
 .partner-agreement-banner,
 .portal-impersonation,
 .portal-view {
@@ -501,9 +502,26 @@
 // Renewal credit warning: in the page content, never a second strip above the header,
 // so it coexists with the campaign banner (PromoBanner).
 .renewal-credit-banner.cds--actionable-notification,
+.review-invite-card.cds--actionable-notification,
 .partner-agreement-banner.cds--actionable-notification {
   max-inline-size: none;
   margin-block-end: spacing.$spacing-05;
+}
+
+.review-invite-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 0 100%;
+  gap: spacing.$spacing-03;
+  margin-block-start: spacing.$spacing-04;
+}
+
+.refund-requests > * + * {
+  margin-block-start: spacing.$spacing-04;
+}
+
+.refund-requests .cds--structured-list {
+  overflow-x: auto;
 }
 
 .renewal-credit-banner__bonus {

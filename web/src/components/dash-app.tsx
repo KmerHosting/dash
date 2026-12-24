@@ -220,6 +220,7 @@ import { PromoBanner } from "@/components/promo-banner";
 import { LanguageSuggestionCard } from "@/components/language-suggestion";
 import { cookieLocaleToKeep, localeFromCookie, normalizeLanguageSource, type LanguageSource } from "@/lib/language-preference";
 import { RenewalCreditBanner } from "@/components/renewal-credit-banner";
+import { ReviewInviteCard } from "@/components/review-invite-card";
 import { PartnerAgreementBanner } from "@/components/partner-agreement-banner";
 import { AffiliatePayouts } from "@/components/affiliate-payouts";
 import { notificationTarget } from "@/lib/notification-target";
@@ -2380,6 +2381,7 @@ export function DashApp(props: { initialView?: View }) {
         ) : null}
 
         {account() && view() === "overview" ? <PartnerAgreementBanner /> : null}
+        {account() && view() === "overview" && !account()!.impersonation ? <ReviewInviteCard /> : null}
         {view() === "overview" && waitingGrant() ? <FreeGrantBanner grant={waitingGrant()!} busy={grantBusy()} onClaim={() => void claimGrant()} /> : null}
 
         <Keyed by={view()}><div class="portal-view">

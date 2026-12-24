@@ -2041,5 +2041,9 @@
 "If it stays inactive for 30 more days, it is deleted with its data.": "若继续处于非活动状态 30 天，将连同数据一起删除。",
 "Reactivate": "重新激活",
 "Reactivating…": "正在重新激活…",
-"It was not used for 30 days, so it is inactive. Its data is kept.": "已 30 天未使用，因此处于非活动状态。数据仍会保留。"
+"It was not used for 30 days, so it is inactive. Its data is kept.": "已 30 天未使用，因此处于非活动状态。数据仍会保留。",
+"Your honest review helps us": "您的真实评价对我们很有帮助",
+"You have used KmerHosting for a month or more. Tell others what you think, good or bad.": "您使用 KmerHosting 已有一个月或更久。无论好坏，请告诉其他人您的看法。",
+"Write a review": "撰写评价",
+"No thanks": "不用了，谢谢"
 }

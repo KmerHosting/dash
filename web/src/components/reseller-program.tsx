@@ -32,6 +32,7 @@ import {
   Toggle,
 } from "@/carbon";
 import type { KmerLocale } from "@kmerhosting/i18n";
+import { tr } from "@/lib/ui-i18n";
 import { partnerProgramAccount, PartnerRequestError } from "@/lib/dash-auth-api";
 import { resellerCopy, resellerPoolDomainsCopy, resellerPoolsCopy, type ResellerCopy, type ResellerPoolDomainsCopy, type ResellerPoolsCopy } from "@/lib/dash-i18n";
 
@@ -764,10 +765,6 @@ function PoolDomainsModal(props: {
   const domainValid = () => DOMAIN_PATTERN.test(cleanDomain());
   const checked = () => check()?.points === true && check()!.domain === cleanDomain();
 
-  const addFree = () => run(async () => {
-    await partnerProgramAccount({ action: "account_reseller_pool_vps_domain_add", instanceId: props.instanceId, free: true, targetPort: 80 });
-    return props.copy.added;
-  });
   const checkDns = async () => {
     if (!domainValid()) return;
     setBusy(true);
@@ -808,7 +805,6 @@ function PoolDomainsModal(props: {
 
   
 
-  const freeLeft = () => data() ? data()!.freeUsed < data()!.freeLimit : false;
   return <>{(mode().kind === "own") ? (<Modal open size="md" modalHeading={props.copy.addOwn} primaryButtonText={props.copy.add} secondaryButtonText={props.copy.back}
       primaryButtonDisabled={!checked() || !validPort(port()) || busy()} onRequestClose={props.onClose} onSecondarySubmit={back}
       onRequestSubmit={() => void addOwn()}>
@@ -853,9 +849,8 @@ function PoolDomainsModal(props: {
       {!data() && !error() && <SkeletonText paragraph lineCount={3} />}
       {data() && <>
         <div class="reseller-pool__head">
-          <span class="reseller-program__note">{fill(props.copy.freeUsed, { used: data()!.freeUsed, limit: data()!.freeLimit })}</span>
+          <span class="reseller-program__note">{tr("Free KmerHosting subdomains are no longer available. Use your own domain.")}</span>
           {editable() && <div class="reseller-pool__actions">
-            <Button kind="tertiary" size="sm" disabled={!freeLeft() || busy()} onClick={() => void addFree()}>{props.copy.addFree}</Button>
             <Button size="sm" disabled={busy()} onClick={() => { setDomain(""); setPort(80); setCheck(null); setError(""); setMessage(""); setMode({ kind: "own" }); }}>{props.copy.addOwn}</Button>
           </div>}
         </div>

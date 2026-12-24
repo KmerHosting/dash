@@ -72,5 +72,5 @@ export function localizedPortalItem(item: PortalItem, locale: string): PortalIte
   const localizedName = translated.name || names[code]?.[item.id];
   const merged = localizedName || Object.keys(translated).length ? { ...item, ...translated, name: localizedName || translated.name || item.name } : item;
   // Texts this table does not cover fall back to the shared dash text table.
-  return code === "en" ? merged : { ...merged, name: localizeCopy(merged.name, code), description: localizeCopy(merged.description, code) };
+  return code === "en" ? merged : { ...merged, name: localizeCopy(merged.name, code), description: localizeCopy(merged.description, code), preview: localizeCopy(merged.preview, code), notes: localizeCopy(merged.notes, code) };
 }

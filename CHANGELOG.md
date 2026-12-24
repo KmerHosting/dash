@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.107.0](https://github.com/KmerHosting/dash/compare/v2.106.0...v2.107.0) (2026-12-24)
+
+
+### Features
+
+* promotional banner and first visit in the visitor's language ([#110](https://github.com/KmerHosting/dash/issues/110)) ([fcfb011](https://github.com/KmerHosting/dash/commit/fcfb01155060f11b511cf61368a3fcb59a2fabd1)), closes [#109](https://github.com/KmerHosting/dash/issues/109)
+
 ## [2.106.0](https://github.com/KmerHosting/dash/compare/v2.105.0...v2.106.0) (2026-12-24)
 
 

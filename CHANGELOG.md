@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.107.1](https://github.com/KmerHosting/dash/compare/v2.107.0...v2.107.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* show databases and SSL as available in the service catalog ([#113](https://github.com/KmerHosting/dash/issues/113)) ([f65489f](https://github.com/KmerHosting/dash/commit/f65489f093c97b45a09e42e4d321355af0d33397)), closes [#112](https://github.com/KmerHosting/dash/issues/112)
+
 ## [2.107.0](https://github.com/KmerHosting/dash/compare/v2.106.0...v2.107.0) (2026-12-24)
 
 

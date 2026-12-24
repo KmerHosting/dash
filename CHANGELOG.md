@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.106.0](https://github.com/KmerHosting/dash/compare/v2.105.0...v2.106.0) (2026-12-24)
+
+
+### Features
+
+* add robots.txt ([#107](https://github.com/KmerHosting/dash/issues/107)) ([3907612](https://github.com/KmerHosting/dash/commit/39076120a521516d01929eb15f27ea316177e30e)), closes [#106](https://github.com/KmerHosting/dash/issues/106)
+
 ## [2.105.0](https://github.com/KmerHosting/dash/compare/v2.104.0...v2.105.0) (2026-12-23)
 
 

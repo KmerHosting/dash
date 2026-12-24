@@ -2047,6 +2047,10 @@ export function DashApp(props: { initialView?: View }) {
       navigateTo("reseller-hosting");
       return;
     }
+    if (service.id === "database-hosting" || service.id === "ssl-certificates") {
+      navigateTo(service.id);
+      return;
+    }
     if (service.id.startsWith("shared-") || service.id === "free-hosting") {
       navigateTo("shared-hosting");
       return;

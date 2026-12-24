@@ -1,7 +1,8 @@
 import { createMemo, createRoot, createSignal } from "solid-js";
-import { COMMON_MESSAGES, normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { COMMON_MESSAGES, isRtl, normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
 import { COMPLETE_DASH } from "./complete-i18n";
 import { localizeCopy } from "./ui-i18n";
+import { signupLanguage } from "./language-preference";
 
 // COMPLETE_DASH is a generated snapshot. Keep runtime corrections small
 // and reviewable here instead of editing its minified source.
@@ -2185,14 +2186,9 @@ export function dashCopy(locale: string): ReturnType<typeof buildDashCopy> {
   return buildDashCopy(normalizeLocale(locale) || "en");
 }
 
+/** The language the visitor chose (kh_locale cookie), else the browser language, else English. */
 function browserDashLocale() {
-  if (typeof document === "undefined") return "en" as const;
-  const savedLocale = document.cookie
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith("kh_locale="))
-    ?.slice("kh_locale=".length);
-  return normalizeLocale(savedLocale ? decodeURIComponent(savedLocale) : document.documentElement.lang) || "en";
+  return signupLanguage().language;
 }
 
 function buildDashCopy(locale: KmerLocale) {
@@ -2205,6 +2201,9 @@ function buildDashCopy(locale: KmerLocale) {
   const workflowStrings = { ...DASH_STRINGS, ...(DASH_STRING_OVERRIDES[locale] || {}), ...(DASH_FREE_GRANT_OVERRIDES[locale] || {}), ...(DASH_CORE_OVERRIDES[locale] || {}), ...(DASH_STRING_EXTENSIONS[locale] || {}), ...(DASH_RECHARGE_OVERRIDES[locale] || {}) };
   const merged = {
     ...catalog,
+    // The Tamil, Telugu, Marathi, Gujarati and Punjabi catalogs are marked "hi": every text table
+    // read with this value then showed Hindi.
+    locale,
     copy: {
       ...catalog.copy,
       navigation: {
@@ -2225,9 +2224,12 @@ function buildDashCopy(locale: KmerLocale) {
   return { ...merged, copy: localizeCopy(merged.copy, locale) };
 }
 
-// The dash language: the saved kh_locale cookie first, then the language-change event.
+// The dash language: the first one above, then the language-change event.
 const [dashLocale, setDashLocale] = createSignal<KmerLocale>(browserDashLocale());
 if (typeof window !== "undefined") {
+  // Screen readers, right-to-left layout and the status screens read these.
+  document.documentElement.lang = dashLocale();
+  document.documentElement.dir = isRtl(dashLocale()) ? "rtl" : "ltr";
   window.addEventListener("kmerhosting:language-change", (event) => {
     setDashLocale(normalizeLocale(event instanceof CustomEvent ? event.detail : browserDashLocale()) || "en");
   });

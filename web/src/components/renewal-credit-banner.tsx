@@ -10,7 +10,8 @@ import { createSignal, createMemo, onMount, onCleanup } from "solid-js";
 import { ActionableNotification } from "@/carbon";
 import { dashRenewals } from "@/lib/dash-auth-api";
 import { currentDashCopy } from "@/lib/dash-i18n";
-import { campaignText, createTopupBonusCampaign } from "@/components/promo-banner";
+import { createTopupBonusCampaign } from "@/components/promo-banner";
+import { campaignText } from "@/lib/campaign-text";
 import type { RenewalItem } from "@/components/renewals";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -96,7 +97,7 @@ export function RenewalCreditBanner(props: { creditMicros: number; onTopUp: (amo
     .replaceAll("{{credit}}", () => usd(props.creditMicros / 1_000_000))
     .replaceAll("{{shortfall}}", () => usd(shortfall()!.shortfallUsd))
     .replaceAll("{{date}}", () => date());
-  const bonus = () => campaign() ? campaignText(campaign()!, String(__dashCopy().locale).startsWith("fr")) : "";
+  const bonus = () => campaign() ? campaignText(campaign()!, String(__dashCopy().locale)) : "";
 
   return <>{(!shortfall() || hidden()) ? (null) : ((
     <ActionableNotification

@@ -11,7 +11,7 @@ export default mergeConfig(
       environment: 'happy-dom',
       // Third-party scripts (Cloudflare Turnstile) are never fetched.
       environmentOptions: { happyDOM: { settings: { disableJavaScriptFileLoading: true, handleDisabledFileLoadingAsSuccess: true } } },
-      include: ['tests/**/*.test.tsx'],
+      include: ['tests/**/*.test.{ts,tsx}'],
       env: {
         NEXT_PUBLIC_SUPABASE_URL: 'https://project.supabase.example',
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',

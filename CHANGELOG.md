@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.109.0](https://github.com/KmerHosting/dash/compare/v2.108.1...v2.109.0) (2026-12-24)
+
+
+### Features
+
+* hosting orders use the customer's own domain ([#122](https://github.com/KmerHosting/dash/issues/122)) ([9433746](https://github.com/KmerHosting/dash/commit/9433746c8c3109a9f0e65e354a7b2a39041f3c8e))
+
 ## [2.108.1](https://github.com/KmerHosting/dash/compare/v2.108.0...v2.108.1) (2026-12-24)
 
 

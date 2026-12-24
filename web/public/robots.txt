@@ -1,0 +1,18 @@
+# The dashboard is a private application: its pages ask search engines not to list them.
+# Public information: https://kmerhosting.com and https://dash.kmerhosting.com/llms.txt
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Sign-in steps, payments, agreements and links that hold a personal code.
+Disallow: /api/
+Disallow: /auth/callback
+Disallow: /mfa
+Disallow: /oauth/
+Disallow: /order/
+Disallow: /pay$
+Disallow: /pay/
+Disallow: /partner-agreement
+Disallow: /newsletter
+Disallow: /reset-password
+Disallow: /notifications

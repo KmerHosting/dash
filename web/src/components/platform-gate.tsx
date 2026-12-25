@@ -11,6 +11,7 @@ import { fetchPlatformState, formatExpectedEnd, type PlatformState } from "@/lib
 import { statusCopy, statusTitle } from "@/lib/status-copy";
 import { STATUS_HOME_URL, STATUS_PAGE_URL, statusSupportCopy } from "@/lib/status-support";
 import { createRetry } from "@/lib/error-retry";
+import { retryCopy } from "@/lib/retry-copy";
 
 // Language of the status screens. They render outside the Dashboard shell (and when it has
 // crashed), so they read the saved language themselves instead of going through its copy.
@@ -113,7 +114,7 @@ export function PlatformGate(props: { children: JSX.Element }) {
           support={<StatusSupportButton label={copy().support} locale={locale()} />}
         />
       ) : props.children}
-      <ConnectionStatus offlineLabel={copy().offlineTitle} onlineLabel={copy().backOnline} />
+      <ConnectionStatus offlineLabel={copy().offlineTitle} onlineLabel={copy().backOnline} retryLabel={retryCopy(locale())} />
     </>
   );
 }

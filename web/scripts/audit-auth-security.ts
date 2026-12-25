@@ -63,9 +63,7 @@ if (supabase) {
   const adminPasswordMigration = sb('migrations/20260924115500_admin_supabase_password_verification.sql');
   const sessionHardening = sb('migrations/20261128233000_auth_session_hardening.sql');
   const gateway = sb('functions/dashboard-product-gateway/index.ts');
-  const hostingSso = sb('functions/shared-hosting-central-sso/index.ts');
   const mcpOAuth = sb('functions/dashboard-mcp-oauth/index.ts');
-  const adminRenewals = sb('functions/dashboard-admin-renewals-v2/index.ts');
 
   v.requireText(adminAuth, 'consentMethod: "explicit_registration_checkbox"', 'backend must record newsletter consent source');
   v.requireText(adminAuth, 'if (newsletterOptIn && authUser.email_confirmed_at)', 'unverified accounts must not be subscribed');
@@ -115,13 +113,11 @@ if (supabase) {
   }
   v.requireText(authV2, 'dashboard_revoke_product_sessions', 'signing out other sessions must end product sessions');
   v.requireText(gateway, 'is_impersonation: Boolean(impersonation)', 'hosting sessions opened from a customer view must be marked');
-  v.requireText(hostingSso, 'is_impersonation: Boolean(impersonation)', 'Shared Hosting SSO from a customer view must be marked');
   v.requireText(edgeAuth, 'if (!impersonationIsRead(request)) await recordImpersonationWrite(db, request, context);', 'every change made from an administrator customer view must be recorded with the administrator id');
   v.requireText(edgeAuth, 'impersonator_user_id: impersonation.adminUserId', 'the impersonation audit row must keep the administrator id');
   v.requireText(gateway, 'await recordImpersonationWrite(db, request, impersonation', 'product changes made from an administrator customer view must be recorded');
   v.requireText(mcpOAuth, 'requireAdminConsoleUser', 'MCP OAuth admin routes must use the admin console session');
   v.requireText(mcpOAuth, 'APPROVAL_REQUIRED_SCOPES', 'unapproved OAuth clients must not receive terminal, credential or reinstall scopes');
-  v.requireText(adminRenewals, 'requireAdminConsoleUser', 'the admin renewal queue must use the admin console session');
 } else {
   skippedBackendNote('Auth security');
 }

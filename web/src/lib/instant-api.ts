@@ -1,5 +1,7 @@
 import { lxcUrl } from "@/lib/app-urls";
 import { currentSupabaseAccessToken } from "@/lib/supabase-browser";
+import { reportFailure } from "@/lib/dash-auth-api";
+import { retryOnce } from "@/lib/retry-once";
 
 // Instant Deploy API, served by the LXC portal under /api/instant/* with the Supabase JWT.
 // Contract: /root/instant-deploy/SPEC.md (shared with the backend).
@@ -70,7 +72,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
     const json = typeof init.body === "string" ? { "Content-Type": "application/json" } : undefined;
-    response = await fetch(`${base()}${path}`, { ...init, headers: await headers(json) });
+    const answer = await retryOnce(async () => fetch(`${base()}${path}`, { ...init, headers: await headers(json) }), {
+      action: `instant${path.split("?")[0]}`,
+      // Deploys, changes and deletions are never sent twice.
+      repeat: !init.method || init.method === "GET" ? "read" : "never",
+      reachable: async () => (await fetch(`${lxcUrl.replace(/\/$/, "")}/healthz`, { mode: "no-cors", cache: "no-store" })).status < 500,
+      report: reportFailure,
+    });
+    if (!answer) throw new TypeError("No answer");
+    response = answer;
   } catch (error) {
     if (error instanceof InstantApiError) throw error;
     throw new InstantApiError("NETWORK", "Instant deploy could not be reached.", "Check your connection and try again.");

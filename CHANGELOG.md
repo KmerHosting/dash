@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.111.0](https://github.com/KmerHosting/dash/compare/v2.110.2...v2.111.0) (2026-12-25)
+
+
+### Features
+
+* VPS list with usage bars and refresh on request ([#141](https://github.com/KmerHosting/dash/issues/141)) ([d32ca1e](https://github.com/KmerHosting/dash/commit/d32ca1e958f16a82b287856ba5e258070e4d4d4c)), closes [#140](https://github.com/KmerHosting/dash/issues/140)
+
 ## [2.110.2](https://github.com/KmerHosting/dash/compare/v2.110.1...v2.110.2) (2026-12-25)
 
 

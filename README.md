@@ -30,7 +30,7 @@ the private `KmerHosting/kmerhosting-supabase`.
 - **One binary.** axum serves the interface embedded at build time, with security headers and its own 404 screen.
 - **Carbon Design System** styles and markup, as SolidJS components.
 - **Supabase backend.** Supabase Auth and the `dashboard-*` Edge Functions.
-- **25 languages** through `@kmerhosting/i18n`.
+- **26 languages** through `@kmerhosting/i18n` and `web/src/lib/locales.ts`, which adds Traditional Chinese.
 - **Checked.** Product, design, auth and i18n audits, page smoke tests, clippy and `cargo audit` on every push.
 
 ## Quick start

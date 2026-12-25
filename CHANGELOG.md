@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.110.1](https://github.com/KmerHosting/dash/compare/v2.110.0...v2.110.1) (2026-12-25)
+
+
+### Performance Improvements
+
+* make profile pictures lighter before upload ([#133](https://github.com/KmerHosting/dash/issues/133)) ([1666d1b](https://github.com/KmerHosting/dash/commit/1666d1bb533fa5ae0a3902341334b6bc120025ce)), closes [#132](https://github.com/KmerHosting/dash/issues/132)
+
 ## [2.110.0](https://github.com/KmerHosting/dash/compare/v2.109.1...v2.110.0) (2026-12-25)
 
 

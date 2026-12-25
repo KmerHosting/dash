@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.109.1](https://github.com/KmerHosting/dash/compare/v2.109.0...v2.109.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* show progress on the Free VPS button ([#125](https://github.com/KmerHosting/dash/issues/125)) ([9ca637d](https://github.com/KmerHosting/dash/commit/9ca637d0c5f06da04b9296b7bb91f03d543008fb)), closes [#124](https://github.com/KmerHosting/dash/issues/124)
+
 ## [2.109.0](https://github.com/KmerHosting/dash/compare/v2.108.1...v2.109.0) (2026-12-24)
 
 

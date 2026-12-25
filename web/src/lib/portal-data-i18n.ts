@@ -1,4 +1,4 @@
-import { normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { normalizeLocale, type KmerLocale } from "@/lib/locales";
 import type { PortalItem } from "./portal-data";
 import { localizeCopy } from "./ui-i18n";
 
@@ -33,6 +33,11 @@ const translations: Partial<Record<KmerLocale, Record<string, PortalTranslation>
     domains: { name: "域名注册", description: "注册、转移、续费和管理受支持的域名。", preview: "在 KmerHosting 域名门户中搜索、注册和管理域名。" },
     email: { name: "电子邮件托管", description: "提供明确套餐限制、Roundcube、IMAP 和 SMTP 的专业邮箱。", preview: "管理专业邮箱、域名和投递设置。" },
     lxc: { name: "LXC VPS 托管", description: "使用 AMD EPYC、DDR4 RAM、NVMe 存储和 snapshot 的 Linux 容器。", preview: "部署带 root 和 SSH 访问的轻量 Linux 容器。" },
+  },
+  "zh-Hant": {
+    domains: { name: "網域註冊", description: "註冊、轉移、續費和管理受支援的網域。", preview: "在 KmerHosting 網域門戶中搜尋、註冊和管理網域。" },
+    email: { name: "電子信箱託管", description: "提供明確方案限制、Roundcube、IMAP 和 SMTP 的專業電子信箱。", preview: "管理專業電子信箱、網域和投遞設定。" },
+    lxc: { name: "LXC VPS 託管", description: "使用 AMD EPYC、DDR4 RAM、NVMe 儲存和 snapshot 的 Linux 容器。", preview: "部署具備 root 和 SSH 存取權限的輕量 Linux 容器。" },
   },
   ar: {
     domains: { name: "تسجيل النطاقات", description: "سجّل النطاقات المدعومة وانقلها وجدّدها وأدرها.", preview: "ابحث عن النطاقات وسجّلها وأدرها من بوابة KmerHosting." },

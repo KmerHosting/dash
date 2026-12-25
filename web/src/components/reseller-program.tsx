@@ -31,7 +31,7 @@ import {
   TileGroup,
   Toggle,
 } from "@/carbon";
-import type { KmerLocale } from "@kmerhosting/i18n";
+import type { KmerLocale } from "@/lib/locales";
 import { tr } from "@/lib/ui-i18n";
 import { partnerProgramAccount, PartnerRequestError } from "@/lib/dash-auth-api";
 import { resellerCopy, resellerPoolDomainsCopy, resellerPoolsCopy, type ResellerCopy, type ResellerPoolDomainsCopy, type ResellerPoolsCopy } from "@/lib/dash-i18n";

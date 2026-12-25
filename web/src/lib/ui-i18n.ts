@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import type { KmerLocale } from '@kmerhosting/i18n';
+import type { KmerLocale } from '@/lib/locales';
 import french from './i18n/ui/fr.json';
 
 // Text-keyed translations for dash workspaces that were written in English:
@@ -46,6 +46,14 @@ function load(locale: KmerLocale) {
 export function setUiLocale(locale: KmerLocale) {
   if (current() !== locale) setCurrent(locale);
   load(locale);
+}
+
+/**
+ * English copy that has no text yet in most languages (`en`/`fr` tables, untranslated catalog keys):
+ * the two Chinese tables translate it, every other language keeps what it shows today.
+ */
+export function chineseCopy<T>(value: T, locale: KmerLocale = current()): T {
+  return locale.startsWith('zh-') ? localizeCopy(value, locale) : value;
 }
 
 /** The locale tr() translates to. */

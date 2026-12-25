@@ -26,7 +26,7 @@ import {
 import { Application, Checkmark, DataBase, Email, VirtualMachine } from "@/carbon/icons";
 import { dashPricing } from "@/lib/dash-auth-api";
 import { loadServiceAvailability } from "@/lib/service-availability";
-import type { KmerLocale } from "@kmerhosting/i18n";
+import type { KmerLocale } from "@/lib/locales";
 import { tr, trObject } from "@/lib/ui-i18n";
 import { WorkspaceSkeleton } from "@/components/loading-skeletons";
 

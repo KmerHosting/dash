@@ -3,7 +3,7 @@
 // the dashboard). Shown only to signed-in customers who have not chosen their language, so it
 // never appears on the sign-in screens (those have their own language menu).
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
-import { COMMON_MESSAGES, isRtl, LOCALES, type KmerLocale } from "@kmerhosting/i18n";
+import { COMMON_MESSAGES, isRtl, LOCALES, type KmerLocale } from "@/lib/locales";
 import { IconButton } from "@/carbon";
 import { Close } from "@/carbon/icons";
 import { LanguageFlag } from "@/components/language-flag";

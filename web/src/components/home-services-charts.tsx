@@ -1,6 +1,7 @@
 import { DonutChart, SimpleBarChart, ScaleTypes } from "@/carbon/charts";
 import { Button } from "@/carbon";
 import { Renew } from "@/carbon/icons";
+import { chineseCopy, uiLocale } from "@/lib/ui-i18n";
 
 export type HomeChartService = { status: string; category: string; plan: string | null };
 export type HomeChartRenewal = { label: string; value: number };
@@ -50,12 +51,14 @@ export default function HomeServicesCharts(props: Props) {
   const theme = () => props.isDark ? "g100" : "white";
   const statusData = () => count(props.services, (service) => {
     const labels = STATUS_LABELS[service.status.toLowerCase()];
-    return labels ? labels[props.fr ? 1 : 0] : service.status;
+    return labels ? (props.fr ? labels[1] : chineseCopy(labels[0])) : service.status;
   });
   const typeData = () => count(props.services, serviceType)
     .sort((a, b) => b.value - a.value)
-    .map((item) => ({ group: item.group, value: item.value }));
+    .map((item) => ({ group: chineseCopy(item.group), value: item.value }));
   const renewalData = () => props.renewalsByMonth.slice(0, 12).map((item) => ({ group: item.label, value: item.value }));
+  // The chart finds a colour by the label it shows.
+  const statusColors = () => Object.fromEntries(Object.entries(STATUS_COLORS).map(([label, color]) => [chineseCopy(label), color]));
   const total = () => props.services.length;
 
   const common = {
@@ -71,10 +74,10 @@ export default function HomeServicesCharts(props: Props) {
       <div class="home-charts__live" aria-live="polite">
         <span class={`home-charts__dot${props.refreshing ? " home-charts__dot--busy" : ""}`} aria-hidden="true" />
         <span>
-          {props.fr ? "En direct" : "Live"}
-          {props.updatedAt ? ` · ${props.fr ? "mis à jour à" : "updated at"} ${props.updatedAt.toLocaleTimeString()}` : ""}
+          {props.fr ? "En direct" : uiLocale().startsWith("zh-") ? chineseCopy("Live data") : "Live"}
+          {props.updatedAt ? ` · ${props.fr ? "mis à jour à" : chineseCopy("updated at")} ${props.updatedAt.toLocaleTimeString()}` : ""}
         </span>
-        <Button kind="ghost" size="sm" hasIconOnly renderIcon={Renew} iconDescription={props.fr ? "Actualiser" : "Refresh"} disabled={props.refreshing} onClick={props.onRefresh} />
+        <Button kind="ghost" size="sm" hasIconOnly renderIcon={Renew} iconDescription={props.fr ? "Actualiser" : chineseCopy("Refresh")} disabled={props.refreshing} onClick={props.onRefresh} />
       </div>
       <div class="home-charts__grid">
         <div class="home-charts__cell">
@@ -82,11 +85,11 @@ export default function HomeServicesCharts(props: Props) {
             data={statusData()}
             options={{
               ...common,
-              title: props.fr ? "Services par statut" : "Services by status",
+              title: props.fr ? "Services par statut" : chineseCopy("Services by status"),
               height: "260px",
-              donut: { center: { label: props.fr ? "services" : "services", number: total() }, alignment: "center" },
+              donut: { center: { label: props.fr ? "services" : chineseCopy("services"), number: total() }, alignment: "center" },
               pie: { alignment: "center" },
-              color: { scale: STATUS_COLORS },
+              color: { scale: statusColors() },
               legend: { alignment: "center", position: "bottom" },
             }}
           />
@@ -96,12 +99,12 @@ export default function HomeServicesCharts(props: Props) {
             data={typeData()}
             options={{
               ...common,
-              title: props.fr ? "Services par type" : "Services by type",
+              title: props.fr ? "Services par type" : chineseCopy("Services by type"),
               height: "260px",
               legend: { enabled: false },
               axes: {
                 left: { mapsTo: "group", scaleType: ScaleTypes.LABELS },
-                bottom: { mapsTo: "value", scaleType: ScaleTypes.LINEAR, ticks: { values: undefined }, title: props.fr ? "Nombre" : "Count" },
+                bottom: { mapsTo: "value", scaleType: ScaleTypes.LINEAR, ticks: { values: undefined }, title: props.fr ? "Nombre" : chineseCopy("Count") },
               },
               color: { scale: Object.fromEntries(typeData().map((item) => [item.group, "#1a73e8"])) },
             }}
@@ -112,11 +115,11 @@ export default function HomeServicesCharts(props: Props) {
             data={renewalData()}
             options={{
               ...common,
-              title: props.fr ? "Renouvellements sur 12 mois" : "Renewals over the next 12 months",
+              title: props.fr ? "Renouvellements sur 12 mois" : chineseCopy("Renewals over the next 12 months"),
               height: "220px",
               legend: { enabled: false },
               axes: {
-                left: { mapsTo: "value", scaleType: ScaleTypes.LINEAR, title: props.fr ? "Services" : "Services" },
+                left: { mapsTo: "value", scaleType: ScaleTypes.LINEAR, title: props.fr ? "Services" : chineseCopy("Services") },
                 bottom: { mapsTo: "group", scaleType: ScaleTypes.LABELS },
               },
               color: { scale: Object.fromEntries(renewalData().map((item) => [item.group, "#4589ff"])) },

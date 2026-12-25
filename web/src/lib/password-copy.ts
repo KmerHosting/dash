@@ -9,6 +9,7 @@ const copy: Record<string, string> = {
   pt: "Pelo menos 10 caracteres, com uma minúscula, uma maiúscula, um número e um destes símbolos:",
   de: "Mindestens 10 Zeichen, mit einem Kleinbuchstaben, einem Großbuchstaben, einer Zahl und einem dieser Zeichen:",
   "zh-Hans": "至少 10 个字符，包含小写字母、大写字母、数字，以及以下任一半角符号：",
+  "zh-Hant": "至少 10 個字元，包含小寫字母、大寫字母、數字，以及以下任一半形符號：",
   ar: "10 أحرف على الأقل، مع حرف لاتيني صغير وحرف لاتيني كبير ورقم وأحد هذه الرموز:",
   hi: "कम से कम 10 अक्षर, जिनमें एक छोटा अंग्रेज़ी अक्षर, एक बड़ा अंग्रेज़ी अक्षर, एक अंक और इनमें से एक चिह्न हो:",
   bn: "কমপক্ষে ১০টি অক্ষর, যাতে একটি ছোট হাতের ও একটি বড় হাতের ইংরেজি অক্ষর, একটি সংখ্যা এবং এই চিহ্নগুলোর একটি থাকে:",

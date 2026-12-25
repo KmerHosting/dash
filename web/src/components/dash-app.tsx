@@ -184,6 +184,7 @@ import {
   dashDownload,
   clearImpersonationSession,
   clearDashSession,
+  hasDashImpersonationSession,
   DashAuthError,
   isInsufficientCreditMessage,
   type DashAuthResponse,
@@ -192,7 +193,7 @@ import { CreditRechargeLink } from "@/components/credit-recharge-link";
 import { COUNTRY_OPTIONS, countryOptionForValue, flaggedOptionFilter, flaggedOptionText } from "@/lib/locale-country";
 import { callingCodeForCountry, callingCodeMatchesCountry, normalizeCallingCode, normalizeCustomerCountry } from "@/lib/phone-country";
 import { LanguageFlag } from "@/components/language-flag";
-import { isRtl, LOCALES, localeCookie, normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { isRtl, LOCALES, type KmerLocale } from "@/lib/locales";
 import { currentAccountCopy } from "@/lib/account-i18n";
 import { affiliateDashCopy, affiliateProgramDescription, developerOtherClientCopy, developerPromptCopy, referralNamesCopy, resellerCopy, currentDashCopy } from "@/lib/dash-i18n";
 import { loadPartnerStatus, ResellerProgram, resellerMenuVisible, type PartnerStatus } from "@/components/reseller-program";
@@ -200,7 +201,7 @@ const TIME_ZONES = [
   "UTC",
   ...Intl.supportedValuesOf("timeZone").filter((timeZone) => timeZone !== "UTC"),
 ];
-const LANGUAGE_OPTIONS = LOCALES.map(({ code, flag, label }) => ({ id: code, flag, label }));
+const LANGUAGE_OPTIONS = LOCALES.map(({ code, flag, label, nativeLabel }) => ({ id: code, flag, label, nativeLabel }));
 const sideNavModeStorageKey = "kmerhosting_dash_sidenav_mode";
 
 import {
@@ -219,7 +220,7 @@ import { assertSafePassword, isWeakPassword } from "@/lib/password-security";
 import { syncDashAuthHintFromSession } from "@/lib/dash-auth-hint";
 import { PromoBanner } from "@/components/promo-banner";
 import { LanguageSuggestionCard } from "@/components/language-suggestion";
-import { cookieLocaleToKeep, localeFromCookie, normalizeLanguageSource, type LanguageSource } from "@/lib/language-preference";
+import { localeFromCookie, normalizeLanguageSource, readSyncedLanguage, syncLanguage, writeLocaleCookie, writeSyncedLanguage, type LanguageSource } from "@/lib/language-preference";
 import { RenewalCreditBanner } from "@/components/renewal-credit-banner";
 import { ReviewInviteCard } from "@/components/review-invite-card";
 import { PartnerAgreementBanner } from "@/components/partner-agreement-banner";
@@ -228,7 +229,7 @@ import { notificationTarget } from "@/lib/notification-target";
 import { suggestHelpArticles } from "@/lib/help-search";
 import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "@/components/command-palette";
 import { saveBlob } from "@/lib/save-blob";
-import { setUiLocale, tr, trObject } from "@/lib/ui-i18n";
+import { chineseCopy, setUiLocale, tr, trObject } from "@/lib/ui-i18n";
 import { LxcServicesWorkspace, vpsPortalPath } from "@/components/lxc-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
@@ -800,6 +801,7 @@ const CLIENT_FIRST_DEVELOPER_LEADS: Partial<Record<KmerLocale, string>> = {
   pt: "{{client}}, Configure a integração oficial KmerHosting {{tool}}.",
   de: "{{client}}, Konfiguriere die offizielle KmerHosting-{{tool}}-Integration.",
   "zh-Hans": "{{client}}，配置官方 KmerHosting {{tool}} 集成。",
+  "zh-Hant": "{{client}}，設定官方 KmerHosting {{tool}} 整合。",
   ar: "{{client}}، قم بإعداد تكامل KmerHosting الرسمي {{tool}}.",
   hi: "{{client}}, आधिकारिक KmerHosting {{tool}} एकीकरण कॉन्फ़िगर करें।", pa: "{{client}}, ਅਧਿਕਾਰਤ KmerHosting {{tool}} ਇੰਟੀਗ੍ਰੇਸ਼ਨ ਕੌਂਫਿਗਰ ਕਰੋ.", gu: "{{client}}, સત્તાવાર KmerHosting {{tool}} ઇન્ટિગ્રેશન કન્ફિગર કરો.", mr: "{{client}}, अधिकृत KmerHosting {{tool}} इंटिग्रेशन कॉन्फिगर करा.", te: "{{client}} కోసం అధికారిక KmerHosting {{tool}} ఇంటిగ్రేషన్‌ను కాన్ఫిగర్ చేయండి.", ta: "{{client}}, அதிகாரபூர்வ KmerHosting {{tool}} ஒருங்கிணைப்பை உள்ளமைக்கவும்.",
   bn: "{{client}}, অফিসিয়াল KmerHosting {{tool}} ইন্টিগ্রেশন কনফিগার করুন।",
@@ -1288,23 +1290,27 @@ export function DashApp(props: { initialView?: View }) {
 
   const sideNavPinned = () => sideNavMode() === "pinned" && !compactSideNav();
 
-  // The profile language drives the dash language, with one exception: while the language was
-  // never chosen (source `default`), the kh_locale cookie of the website wins and is saved to the
-  // profile as `detected`. A language the customer chose (`user`) is never overridden.
+  // The last choice wins between the profile and the kh_locale cookie shared with the website and
+  // the VPS portal (rules in syncLanguage). At most one save per page load.
   let savedCookieLanguage = false;
   createEffect(on([() => account()?.profile.preferredLanguage, () => account()?.profile.preferredLanguageSource], () => {
     const profile = account()?.profile;
     // Account still loading: keep the language the page already uses (the cookie).
     if (!profile) return;
-    let locale = normalizeLocale(profile.preferredLanguage) || "en";
-    const keep = cookieLocaleToKeep(profile.preferredLanguage, normalizeLanguageSource(profile.preferredLanguageSource), localeFromCookie(document.cookie));
-    if (keep) {
-      locale = keep;
-      if (!savedCookieLanguage) {
-        savedCookieLanguage = true;
-        void saveLanguage(keep, "detected").catch(() => undefined);
-      }
+    const sync = syncLanguage({
+      profileLanguage: profile.preferredLanguage,
+      source: normalizeLanguageSource(profile.preferredLanguageSource),
+      cookie: localeFromCookie(document.cookie),
+      lastSynced: readSyncedLanguage(),
+      impersonating: Boolean(account()?.impersonation),
+    });
+    const locale = sync.locale;
+    if (sync.save && !savedCookieLanguage) {
+      savedCookieLanguage = true;
+      void saveLanguage(locale, sync.save).catch(() => undefined);
     }
+    if (sync.writeCookie) writeLocaleCookie(locale);
+    if (sync.synced) writeSyncedLanguage(locale);
     document.documentElement.lang = locale;
     document.documentElement.dir = isRtl(locale) ? "rtl" : "ltr";
     // Keep every dash surface in sync when the account preference changes.
@@ -1819,7 +1825,7 @@ export function DashApp(props: { initialView?: View }) {
   // Choice made in the language suggestion card: switch at once, keep it for the website and the
   // dash (shared cookie) and save it to the profile as the customer's own choice.
   const chooseSuggestedLanguage = async (code: KmerLocale) => {
-    document.cookie = localeCookie(code, window.location.hostname.endsWith("kmerhosting.com") ? ".kmerhosting.com" : undefined);
+    writeLocaleCookie(code);
     document.documentElement.lang = code;
     document.documentElement.dir = isRtl(code) ? "rtl" : "ltr";
     window.dispatchEvent(new CustomEvent("kmerhosting:language-change", { detail: code }));
@@ -2149,7 +2155,7 @@ export function DashApp(props: { initialView?: View }) {
       <Show when={account()}>
         <LanguageSuggestionCard
           locale={__dashCopy().locale as KmerLocale}
-          userChose={account()?.profile.preferredLanguageSource === "user"}
+          userChose={account()?.profile.preferredLanguageSource === "user" || Boolean(account()?.impersonation)}
           onChoose={chooseSuggestedLanguage}
         />
       </Show>
@@ -2875,7 +2881,7 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
 function affiliateProgramNames(locale: KmerLocale) {
   return locale === "fr"
     ? { title: "Programme d’affiliation", navigation: "Affiliation" }
-    : { title: "Affiliate program", navigation: "Affiliate" };
+    : chineseCopy({ title: "Affiliate program", navigation: "Affiliate" });
 }
 
 const AFFILIATE_APPLY_URL = "https://kmerhosting.com/affiliates/apply";
@@ -6129,7 +6135,8 @@ function AccountSettings(props: {
     const next = LANGUAGE_OPTIONS.find((item) => item.id === preferredLanguage);
     if (!next) return;
     setPersonal((current) => ({ ...current, preferred_language: next.id }));
-    document.cookie = localeCookie(next.id, ".kmerhosting.com");
+    // An administrator viewing the account keeps their own language on the website.
+    if (!hasDashImpersonationSession()) writeLocaleCookie(next.id);
     window.dispatchEvent(new CustomEvent("kmerhosting:language-change", { detail: next.id }));
     // The source is sent only once the backend reports one (see saveLanguage in DashApp).
     await save({
@@ -6272,7 +6279,7 @@ function AccountSettings(props: {
                       selectedItem={LANGUAGE_OPTIONS.find((item) => item.id === personal().preferred_language) ?? LANGUAGE_OPTIONS.find((item) => item.id === "en") ?? null}
                       itemToString={(item) => item?.label ?? ""}
                       itemToElement={(item) => <span class="kh-language-combo-item"><LanguageFlag emoji={item.flag} />{item.label}</span>}
-                      shouldFilterItem={({ item, inputValue }) => !inputValue || `${item.label} ${item.id}`.toLowerCase().includes(inputValue.toLowerCase())}
+                      shouldFilterItem={({ item, inputValue }) => !inputValue || `${item.label} ${item.nativeLabel} ${item.id}`.toLowerCase().includes(inputValue.toLowerCase())}
                       onChange={({ selectedItem }) => { if (selectedItem) void changeLanguage(selectedItem.id); }}
                     />
                   </Column>

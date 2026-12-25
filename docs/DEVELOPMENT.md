@@ -22,8 +22,8 @@ Browser --> nginx (TLS, HSTS) --> kmerhosting-dash (Rust, 127.0.0.1:8095)
   keep their names and their logic. Carbon's look comes from `@carbon/styles` (the same Sass as
   `@carbon/react`) and local Solid components in `web/src/carbon/` that render Carbon's markup and
   class names.
-- Translations: `@kmerhosting/i18n` v0.4.0 (unchanged) and the message files of the dashboard, as
-  they were.
+- Translations: `@kmerhosting/i18n` v0.4.0 and the message files of the dashboard. Import the language
+  list from `web/src/lib/locales.ts`, never from the package: it adds Traditional Chinese (`zh-Hant`).
 
 ## Requirements
 

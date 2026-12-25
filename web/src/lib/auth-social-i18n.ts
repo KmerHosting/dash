@@ -9,6 +9,7 @@ const copy: Record<string, SocialCopy> = {
   pt: { continueWith: "Continuar com {p}", signUpWith: "Registar-se com {p}", opening: "A abrir…" },
   de: { continueWith: "Mit {p} fortfahren", signUpWith: "Mit {p} registrieren", opening: "Wird geöffnet…" },
   "zh-Hans": { continueWith: "使用 {p} 继续", signUpWith: "使用 {p} 注册", opening: "正在打开…" },
+  "zh-Hant": { continueWith: "使用 {p} 繼續", signUpWith: "使用 {p} 註冊", opening: "正在開啟…" },
   ar: { continueWith: "المتابعة باستخدام {p}", signUpWith: "التسجيل باستخدام {p}", opening: "جارٍ الفتح…" },
   hi: { continueWith: "{p} के साथ जारी रखें", signUpWith: "{p} के साथ साइन अप करें", opening: "खोला जा रहा है…" }, pa: { continueWith: "{p} ਨਾਲ ਜਾਰੀ ਰੱਖੋ", signUpWith: "{p} ਨਾਲ ਸਾਈਨ ਅੱਪ ਕਰੋ", opening: "ਖੋਲ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…" }, gu: { continueWith: "{p} સાથે ચાલુ રાખો", signUpWith: "{p} સાથે સાઇન અપ કરો", opening: "ખોલી રહ્યા છીએ…" }, mr: { continueWith: "{p} सह पुढे चला", signUpWith: "{p} सह साइन अप करा", opening: "उघडत आहे…" }, te: { continueWith: "{p}తో కొనసాగించండి", signUpWith: "{p}తో సైన్ అప్ చేయండి", opening: "తెరుస్తోంది…" }, ta: { continueWith: "{p} மூலம் தொடருங்கள்", signUpWith: "{p} மூலம் பதிவு செய்யுங்கள்", opening: "திறக்கப்படுகிறது…" },
   bn: { continueWith: "{p} দিয়ে চালিয়ে যান", signUpWith: "{p} দিয়ে সাইন আপ করুন", opening: "খোলা হচ্ছে…" },

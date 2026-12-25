@@ -228,6 +228,7 @@ import { notificationTarget } from "@/lib/notification-target";
 import { suggestHelpArticles } from "@/lib/help-search";
 import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "@/components/command-palette";
 import { setUiLocale, tr, trObject } from "@/lib/ui-i18n";
+import { LxcServicesWorkspace, vpsPortalPath } from "@/components/lxc-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
@@ -511,6 +512,8 @@ type AccountService = {
   features: string[];
   renewsAt: string | null;
   detailView: View;
+  // LXC servers: their id in the VPS portal.
+  instanceId?: string;
 };
 
 type DashAccount = {
@@ -2429,7 +2432,7 @@ export function DashApp(props: { initialView?: View }) {
             <LxcServicesWorkspace
               items={account()?.services ?? []}
               loading={accountLoading()}
-              onOpen={(path) => void openLxcPath(path)}
+              onOpen={openLxcPath}
               onPricing={() => navigateTo("pricing-lxc")}
             />
           )}
@@ -4255,11 +4258,6 @@ function AccountServiceGrid(props: { items: AccountService[]; onNavigate: (view:
   )}</>;
 }
 
-// "lxc:<instance id>" opens that server in the LXC portal; anything else opens the server list.
-function vpsPortalPath(item: AccountService) {
-  return item.id.startsWith("lxc:") ? `/dashboard/instances/${encodeURIComponent(item.id.slice(4))}` : "/dashboard/instances";
-}
-
 // A small rack server; its lights take the colour of the status.
 function ServerDrawing(props: { tone?: "green" | "red" | "warm-gray" | "gray" }) {
   return (
@@ -4273,41 +4271,6 @@ function ServerDrawing(props: { tone?: "green" | "red" | "warm-gray" | "gray" })
       ))}
     </svg>
   );
-}
-
-function LxcServicesWorkspace(props: {
-  items: AccountService[];
-  loading: boolean;
-  onOpen: (path: string) => void;
-  onPricing: () => void;
-}) {
-  const __dashCopy = currentDashCopy;
-  const pages = () => __dashCopy().copy.pages;
-  const lxcServices = () => props.items.filter((item) =>
-    item.id.toLowerCase().startsWith("lxc:") || item.category.toLowerCase().includes("lxc"),
-  );
-
-  return <>{props.loading ? (
-    <ServiceGridSkeleton count={3} />
-  ) : !lxcServices().length ? (
-    <div class="vps-empty">
-      <ServerDrawing />
-      <h2>{pages().lxcServicesEmpty}</h2>
-      <Button renderIcon={Add} onClick={props.onPricing}>{pages().lxcServicesViewPlans}</Button>
-    </div>
-  ) : (
-    <div class="vps-page">
-      <div class="vps-page__head">
-        <h2>{pages().lxcServicesInstances}</h2>
-        <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/instances")}>{pages().lxcServicesOpenPortal}</Button>
-      </div>
-      <div class="vps-grid">
-        {lxcServices().map((item) => (
-          <ServiceCard item={item} renewsLabel={__dashCopy().copy.renewal} title={pages().lxcServicesManage} onOpen={() => props.onOpen(vpsPortalPath(item))} />
-        ))}
-      </div>
-    </div>
-  )}</>;
 }
 
 function AccountServiceDetail(props: {

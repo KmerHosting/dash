@@ -1,3 +1,4 @@
+import { signupEmailErrorFromServer } from "@/lib/signup-email-guard";
 import { appUrl } from "@/lib/app-urls";
 import { currentSupabaseAccessToken, supabaseBrowser } from "@/lib/supabase-browser";
 import { syncDashAuthHint } from "@/lib/dash-auth-hint";
@@ -192,9 +193,9 @@ function currentPage() {
  * Auth hook records its own refusals (blocked domain, invalid address), so those are skipped here.
  */
 export function reportSignupFailure(email: string, error: { code?: string; message?: string; status?: number }) {
-  const message = String(error.message || "");
-  if (/disposable email|doesn't look valid/i.test(message)) return;
-  const reason = String(error.code || (error.status ? `http_${error.status}` : "unknown"));
+  if (signupEmailErrorFromServer(String(error.message || ""))) return;
+  // Status 0: the browser got no answer (connection lost, request timed out).
+  const reason = String(error.code || (error.status ? `http_${error.status}` : error.status === 0 ? "network_error" : "unknown"));
   void dashFunction(legacyAuthFunction, "/auth/attempt", { method: "signup", result: "failure", email, reason, provider: "email", page: currentPage() }).catch(() => undefined);
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.112.0](https://github.com/KmerHosting/dash/compare/v2.111.0...v2.112.0) (2026-12-25)
+
+
+### Features
+
+* lighter pop-ups and password tools at sign-up ([#144](https://github.com/KmerHosting/dash/issues/144)) ([b4ad35f](https://github.com/KmerHosting/dash/commit/b4ad35f62e4e948499f3f576d05359e9423e8f1d))
+
 ## [2.111.0](https://github.com/KmerHosting/dash/compare/v2.110.2...v2.111.0) (2026-12-25)
 
 

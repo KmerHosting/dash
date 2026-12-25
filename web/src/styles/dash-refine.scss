@@ -772,6 +772,41 @@ a.cds--side-nav__link:focus:not(:focus-visible),
 .vps-card__name { max-inline-size: 100%; margin-block-start: 0.875rem; overflow: hidden; font-size: 1rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .vps-card__meta { color: var(--cds-text-secondary); font-size: 0.8125rem; }
 .vps-card-skeleton.cds--skeleton__placeholder { inline-size: 100%; block-size: 13rem; }
+// One server: name, state, four thin bars. Flat panel, nothing moves on hover.
+.vps-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(23rem, 100%), 1fr)); gap: 1rem; }
+.vps-box {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: 1.25rem;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+}
+.vps-box-skeleton.cds--skeleton__placeholder { inline-size: 100%; block-size: 14rem; border-radius: var(--kh-radius-lg); }
+.vps-box__head { display: flex; align-items: center; gap: 0.75rem; min-block-size: 2rem; }
+.vps-box__name { flex: 0 1 auto; min-inline-size: 0; margin: 0; overflow: hidden; font-size: 1rem; font-weight: 600; line-height: 1.5; text-overflow: ellipsis; unicode-bidi: plaintext; white-space: nowrap; }
+.vps-box__head > .cds--tag { flex: none; margin: 0; }
+.vps-box__head > .cds--icon-tooltip { flex: none; margin-inline-start: auto; margin-inline-end: -0.5rem; }
+.vps-box__refresh--busy svg { animation: vps-refresh 900ms linear infinite; }
+@keyframes vps-refresh { to { transform: rotate(360deg); } }
+.vps-box__meta { margin: 0; color: var(--cds-text-secondary); font-size: 0.8125rem; }
+.vps-box__meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.125rem 1.5rem; margin-block: 1.25rem; transition: opacity var(--kh-fast) var(--kh-ease); }
+.vps-box__meters--busy { opacity: 0.55; }
+.vps-meter { display: grid; align-content: end; gap: 0.5rem; min-inline-size: 0; }
+.vps-meter__text { display: grid; gap: 0.125rem; }
+.vps-meter__label { color: var(--cds-text-secondary); font-size: 0.75rem; line-height: 1.35; }
+.vps-meter__value { font-size: 0.875rem; line-height: 1.4; }
+.vps-meter__value--none { color: var(--cds-text-helper); }
+.vps-meter .cds--skeleton__text { block-size: 0.75rem; margin-block: 0.225rem; }
+.vps-meter__track { display: block; overflow: hidden; block-size: 0.25rem; border-radius: 999px; background: color-mix(in srgb, var(--cds-text-primary) 12%, transparent); }
+.vps-meter__fill { display: block; block-size: 100%; border-radius: inherit; background: var(--cds-interactive); transition: inline-size var(--kh-slow) var(--kh-ease); }
+.vps-meter__fill--warn { background: var(--cds-support-caution-major); }
+.vps-meter__fill--high { background: var(--cds-support-error); }
+.vps-box__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-start: auto; }
+.vps-box__foot .cds--btn.cds--btn { flex: none; inline-size: auto; min-inline-size: 0; padding-inline: 1rem; }
+.vps-box__updated { color: var(--cds-text-helper); font-size: 0.75rem; }
+@media (max-width: 25rem) { .vps-box { padding: 1rem; } .vps-box__meters { column-gap: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .vps-box__refresh--busy svg { animation: none; } }
 .vps-empty {
   display: grid;
   justify-items: center;

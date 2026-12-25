@@ -15,7 +15,7 @@ const READS = new Set([
   "dashboard-auth-v2/account/refunds", "dashboard-auth-v2/account/review-invite", "dashboard-auth-v2/account/sessions",
   "dashboard-auth-v2/account/support/list", "dashboard-auth-v2/account/support/view",
   "dashboard-service-inventory-v2/account/summary", "dashboard-service-inventory-v2/account/analysis",
-  "dashboard-service-inventory-v2/account/network", "dashboard-service-inventory-v2/hosting/summary",
+  "dashboard-service-inventory-v2/account/network", "dashboard-service-inventory-v2/account/lxc-usage", "dashboard-service-inventory-v2/hosting/summary",
   "dashboard-camerpay/status", "dashboard-camerpay/list", "dashboard-camerpay/order/status", "dashboard-stripe/status", "dashboard-stripe/config",
   "dashboard-orders/list", "dashboard-orders/public/view", "dashboard-pricing", "dashboard-renewals/summary",
   "dashboard-lxc-offers:mine", "dashboard-mcp-oauth/me/connections",

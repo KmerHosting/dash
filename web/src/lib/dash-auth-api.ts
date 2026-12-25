@@ -276,9 +276,9 @@ export async function dashAuth<T>(path: string, body: Record<string, unknown>): 
     return dashFunction<T>(stripeFunction, path.slice("/account/stripe".length), body);
   }
 
-  if (path === "/account/summary" || path === "/account/analysis" || path === "/account/network") {
+  if (path === "/account/summary" || path === "/account/analysis" || path === "/account/network" || path === "/account/lxc-usage") {
     const result = await dashFunction<T>(serviceInventoryFunction, `?path=${encodeURIComponent(path)}`, body);
-    return path === "/account/network" ? result : withoutRepeatedServers(result);
+    return path === "/account/network" || path === "/account/lxc-usage" ? result : withoutRepeatedServers(result);
   }
 
   return dashFunction<T>(authFunction, path, body);

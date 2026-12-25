@@ -122,6 +122,8 @@
 "What those calls cost, per product, in USD. {v0} in total.": "Ce que ces appels ont coûté, par produit, en USD. {v0} au total.",
 "API cost (USD)": "Coût de l’API (USD)",
 "No data for this period yet.": "Pas encore de données pour cette période.",
+"You're on the list": "Vous êtes sur la liste",
+"We will email you when a Free VPS is available.": "Nous vous écrirons lorsqu’un Free VPS sera disponible.",
 "Your Free VPS": "Votre VPS gratuit",
 "Get a free VPS": "Obtenez un VPS gratuit",
 "A small Linux server with root access to learn, test and run small projects. $0, no card needed. One per account.": "Un petit serveur Linux avec accès root pour apprendre, tester et faire tourner de petits projets. 0 $, sans carte. Un par compte.",

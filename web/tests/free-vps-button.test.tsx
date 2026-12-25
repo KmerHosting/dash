@@ -28,4 +28,13 @@ describe('Free VPS button', () => {
     expect(button().disabled).toBe(false);
     expect(button().textContent).toContain('Request my Free VPS');
   });
+
+  it('shows the waitlist place instead of the request button', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    dispose = render(() => <FreeVpsView onOpen={async () => {}} services={[]} loading={false} waitlisted />, root);
+    expect(root.textContent).toContain("You're on the list");
+    expect(root.textContent).toContain('We will email you when a Free VPS is available.');
+    expect(root.textContent).not.toContain('Request my Free VPS');
+  });
 });

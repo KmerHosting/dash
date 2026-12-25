@@ -1001,7 +1001,18 @@ const databasePlans = [
 // Free VPS: requested in the LXC portal, one per account, free indefinitely while it is used.
 const freeVpsSpecs = ["1 vCPU", "256 MB RAM", "3 GB disk", "3 GB traffic per month"];
 
-function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: AccountService[]; loading: boolean }) {
+export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<void>; services: AccountService[]; loading: boolean }) {
+  // The sign-in to the portal takes a few seconds: the button says so and ignores more clicks.
+  const [opening, setOpening] = createSignal(false);
+  const open = async (returnPath: string) => {
+    if (opening()) return;
+    setOpening(true);
+    try {
+      await props.onOpen(returnPath);
+    } finally {
+      setOpening(false);
+    }
+  };
   const mine = () => props.services.find((service) => /free vps/i.test(service.plan || ""));
   return <>{props.loading ? (
     <div class="fvps" aria-busy="true">
@@ -1021,8 +1032,8 @@ function FreeVpsView(props: { onOpen: (returnPath: string) => void; services: Ac
         {freeVpsSpecs.map((item) => <li>{tr(item)}</li>)}
       </ul>
       {mine()
-        ? <Button size="md" renderIcon={Launch} onClick={() => props.onOpen(vpsPortalPath(mine()!))}>{tr("Open my Free VPS")}</Button>
-        : <Button size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/free-vps")}>{tr("Request my Free VPS")}</Button>}
+        ? <Button size="md" renderIcon={Launch} disabled={opening()} onClick={() => void open(vpsPortalPath(mine()!))}>{opening() ? tr("Opening…") : tr("Open my Free VPS")}</Button>
+        : <Button size="md" renderIcon={Add} disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Request my Free VPS")}</Button>}
       <p class="fvps__note">{tr("Free indefinitely.")} {tr("It becomes inactive after 30 days without use. You can reactivate it with one click.")} {tr("If it stays inactive for 30 more days, it is deleted with its data.")}</p>
     </div>
   )}</>;

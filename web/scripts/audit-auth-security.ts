@@ -25,8 +25,8 @@ v.requireText(authScreen, 'supabaseBrowser.auth.signInWithPassword(', 'password 
 v.requireText(authScreen, 'supabaseBrowser.auth.resetPasswordForEmail(', 'password recovery must use Supabase Auth');
 v.requireText(authScreen, 'supabaseBrowser.auth.updateUser({ password', 'password reset must update through Supabase Auth');
 v.requireText(authScreen, 'AuthTurnstile', 'auth forms must remain Turnstile-capable');
-v.requireText(authScreen, 'assertSafePassword(password)', 'signup and recovery must reject unsafe passwords');
-v.requireText(dashApp, 'assertSafePassword(newPassword)', 'account password changes must reject unsafe passwords');
+v.requireText(authScreen, 'assertSafePassword(password, ', 'signup and recovery must reject unsafe passwords');
+v.requireText(dashApp, 'assertSafePassword(newPassword, ', 'account password changes must reject unsafe passwords');
 v.requireText(passwordSecurity, 'api.pwnedpasswords.com/range/', 'Pwned Passwords range check must remain enabled');
 v.requireText(passwordSecurity, '"Add-Padding": "true"', 'Pwned Passwords privacy padding must remain enabled');
 for (const legacyPath of ['/auth/register/request', '/auth/register/verify', '/auth/register/complete', '/auth/password-reset/request', '/auth/password-reset/verify']) {

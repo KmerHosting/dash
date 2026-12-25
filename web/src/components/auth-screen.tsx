@@ -48,7 +48,8 @@ import { currentDashCopy } from "@/lib/dash-i18n";
 import { ensureLanguageBody, signupLanguage } from "@/lib/language-preference";
 import { authCopy } from "@/lib/auth-i18n";
 import { readLastAuthHint, saveLastAuthHint, type LastAuthHint } from "@/lib/last-auth-hint";
-import { assertSafePassword } from "@/lib/password-security";
+import { passwordRule } from "@/lib/password-copy";
+import { assertSafePassword, isWeakPassword } from "@/lib/password-security";
 
 // Short reasons to sign in, shown on the brand side of the auth pages.
 import { useDashTheme } from "@/components/carbon-theme-provider";
@@ -153,6 +154,7 @@ function recoveryLinkSpent(error: { status?: number; code?: string; message?: st
 function failure(error: unknown) {
   if (error instanceof DashAuthError) return error.message;
   const message = error instanceof Error ? error.message : "";
+  if (isWeakPassword(error)) return passwordRule(currentDashCopy().locale);
   const guard = signupEmailErrorFromServer(message);
   if (guard) return tr(guard);
   if (/captcha|turnstile/i.test(message)) {
@@ -162,7 +164,7 @@ function failure(error: unknown) {
     return "Too many authentication attempts. Wait a moment and try again.";
   }
   if (
-    /known breach data|password safety verification|use at least 10 characters|add at least one lowercase|add at least one uppercase|add at least one number|add at least one symbol/i.test(message)
+    /known breach data|password safety verification/i.test(message)
   ) {
     return message;
   }
@@ -470,7 +472,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         if (password !== confirmation) {
           throw new DashAuthError("The passwords do not match.", "password_mismatch");
         }
-        await assertSafePassword(password);
+        await assertSafePassword(password, __dashCopy().locale);
         const locale = detectBrowserLocale();
         // The country is saved explicitly as an ISO code; nothing is guessed from the browser here.
         const normalized = normalizeCustomerCountry({ country: registrationCountry()?.id, callingCode: registrationCallingCode() });
@@ -545,7 +547,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         if (password !== confirmation) {
           throw new DashAuthError("The new passwords do not match.", "password_mismatch");
         }
-        await assertSafePassword(password);
+        await assertSafePassword(password, __dashCopy().locale);
         if (pendingRecoveryHash) {
           const { error: verifyError } = await supabaseBrowser.auth.verifyOtp({ token_hash: pendingRecoveryHash, type: "recovery" });
           // Already used in this browser (a second try): its recovery session still counts.
@@ -960,6 +962,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         hideLabel
                         placeholder={authLocaleCopy().password}
                         leadingIcon={<Password size={16} />}
+                        helperText={passwordRule(__dashCopy().locale)}
                         size="md"
                         autocomplete="new-password"
                         required
@@ -987,6 +990,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       placeholder={props.mode === "reset-password" ? authLocaleCopy().newPassword : authLocaleCopy().password}
                       leadingIcon={<Password size={16} />}
                       disabled={props.mode === "reset-password" && !recoveryReady()}
+                      helperText={props.mode === "reset-password" ? passwordRule(__dashCopy().locale) : undefined}
                       size="md"
                       autocomplete={props.mode === "login" ? "current-password" : "new-password"}
                       required

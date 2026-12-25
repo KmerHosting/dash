@@ -214,7 +214,8 @@ import { RefundRequests } from "@/components/refund-requests";
 import { createNoticeToast, useNotifications, createToastWhen, type NoticeKind } from "@/lib/notifications";
 import { currentSupabaseSession, supabaseBrowser } from "@/lib/supabase-browser";
 import { AccountActivity } from "@/components/account-activity";
-import { assertSafePassword } from "@/lib/password-security";
+import { passwordRule } from "@/lib/password-copy";
+import { assertSafePassword, isWeakPassword } from "@/lib/password-security";
 import { syncDashAuthHintFromSession } from "@/lib/dash-auth-hint";
 import { PromoBanner } from "@/components/promo-banner";
 import { LanguageSuggestionCard } from "@/components/language-suggestion";
@@ -1786,7 +1787,7 @@ export function DashApp(props: { initialView?: View }) {
   };
 
   const changePassword = async (code: string, newPassword: string) => {
-    await assertSafePassword(newPassword);
+    await assertSafePassword(newPassword, currentDashCopy().locale);
     const { error } = await supabaseBrowser.auth.updateUser({ password: newPassword, nonce: code.trim() });
     if (error) throw error;
     const { error: signOutError } = await supabaseBrowser.auth.signOut({ scope: "others" });
@@ -6567,7 +6568,7 @@ function PasswordSettings(props: {
       setPassword("");
       setConfirm("");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : copy().passwordChangeFailed);
+      setError(isWeakPassword(reason) ? passwordRule(currentDashCopy().locale) : reason instanceof Error ? reason.message : copy().passwordChangeFailed);
     } finally {
       setSaving(false);
     }
@@ -6590,7 +6591,7 @@ function PasswordSettings(props: {
       ) : (
         <>
           <TextInput id="as-otp" labelText={copy().sixDigitOtp} hideLabel placeholder={copy().sixDigitOtp} leadingIcon={<Email size={16} />} inputMode="numeric" autocomplete="one-time-code" maxLength={6} value={code()} onChange={(event) => setCode(event.target.value)} />
-          <PasswordInput id="as-new-password" labelText={copy().newPassword} hideLabel placeholder={copy().newPassword} leadingIcon={<Password size={16} />} value={password()} onChange={(event) => setPassword(event.target.value)} autocomplete="new-password" />
+          <PasswordInput id="as-new-password" labelText={copy().newPassword} hideLabel helperText={passwordRule(currentDashCopy().locale)} placeholder={copy().newPassword} leadingIcon={<Password size={16} />} value={password()} onChange={(event) => setPassword(event.target.value)} autocomplete="new-password" />
           <PasswordInput id="as-confirm-password" labelText={copy().confirmPassword} hideLabel placeholder={copy().confirmPassword} leadingIcon={<Password size={16} />} value={confirm()} onChange={(event) => setConfirm(event.target.value)} autocomplete="new-password" />
           <PasswordGenerateButton onGenerate={(value) => { setPassword(value); setConfirm(value); }} />
           <div class="form-action">

@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, on, onCleanup, Show, splitProps, type JSX } from 'solid-js';
+import { children, createEffect, createMemo, createSignal, For, on, onCleanup, Show, splitProps, type JSX } from 'solid-js';
 import { ChevronDown, Close, Search as SearchIcon, View, ViewOff, WarningAltFilled, WarningFilled, Checkmark, Add, Subtract } from './icons';
 import { Tooltip } from './button';
 import type { ButtonKind, ButtonSize } from './button';
@@ -173,6 +173,8 @@ export function TextInput(props: TextInputProps) {
 }
 
 export type PasswordInputProps = TextInputProps & {
+  /** Small icon buttons shown inside the field, before the show/hide eye (two at most). */
+  trailingActions?: JSX.Element;
   showPasswordLabel?: string;
   hidePasswordLabel?: string;
   tooltipPosition?: 'top' | 'right' | 'bottom' | 'left';
@@ -207,7 +209,9 @@ export function PasswordInput(props: PasswordInputProps) {
     'enableCounter',
     'maxCount',
     'leadingIcon',
+    'trailingActions',
   ]);
+  const actions = children(() => local.trailingActions);
   const [inputType, setInputType] = createSignal<'password' | 'text'>(local.type === 'text' ? 'text' : 'password');
   const state = () => normalized(local.id, local);
   const visible = () => inputType() === 'text';
@@ -249,6 +253,7 @@ export function PasswordInput(props: PasswordInputProps) {
     <div
       class={cx('cds--form-item', 'cds--text-input-wrapper', 'cds--password-input-wrapper', {
         'kh-field--icon': Boolean(local.leadingIcon),
+        'kh-field--actions': Boolean(actions()),
         'cds--text-input-wrapper--readonly': local.readOnly,
         'cds--text-input-wrapper--light': local.light,
         'cds--text-input-wrapper--inline': local.inline,
@@ -292,6 +297,9 @@ export function PasswordInput(props: PasswordInputProps) {
               if (!local.disabled) local.onChange?.(event as unknown as FieldEvent<HTMLInputElement>);
             }}
           />
+          <Show when={actions()}>
+            <span class="kh-field-actions">{actions()}</span>
+          </Show>
           <Tooltip align={align()} class="cds--toggle-password-tooltip cds--icon-tooltip" label={visible() ? local.hidePasswordLabel ?? 'Hide password' : local.showPasswordLabel ?? 'Show password'}>
             <button
               type="button"

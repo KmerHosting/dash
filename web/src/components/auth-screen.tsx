@@ -40,6 +40,7 @@ import { tr } from "@/lib/ui-i18n";
 import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaContinuation } from "@/lib/mfa-auth";
 import { AuthLanguageMenu } from "@/components/auth-language-menu";
 import { AuthSupportMenu } from "@/components/auth-support-menu";
+import { NewPasswordActions } from "@/components/new-password-actions";
 import { COMMON_MESSAGES, type KmerLocale } from "@kmerhosting/i18n";
 import { PromoBanner } from "@/components/promo-banner";
 import { COUNTRY_OPTIONS, detectBrowserLocale, flaggedOptionFilter, flaggedOptionText, type CountryOption } from "@/lib/locale-country";
@@ -962,7 +963,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         hideLabel
                         placeholder={authLocaleCopy().password}
                         leadingIcon={<Password size={16} />}
+                        showPasswordLabel={tr("Show password")}
+                        hidePasswordLabel={tr("Hide password")}
                         helperText={passwordRule(__dashCopy().locale)}
+                        trailingActions={<NewPasswordActions />}
                         size="md"
                         autocomplete="new-password"
                         required
@@ -974,6 +978,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         hideLabel
                         placeholder={authLocaleCopy().confirmPassword}
                         leadingIcon={<Password size={16} />}
+                        showPasswordLabel={tr("Show password")}
+                        hidePasswordLabel={tr("Hide password")}
                         size="md"
                         autocomplete="new-password"
                         required
@@ -989,8 +995,11 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       hideLabel
                       placeholder={props.mode === "reset-password" ? authLocaleCopy().newPassword : authLocaleCopy().password}
                       leadingIcon={<Password size={16} />}
+                      showPasswordLabel={tr("Show password")}
+                      hidePasswordLabel={tr("Hide password")}
                       disabled={props.mode === "reset-password" && !recoveryReady()}
                       helperText={props.mode === "reset-password" ? passwordRule(__dashCopy().locale) : undefined}
+                      trailingActions={props.mode === "reset-password" ? <NewPasswordActions disabled={!recoveryReady()} /> : undefined}
                       size="md"
                       autocomplete={props.mode === "login" ? "current-password" : "new-password"}
                       required
@@ -1012,6 +1021,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       hideLabel
                       placeholder={authLocaleCopy().confirmPassword}
                       leadingIcon={<Password size={16} />}
+                      showPasswordLabel={tr("Show password")}
+                      hidePasswordLabel={tr("Hide password")}
                       disabled={!recoveryReady()}
                       size="md"
                       autocomplete="new-password"

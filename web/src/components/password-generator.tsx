@@ -26,6 +26,12 @@ const copy: Record<string, [string, string]> = {
   fa: ["ساخت گذرواژه قوی", "یک گذرواژه قوی ساخته و کپی شد. برای دیدن آن از آیکن چشم استفاده کنید."],
 };
 
+/** "Generate a strong password" and "generated and copied", in the given language. */
+export function passwordGeneratorCopy(locale: string) {
+  const [label, done] = copy[locale] ?? copy.en;
+  return { label, done };
+}
+
 // 20 characters from a set without look-alikes, with at least one of each kind, from the browser's
 // cryptographic random source.
 export function generateStrongPassword(length = 20) {
@@ -51,7 +57,7 @@ export function generateStrongPassword(length = 20) {
 // Fills the new-password fields with a strong password and copies it to the clipboard.
 export function PasswordGenerateButton(props: { onGenerate: (password: string) => void; disabled?: boolean }) {
   const __dashCopy = currentDashCopy;
-  const label = () => (copy[__dashCopy().locale] ?? copy.en)[0], done = () => (copy[__dashCopy().locale] ?? copy.en)[1];
+  const label = () => passwordGeneratorCopy(__dashCopy().locale).label, done = () => passwordGeneratorCopy(__dashCopy().locale).done;
   const [generated, setGenerated] = createSignal(false);
   return (
     <div class="password-generate">

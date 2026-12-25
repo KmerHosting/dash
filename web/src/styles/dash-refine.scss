@@ -264,10 +264,6 @@ body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *)
   border-inline-start: 0;
   border-radius: var(--kh-radius, 0.75rem);
 }
-.cds--modal .cds--modal-container {
-  overflow: hidden;
-  border-radius: var(--kh-radius-lg, 1rem);
-}
 
 // Select menus: in the dark theme the option list stays dark with light text, and the selected
 // option is a soft highlight instead of white on white.

@@ -1,13 +1,16 @@
+import { PASSWORD_SYMBOLS, passwordRule } from "@/lib/password-copy";
+
 const compromisedPasswordMessage = "This password appears in known breach data. Choose a different, unique password.";
 
-function passwordPolicyMessage(password: string) {
-  if (password.length < 10) return "Use at least 10 characters.";
-  if (!/[a-z]/.test(password)) return "Add at least one lowercase letter.";
-  if (!/[A-Z]/.test(password)) return "Add at least one uppercase letter.";
-  if (!/[0-9]/.test(password)) return "Add at least one number.";
-  if (!/[^A-Za-z0-9]/.test(password)) return "Add at least one symbol.";
-  return "";
+/** The same rule as the server, so a password accepted here is not refused there. */
+export function meetsPasswordRule(password: string) {
+  return password.length >= 10 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /[0-9]/.test(password)
+    && [...password].some((character) => PASSWORD_SYMBOLS.includes(character));
 }
+
+/** The server refused the password itself, whatever the reason. */
+export const isWeakPassword = (error: unknown) =>
+  (error as { code?: string } | null)?.code === "weak_password" || (error instanceof Error && /^Password should /i.test(error.message));
 
 async function sha1Hex(value: string) {
   const bytes = new TextEncoder().encode(value);
@@ -24,9 +27,8 @@ async function sha1Hex(value: string) {
  * control when available. This client-side check keeps the same protection
  * available while the project is on a plan where that hosted feature is not.
  */
-export async function assertSafePassword(password: string) {
-  const policyError = passwordPolicyMessage(password);
-  if (policyError) throw new Error(policyError);
+export async function assertSafePassword(password: string, locale: string) {
+  if (!meetsPasswordRule(password)) throw Object.assign(new Error(passwordRule(locale)), { code: "weak_password" });
 
   const hash = await sha1Hex(password);
   const prefix = hash.slice(0, 5);

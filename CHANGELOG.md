@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.113.0](https://github.com/KmerHosting/dash/compare/v2.112.0...v2.113.0) (2026-12-25)
+
+
+### Features
+
+* Traditional Chinese and one language choice for every site ([#147](https://github.com/KmerHosting/dash/issues/147)) ([dcbb72e](https://github.com/KmerHosting/dash/commit/dcbb72e1bc166860ee6607f0e97585c7bf0e3a5c))
+
 ## [2.112.0](https://github.com/KmerHosting/dash/compare/v2.111.0...v2.112.0) (2026-12-25)
 
 

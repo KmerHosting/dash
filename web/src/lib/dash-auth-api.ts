@@ -3,6 +3,8 @@ import { appUrl } from "@/lib/app-urls";
 import { currentSupabaseAccessToken, supabaseBrowser } from "@/lib/supabase-browser";
 import { syncDashAuthHint } from "@/lib/dash-auth-hint";
 import { tr } from "@/lib/ui-i18n";
+import { retryOnce, type Failure } from "@/lib/retry-once";
+import { actionName, repeatOf } from "@/lib/request-safety";
 
 export type DashAuthResponse = {
   user: { id: string; email: string; fullName: string; role: string; emailVerifiedAt: string | null; createdAt: string };
@@ -129,14 +131,40 @@ export async function hasDashSession() {
   return !error && Boolean(data?.claims?.sub);
 }
 
+/** The Supabase project answers, whatever it says. */
+async function backendReachable() {
+  const response = await fetch(`${apiUrl}/auth/v1/health`, { headers: { apikey: publishableKey! }, cache: "no-store" });
+  return response.status < 500;
+}
+
+/** An action that failed again after its retry, for the Admin Console. Its content is never sent. */
+export async function reportFailure(failure: Failure) {
+  const accessToken = await currentSupabaseAccessToken().catch(() => null);
+  await fetch(`${apiUrl}/functions/v1/${legacyAuthFunction}/ops/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: publishableKey!, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+    body: JSON.stringify(failure),
+  });
+}
+
+/** POST to an Edge Function, sent once more when nobody answered and a repeat is harmless. */
+function callFunction(functionName: string, path: string, body: Record<string, unknown>, headers: () => Promise<Record<string, string>>) {
+  // One text for both attempts: a repeated payment carries the same key.
+  const payload = JSON.stringify(body);
+  return retryOnce(async () => fetch(`${apiUrl}/functions/v1/${functionName}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: publishableKey!, ...(await headers()) },
+    body: payload,
+  }), { action: actionName(functionName, path, body), repeat: repeatOf(functionName, path, body), reachable: backendReachable, report: reportFailure });
+}
+
 async function dashFunction<T>(functionName: string, path: string, body: Record<string, unknown>): Promise<T> {
   if (!apiUrl || !publishableKey) throw new DashAuthError("Dashboard authentication is not configured.", "configuration_missing");
-  const accessToken = await currentSupabaseAccessToken();
-  const response = await fetch(`${apiUrl}/functions/v1/${functionName}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: publishableKey, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...(typeof window !== "undefined" && window.sessionStorage.getItem(impersonationSessionKey) ? { "x-kmerhosting-impersonation": window.sessionStorage.getItem(impersonationSessionKey)! } : {}) },
-    body: JSON.stringify(body),
-  }).catch(() => null);
+  const response = await callFunction(functionName, path, body, async () => {
+    const accessToken = await currentSupabaseAccessToken();
+    const impersonation = typeof window === "undefined" ? null : window.sessionStorage.getItem(impersonationSessionKey);
+    return { ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...(impersonation ? { "x-kmerhosting-impersonation": impersonation } : {}) };
+  });
   if (!response) throw new DashAuthError(tr("KmerHosting could not be reached."), "network_error");
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -381,12 +409,10 @@ export async function dashTopups<T>(path: "/list" | "/abandon", body: Record<str
  */
 export async function orderPublic<T>(functionName: "dashboard-orders" | "dashboard-camerpay", path: string, body: Record<string, unknown>): Promise<T> {
   if (!apiUrl || !publishableKey) throw new DashAuthError("Dashboard authentication is not configured.", "configuration_missing");
-  const accessToken = hasDashImpersonationSession() ? null : await currentSupabaseAccessToken().catch(() => null);
-  const response = await fetch(`${apiUrl}/functions/v1/${functionName}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: publishableKey, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
-    body: JSON.stringify(body),
-  }).catch(() => null);
+  const response = await callFunction(functionName, path, body, async (): Promise<Record<string, string>> => {
+    const accessToken = hasDashImpersonationSession() ? null : await currentSupabaseAccessToken().catch(() => null);
+    return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+  });
   if (!response) throw new DashAuthError(tr("KmerHosting could not be reached."), "network_error");
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -471,18 +497,11 @@ export async function partnerProgramPublic<T>(body: Record<string, unknown>): Pr
 export async function partnerProgramAccount<T>(body: Record<string, unknown>): Promise<T | null> {
   if (!apiUrl || !publishableKey) throw new PartnerRequestError("The signing service is not configured.", "configuration_missing");
   if (!(await hasDashSession())) return null;
-  const accessToken = await currentSupabaseAccessToken();
-  const impersonation = typeof window !== "undefined" ? window.sessionStorage.getItem(impersonationSessionKey) : null;
-  const response = await fetch(`${apiUrl}/functions/v1/partner-program`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: publishableKey,
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      ...(impersonation ? { "x-kmerhosting-impersonation": impersonation } : {}),
-    },
-    body: JSON.stringify(body),
-  }).catch(() => null);
+  const response = await callFunction("partner-program", "", body, async () => {
+    const accessToken = await currentSupabaseAccessToken();
+    const impersonation = typeof window !== "undefined" ? window.sessionStorage.getItem(impersonationSessionKey) : null;
+    return { ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...(impersonation ? { "x-kmerhosting-impersonation": impersonation } : {}) };
+  });
   if (!response) throw new PartnerRequestError("You appear to be offline. Check your connection and try again.", "network_error");
   if (response.status === 401) return null;
   const payload = await response.json().catch(() => ({}));

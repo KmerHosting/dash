@@ -230,6 +230,7 @@ import { setUiLocale, tr, trObject } from "@/lib/ui-i18n";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
+import { shrinkProfilePhoto } from "@/lib/profile-photo";
 import { FailedTopupsReminder, OrdersPanel, TopupsPanel } from "@/components/billing-tabs";
 
 export type View =
@@ -6240,7 +6241,7 @@ function AccountSettings(props: {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        void props.onPhotoSave(reader.result).catch((reason) => setError(reason instanceof Error ? reason.message : tr("Unable to save the photo.")));
+        void shrinkProfilePhoto(reader.result).then(props.onPhotoSave).catch((reason) => setError(reason instanceof Error ? reason.message : tr("Unable to save the photo.")));
       }
     };
     reader.readAsDataURL(file);

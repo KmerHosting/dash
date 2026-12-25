@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.110.0](https://github.com/KmerHosting/dash/compare/v2.109.1...v2.110.0) (2026-12-25)
+
+
+### Features
+
+* show the Free VPS waitlist place in the dashboard ([#128](https://github.com/KmerHosting/dash/issues/128)) ([cc565ff](https://github.com/KmerHosting/dash/commit/cc565ff5640c7e9f44af2ece484e166badcfa3a0)), closes [#127](https://github.com/KmerHosting/dash/issues/127)
+
+
+### Bug Fixes
+
+* do not log a refused email provider as an unknown sign-up failure ([#130](https://github.com/KmerHosting/dash/issues/130)) ([216eb18](https://github.com/KmerHosting/dash/commit/216eb18a406caba245f212c61bccf98fda4528ea)), closes [#129](https://github.com/KmerHosting/dash/issues/129)
+
 ## [2.109.1](https://github.com/KmerHosting/dash/compare/v2.109.0...v2.109.1) (2026-12-25)
 
 

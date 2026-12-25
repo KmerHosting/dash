@@ -1,6 +1,6 @@
 import { OverflowMenu, OverflowMenuItem } from "@/carbon";
 import { Checkmark } from "@/carbon/icons";
-import { isRtl, LOCALES, localeCookie, type KmerLocale } from "@kmerhosting/i18n";
+import { isRtl, LOCALES, localeCookie, type KmerLocale } from "@/lib/locales";
 import { LanguageFlag } from "@/components/language-flag";
 
 function applyLanguage(next: KmerLocale) {

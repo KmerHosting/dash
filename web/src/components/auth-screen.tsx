@@ -41,7 +41,7 @@ import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaCo
 import { AuthLanguageMenu } from "@/components/auth-language-menu";
 import { AuthSupportMenu } from "@/components/auth-support-menu";
 import { NewPasswordActions } from "@/components/new-password-actions";
-import { COMMON_MESSAGES, type KmerLocale } from "@kmerhosting/i18n";
+import { COMMON_MESSAGES, type KmerLocale } from "@/lib/locales";
 import { PromoBanner } from "@/components/promo-banner";
 import { COUNTRY_OPTIONS, detectBrowserLocale, flaggedOptionFilter, flaggedOptionText, type CountryOption } from "@/lib/locale-country";
 import { callingCodeForCountry, callingCodeMatchesCountry, normalizeCallingCode, normalizeCustomerCountry } from "@/lib/phone-country";

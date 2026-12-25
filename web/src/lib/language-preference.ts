@@ -1,4 +1,4 @@
-import { normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { localeCookie, normalizeLocale, type KmerLocale } from "@/lib/locales";
 
 // Where the profile language came from. Only `user` is a choice the customer made: the account
 // settings or the language suggestion card. `default` is the column default, `detected` comes
@@ -41,18 +41,67 @@ export function signupLanguage(): { language: KmerLocale; source: "default" | "d
   return { language: "en", source: "default" };
 }
 
+// The profile language this browser last had in step with the cookie. If it still equals the profile,
+// a different cookie is a newer choice made in this browser (website, sign-in screen or VPS portal).
+const SYNCED_LANGUAGE_KEY = "kh-synced-language";
+
+/** `null`: nothing synced yet in this browser. `undefined`: the storage is blocked. */
+export function readSyncedLanguage(): KmerLocale | null | undefined {
+  try {
+    return normalizeLocale(window.localStorage.getItem(SYNCED_LANGUAGE_KEY));
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeSyncedLanguage(locale: KmerLocale) {
+  try {
+    window.localStorage.setItem(SYNCED_LANGUAGE_KEY, locale);
+  } catch {
+    // Storage blocked: the profile language simply keeps winning.
+  }
+}
+
+/** The kh_locale cookie shared with the website and the VPS portal. */
+export function writeLocaleCookie(locale: KmerLocale) {
+  document.cookie = localeCookie(locale, window.location.hostname.endsWith("kmerhosting.com") ? ".kmerhosting.com" : undefined);
+}
+
+export type LanguageSync = {
+  /** Language to show. */
+  locale: KmerLocale;
+  /** Save `locale` to the profile with this source. */
+  save?: LanguageSource;
+  /** Write `locale` to the shared cookie. */
+  writeCookie?: boolean;
+  /** Cookie and profile are in step: remember it in this browser. */
+  synced?: boolean;
+};
+
 /**
- * The language to keep over the profile one. Only while the language was never chosen
- * (`default`) and a supported kh_locale cookie differs from the profile. Never over a `user`
- * choice, and never when the backend does not report a source yet (source undefined).
+ * The last choice wins between the profile and the shared cookie, when the account loads.
+ * - `default` (never chosen): the cookie wins.
+ * - `detected` and `user`: the cookie wins only when it changed in this browser after the last sync.
+ *   On another device, or after a change made elsewhere, the profile wins and corrects the cookie.
+ *   A `detected` language also follows the cookie of a browser that never synced.
+ * An administrator viewing a customer account, or a backend that reports no source, changes nothing.
  */
-export function cookieLocaleToKeep(
-  profileLanguage: string | undefined,
-  source: LanguageSource | undefined,
-  cookieLocale: KmerLocale | null,
-): KmerLocale | null {
-  if (source !== "default" || !cookieLocale) return null;
-  return cookieLocale !== (normalizeLocale(profileLanguage) || "en") ? cookieLocale : null;
+export function syncLanguage(input: {
+  profileLanguage: string | undefined;
+  source: LanguageSource | undefined;
+  cookie: KmerLocale | null;
+  lastSynced: KmerLocale | null | undefined;
+  impersonating: boolean;
+}): LanguageSync {
+  const { source, cookie, lastSynced } = input;
+  const profile = normalizeLocale(input.profileLanguage) || "en";
+  if (input.impersonating || !source) return { locale: profile };
+  if (cookie === profile) return { locale: profile, synced: true };
+  // English was never chosen here: do not turn it into a choice for the website.
+  if (!cookie) return source === "default" ? { locale: profile } : { locale: profile, writeCookie: true, synced: true };
+  const cookieIsNewer = source === "default" || lastSynced === profile || (source === "detected" && lastSynced === null);
+  if (cookieIsNewer) return { locale: cookie, save: source === "user" ? "user" : "detected" };
+  return { locale: profile, writeCookie: true, synced: true };
 }
 
 /**

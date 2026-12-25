@@ -2,6 +2,7 @@ import { createSignal, createEffect, on } from "solid-js";
 import { ActionableNotification, Layer, Modal, StructuredListBody, StructuredListCell, StructuredListHead, StructuredListRow, StructuredListWrapper, Tag, TextArea } from "@/carbon";
 import { dashRefunds } from "@/lib/dash-auth-api";
 import { useNotifications } from "@/lib/notifications";
+import { chineseCopy, uiLocale } from "@/lib/ui-i18n";
 
 // Invoices and receipts view: refund requests for new Shared Hosting purchases (30 days) and for the
 // first paid VPS Hosting (LXC) of the account (72 hours). Refunded to the KmerHosting account credit.
@@ -59,17 +60,17 @@ const tagType = { requested: "blue", approved: "green", rejected: "red", refunde
 export function RefundRequests() {
   const __notifications = useNotifications();
   const fr = typeof document !== "undefined" && document.documentElement.lang.startsWith("fr");
-  const copy = fr ? COPY.fr : COPY.en;
+  const copy = () => fr ? COPY.fr : chineseCopy(COPY.en);
   const [data, setData] = createSignal<Overview | null>(null);
   const [target, setTarget] = createSignal<Eligible | null>(null);
   const [reason, setReason] = createSignal("");
   const [busy, setBusy] = createSignal(false);
-  const locale = fr ? "fr-FR" : "en-GB";
+  const locale = fr ? "fr-FR" : uiLocale().startsWith("zh-") ? uiLocale() : "en-GB";
   const isVps = (item: { product?: string }) => item.product === "lxc";
   const windows = (text: string) => text.replace("{days}", String(data()?.windowDays ?? 30)).replace("{hours}", String(data()?.vpsWindowHours ?? 72));
-  const name = (item: { product?: string; description: string }) => isVps(item) ? copy.vps.replace("{description}", () => item.description) : item.description;
+  const name = (item: { product?: string; description: string }) => isVps(item) ? copy().vps.replace("{description}", () => item.description) : item.description;
   // A 72-hour limit needs the time as well as the day.
-  const until = (item: Eligible) => windows(isVps(item) ? copy.untilVps : copy.until).replace("{date}", new Date(item.deadline).toLocaleString(locale, {
+  const until = (item: Eligible) => windows(isVps(item) ? copy().untilVps : copy().until).replace("{date}", new Date(item.deadline).toLocaleString(locale, {
     day: "numeric", month: "long", year: "numeric", ...(isVps(item) ? { hour: "2-digit", minute: "2-digit" } as const : {}),
   }));
 
@@ -83,12 +84,12 @@ export function RefundRequests() {
     setBusy(true);
     try {
       await dashRefunds("/account/refunds/create", { documentId: target()!.documentId, reason: reason() });
-      __notifications.notify({ kind: "success", title: copy.sent });
+      __notifications.notify({ kind: "success", title: copy().sent });
       setTarget(null);
       setReason("");
       load();
     } catch (error) {
-      __notifications.notify({ kind: "error", title: copy.failed, subtitle: error instanceof Error ? error.message : undefined });
+      __notifications.notify({ kind: "error", title: copy().failed, subtitle: error instanceof Error ? error.message : undefined });
     } finally {
       setBusy(false);
     }
@@ -97,8 +98,8 @@ export function RefundRequests() {
   
   return <>{(!data() || (!data()!.eligible.length && !data()!.requests.length)) ? (null) : ((
     <Layer withBackground class="dash-section refund-requests">
-      <h3>{copy.title}</h3>
-      <p>{windows(copy.intro)}</p>
+      <h3>{copy().title}</h3>
+      <p>{windows(copy().intro)}</p>
       {data()!.eligible.map((item) => (
         <ActionableNotification
           kind="info"
@@ -107,16 +108,16 @@ export function RefundRequests() {
           inline
           title={`${name(item)} (${usd(item.amountUsd)})`}
           subtitle={until(item)}
-          actionButtonLabel={copy.request}
+          actionButtonLabel={copy().request}
           onActionButtonClick={() => setTarget(item)}
         />
       ))}
       {data()!.requests.length ? (
         <>
-          <h4>{copy.history}</h4>
-          <StructuredListWrapper aria-label={copy.history}>
+          <h4>{copy().history}</h4>
+          <StructuredListWrapper aria-label={copy().history}>
             <StructuredListHead>
-              <StructuredListRow head>{copy.columns.map((column) => <StructuredListCell head>{column}</StructuredListCell>)}</StructuredListRow>
+              <StructuredListRow head>{copy().columns.map((column) => <StructuredListCell head>{column}</StructuredListCell>)}</StructuredListRow>
             </StructuredListHead>
             <StructuredListBody>
               {data()!.requests.map((request) => (
@@ -125,7 +126,7 @@ export function RefundRequests() {
                   <StructuredListCell>{name(request)}</StructuredListCell>
                   <StructuredListCell>{usd(request.amountUsd)}</StructuredListCell>
                   <StructuredListCell>
-                    <Tag class="kh-dot" type={tagType[request.status]} size="sm">{copy.status[request.status]}</Tag>
+                    <Tag class="kh-dot" type={tagType[request.status]} size="sm">{copy().status[request.status]}</Tag>
                     {request.adminNote ? <span class="table-secondary">{request.adminNote}</span> : null}
                   </StructuredListCell>
                 </StructuredListRow>
@@ -136,17 +137,17 @@ export function RefundRequests() {
       ) : null}
       <Modal
         open={Boolean(target())}
-        modalHeading={copy.modalTitle}
-        primaryButtonText={copy.submit}
-        secondaryButtonText={copy.cancel}
+        modalHeading={copy().modalTitle}
+        primaryButtonText={copy().submit}
+        secondaryButtonText={copy().cancel}
         primaryButtonDisabled={busy() || reason().trim().length < 10}
         onRequestClose={() => setTarget(null)}
         onRequestSubmit={() => void submit()}
         size="sm"
       >
-        {target() ? <p>{copy.modalBody.replace("{description}", () => name(target()!)).replace("{amount}", usd(target()!.amountUsd))}</p> : null}
-        {target() && isVps(target()!) ? <p>{copy.modalVps}</p> : null}
-        <TextArea id="refund-reason" labelText={copy.reason} helperText={copy.reasonHelp} value={reason()} maxCount={2000} onChange={(event) => setReason(event.target.value)} />
+        {target() ? <p>{copy().modalBody.replace("{description}", () => name(target()!)).replace("{amount}", usd(target()!.amountUsd))}</p> : null}
+        {target() && isVps(target()!) ? <p>{copy().modalVps}</p> : null}
+        <TextArea id="refund-reason" labelText={copy().reason} helperText={copy().reasonHelp} value={reason()} maxCount={2000} onChange={(event) => setReason(event.target.value)} />
       </Modal>
     </Layer>
   ))}</>;

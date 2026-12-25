@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { normalizeLocale, type KmerLocale } from '@kmerhosting/i18n';
+import { normalizeLocale, type KmerLocale } from '@/lib/locales';
 
 // The account language, announced by the dash shell with the kmerhosting:language-change
 // event. Copy helpers read this signal so text follows the language without a reload.

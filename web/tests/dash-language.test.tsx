@@ -1,4 +1,4 @@
-import { LOCALES } from "@kmerhosting/i18n";
+import { LOCALES } from "@/lib/locales";
 import { describe, expect, it } from "vitest";
 import { campaignText, type CampaignTexts } from "@/lib/campaign-text";
 import { dashCopy } from "@/lib/dash-i18n";

@@ -1,6 +1,6 @@
 {
   "name": "kmerhosting-dash-web",
-  "version": "2.110.1",
+  "version": "2.110.2",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.0",

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.110.2](https://github.com/KmerHosting/dash/compare/v2.110.1...v2.110.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* same password symbols on the page and the server ([#138](https://github.com/KmerHosting/dash/issues/138)) ([4d94bc8](https://github.com/KmerHosting/dash/commit/4d94bc89c9a7612429d583e3f95fc228829729b0)), closes [#137](https://github.com/KmerHosting/dash/issues/137)
+
 ## [2.110.1](https://github.com/KmerHosting/dash/compare/v2.110.0...v2.110.1) (2026-12-25)
 
 

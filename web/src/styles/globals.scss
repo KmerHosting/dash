@@ -126,7 +126,9 @@ textarea {
 
 .portal-view {
   min-inline-size: 0;
-  animation: portal-enter motion.$duration-moderate-01 motion.motion(entrance, productive) both;
+  // `backwards`, not `both`: a finished opacity animation that stays applied keeps the view in its
+  // own layer, and the sidebar would cover the pop-ups opened from it.
+  animation: portal-enter motion.$duration-moderate-01 motion.motion(entrance, productive) backwards;
 }
 
 // Keep the animated view untransformed. A transformed ancestor becomes the
@@ -749,25 +751,13 @@ textarea {
 // ComposedModal is rendered through a document-level portal, so a selector
 // scoped to .api-keys-section cannot reach its dialog. Keep the activity
 // dialog inside the viewport and let only its content area scroll.
-.api-key-activity-modal {
-  z-index: 10000;
-  padding: spacing.$spacing-05;
-}
+.api-key-activity-modal { z-index: 10000; }
 
-.api-key-activity-modal .cds--modal-container {
-  inline-size: min(56rem, calc(100vw - 2rem));
-  block-size: auto;
-  // A compact window: it never takes the screen, header and Close stay in view and only the
-  // body scrolls.
-  max-block-size: min(40rem, calc(100dvh - 3rem));
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-
-.api-key-activity-modal .cds--modal-content {
-  min-block-size: 0;
-  overflow-y: auto;
-  padding-block-end: spacing.$spacing-05;
+// Wide, for its table, but it never takes the screen: only the body scrolls. The rest of the
+// shape comes from the pop-up block of smooth-ui.scss.
+.cds--modal.api-key-activity-modal:not(.kh-support-dialog):not(.command-palette) .cds--modal-container.cds--modal-container--md {
+  --kh-modal-inline-size: 56rem;
+  max-block-size: min(40rem, calc(100dvh - 2rem));
 }
 
 .api-key-activity__summary {
@@ -792,16 +782,6 @@ textarea {
 }
 
 .api-key-activity-modal .cds--tab-content { padding: spacing.$spacing-04 0 0; }
-
-.api-key-activity-modal .cds--modal-footer {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.api-key-activity-modal .cds--modal-footer .cds--btn {
-  flex: 0 0 auto;
-  min-inline-size: 8rem;
-}
 
 .account-analytics {
   display: grid;
@@ -3528,7 +3508,7 @@ code.hosting-panel-login__value {
 html { scroll-behavior: smooth; }
 
 .portal-view > * {
-  animation: portal-rise motion.$duration-moderate-02 motion.motion(entrance, expressive) both;
+  animation: portal-rise motion.$duration-moderate-02 motion.motion(entrance, expressive) backwards;
 }
 @for $i from 2 through 8 {
   .portal-view > :nth-child(#{$i}) { animation-delay: #{($i - 1) * 45}ms; }

@@ -285,7 +285,8 @@ const reminderKey = "kh-failed-topups-reminder";
 const reminderPauseMs = 24 * 3600_000;
 
 /**
- * Small window after sign-in when failed recharges are waiting: amount, pay now, later, details.
+ * Small window after sign-in when failed recharges are waiting: amount, the latest attempts, pay now,
+ * later, details.
  * Any choice pauses it for 24 hours. It waits for the account (`ready`) and gives way to another
  * window (`otherWindow`), to open on a later visit instead of on top of it.
  */
@@ -295,7 +296,7 @@ export function FailedTopupsReminder(props: {
   onPayNow: (amountUsd: string, topupIds: string[]) => void;
   onDetails: () => void;
 }) {
-  const [summary, setSummary] = createSignal<{ count: number; amountUsdMicros: number; ids: string[] } | null>(null);
+  const [summary, setSummary] = createSignal<{ count: number; amountUsdMicros: number; ids: string[]; latest: ListedTopup[] } | null>(null);
   const [open, setOpen] = createSignal(false);
 
   onMount(() => {
@@ -307,7 +308,10 @@ export function FailedTopupsReminder(props: {
     if (pausedUntil > Date.now()) return;
     dashTopups<TopupList>("/list").then((result) => {
       if (!result.failed.count) return;
-      setSummary({ ...result.failed, ids: result.topups.filter((topup) => topup.retryable).map((topup) => topup.id) });
+      const retryable = result.topups.filter((topup) => topup.retryable);
+      // Newest first, as the server returns them; a row without its date or amount is left out.
+      const latest = retryable.filter((topup) => Number.isFinite(topup.amountUsdMicros) && !Number.isNaN(Date.parse(topup.createdAt))).slice(0, 3);
+      setSummary({ ...result.failed, ids: retryable.map((topup) => topup.id), latest });
     }).catch(() => undefined);
   });
 
@@ -326,11 +330,26 @@ export function FailedTopupsReminder(props: {
   return (
     <Show when={summary()}>
       <ComposedModal open={open()} onClose={pause} size="xs" class="topup-reminder">
-        <ModalHeader label={tr("Recharges")} title={tr("Unpaid recharges")} closeModal={pause} />
+        <ModalHeader title={summary()!.count === 1 ? tr("Your credit top-up failed") : tr("Your credit top-ups failed")} closeModal={pause} />
         <ModalBody>
-          <p class="topup-reminder__amount">{usd(summary()!.amountUsdMicros)}</p>
-          <p class="topup-reminder__count">{summary()!.count === 1 ? tr("1 failed attempt") : tr("{v0} failed attempts", { v0: String(summary()!.count) })}</p>
-          <Button kind="ghost" size="sm" class="topup-reminder__details" onClick={() => { pause(); props.onDetails(); }}>{tr("View details")}</Button>
+          <p>{tr("{v0} was not added to your balance.", { v0: usd(summary()!.amountUsdMicros) })}</p>
+          <Show when={summary()!.latest.length}>
+            <ul class="topup-reminder__list">
+              {summary()!.latest.map((topup) => (
+                <li>
+                  <span class="topup-reminder__date">{day(topup.createdAt)}</span>
+                  <span class="topup-reminder__method">{methodLabel[topup.method]}</span>
+                  <span class="topup-reminder__amount">{usd(topup.amountUsdMicros)}</span>
+                </li>
+              ))}
+            </ul>
+          </Show>
+          <div class="topup-reminder__end">
+            <Show when={summary()!.latest.length && summary()!.count > summary()!.latest.length}>
+              <span class="topup-reminder__more">{tr("and {v0} more", { v0: String(summary()!.count - summary()!.latest.length) })}</span>
+            </Show>
+            <Button kind="ghost" size="sm" class="topup-reminder__details" onClick={() => { pause(); props.onDetails(); }}>{tr("View details")}</Button>
+          </div>
         </ModalBody>
         <ModalFooter>
           <Button kind="secondary" onClick={pause}>{tr("Later")}</Button>

@@ -439,7 +439,7 @@
 // Controls: 32px high on larger screens.
 @include breakpoint.breakpoint('md') {
   .portal-shell .portal-view .cds--btn:not(.cds--btn--icon-only),
-  .portal-shell .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--modal-close) {
+  .portal-shell .cds--modal-content .cds--btn:not(.cds--btn--icon-only) {
     min-block-size: 2rem;
     block-size: auto;
     padding-block: 0.375rem;
@@ -454,7 +454,7 @@
   // Carbon places a button icon at a fixed offset meant for 48px buttons; keep it centred instead.
   // Ghost buttons already centre their icon in the flow, so they are left alone.
   .portal-shell .portal-view .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost) .cds--btn__icon,
-  .portal-shell .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost):not(.cds--modal-close) .cds--btn__icon {
+  .portal-shell .cds--modal-content .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost) .cds--btn__icon {
     inset-block-start: 50%;
     margin-block-start: 0;
     transform: translateY(-50%);
@@ -493,10 +493,6 @@
 // Sidebar: lower rows.
 .portal-shell .dash-carbon-sidenav .cds--side-nav__link,
 .portal-shell .dash-carbon-sidenav .cds--side-nav__submenu { min-block-size: 2rem; block-size: 2rem; font-size: 0.8125rem; }
-
-// Modals: tighter.
-.portal-shell .cds--modal-header { padding-block-start: spacing.$spacing-05; margin-block-end: spacing.$spacing-04; }
-.portal-shell .cds--modal-header__heading { font-size: 1.125rem; font-weight: 600; }
 
 // ---- Domain search card: keep the bottom spacing inside the card ------------------------------
 // The card has no padding of its own, so the last row's bottom margin escaped through it and the

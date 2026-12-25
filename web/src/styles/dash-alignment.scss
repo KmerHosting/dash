@@ -216,39 +216,9 @@
   vertical-align: baseline;
 }
 
-// Phones: Carbon makes every modal full screen. The recharge window becomes a compact card
-// that is only as tall as its content, with the page still visible around it.
+// Phones: the content of the recharge window, tightened. The window itself follows the pop-up
+// block of smooth-ui.scss.
 @include breakpoint.breakpoint-down(md) {
-  .recharge-dialog.cds--modal {
-    padding: spacing.$spacing-05;
-  }
-
-  .recharge-dialog .cds--modal-container {
-    position: static;
-    inline-size: 100%;
-    max-inline-size: 26rem;
-    block-size: auto;
-    max-block-size: calc(100dvh - 2rem);
-    border-radius: 0.75rem;
-    overflow: hidden;
-  }
-
-  .recharge-dialog .cds--modal-header {
-    margin-block-end: spacing.$spacing-03;
-    padding-block-start: spacing.$spacing-05;
-    padding-inline: spacing.$spacing-05 spacing.$spacing-09;
-  }
-
-  .recharge-dialog .cds--modal-header__heading {
-    font-size: 1rem;
-  }
-
-  .recharge-dialog .cds--modal-content {
-    margin-block-end: 0;
-    padding-inline: spacing.$spacing-05;
-    padding-block-end: spacing.$spacing-05;
-  }
-
   .recharge-dialog .recharge-section {
     margin-block-end: spacing.$spacing-05;
   }
@@ -282,29 +252,6 @@
 
   .recharge-dialog .recharge-support-note {
     font-size: 0.75rem;
-  }
-
-  // Short buttons; the payment button takes the room the label needs.
-  .recharge-dialog .cds--modal-footer {
-    block-size: auto;
-  }
-
-  .recharge-dialog .cds--modal-footer .cds--btn {
-    block-size: 3rem;
-    min-block-size: 3rem;
-    padding-block: 0;
-    padding-inline: spacing.$spacing-05;
-    align-items: center;
-    white-space: nowrap;
-  }
-
-  .recharge-dialog .cds--modal-footer .cds--btn--secondary {
-    flex: 0 0 auto;
-    inline-size: auto;
-  }
-
-  .recharge-dialog .cds--modal-footer .cds--btn:not(.cds--btn--secondary) {
-    flex: 1 1 auto;
   }
 }
 

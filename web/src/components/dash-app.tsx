@@ -227,6 +227,7 @@ import { AffiliatePayouts } from "@/components/affiliate-payouts";
 import { notificationTarget } from "@/lib/notification-target";
 import { suggestHelpArticles } from "@/lib/help-search";
 import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "@/components/command-palette";
+import { saveBlob } from "@/lib/save-blob";
 import { setUiLocale, tr, trObject } from "@/lib/ui-i18n";
 import { LxcServicesWorkspace, vpsPortalPath } from "@/components/lxc-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
@@ -5137,15 +5138,6 @@ function CashbackProgress(props: { cashback: SpendingCashback }) {
 }
 
 const BILLING_ZIP_MAX = 100;
-
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const anchor = window.document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
-}
 
 function BillingDocuments(props: {
   documents: BillingDocument[];

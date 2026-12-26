@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'solid-js/web';
 import { FreeVpsView } from '@/components/dash-app';
+import { notificationTarget } from '@/lib/notification-target';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -36,5 +37,33 @@ describe('Free VPS button', () => {
     expect(root.textContent).toContain("You're on the list");
     expect(root.textContent).toContain('We will email you when a Free VPS is available.');
     expect(root.textContent).not.toContain('Request my Free VPS');
+  });
+
+  it('shows the reserved place and opens the portal page', async () => {
+    const onOpen = vi.fn(async () => {});
+    const root = document.createElement('div');
+    document.body.append(root);
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    dispose = render(() => <FreeVpsView onOpen={onOpen} services={[]} loading={false} waitlisted invitedUntil={until} />, root);
+    const date = new Date(until).toLocaleDateString('en', { dateStyle: 'long' });
+    expect(root.querySelector('h2')!.textContent).toBe(`A place is reserved for you until ${date}`);
+    expect(root.textContent).not.toContain("You're on the list");
+    root.querySelector<HTMLButtonElement>('.fvps button')!.click();
+    await settle();
+    expect(onOpen).toHaveBeenCalledWith('/dashboard/free-vps');
+  });
+
+  it.each([null, undefined, '', 'not a date', '2020-01-01T00:00:00Z'])('stays as before without an open invitation (%s)', (until) => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    dispose = render(() => <FreeVpsView onOpen={async () => {}} services={[]} loading={false} waitlisted invitedUntil={until} />, root);
+    expect(root.querySelector('h2')!.textContent).toBe("You're on the list");
+  });
+});
+
+describe('Free VPS notification link', () => {
+  it('opens the Free VPS view of the dash, which signs the customer in to the portal', () => {
+    const target = notificationTarget({ actionUrl: 'https://lxc.kmerhosting.com/dashboard/free-vps', product: 'lxc' }, new Set(['free-vps']));
+    expect(target).toEqual({ kind: 'view', view: 'free-vps', url: '/?view=free-vps' });
   });
 });

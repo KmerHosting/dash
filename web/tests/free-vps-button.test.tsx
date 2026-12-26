@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'solid-js/web';
 import { FreeVpsView } from '@/components/dash-app';
+import { NotificationProvider } from '@/lib/notifications';
 import { notificationTarget } from '@/lib/notification-target';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
@@ -15,7 +16,7 @@ describe('Free VPS button', () => {
     const root = document.createElement('div');
     document.body.append(root);
     dispose = render(() => <FreeVpsView onOpen={onOpen} services={[]} loading={false} />, root);
-    const button = () => root.querySelector<HTMLButtonElement>('.fvps button')!;
+    const button = () => root.querySelector<HTMLButtonElement>('.vps-box button')!;
     expect(button().textContent).toContain('Request my Free VPS');
     button().click();
     button().click();
@@ -28,6 +29,20 @@ describe('Free VPS button', () => {
     await settle();
     expect(button().disabled).toBe(false);
     expect(button().textContent).toContain('Request my Free VPS');
+  });
+
+  it('shows the server itself to someone who has one', async () => {
+    const onOpen = vi.fn(async () => {});
+    const root = document.createElement('div');
+    document.body.append(root);
+    const service = { id: 'lxc:abc', name: 'Free VPS · free-1a2b3c', plan: 'Free VPS', status: 'active', category: 'VPS (LXC)', renewsAt: null } as never;
+    dispose = render(() => <NotificationProvider><FreeVpsView onOpen={onOpen} services={[service]} loading={false} /></NotificationProvider>, root);
+    expect(root.querySelector('h2')!.textContent).toBe('Your Free VPS');
+    expect(root.querySelector('.vps-box h3')!.textContent).toBe('free-1a2b3c');
+    expect(root.querySelector('.vps-box--free')).toBeNull();
+    [...root.querySelectorAll<HTMLButtonElement>('.vps-box button')].at(-1)!.click();
+    await settle();
+    expect(onOpen).toHaveBeenCalledWith('/dashboard/instances/abc');
   });
 
   it('shows the waitlist place instead of the request button', () => {
@@ -47,7 +62,7 @@ describe('Free VPS button', () => {
     dispose = render(() => <FreeVpsView onOpen={onOpen} services={[]} loading={false} waitlisted invitedUntil={until} />, root);
     expect(root.querySelector('h2')!.textContent).toBe('A place is available for you');
     expect(root.textContent).not.toContain("You're on the list");
-    root.querySelector<HTMLButtonElement>('.fvps button')!.click();
+    root.querySelector<HTMLButtonElement>('.vps-box button')!.click();
     await settle();
     expect(onOpen).toHaveBeenCalledWith('/dashboard/free-vps');
   });

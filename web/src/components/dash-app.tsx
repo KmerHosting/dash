@@ -230,7 +230,7 @@ import { suggestHelpArticles } from "@/lib/help-search";
 import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "@/components/command-palette";
 import { saveBlob } from "@/lib/save-blob";
 import { chineseCopy, setUiLocale, tr, trObject } from "@/lib/ui-i18n";
-import { LxcServicesWorkspace, vpsPortalPath } from "@/components/lxc-services";
+import { FreeVpsBox, LxcServicesWorkspace } from "@/components/lxc-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
@@ -1009,8 +1009,6 @@ const databasePlans = [
 
 // Database Hosting lives in the LXC portal; this page presents it and opens it with SSO.
 // Free VPS: requested in the LXC portal, one per account, free indefinitely while it is used.
-const freeVpsSpecs = ["1 vCPU", "256 MB RAM", "3 GB disk", "3 GB traffic per month"];
-
 export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<void>; services: AccountService[]; loading: boolean; waitlisted?: boolean; invitedUntil?: string | null }) {
   // The sign-in to the portal takes a few seconds: the button says so and ignores more clicks.
   const [opening, setOpening] = createSignal(false);
@@ -1028,32 +1026,29 @@ export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<voi
   // request: here it would read as if the VPS itself ended.
   const invited = () => !mine() && Date.parse(props.invitedUntil || "") > Date.now();
   const waiting = () => Boolean(props.waitlisted) && !mine() && !invited();
+  const note = () => <p class="fvps__note">{tr("It becomes inactive after 30 days without use. You can reactivate it with one click.")} {tr("If it stays inactive for 30 more days, it is deleted with its data.")}</p>;
   return <>{props.loading ? (
-    <div class="fvps" aria-busy="true">
-      <ServerDrawing />
-      <SkeletonText heading width="12rem" />
-      <SkeletonText width="20rem" />
-      <ButtonSkeleton />
+    <div class="vps-boxes" aria-busy="true"><SkeletonPlaceholder class="vps-box-skeleton" /></div>
+  ) : mine() ? (
+    // The server itself: the same live box as on the VPS Server page.
+    <div class="vps-page">
+      <LxcServicesWorkspace title={tr("Your Free VPS")} items={[mine()!]} loading={false} onOpen={props.onOpen} onPricing={() => void open("/dashboard/free-vps")} />
+      {note()}
     </div>
   ) : (
-    <div class="fvps">
-      <ServerDrawing tone="green" />
-      <h2>{mine() ? tr("Your Free VPS") : invited() ? tr("A place is available for you") : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
+    <div class="vps-page">
+      <div class="vps-page__head">
+        <h2>{invited() ? tr("A place is available for you") : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
+      </div>
       {waiting() && <p class="fvps__lead">{tr("We will email you when a Free VPS is available.")}</p>}
-      {mine() && (
-        <p class="fvps__lead">{mine()!.name} <Tag class="kh-dot" size="sm" type={inventoryStatusType(mine()!.status)}>{tr(mine()!.status)}</Tag></p>
-      )}
-      <ul class="fvps__specs">
-        {freeVpsSpecs.map((item) => <li>{tr(item)}</li>)}
-      </ul>
-      {mine()
-        ? <Button size="md" renderIcon={Launch} disabled={opening()} onClick={() => void open(vpsPortalPath(mine()!))}>{opening() ? tr("Opening…") : tr("Open my Free VPS")}</Button>
-        : invited()
-          ? <Button size="md" renderIcon={Launch} disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Open the Free VPS page")}</Button>
+      <FreeVpsBox available={invited()}>
+        {invited()
+          ? <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Open the Free VPS page")}</Button>
           : waiting()
-          ? <Button kind="tertiary" size="md" renderIcon={Launch} disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("View details")}</Button>
-          : <Button size="md" renderIcon={Add} disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Request my Free VPS")}</Button>}
-      <p class="fvps__note">{tr("Free indefinitely.")} {tr("It becomes inactive after 30 days without use. You can reactivate it with one click.")} {tr("If it stays inactive for 30 more days, it is deleted with its data.")}</p>
+            ? <Button kind="tertiary" size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("View details")}</Button>
+            : <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Request my Free VPS")}</Button>}
+      </FreeVpsBox>
+      {note()}
     </div>
   )}</>;
 }

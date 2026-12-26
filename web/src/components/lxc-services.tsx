@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onCleanup, Show, For } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, Show, For, type JSX } from "solid-js";
 import { Button, IconButton, SkeletonPlaceholder, SkeletonText, Tag } from "@/carbon";
 import { Add, Launch, Renew } from "@/carbon/icons";
 import { MetaLine } from "@/components/meta-line";
@@ -169,9 +169,36 @@ function ServerBox(props: {
   );
 }
 
+/** The Free VPS someone does not have yet: the same box as a server, with what the plan includes. */
+export function FreeVpsBox(props: { available: boolean; children: JSX.Element }) {
+  const specs = () => [
+    { label: tr("CPU"), value: tr("{v0} vCPU", { v0: 1 }) },
+    { label: tr("RAM"), value: bytes(256 * 1024 ** 2, 1024) },
+    { label: tr("Storage"), value: bytes(3 * 1024 ** 3, 1024) },
+    { label: tr("Monthly traffic"), value: bytes(3 * 1000 ** 3, 1000) },
+  ];
+  return (
+    <article class="vps-box vps-box--free" aria-labelledby="free-vps-box">
+      <header class="vps-box__head">
+        <h3 id="free-vps-box" class="vps-box__name">Free VPS</h3>
+        <Show when={props.available}><Tag class="kh-dot" size="sm" type="green">{tr("Available")}</Tag></Show>
+      </header>
+      <p class="vps-box__meta">{tr("Free indefinitely.")}</p>
+      <dl class="vps-box__meters vps-box__specs">
+        <For each={specs()}>
+          {(item) => <div class="vps-meter__text"><dt class="vps-meter__label">{item.label}</dt><dd class="vps-meter__value">{item.value}</dd></div>}
+        </For>
+      </dl>
+      <footer class="vps-box__foot">{props.children}</footer>
+    </article>
+  );
+}
+
 export function LxcServicesWorkspace(props: {
   items: LxcService[];
   loading: boolean;
+  /** Heading of the list; the name of the product by default. */
+  title?: string;
   onOpen: (path: string) => Promise<void> | void;
   onPricing: () => void;
 }) {
@@ -247,7 +274,7 @@ export function LxcServicesWorkspace(props: {
       >
         <div class="vps-page">
           <div class="vps-page__head">
-            <h2>{pages().lxcServicesInstances}</h2>
+            <h2>{props.title ?? pages().lxcServicesInstances}</h2>
             <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => void props.onOpen("/dashboard/instances")}>{pages().lxcServicesOpenPortal}</Button>
           </div>
           <div class="vps-boxes">

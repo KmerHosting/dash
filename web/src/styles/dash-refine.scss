@@ -820,32 +820,12 @@ a.cds--side-nav__link:focus:not(:focus-visible),
 .server-drawing--red .server-drawing__light { fill: var(--cds-support-error); }
 .server-drawing--warm-gray .server-drawing__light { fill: var(--cds-support-warning); }
 
-// ---- Free VPS: one centred column, no box ------------------------------------------------------
-.fvps {
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-  max-inline-size: 36rem;
-  margin-inline: auto;
-  padding-block: 3rem;
-  text-align: center;
-
-  h2 { margin: 0.5rem 0 0; font-size: 1.5rem; font-weight: 400; }
-  p { margin: 0; }
-}
-.fvps__lead { color: var(--cds-text-secondary); }
-.fvps__specs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
-  padding: 0;
-  list-style: none;
-
-  li { padding: 0.375rem 0.875rem; border-radius: 999px; background: var(--cds-layer-01); font-size: 0.875rem; }
-}
-.fvps__note { margin-block-start: 0.5rem !important; color: var(--cds-text-helper); font-size: 0.8125rem; }
+// ---- Free VPS: the server box with what the plan includes ---------------------------------------
+.vps-box--free { max-inline-size: 36rem; }
+.vps-box__specs dd { margin: 0; }
+.vps-box__specs .vps-meter__value { font-size: 1rem; font-weight: 500; }
+.vps-page > .fvps__lead { margin: 0; color: var(--cds-text-secondary); }
+.vps-page > .fvps__note { max-inline-size: 36rem; margin: 0; color: var(--cds-text-helper); font-size: 0.8125rem; }
 
 // ---- SSL certificates: one list per place the domain is served from ------------------------------
 .ssl-page { display: grid; gap: 1.5rem; }

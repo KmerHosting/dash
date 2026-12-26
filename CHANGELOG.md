@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.115.0](https://github.com/KmerHosting/dash/compare/v2.114.0...v2.115.0) (2026-12-26)
+
+
+### Features
+
+* show the reserved Free VPS place on the dashboard ([#156](https://github.com/KmerHosting/dash/issues/156)) ([32378d8](https://github.com/KmerHosting/dash/commit/32378d877d1909db920671cf94b5fb7aa0c95d57))
+
 ## [2.114.0](https://github.com/KmerHosting/dash/compare/v2.113.1...v2.114.0) (2026-12-26)
 
 

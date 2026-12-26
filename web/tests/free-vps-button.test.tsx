@@ -45,8 +45,7 @@ describe('Free VPS button', () => {
     document.body.append(root);
     const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
     dispose = render(() => <FreeVpsView onOpen={onOpen} services={[]} loading={false} waitlisted invitedUntil={until} />, root);
-    const date = new Date(until).toLocaleDateString('en', { dateStyle: 'long' });
-    expect(root.querySelector('h2')!.textContent).toBe(`A place is reserved for you until ${date}`);
+    expect(root.querySelector('h2')!.textContent).toBe('A place is available for you');
     expect(root.textContent).not.toContain("You're on the list");
     root.querySelector<HTMLButtonElement>('.fvps button')!.click();
     await settle();

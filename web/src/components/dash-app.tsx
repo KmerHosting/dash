@@ -1042,7 +1042,6 @@ export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<voi
     <div class="fvps">
       <ServerDrawing tone="green" />
       <h2>{mine() ? tr("Your Free VPS") : reservedUntil() ? tr("A place is reserved for you until {date}", { date: reservedUntil() }) : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
-      {reservedUntil() && <p class="fvps__lead">{tr("Choose a server and system, share the page in 5 groups, then send your request.")}</p>}
       {waiting() && <p class="fvps__lead">{tr("We will email you when a Free VPS is available.")}</p>}
       {mine() && (
         <p class="fvps__lead">{mine()!.name} <Tag class="kh-dot" size="sm" type={inventoryStatusType(mine()!.status)}>{tr(mine()!.status)}</Tag></p>

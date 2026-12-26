@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.113.1](https://github.com/KmerHosting/dash/compare/v2.113.0...v2.113.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **auth:** save the new password after a valid reset link ([#150](https://github.com/KmerHosting/dash/issues/150)) ([f1b9aa5](https://github.com/KmerHosting/dash/commit/f1b9aa55d95642c0c85d720cfcd9a6062b00c903))
+
 ## [2.113.0](https://github.com/KmerHosting/dash/compare/v2.112.0...v2.113.0) (2026-12-25)
 
 

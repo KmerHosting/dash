@@ -229,7 +229,7 @@ import { notificationTarget } from "@/lib/notification-target";
 import { suggestHelpArticles } from "@/lib/help-search";
 import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "@/components/command-palette";
 import { saveBlob } from "@/lib/save-blob";
-import { chineseCopy, setUiLocale, tr, trObject, uiLocale } from "@/lib/ui-i18n";
+import { chineseCopy, setUiLocale, tr, trObject } from "@/lib/ui-i18n";
 import { LxcServicesWorkspace, vpsPortalPath } from "@/components/lxc-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
@@ -1024,13 +1024,10 @@ export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<voi
     }
   };
   const mine = () => props.services.find((service) => /free vps/i.test(service.plan || ""));
-  // An open invitation from the waitlist: the end date in the reader's language, or "" when there is none
-  // (no invitation, one that has ended, or an older account answer without the field).
-  const reservedUntil = () => {
-    const end = Date.parse(props.invitedUntil || "");
-    return !mine() && end > Date.now() ? new Date(end).toLocaleDateString(uiLocale(), { dateStyle: "long" }) : "";
-  };
-  const waiting = () => Boolean(props.waitlisted) && !mine() && !reservedUntil();
+  // An open invitation from the waitlist. The end date is only shown on the portal page, next to the
+  // request: here it would read as if the VPS itself ended.
+  const invited = () => !mine() && Date.parse(props.invitedUntil || "") > Date.now();
+  const waiting = () => Boolean(props.waitlisted) && !mine() && !invited();
   return <>{props.loading ? (
     <div class="fvps" aria-busy="true">
       <ServerDrawing />
@@ -1041,8 +1038,7 @@ export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<voi
   ) : (
     <div class="fvps">
       <ServerDrawing tone="green" />
-      <h2>{mine() ? tr("Your Free VPS") : reservedUntil() ? tr("A place is reserved for you until {date}", { date: reservedUntil() }) : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
-      {reservedUntil() && <p class="fvps__lead">{tr("Choose a server and system, share the page in 5 groups, then send your request.")}</p>}
+      <h2>{mine() ? tr("Your Free VPS") : invited() ? tr("A place is available for you") : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
       {waiting() && <p class="fvps__lead">{tr("We will email you when a Free VPS is available.")}</p>}
       {mine() && (
         <p class="fvps__lead">{mine()!.name} <Tag class="kh-dot" size="sm" type={inventoryStatusType(mine()!.status)}>{tr(mine()!.status)}</Tag></p>
@@ -1052,7 +1048,7 @@ export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<voi
       </ul>
       {mine()
         ? <Button size="md" renderIcon={Launch} disabled={opening()} onClick={() => void open(vpsPortalPath(mine()!))}>{opening() ? tr("Opening…") : tr("Open my Free VPS")}</Button>
-        : reservedUntil()
+        : invited()
           ? <Button size="md" renderIcon={Launch} disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Open the Free VPS page")}</Button>
           : waiting()
           ? <Button kind="tertiary" size="md" renderIcon={Launch} disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("View details")}</Button>

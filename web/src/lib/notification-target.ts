@@ -55,6 +55,10 @@ export function notificationTarget(
     let url: URL | null = null;
     try { url = new URL(raw, `https://${DASH_HOST}`); } catch { url = null; }
     if (url && url.protocol === "https:") {
+      // The portal's Free VPS page is opened from the dash's own page, which signs the customer in there.
+      if (url.hostname === "lxc.kmerhosting.com" && url.pathname.replace(/\/+$/, "") === "/dashboard/free-vps" && knownViews.has("free-vps")) {
+        return viewTarget("free-vps");
+      }
       if (url.hostname !== DASH_HOST && url.hostname !== currentHost) {
         // Only KmerHosting product sites; anything else is ignored.
         return /(^|\.)kmerhosting\.com$/.test(url.hostname) ? { kind: "external", url: appUrl(url.toString()) } : null;

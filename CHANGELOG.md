@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.116.2](https://github.com/KmerHosting/dash/compare/v2.116.1...v2.116.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* Free VPS is by invitation since December 26 ([#168](https://github.com/KmerHosting/dash/issues/168)) ([4bb5f93](https://github.com/KmerHosting/dash/commit/4bb5f93c2af4f16d0ad5aafade27f049b9e11dbc))
+
 ## [2.116.1](https://github.com/KmerHosting/dash/compare/v2.116.0...v2.116.1) (2026-12-26)
 
 

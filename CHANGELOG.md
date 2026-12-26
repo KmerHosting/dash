@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.115.1](https://github.com/KmerHosting/dash/compare/v2.115.0...v2.115.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* simpler text for an available Free VPS place ([#159](https://github.com/KmerHosting/dash/issues/159)) ([a99e1c8](https://github.com/KmerHosting/dash/commit/a99e1c89f8c7597005b0a7e529e70c581e2b9f11))
+
 ## [2.115.0](https://github.com/KmerHosting/dash/compare/v2.114.0...v2.115.0) (2026-12-26)
 
 

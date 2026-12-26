@@ -109,17 +109,20 @@ describe('reset-password success', () => {
     vi.unstubAllGlobals();
   });
 
+  // As Supabase answers: a session opened with a token hash is marked 'otp', never 'recovery'.
   const b64 = (value: unknown) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   const now = Math.floor(Date.now() / 1000);
-  const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'u1', email: 'a@b.c', exp: now + 3600, iat: now, aal: 'aal1', amr: [{ method: 'recovery', timestamp: now }], session_id: 's1', role: 'authenticated' })}.c2ln`;
+  const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'u1', email: 'a@b.c', exp: now + 3600, iat: now, aal: 'aal1', amr: [{ method: 'otp', timestamp: now }], session_id: 's1', role: 'authenticated' })}.c2ln`;
   const user = { id: 'u1', email: 'a@b.c', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, factors: [], created_at: new Date().toISOString() };
 
-  const start = async (path: string, options: { logoutStatus?: number } = {}) => {
+  const start = async (path: string, options: { logoutStatus?: number; refusePassword?: number } = {}) => {
+    let refusals = options.refusePassword ?? 0;
     const calls: string[] = [];
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input instanceof Request ? input.url : input);
       calls.push(`${init?.method || 'GET'} ${url.replace(/^https?:\/\/[^/]+/, '')}`);
       if (url.includes('/auth/v1/verify')) return json({ access_token: token, refresh_token: 'r1', expires_in: 3600, expires_at: now + 3600, token_type: 'bearer', user });
+      if (init?.method === 'PUT' && url.includes('/auth/v1/user') && refusals-- > 0) return json({ code: 422, error_code: 'same_password', msg: 'New password should be different from the old password.' }, 422);
       if (url.includes('/auth/v1/user')) return json(user);
       if (url.includes('/auth/v1/logout')) return new Response(null, { status: options.logoutStatus ?? 204 });
       if (url.includes('pwnedpasswords')) return new Response('0000000000000000000000000000000000A:1\n', { status: 200 });
@@ -159,6 +162,29 @@ describe('reset-password success', () => {
     expect(window.location.search).not.toContain('token_hash');
     expect(window.location.pathname).not.toBe('/reset-password/');
     expect(window.sessionStorage.getItem('kmerhosting_dash_password_reset_done')).not.toBeNull();
+  });
+
+  it('lets the user try another password after a refused one, without the link', async () => {
+    const { calls, headings } = await start('/reset-password/?token_hash=pkce_abc123&type=recovery', { refusePassword: 1 });
+    await submit('Correct-Horse-Battery-9');
+    expect(headings.some((text) => /expired/i.test(text))).toBe(false);
+    expect(document.querySelector('input[name="password"]')).not.toBeNull();
+    await submit('Correct-Horse-Battery-10');
+    expect(calls.filter((call) => call.includes('/auth/v1/verify'))).toHaveLength(1);
+    expect(calls.filter((call) => call.startsWith('PUT') && call.includes('/auth/v1/user'))).toHaveLength(2);
+    expect(headings.some((text) => /expired/i.test(text))).toBe(false);
+    expect(window.sessionStorage.getItem('kmerhosting_dash_password_reset_done')).not.toBeNull();
+  });
+
+  it('does not open the form for an ordinary session without a recovery link', async () => {
+    await start('/reset-password/?token_hash=pkce_abc123&type=recovery');
+    await submit('Correct-Horse-Battery-9');
+    dispose?.();
+    document.body.innerHTML = '';
+    window.sessionStorage.clear();
+    // Still signed in, but the link was spent: the page asks for a new one.
+    await start('/reset-password/');
+    expect(document.querySelector('h1')?.textContent).toMatch(/expired/i);
   });
 
   it('still confirms the change when signing out other devices fails', async () => {

@@ -121,7 +121,6 @@ function pendingProduct(): Product | null {
   return product === "domain" || product === "emails" || product === "lxc" || product === "hosting" ? product : null;
 }
 
-/** A session opened by a recovery link. The expiry is left to Supabase, not the device clock. */
 // Set when a password reset succeeds in this tab, so coming back to /reset-password/ (Back,
 // a reload, a second tab state) shows that the password changed instead of an expired link.
 const passwordResetDoneKey = "kmerhosting_dash_password_reset_done";
@@ -139,9 +138,30 @@ function passwordResetJustDone() {
   }
 }
 
+// The account whose recovery link was accepted in this tab. Supabase marks a session opened with a
+// token hash as "otp", like any other email link, so the session alone does not tell.
+const recoveryUserKey = "kmerhosting_dash_recovery_user";
+let recoveryUser: { id: string; at: number } | null = null;
+
+function markRecoveryUser(id: string | undefined) {
+  recoveryUser = id ? { id, at: Date.now() } : null;
+  try {
+    if (recoveryUser) window.sessionStorage.setItem(recoveryUserKey, JSON.stringify(recoveryUser));
+    else window.sessionStorage.removeItem(recoveryUserKey);
+  } catch { /* storage off */ }
+}
+
+function isRecoveryUser(id: unknown) {
+  let saved = recoveryUser;
+  try { saved ??= JSON.parse(window.sessionStorage.getItem(recoveryUserKey) || "null"); } catch { /* storage off */ }
+  return Boolean(saved && typeof id === "string" && saved.id === id && Date.now() - saved.at < 60 * 60_000);
+}
+
+/** A session opened by a recovery link. The expiry is left to Supabase, not the device clock. */
 async function hasRecoverySession() {
   const { data, error } = await supabaseBrowser.auth.getClaims(undefined, { allowExpired: true });
   if (error) return false;
+  if (isRecoveryUser(data?.claims?.sub)) return true;
   const amr = Array.isArray(data?.claims?.amr) ? data.claims.amr : [];
   return amr.some((entry) => entry && typeof entry === "object" && "method" in entry && entry.method === "recovery");
 }
@@ -312,8 +332,9 @@ export function AuthScreen(props: { mode: AuthMode }) {
           return;
         }
         if (code) {
-          const { error } = await supabaseBrowser.auth.exchangeCodeForSession(code);
+          const { data, error } = await supabaseBrowser.auth.exchangeCodeForSession(code);
           if (error) throw error;
+          markRecoveryUser(data.user?.id);
           window.history.replaceState({}, "", "/reset-password/");
         }
         if (!(await hasRecoverySession())) throw new Error("This password recovery link is invalid or has expired.");
@@ -550,7 +571,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
         }
         await assertSafePassword(password, __dashCopy().locale);
         if (pendingRecoveryHash) {
-          const { error: verifyError } = await supabaseBrowser.auth.verifyOtp({ token_hash: pendingRecoveryHash, type: "recovery" });
+          const { data: verified, error: verifyError } = await supabaseBrowser.auth.verifyOtp({ token_hash: pendingRecoveryHash, type: "recovery" });
+          if (!verifyError && verified.session) markRecoveryUser(verified.user?.id);
           // Already used in this browser (a second try): its recovery session still counts.
           if (verifyError && !(await hasRecoverySession())) {
             if (recoveryLinkSpent(verifyError)) {
@@ -570,6 +592,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         if (error) throw error;
         // The password is saved: from here on the page only confirms it, whatever comes next.
         pendingRecoveryHash = null;
+        markRecoveryUser(undefined);
         markPasswordResetDone();
         reportLoginAttempt("password_reset", "success", data.user.email || "");
         setRecoveryFailed(false);

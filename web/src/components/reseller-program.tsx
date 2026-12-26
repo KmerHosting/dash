@@ -32,6 +32,7 @@ import {
   Toggle,
 } from "@/carbon";
 import type { KmerLocale } from "@/lib/locales";
+import { OrderConsent } from "@/components/order-consent";
 import { tr } from "@/lib/ui-i18n";
 import { partnerProgramAccount, PartnerRequestError } from "@/lib/dash-auth-api";
 import { resellerCopy, resellerPoolDomainsCopy, resellerPoolsCopy, type ResellerCopy, type ResellerPoolDomainsCopy, type ResellerPoolsCopy } from "@/lib/dash-i18n";
@@ -271,14 +272,16 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; available: 
   }));
 
   const missing = () => quote() ? Math.max(0, Math.round((quote()!.netUsd - props.available) * 100) / 100) : 0;
+  const [consent, setConsent] = createSignal(false);
   const order = async () => {
-    if (!quote()) return;
+    if (!consent() || !quote()) return;
     setBusy(true);
     setError("");
     try {
       // A fresh key per attempt; the backend returns the same order if this request is replayed.
       await partnerProgramAccount({ action: "account_reseller_order", product: product(), planCode: planCode(), billingMonths: months(), idempotencyKey: crypto.randomUUID() });
       setPlanCode("");
+      setConsent(false);
       await props.onOrdered();
     } catch (failure) {
       setError(failure instanceof PartnerRequestError && failure.code === "insufficient_balance" && missing() > 0
@@ -338,8 +341,9 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; available: 
       </dl>}
     </div>
     {error() && <InlineNotification kind="error" lowContrast title={props.copy.orderTitle} subtitle={error()} onCloseButtonClick={() => setError("")} />}
+    <OrderConsent id="partner-order-consent" checked={consent()} onChange={setConsent} />
     <div class="reseller-program__actions">
-      <Button disabled={busy() || !quote() || missing() > 0} onClick={() => void order()}>{quote() ? fill(props.copy.order, { amount: usd(quote()!.netUsd) }) : props.copy.selectPlan}</Button>
+      <Button disabled={busy() || !consent() || !quote() || missing() > 0} onClick={() => void order()}>{quote() ? fill(props.copy.order, { amount: usd(quote()!.netUsd) }) : props.copy.selectPlan}</Button>
       {missing() > 0 && <>
         <span class="reseller-program__note">{fill(props.copy.insufficient, { amount: usd(missing()) })}</span>
         <Button kind="ghost" onClick={props.onAddFunds}>{props.copy.addFunds}</Button>

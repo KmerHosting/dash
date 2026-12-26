@@ -2341,5 +2341,9 @@
 "Free first-year .com, .org, .pro or .net domain with annual billing": "年付包含首年免费的 .com、.org、.pro 或 .net 域名",
 "Managed PostgreSQL, MariaDB, MongoDB, Redis and SQLite, each in its own container with TLS and a daily backup.": "托管 PostgreSQL、MariaDB、MongoDB、Redis 和 SQLite，每个数据库都在独立容器中运行，支持 TLS 并每日备份。",
 "Live data": "实时数据",
-"Affiliate": "联盟计划"
+"Affiliate": "联盟计划",
+"I agree to the {terms} and the {refund}.": "我同意{terms}和{refund}。",
+"Terms of Service": "服务条款",
+"Refund Policy": "退款政策",
+"I will not use this hosting for phishing, spam, malware, crypto mining, attacks on other systems, piracy or any illegal activity. I understand that my account will be terminated without notice if I do.": "我不会将此主机用于网络钓鱼、垃圾邮件、恶意软件、加密货币挖矿、攻击其他系统、盗版或任何违法活动。我了解，如有违反，我的账户将被终止且不另行通知。"
 }

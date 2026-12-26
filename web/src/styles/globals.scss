@@ -1576,6 +1576,10 @@ textarea {
   block-size: 100%;
 }
 
+// Agreement above the order button: never stretched by a column layout.
+.order-consent { flex: 0 0 auto; }
+.domain-purchase__summary .order-consent { margin-block: spacing.$spacing-05; }
+
 .domain-purchase__configuration {
   display: grid;
   gap: spacing.$spacing-05;

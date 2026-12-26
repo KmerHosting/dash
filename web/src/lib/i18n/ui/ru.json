@@ -1979,5 +1979,9 @@
 "Your honest review helps us": "Ваш честный отзыв помогает нам",
 "You have used KmerHosting for a month or more. Tell others what you think, good or bad.": "Вы пользуетесь KmerHosting месяц или дольше. Расскажите другим, что вы думаете, хорошее или плохое.",
 "Write a review": "Написать отзыв",
-"No thanks": "Нет, спасибо"
+"No thanks": "Нет, спасибо",
+"I agree to the {terms} and the {refund}.": "Я принимаю {terms} и {refund}.",
+"Terms of Service": "Условия обслуживания",
+"Refund Policy": "Политику возврата средств",
+"I will not use this hosting for phishing, spam, malware, crypto mining, attacks on other systems, piracy or any illegal activity. I understand that my account will be terminated without notice if I do.": "Я не буду использовать этот хостинг для фишинга, спама, вредоносных программ, майнинга криптовалют, атак на другие системы, пиратства или любой незаконной деятельности. Я понимаю, что в противном случае мой аккаунт будет закрыт без предупреждения."
 }

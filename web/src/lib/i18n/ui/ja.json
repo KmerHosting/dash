@@ -1982,5 +1982,9 @@
 "Your honest review helps us": "率直なレビューが私たちの助けになります",
 "You have used KmerHosting for a month or more. Tell others what you think, good or bad.": "KmerHosting のご利用が 1 か月以上になりました。良い点も悪い点も、ご意見を他の方にお伝えください。",
 "Write a review": "レビューを書く",
-"No thanks": "いいえ、結構です"
+"No thanks": "いいえ、結構です",
+"I agree to the {terms} and the {refund}.": "{terms}と{refund}に同意します。",
+"Terms of Service": "利用規約",
+"Refund Policy": "返金ポリシー",
+"I will not use this hosting for phishing, spam, malware, crypto mining, attacks on other systems, piracy or any illegal activity. I understand that my account will be terminated without notice if I do.": "このホスティングをフィッシング、スパム、マルウェア、暗号資産のマイニング、他のシステムへの攻撃、著作権侵害、その他の違法行為に使用しません。違反した場合、アカウントが予告なく解約されることを理解しています。"
 }

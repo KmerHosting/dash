@@ -1977,5 +1977,9 @@
 "Your honest review helps us": "Twoja szczera opinia nam pomaga",
 "You have used KmerHosting for a month or more. Tell others what you think, good or bad.": "Korzystasz z KmerHosting od miesiąca lub dłużej. Powiedz innym, co myślisz, dobrze lub źle.",
 "Write a review": "Napisz opinię",
-"No thanks": "Nie, dziękuję"
+"No thanks": "Nie, dziękuję",
+"I agree to the {terms} and the {refund}.": "Akceptuję {terms} i {refund}.",
+"Terms of Service": "Warunki korzystania z usługi",
+"Refund Policy": "Politykę zwrotów",
+"I will not use this hosting for phishing, spam, malware, crypto mining, attacks on other systems, piracy or any illegal activity. I understand that my account will be terminated without notice if I do.": "Nie będę używać tego hostingu do phishingu, spamu, złośliwego oprogramowania, kopania kryptowalut, ataków na inne systemy, piractwa ani żadnej nielegalnej działalności. Rozumiem, że w przeciwnym razie moje konto zostanie zamknięte bez uprzedzenia."
 }

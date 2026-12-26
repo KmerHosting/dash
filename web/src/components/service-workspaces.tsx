@@ -1,4 +1,5 @@
 import { Keyed } from "@/components/keyed";
+import { OrderConsent } from "@/components/order-consent";
 import { Show, createSignal, createMemo, createEffect, on, onMount, onCleanup, type Accessor, type JSX } from "solid-js";
 import { createClientNav } from "@/lib/client-nav";
 import { PasswordGenerateButton } from "@/components/password-generator";
@@ -1164,8 +1165,9 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
     }
   };
 
+  const [domainConsent, setDomainConsent] = createSignal(false);
   const submitDomainOrder = async () => {
-    if (!searchResult()?.domainName || !contactId() || displayedOrderPrice() <= 0) return;
+    if (!domainConsent() || !searchResult()?.domainName || !contactId() || displayedOrderPrice() <= 0) return;
     const requiredAttributes = searchPrice()?.provider_attributes?.filter((attribute) => attribute.isRequired) || [];
     const missing = requiredAttributes.find((attribute) => !String(tldAttributes()[attribute.key] || "").trim());
     if (missing) {
@@ -1196,6 +1198,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
         idempotencyKey: crypto.randomUUID(),
       });
       setNotice({ kind: "success", title: orderMode() === "registration" ? tr("Domain registration submitted") : tr("Domain transfer submitted") });
+      setDomainConsent(false);
       setDomainQuery("");
       setSearchResult(null);
       setAuthCode("");
@@ -1682,9 +1685,12 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                             </strong>
                           </div>
 
+                          <OrderConsent id="domain-order-consent" checked={domainConsent()} onChange={setDomainConsent} />
+
                           <Button
                             size="sm"
                             disabled={
+                              !domainConsent() ||
                               !contactId() ||
                               displayedOrderPrice() <= 0 ||
                               priceLoading() ||
@@ -2567,8 +2573,9 @@ export function EmailHostingWorkspace() {
     URL.revokeObjectURL(url);
   };
 
+  const [emailConsent, setEmailConsent] = createSignal(false);
   const purchaseEmailHosting = async () => {
-    if (!orderPlanId() || !orderDomain().trim()) return;
+    if (!emailConsent() || !orderPlanId() || !orderDomain().trim()) return;
     setBusy("email-purchase");
     setNotice(null);
     try {
@@ -2588,6 +2595,7 @@ export function EmailHostingWorkspace() {
         return;
       }
       setOrderDomain("");
+      setEmailConsent(false);
       setNotice({ kind: "success", title: tr("Email Hosting order paid"), subtitle: tr("Provisioning has started.") });
       await load();
     } catch (error) {
@@ -2751,9 +2759,11 @@ export function EmailHostingWorkspace() {
             <strong>{moneyUsd(orderTotal())}</strong>
           </div>
 
+          <OrderConsent id="email-order-consent" checked={emailConsent()} onChange={setEmailConsent} />
+
           <Button
             size="sm"
-            disabled={!orderPlanId() || !orderDomain().trim() || busy() === "email-purchase"}
+            disabled={!emailConsent() || !orderPlanId() || !orderDomain().trim() || busy() === "email-purchase"}
             onClick={() => void purchaseEmailHosting()}
           >
             {busy() === "email-purchase" ? tr("Ordering…") : tr("Order for {v0}", { v0: moneyUsd(orderTotal()) })}
@@ -3780,7 +3790,12 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
     }
   };
 
+  // Free hosting and paid hosting ask for a different agreement: changing from one to the other clears it.
+  const consentKind = () => orderPlanIsFree() || freeOrder() ? "free" as const : "paid" as const;
+  const [consentGiven, setConsentGiven] = createSignal<"free" | "paid" | null>(null);
+  const hostingConsent = () => consentGiven() === consentKind();
   const purchase = async () => {
+    if (!hostingConsent()) return;
     const usingOwned = domainMode() === "owned";
     const usingIncluded = domainMode() === "included";
     const includedAvailable = Boolean(includedHostingResult()?.registrar?.available || includedHostingResult()?.registrar?.isAvailable);
@@ -3797,6 +3812,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         billingMonths: orderPlanIsFree() ? 1 : Number(orderPeriod()),
         supportLevel: orderPlanIsFree() || freeOrder() ? "unmanaged" : orderSupport(),
         freeGrant: freeOrder(),
+        acceptUse: consentKind() === "free" ? "yes" : undefined,
         promoCode: freeOrder() ? undefined : appliedPromo() || undefined,
         primaryDomain: usingOwned ? orderDomain().trim() : "",
         useKmerSubdomain: domainMode() !== "owned",
@@ -3844,6 +3860,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         title: usingIncluded ? tr("Shared Hosting and included domain submitted") : tr("Shared Hosting order created"),
         subtitle: usingIncluded ? tr("The domain registration is included for the first year. Normal domain renewal pricing applies afterward.") : undefined,
       });
+      setConsentGiven(null);
       setOrderDomain("");
       setIncludedHostingDomain("");
       setIncludedHostingResult(null);
@@ -4192,9 +4209,12 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             <strong>{orderQuoteLoading() ? tr("Calculating…") : moneyMicros(orderTotalMicros())}</strong>
           </div>
 
+          <OrderConsent id="hosting-order-consent" free={consentKind() === "free"} checked={hostingConsent()} onChange={(checked) => setConsentGiven(checked ? consentKind() : null)} />
+
           <Button
             size="sm"
             disabled={
+              !hostingConsent() ||
               !orderPlan() ||
               (domainMode() === "owned" && !orderDomain().trim()) ||
               (freeOrder() && domainMode() === "owned" && !freeOwnedDnsReady()) ||
@@ -4681,8 +4701,9 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
   const selectedPlan = () => data()?.plans.find((plan) => plan.code === planCode()) || null;
   const renewalQuoteFor = (service: ResellerService) => data()?.renewalQuotesByService?.[service.id]?.[Number(renewalMonths())] ?? null;
 
+  const [resellerConsent, setResellerConsent] = createSignal(false);
   const purchase = async () => {
-    if (!selectedPlan() || !quote() || !primaryDomain().trim()) return;
+    if (!resellerConsent() || !selectedPlan() || !quote() || !primaryDomain().trim()) return;
     setBusy("purchase");
     setNotice(null);
     try {
@@ -4696,6 +4717,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
       });
       setNotice({ kind: "success", title: tr("Reseller Hosting order confirmed"), subtitle: tr("Activation is in progress. DirectAdmin access will appear here when ready.") });
       setPrimaryDomain("");
+      setResellerConsent(false);
       await load();
     } catch (error) {
       setNotice({ kind: isInsufficientCreditError(error) ? "warning" : "error", title: tr("Unable to order reseller hosting"), subtitle: errorMessage(error) });
@@ -4828,7 +4850,8 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
               <span>{tr("Due now")}</span>
               <strong>{quote() ? moneyMicros(quote()!.promo?.totalMicros ?? quote()!.amountMicros) : tr("Calculating…")}</strong>
             </div>
-            <Button disabled={!quote() || !primaryDomain().trim() || busy() === "purchase" || selectedPlan()!.active === false} onClick={() => void purchase()}>
+            <OrderConsent id="reseller-order-consent" checked={resellerConsent()} onChange={setResellerConsent} />
+            <Button disabled={!resellerConsent() || !quote() || !primaryDomain().trim() || busy() === "purchase" || selectedPlan()!.active === false} onClick={() => void purchase()}>
               {busy() === "purchase" ? tr("Submitting order…") : tr("Order reseller hosting")}
             </Button>
             <p class="table-secondary">{tr("Eligible annual plan holders can claim the domain now or later in Domains. After the included first year, the domain renews at the standard domain price.")}</p>

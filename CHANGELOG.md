@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.114.0](https://github.com/KmerHosting/dash/compare/v2.113.1...v2.114.0) (2026-12-26)
+
+
+### Features
+
+* ask customers to accept the rules before every order ([#153](https://github.com/KmerHosting/dash/issues/153)) ([e1a20b1](https://github.com/KmerHosting/dash/commit/e1a20b1683045518468825cf76bf31c634ad2942)), closes [#152](https://github.com/KmerHosting/dash/issues/152)
+
 ## [2.113.1](https://github.com/KmerHosting/dash/compare/v2.113.0...v2.113.1) (2026-12-26)
 
 

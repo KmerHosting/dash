@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.116.0](https://github.com/KmerHosting/dash/compare/v2.115.1...v2.116.0) (2026-12-26)
+
+
+### Features
+
+* show the Free VPS in the same box as other servers ([#162](https://github.com/KmerHosting/dash/issues/162)) ([ac8e9b6](https://github.com/KmerHosting/dash/commit/ac8e9b659ca383af64e3ed1c3345fa4d20fcd94a))
+
 ## [2.115.1](https://github.com/KmerHosting/dash/compare/v2.115.0...v2.115.1) (2026-12-26)
 
 

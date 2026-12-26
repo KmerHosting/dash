@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.116.1](https://github.com/KmerHosting/dash/compare/v2.116.0...v2.116.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* Free VPS usually ready in 1 to 24 hours ([#165](https://github.com/KmerHosting/dash/issues/165)) ([c91715f](https://github.com/KmerHosting/dash/commit/c91715f553213ec1fa604317d350e58e5df428be))
+
 ## [2.116.0](https://github.com/KmerHosting/dash/compare/v2.115.1...v2.116.0) (2026-12-26)
 
 

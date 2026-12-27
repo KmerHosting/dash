@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.116.3](https://github.com/KmerHosting/dash/compare/v2.116.2...v2.116.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* support hours in the public summary ([#173](https://github.com/KmerHosting/dash/issues/173)) ([686619c](https://github.com/KmerHosting/dash/commit/686619cf66376a9a13bc0cef3e477abb4cbea88d)), closes [#172](https://github.com/KmerHosting/dash/issues/172)
+
 ## [2.116.2](https://github.com/KmerHosting/dash/compare/v2.116.1...v2.116.2) (2026-12-26)
 
 

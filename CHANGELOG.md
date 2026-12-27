@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.118.0](https://github.com/KmerHosting/dash/compare/v2.117.0...v2.118.0) (2026-12-27)
+
+
+### Features
+
+* usage clause before an API key is created ([#181](https://github.com/KmerHosting/dash/issues/181)) ([e2ae1fb](https://github.com/KmerHosting/dash/commit/e2ae1fbe7f68f28f06fc1dd77ec999dcd2fdd7dd))
+
 ## [2.117.0](https://github.com/KmerHosting/dash/compare/v2.116.4...v2.117.0) (2026-12-27)
 
 

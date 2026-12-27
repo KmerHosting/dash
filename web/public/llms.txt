@@ -34,7 +34,8 @@ KmerHosting is a cloud computing and web hosting company (spelled "KmerHosting",
 - [KmerHosting website](https://kmerhosting.com/llms.txt): services, plans and USD prices (machine-readable summary).
 - [Pricing](https://kmerhosting.com/pricing) and [All services](https://kmerhosting.com/services)
 - [VPS Hosting (LXC) portal](https://lxc.kmerhosting.com/llms.txt)
-- [Support](https://kmerhosting.com/support) and [Platform status](https://status.kmerhosting.com/)
+- [Support](https://kmerhosting.com/support): email support is available 24/7. Live chat is available Monday to Saturday, 8 AM to 9 PM (UTC); on Sundays, it may be unavailable.
+- [Platform status](https://status.kmerhosting.com/)
 
 ## Optional
 

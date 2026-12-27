@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.117.0](https://github.com/KmerHosting/dash/compare/v2.116.4...v2.117.0) (2026-12-27)
+
+
+### Features
+
+* count visits that arrive from another website or a campaign link ([#179](https://github.com/KmerHosting/dash/issues/179)) ([857a0af](https://github.com/KmerHosting/dash/commit/857a0af531a56fb2f21f489a41639e4298d027c4))
+
 ## [2.116.4](https://github.com/KmerHosting/dash/compare/v2.116.3...v2.116.4) (2026-12-27)
 
 

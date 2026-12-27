@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.118.1](https://github.com/KmerHosting/dash/compare/v2.118.0...v2.118.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* clearer Free VPS waitlist button, opened in the same tab ([#184](https://github.com/KmerHosting/dash/issues/184)) ([f5c6468](https://github.com/KmerHosting/dash/commit/f5c646860a6893837a0d9d4880427bd85d5a9db8))
+
 ## [2.118.0](https://github.com/KmerHosting/dash/compare/v2.117.0...v2.118.0) (2026-12-27)
 
 

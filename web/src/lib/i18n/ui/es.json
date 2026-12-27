@@ -2393,5 +2393,10 @@
 "Refund": "Reembolsos",
 "KmerHosting support": "Soporte de KmerHosting",
 "From": "Desde",
-"Total": "Total"
+"Total": "Total",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "Usaré esta clave solo para mi propia cuenta de KmerHosting y para integraciones que yo controlo. No la usaré para crear cuentas, hacer pedidos masivos o automatizados, ni para eludir límites. KmerHosting puede limitar, suspender o revocar una clave que se use de esta forma.",
+"Open, answer and close support tickets": "Abrir, responder y cerrar tickets de soporte",
+"Start credit recharges and manage renewals": "Iniciar recargas de crédito y gestionar renovaciones",
+"Update your profile and notifications": "Actualizar tu perfil y notificaciones",
+"Read affiliate status": "Leer el estado de afiliado"
 }

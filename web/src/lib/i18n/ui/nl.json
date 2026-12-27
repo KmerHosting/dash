@@ -2428,5 +2428,10 @@
 "Create snapshot": "Snapshot maken",
 "Update": "Bijwerken",
 "Cancellation queued": "Opzegging in de wachtrij",
-"Passwords do not match": "De wachtwoorden komen niet overeen"
+"Passwords do not match": "De wachtwoorden komen niet overeen",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "Ik gebruik deze sleutel alleen voor mijn eigen KmerHosting-account en voor integraties die ik beheer. Ik gebruik hem niet om accounts aan te maken, bulk- of geautomatiseerde bestellingen te plaatsen of limieten te omzeilen. KmerHosting kan een sleutel die zo wordt gebruikt beperken, opschorten of intrekken.",
+"Open, answer and close support tickets": "Supporttickets openen, beantwoorden en sluiten",
+"Start credit recharges and manage renewals": "Tegoedopwaarderingen starten en verlengingen beheren",
+"Update your profile and notifications": "Je profiel en meldingen bijwerken",
+"Read affiliate status": "Affiliatestatus lezen"
 }

@@ -2435,5 +2435,10 @@
 "Create snapshot": "snapshot बनाएँ",
 "Update": "अपडेट करें",
 "Cancellation queued": "रद्दीकरण कतार में है",
-"Passwords do not match": "पासवर्ड मेल नहीं खाते"
+"Passwords do not match": "पासवर्ड मेल नहीं खाते",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "इस कुंजी का उपयोग केवल मेरे अपने KmerHosting खाते और मेरे नियंत्रण वाले इंटीग्रेशन के लिए होगा। इसका उपयोग खाते बनाने, थोक या स्वचालित ऑर्डर देने, या सीमाओं से बचने के लिए नहीं किया जाएगा। KmerHosting इस तरह उपयोग की गई कुंजी को सीमित, निलंबित या रद्द कर सकता है।",
+"Open, answer and close support tickets": "सपोर्ट टिकट खोलें, जवाब दें और बंद करें",
+"Start credit recharges and manage renewals": "क्रेडिट रिचार्ज शुरू करें और नवीनीकरण प्रबंधित करें",
+"Update your profile and notifications": "अपनी प्रोफ़ाइल और सूचनाएँ अपडेट करें",
+"Read affiliate status": "एफ़िलिएट स्थिति पढ़ें"
 }

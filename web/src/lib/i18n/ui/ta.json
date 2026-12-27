@@ -2435,5 +2435,10 @@
 "Create snapshot": "snapshot உருவாக்கு",
 "Update": "புதுப்பி",
 "Cancellation queued": "ரத்து வரிசையில் உள்ளது",
-"Passwords do not match": "கடவுச்சொற்கள் பொருந்தவில்லை"
+"Passwords do not match": "கடவுச்சொற்கள் பொருந்தவில்லை",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "இந்த விசையை எனது சொந்த KmerHosting கணக்கிற்கும் நான் கட்டுப்படுத்தும் ஒருங்கிணைப்புகளுக்கும் மட்டுமே பயன்படுத்துவேன். கணக்குகளை உருவாக்க, மொத்தமாக அல்லது தானியங்கியாக ஆர்டர் செய்ய, அல்லது வரம்புகளைத் தவிர்க்க இதைப் பயன்படுத்த மாட்டேன். இவ்வாறு பயன்படுத்தப்படும் விசையை KmerHosting கட்டுப்படுத்தலாம், இடைநிறுத்தலாம் அல்லது திரும்பப் பெறலாம்.",
+"Open, answer and close support tickets": "ஆதரவு டிக்கெட்டுகளைத் திறக்க, பதிலளிக்க மற்றும் மூட",
+"Start credit recharges and manage renewals": "கிரெடிட் ரீசார்ஜைத் தொடங்க மற்றும் புதுப்பிப்புகளை நிர்வகிக்க",
+"Update your profile and notifications": "உங்கள் சுயவிவரம் மற்றும் அறிவிப்புகளைப் புதுப்பிக்கவும்",
+"Read affiliate status": "இணைப்பாளர் நிலையைப் படிக்கவும்"
 }

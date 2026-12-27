@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.116.4](https://github.com/KmerHosting/dash/compare/v2.116.3...v2.116.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* complete the translations in every language ([#176](https://github.com/KmerHosting/dash/issues/176)) ([2a7b49a](https://github.com/KmerHosting/dash/commit/2a7b49a44f871976044c4707d532cf4566152c77))
+
 ## [2.116.3](https://github.com/KmerHosting/dash/compare/v2.116.2...v2.116.3) (2026-12-27)
 
 

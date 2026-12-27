@@ -1,7 +1,7 @@
 import { documentLocale } from "./language";
 import { normalizeLocale, type KmerLocale } from "@/lib/locales";
 import { COMPLETE_DNS } from "./complete-i18n";
-import { chineseCopy } from "./ui-i18n";
+import { localizeCopy } from "./ui-i18n";
 
 export type DnsCopy = {
   records: string; recordsIntro: string; refresh: string; addRecord: string; cancel: string; save: string; edit: string; deleteLabel: string; confirmTitle: string; confirmDelete: string;
@@ -31,7 +31,7 @@ const common: Record<string, Partial<DnsCopy>> = {
   pl:{records:"Rekordy DNS",recordsIntro:"Zarządzaj aktywną strefą DNS tego domeny.",refresh:"Odśwież",addRecord:"Dodaj rekord",cancel:"Anuluj",save:"Zapisz",edit:"Edytuj",deleteLabel:"Usuń",host:"Host",type:"Typ",value:"Wartość",ttl:"TTL",source:"Źródło",actions:"Akcje",priority:"Priorytet",custom:"Niestandardowy",managed:"Zarządzany",noRecords:"Brak rekordów DNS",noRecordsIntro:"Użyj Dodaj rekord, aby utworzyć pierwszy wpis DNS.",loading:"Ładowanie rekordów DNS",changeFailed:"Zmiana DNS nie powiodła się",retry:"Spróbuj ponownie"},
   fa:{records:"رکوردهای DNS",recordsIntro:"ناحیه DNS زنده متصل به این دامنه را مدیریت کنید.",refresh:"تازه‌سازی",addRecord:"افزودن رکورد",cancel:"لغو",save:"ذخیره",edit:"ویرایش",deleteLabel:"حذف",host:"میزبان",type:"نوع",value:"مقدار",ttl:"TTL",source:"منبع",actions:"عملیات",priority:"اولویت",custom:"سفارشی",managed:"مدیریت‌شده",noRecords:"رکورد DNS وجود ندارد",noRecordsIntro:"برای ایجاد نخستین ورودی DNS از افزودن رکورد استفاده کنید.",loading:"در حال بارگذاری رکوردهای DNS",changeFailed:"تغییر DNS ناموفق بود",retry:"تلاش دوباره"}
 };
-export function dnsCopy(locale: string): DnsCopy { const code = normalizeLocale(locale) || "en"; return chineseCopy(COMPLETE_DNS[code as KmerLocale] || COMPLETE_DNS.en, code); }
+export function dnsCopy(locale: string): DnsCopy { const code = normalizeLocale(locale) || "en"; return localizeCopy(COMPLETE_DNS[code as KmerLocale] || COMPLETE_DNS.en, code); }
 /** The copy for the current account language (an accessor: read it in JSX or effects). */
 export function currentDnsCopy() {
   return dnsCopy(documentLocale());

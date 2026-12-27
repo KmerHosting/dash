@@ -2755,7 +2755,7 @@ export function EmailHostingWorkspace() {
           ) : null}
 
           <div class="hosting-order-card__total">
-            <span>Total</span>
+            <span>{tr("Total")}</span>
             <strong>{moneyUsd(orderTotal())}</strong>
           </div>
 
@@ -2912,8 +2912,7 @@ export function EmailHostingWorkspace() {
                                         <Tile>
                                           <h4>{tr("Extra mailbox storage")}</h4>
                                           <p class="table-secondary">
-                                            {mailboxStorage()!.quote.email}: add {mailboxStorage()!.quote.gbPerBlock} {tr("GB for")} {moneyUsd(mailboxStorage()!.quote.monthlyPrice)}/month.
-                                            The first charge is prorated to the current Email Hosting renewal date.
+                                            {mailboxStorage()!.quote.email}. {tr("Add {size} GB for {price}/month. The first charge covers the days left until the next renewal.", { size: mailboxStorage()!.quote.gbPerBlock, price: moneyUsd(mailboxStorage()!.quote.monthlyPrice) })}
                                           </p>
                                           <div class="body-copy">
                                             <p><strong>{tr("Charge now:")}</strong> {moneyUsd(mailboxStorage()!.quote.charge)}</p>
@@ -4190,7 +4189,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             <div><dt>{tr("Support")}</dt><dd>{orderSupportLevel() === "managed" ? tr("Managed") : tr("Unmanaged")}</dd></div>
             <div><dt>{tr("Domain")}</dt><dd>{orderDomainLabel()}</dd></div>
             {freeOrder() && orderGrant() ? <div><dt>{tr("Free offer")}</dt><dd>−{moneyMicros(orderQuote()?.amountMicros ?? 0)}</dd></div> : null}
-            {!freeOrder() && orderQuote()?.promo ? <div><dt>Discount ({orderQuote()!.promo!.code})</dt><dd>−{moneyMicros(orderQuote()!.promo!.discountMicros)}</dd></div> : null}
+            {!freeOrder() && orderQuote()?.promo ? <div><dt>{tr("Discount")} ({orderQuote()!.promo!.code})</dt><dd>−{moneyMicros(orderQuote()!.promo!.discountMicros)}</dd></div> : null}
           </dl>
 
           {!freeOrder() && !orderPlanIsFree() ? (
@@ -4205,7 +4204,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
           ) : null}
 
           <div class="hosting-order-card__total">
-            <span>Total</span>
+            <span>{tr("Total")}</span>
             <strong>{orderQuoteLoading() ? tr("Calculating…") : moneyMicros(orderTotalMicros())}</strong>
           </div>
 
@@ -4484,8 +4483,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                               <h3>{tr("Extra storage")}</h3>
                               <p class="table-secondary">
                                 {selected()!.storage_gb ? tr("{v0} GB currently available", { v0: selected()!.storage_gb! }) : tr("Current storage is unavailable")}.
-                                Add {data()!.storageAddon?.gbPerBlock ?? 30} {tr("GB for")} {moneyMicros(data()!.storageAddon?.monthlyPriceMicros ?? 1000000)}/month.
-                                The first charge is prorated to the current renewal date.
+                                {tr("Add {size} GB for {price}/month. The first charge covers the days left until the next renewal.", { size: data()!.storageAddon?.gbPerBlock ?? 30, price: moneyMicros(data()!.storageAddon?.monthlyPriceMicros ?? 1000000) })}
                               </p>
                               <div class="body-copy">
                                 <p><strong>{tr("Active extra storage:")}</strong> {Number(selected()!.storage_addon_blocks || 0) * (data()!.storageAddon?.gbPerBlock ?? 30)} GB</p>
@@ -4749,7 +4747,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
     setNotice(null);
     try {
       const result = await dashProduct<{ url: string }>("hosting", "api", "/service/login", { serviceId: service.id, target });
-      if (!/^https?:\/\//i.test(result.url)) throw new Error("DirectAdmin did not return a valid login URL.");
+      if (!/^https?:\/\//i.test(result.url)) throw new Error(tr("DirectAdmin did not return a valid login URL."));
       openLink(target === "filemanager"
         ? { url: result.url, title: tr("File manager is ready"), buttonLabel: tr("Open file manager") }
         : { url: result.url, title: tr("DirectAdmin is ready"), buttonLabel: tr("Open DirectAdmin") });
@@ -4833,10 +4831,10 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
             </div>
             <dl class="hosting-order-card__summary-list">
               <div><dt>{tr("Plan price")}</dt><dd>{moneyMicros(selectedPlan()!.monthly_price_micros)}/mo</dd></div>
-              <div><dt>{tr("Billing")}</dt><dd>{Number(billingMonths()) === 1 ? tr("Monthly") : `${billingMonths()} months`}{quote()?.discountPercent ? ` (-${quote()!.discountPercent}%)` : ""}</dd></div>
+              <div><dt>{tr("Billing")}</dt><dd>{Number(billingMonths()) === 1 ? tr("Monthly") : tr("{months} months", { months: billingMonths() })}{quote()?.discountPercent ? ` (-${quote()!.discountPercent}%)` : ""}</dd></div>
               <div><dt>{tr("Annual domain")}</dt><dd>{selectedPlan()!.code.endsWith("-pro") || selectedPlan()!.code.endsWith("-agency") ? ".com, .net, .org" : ".com"}</dd></div>
               <div><dt>{tr("Primary domain")}</dt><dd>{primaryDomain().trim().toLowerCase() || tr("Domain not entered")}</dd></div>
-              {quote()?.promo ? <div><dt>Discount ({quote()!.promo!.code})</dt><dd>−{moneyMicros(quote()!.promo!.discountMicros)}</dd></div> : null}
+              {quote()?.promo ? <div><dt>{tr("Discount")} ({quote()!.promo!.code})</dt><dd>−{moneyMicros(quote()!.promo!.discountMicros)}</dd></div> : null}
             </dl>
             <PromoCodeField
               id="reseller-order-promo"
@@ -5050,7 +5048,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                           return (
                             <div class="body-copy">
                               <p><strong>{entitlement.domain_name || tr("Included annual domain")}</strong>: {entitlement.status === "claimed" ? tr("Claimed") : entitlement.status === "available" ? tr("Available to claim") : tr("Expired")}</p>
-                              <p class="table-secondary">Nameservers: {service?.nameservers?.length ? service.nameservers.join(", ") : "shown with the service after activation"}</p>
+                              <p class="table-secondary">{tr("Nameservers")}: {service?.nameservers?.length ? service.nameservers.join(", ") : tr("shown with the service after activation")}</p>
                             </div>
                           );
                         })}

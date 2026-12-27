@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 // Shown at once while a page's code loads: the portal shell as placeholders, same classes as
 // the real one so header, sidebar and content keep their size (src/app/loading.tsx).
 import { Content, Header, SkeletonText } from "@/carbon";
@@ -17,7 +18,7 @@ export function PageLoading() {
         <KpiRowSkeleton count={4} />
         <PanelSkeleton lines={2} table={{ columns: 4, rows: 4 }} />
       </Content>
-      <span class="cds--visually-hidden" role="status">Loading</span>
+      <span class="cds--visually-hidden" role="status">{tr("Loading")}</span>
     </div>
   );
 }

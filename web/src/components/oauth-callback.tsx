@@ -47,13 +47,13 @@ function socialFailureMessage(code: string, description: string, provider: OAuth
   const guard = signupEmailErrorFromServer(description);
   if (guard) return tr(guard);
   if (normalizedCode === "identity_already_exists" || normalizedDescription.includes("identity is already linked")) {
-    return `This ${providerName(provider)} account is already linked to another KmerHosting account.`;
+    return tr("This {provider} account is already linked to another KmerHosting account.", { provider: providerName(provider) });
   }
   if (normalizedDescription.includes("multiple accounts with the same email")) {
-    return "This email already has a KmerHosting account. Sign in with email first.";
+    return tr("This email already has a KmerHosting account. Sign in with email first.");
   }
-  if (normalizedCode === "access_denied" || normalizedCode === "user_cancelled") return `Sign-in with ${providerName(provider)} was cancelled.`;
-  return `Sign-in with ${providerName(provider)} failed. Try again.`;
+  if (normalizedCode === "access_denied" || normalizedCode === "user_cancelled") return tr("Sign-in with {provider} was cancelled.", { provider: providerName(provider) });
+  return tr("Sign-in with {provider} failed. Try again.", { provider: providerName(provider) });
 }
 
 function caughtErrorDetails(error: unknown) {
@@ -86,7 +86,7 @@ export function OAuthCallback() {
   const router = useRouter();
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
-  const [message, setMessage] = createSignal("Completing sign-in…");
+  const [message, setMessage] = createSignal(tr("Signing you in"));
   const [failed, setFailed] = createSignal(false);
 
   createEffect(on([() => router], () => {
@@ -120,7 +120,7 @@ export function OAuthCallback() {
             provider: recoveryProvider,
             options: { redirectTo: `${window.location.origin}/auth/callback/` },
           });
-          if (linkError || !linkData.url) throw linkError || new Error("Unable to continue provider linking.");
+          if (linkError || !linkData.url) throw linkError || new Error(tr("We could not complete the provider sign-in request."));
           window.location.assign(linkData.url);
           return;
         }
@@ -154,13 +154,13 @@ export function OAuthCallback() {
       try {
         if (resumeMfa) {
           const continuation = readMfaContinuation();
-          if (continuation?.kind !== "oauth") throw new Error("The two-factor sign-in session is no longer available.");
+          if (continuation?.kind !== "oauth") throw new Error(tr("Your sign-in session has expired."));
           linkProvider = continuation.linkProvider;
           pendingProvider = continuation.pendingOAuthProvider;
           clearMfaContinuation();
 
           const { data: sessionData, error: sessionError } = await supabaseBrowser.auth.getSession();
-          if (sessionError || !sessionData.session) throw sessionError || new Error("Your sign-in session has expired.");
+          if (sessionError || !sessionData.session) throw sessionError || new Error(tr("Your sign-in session has expired."));
 
           const rawProvider = linkProvider || sessionData.session.user.app_metadata?.provider || pendingProvider;
           const provider: OAuthProvider | null = asOAuthProvider(rawProvider);
@@ -205,7 +205,7 @@ export function OAuthCallback() {
           const { data: verified, error: verifyError } = await supabaseBrowser.auth.verifyOtp({ token_hash: tokenHash, type });
           if (verifyError || !verified.session) {
             setFailed(true);
-            setMessage("This confirmation link is invalid or has expired. Sign in to receive a new one.");
+            setMessage(tr("This confirmation link is invalid or has expired. Sign in to receive a new one."));
             return;
           }
           window.history.replaceState({}, "", "/auth/callback/");
@@ -224,7 +224,7 @@ export function OAuthCallback() {
           router.replace("/login/?email_confirmed=1");
           return;
         }
-        if (error || !data.session) throw error || new Error("Unable to create your session.");
+        if (error || !data.session) throw error || new Error(tr("We could not complete the provider sign-in request."));
         const rawProvider = linkProvider || data.session.user.app_metadata?.provider || pendingProvider;
         const provider: OAuthProvider | null = asOAuthProvider(rawProvider);
         if (provider) saveLastAuthHint(provider, data.session.user.email);
@@ -260,8 +260,8 @@ export function OAuthCallback() {
 
   return (
     <HandoffScreen
-      title={failed() ? "Sign-in unavailable" : "Signing you in"}
-      text={failed() ? "We could not complete the provider sign-in request." : "Your KmerHosting session is being prepared."}
+      title={failed() ? tr("Sign-in unavailable") : tr("Signing you in")}
+      text={failed() ? tr("We could not complete the provider sign-in request.") : tr("Your KmerHosting session is being prepared.")}
       message={message()}
       failed={failed()}
       actions={failed() ? [{ label: ui().backToSignIn, href: "/login/" }, { label: ui().createAccount, href: "/register/", kind: "tertiary" }] : []}

@@ -1,6 +1,6 @@
 import type { KmerLocale } from "@/lib/locales";
 import { COMPLETE_AUTH, COMPLETE_NEWSLETTER } from "./complete-i18n";
-import { chineseCopy } from "./ui-i18n";
+import { localizeCopy } from "./ui-i18n";
 
 export type AuthModeCopy = { title: string; intro: string; action: string };
 export type AuthCopy = { modes: Record<string, AuthModeCopy>; signUp: string; continue: string; opening: string; orEmail: string; lastUsed: string; emailAddress: string; verificationCode: string; resendCode: string; resendingCode: string; verificationCodeSent: string; verificationCodeRecentlySent: string; fullName: string; country: string; password: string; confirmPassword: string; rememberMe: string; forgotPassword: string; newPassword: string; confirmNewPassword: string; processing: string; billingOnly: string; detectedTimezone: string; detectedAutomatically: string; optional: string; terms: string; privacyPolicy: string; useAnotherEmail: string; authenticationMode: string; accountAria: string; websiteAria: string; continueWithProvider: string; legalAcceptTerms: string; legalPrivacyAcknowledgement: string };
@@ -93,7 +93,7 @@ const registerIntroOverrides: Partial<Record<KmerLocale, string>> = {
 
 export function authCopy(locale: string): AuthCopy {
   const code = locale as KmerLocale;
-  return chineseCopy({ ...(COMPLETE_AUTH[code] || COMPLETE_AUTH.en), ...(AUTH_LEGAL_COPY[code] || AUTH_LEGAL_COPY.en) }, code);
+  return localizeCopy({ ...(COMPLETE_AUTH[code] || COMPLETE_AUTH.en), ...(AUTH_LEGAL_COPY[code] || AUTH_LEGAL_COPY.en) }, code);
   /*
   const localized = translations[locale];
   return {
@@ -163,5 +163,5 @@ const newsletterTranslations: Partial<Record<KmerLocale, Partial<NewsletterCopy>
 };
 
 export function newsletterCopy(locale: string): NewsletterCopy {
-  return chineseCopy(COMPLETE_NEWSLETTER[locale] || COMPLETE_NEWSLETTER.en, locale as KmerLocale);
+  return localizeCopy(COMPLETE_NEWSLETTER[locale] || COMPLETE_NEWSLETTER.en, locale as KmerLocale);
 }

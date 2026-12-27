@@ -1,6 +1,6 @@
 // Wording of the payment approval page. English and French are written, Chinese is in i18n/ui; other languages fall back to English.
 import { normalizeLocale } from "./locales";
-import { chineseCopy } from "./ui-i18n";
+import { localizeCopy } from "./ui-i18n";
 
 const en = {
   title: "Pay {merchant}",
@@ -59,5 +59,5 @@ const fr: ChargeApprovalCopy = {
 };
 
 export function chargeApprovalCopy(locale: string): ChargeApprovalCopy {
-  return locale === "fr" ? fr : chineseCopy(en, normalizeLocale(locale) ?? "en");
+  return locale === "fr" ? fr : localizeCopy(en, normalizeLocale(locale) ?? "en");
 }

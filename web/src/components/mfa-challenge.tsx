@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
 import { Button, Column, Grid,  Layer, Link, TextInput } from "@/carbon";
@@ -53,17 +54,17 @@ export function MfaChallenge() {
           .filter((item) => item.status === "verified")
           .map((item) => ({ id: item.id, friendly_name: item.friendly_name }));
         const factor = verified[0];
-        if (!factor) throw new Error("No verified authenticator factor is available for this account.");
+        if (!factor) throw new Error(tr("Unable to start two-factor verification."));
 
         const { data: challenge, error: challengeError } = await supabaseBrowser.auth.mfa.challenge({ factorId: factor.id });
-        if (challengeError || !challenge?.id) throw challengeError || new Error("Unable to start two-factor verification.");
+        if (challengeError || !challenge?.id) throw challengeError || new Error(tr("Unable to start two-factor verification."));
         if (!active) return;
 
         setFactors(verified);
         setFactorId(factor.id);
         setChallengeId(challenge.id);
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : "Unable to start two-factor verification.");
+        if (active) setError(cause instanceof Error ? cause.message : tr("Unable to start two-factor verification."));
       } finally {
         if (active) setLoading(false);
       }
@@ -78,12 +79,12 @@ export function MfaChallenge() {
     setError(null);
     try {
       const { data, error: challengeError } = await supabaseBrowser.auth.mfa.challenge({ factorId: id });
-      if (challengeError || !data?.id) throw challengeError || new Error("Unable to use this authenticator.");
+      if (challengeError || !data?.id) throw challengeError || new Error(tr("Unable to start two-factor verification."));
       setFactorId(id);
       setChallengeId(data.id);
       setCode("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to use this authenticator.");
+      setError(cause instanceof Error ? cause.message : tr("Unable to start two-factor verification."));
     } finally {
       setVerifying(false);
     }
@@ -102,7 +103,7 @@ export function MfaChallenge() {
       if (verifyError) throw verifyError;
       continueAfterMfa(router.replace);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The verification code could not be accepted.");
+      setError(cause instanceof Error ? cause.message : tr("The verification code could not be accepted."));
       try {
         const { data, error: challengeError } = await supabaseBrowser.auth.mfa.challenge({ factorId: factorId()! });
         if (!challengeError && data?.id) setChallengeId(data.id);
@@ -128,40 +129,40 @@ export function MfaChallenge() {
         <Grid fullWidth class="account-auth-grid">
           <Column sm={4} md={8} lg={{ span: 12, offset: 2 }}>
             <Layer withBackground class="account-auth-panel">
-              <section class="account-auth-intro" aria-label="KmerHosting two-factor authentication">
-                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label="KmerHosting website">
+              <section class="account-auth-intro" aria-label={tr("Two-factor authentication")}>
+                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={tr("KmerHosting website")}>
                   <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} priority />
                 </a>
                 <div class="account-auth-heading">
-                  <h1>Two-factor authentication</h1>
-                  <p>Enter the six-digit code from one of your registered authenticator apps to finish signing in.</p>
+                  <h1>{tr("Two-factor authentication")}</h1>
+                  <p>{tr("Enter the six-digit code from your authenticator app.")}</p>
                 </div>
                 <div class="account-auth-footer">
                   <span>© {new Date().getFullYear()} KmerHosting</span>
-                  <Link href="mailto:support@kmerhosting.com">Support</Link>
+                  <Link href="mailto:support@kmerhosting.com">{tr("Support")}</Link>
                 </div>
               </section>
 
-              <section class="account-auth-controls" aria-label="Two-factor authentication form">
+              <section class="account-auth-controls" aria-label={tr("Two-factor authentication")}>
                 <div class="account-auth-mobile-heading">
-                  <h1>Two-factor authentication</h1>
-                  <p>Enter the six-digit code from your authenticator app.</p>
+                  <h1>{tr("Two-factor authentication")}</h1>
+                  <p>{tr("Enter the six-digit code from your authenticator app.")}</p>
                 </div>
                                 {loading() ? <SectionSkeleton lines={3} /> : (
                   <>
                     {factors().length > 1 ? (
                       <div class="account-security-mfa-actions">
-                        <span class="table-secondary">Using {selectedFactor()?.friendly_name || "authenticator app"}</span>
+                        <span class="table-secondary">{tr("Using {name}", { name: selectedFactor()?.friendly_name || tr("authenticator app") })}</span>
                         {factors().filter((factor) => factor.id !== factorId()).map((factor) => (
                           <Button kind="ghost" size="sm" disabled={verifying()} onClick={() => void selectFactor(factor.id)}>
-                            Use {factor.friendly_name || "backup authenticator"}
+                            {tr("Use {name}", { name: factor.friendly_name || tr("backup authenticator") })}
                           </Button>
                         ))}
                       </div>
                     ) : null}
                     <TextInput
                       id="mfa-login-code"
-                      labelText="Verification code"
+                      labelText={tr("Verification code")}
                       value={code()}
                       onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
                       inputMode="numeric"
@@ -170,9 +171,9 @@ export function MfaChallenge() {
                       disabled={verifying()}
                     />
                     <Button disabled={verifying() || !factorId() || !challengeId() || !/^\d{6}$/.test(code())} onClick={() => void verify()}>
-                      {verifying() ? "Verifying…" : "Verify and continue"}
+                      {verifying() ? tr("Verifying…") : tr("Verify and continue")}
                     </Button>
-                    <Button kind="ghost" disabled={verifying()} onClick={() => void switchAccount()}>Use another account</Button>
+                    <Button kind="ghost" disabled={verifying()} onClick={() => void switchAccount()}>{tr("Use another account")}</Button>
                   </>
                 )}
               </section>

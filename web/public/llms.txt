@@ -2,14 +2,14 @@
 
 > The KmerHosting Dashboard at https://dash.kmerhosting.com is the signed-in control center for a KmerHosting account: one place to order, pay for, renew and open every KmerHosting service. Prices are in USD.
 
-KmerHosting is an independent hosting provider (spelled "KmerHosting", official website https://kmerhosting.com). The dashboard is an application behind sign-in: its pages show account-specific data and are not meant to be crawled. Public information about products and prices is on the website and in the documentation, linked below.
+KmerHosting is a cloud computing and web hosting company (spelled "KmerHosting", official website https://kmerhosting.com). The dashboard is an application behind sign-in: its pages show account-specific data and are not meant to be crawled. Public information about products and prices is on the website and in the documentation, linked below.
 
 ## What the dashboard does
 
 - Central account: one sign-in (email and password, or social sign-in, with optional multi-factor authentication) for all KmerHosting services, including the LXC portal at https://lxc.kmerhosting.com. The interface is available in 25 languages.
-- Services: order, view and open Shared Hosting (cPanel and DirectAdmin, including WordPress, PHP, Node.js, Python and Laravel plans), Free Hosting (which can be upgraded in place to a paid plan of the same panel), DirectAdmin Reseller Hosting, VPS Hosting (LXC) servers (Host77 and Host173, both in France), Free VPS by invitation, Database Hosting, domains and DNS, Email Hosting and SSL (free with every hosting plan and VPS).
+- Services: order, view and open Shared Hosting (cPanel and DirectAdmin, including WordPress, PHP, Node.js, Python and Laravel plans), Free Hosting (which can be upgraded in place to a paid plan of the same panel), DirectAdmin Reseller Hosting, VPS Hosting (LXC) servers (Host77 and Host173, both in France), Free VPS, Database Hosting, domains and DNS, Email Hosting and SSL (free with every hosting plan and VPS).
 - Billing and credit: add account credit by card, PayPal or Mobile Money, pay orders and renewals from that credit, switch automatic renewal on or off per service on the Renewals page, and download invoices and receipts as PDF.
-- Free VPS: one free Linux server per account, by invitation from the waitlist since December 26, 2026. The invited customer has 7 days to send a request, which is approved by the team, usually in 1 to 24 hours. An invitation does not guarantee a server. It is free indefinitely: it becomes inactive after 30 days without use and is reactivated with one click; after 30 more days it is deleted with its data. Upgrade it to a paid plan while keeping the same server.
+- Free VPS: $0, free indefinitely, no credit card. 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, France. One per account, on request, after approval, usually ready in 1 to 24 hours. Places are limited. Reminder after 27 days without use, stopped at 30, deleted at 60. Upgrade from $1/month and keep the same server.
 - Partner Program: apply, sign the online agreement and buy Reseller Hosting DirectAdmin and Reseller VPS Server pools at a discount that depends on monthly recurring revenue (15% to 30%). Affiliate and referral programs are also managed here.
 - Developers: create and revoke API keys with scopes, review API-key activity, and connect the official CLI, SDKs and MCP server to the same account.
 - Notifications and account settings: profile, security and notification preferences.

@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { ErrorBoundary, Suspense, createEffect, createMemo, type JSX } from "solid-js";
 import { Route, Router, useLocation } from "@solidjs/router";
 import { ApiKeyCopyAction } from "@/components/api-key-copy-action";
@@ -70,7 +71,7 @@ function GlobalError(props: { error: unknown }) {
     <main style={{ display: "grid", "min-height": "100dvh", "place-items": "center", padding: "2rem", "text-align": "center", "font-family": "'IBM Plex Sans', system-ui, sans-serif", background: "Canvas", color: "CanvasText" }}>
       <div style={{ display: "grid", gap: "1rem", "max-width": "34rem", "justify-items": "center" }}>
         <h1 style={{ margin: 0, "font-size": "2rem", "font-weight": 300 }}>Internal Server Error</h1>
-        <p style={{ margin: 0, opacity: 0.75, "line-height": 1.5 }}>The page could not be displayed. Try again in a moment.</p>
+        <p style={{ margin: 0, opacity: 0.75, "line-height": 1.5 }}>{tr("The page could not be displayed. Try again in a moment.")}</p>
         <a
           href="#retry"
           onClick={(event) => {
@@ -78,9 +79,7 @@ function GlobalError(props: { error: unknown }) {
             window.location.reload();
           }}
           style={{ padding: "0.875rem 1.5rem", "border-radius": "0.75rem", background: "LinkText", color: "Canvas", "text-decoration": "none", "font-weight": 600 }}
-        >
-          Try again
-        </a>
+        >{tr("Try again")}</a>
       </div>
     </main>
   );

@@ -229,7 +229,7 @@ import { notificationTarget } from "@/lib/notification-target";
 import { suggestHelpArticles } from "@/lib/help-search";
 import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "@/components/command-palette";
 import { saveBlob } from "@/lib/save-blob";
-import { chineseCopy, setUiLocale, tr, trObject } from "@/lib/ui-i18n";
+import { localizeCopy, setUiLocale, tr, trObject } from "@/lib/ui-i18n";
 import { FreeVpsBox, LxcServicesWorkspace } from "@/components/lxc-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
@@ -2791,7 +2791,7 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
   const copyLink = async () => {
     if (!props.data?.referralLink) return;
     await navigator.clipboard.writeText(props.data.referralLink);
-    __notifications.notify({ kind: "success", title: props.locale === "fr" ? "Lien copié" : tr("Link copied"), subtitle: props.data.referralLink });
+    __notifications.notify({ kind: "success", title: tr("Link copied"), subtitle: props.data.referralLink });
   };
   
   const statusLabel = (status: string) => status === "approved" ? props.copy.approved : status === "paid" ? props.copy.paid : status === "pending" ? props.copy.pending : status === "reversed" ? props.copy.reversed : status;
@@ -2801,7 +2801,7 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
     {
       icon: Share,
       title: tr("Share your link"),
-      text: fr() ? "Envoyez votre lien à vos amis, clients ou abonnés." : tr("Send your link to friends, clients or your audience."),
+      text: tr("Send your link to friends, clients or your audience."),
     },
     {
       icon: Wallet,
@@ -2851,8 +2851,8 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
       ))}
     </div>
 
-    <section class="affiliate-steps" aria-label={fr() ? "Comment ça marche" : tr("How it works")}>
-      <h3>{fr() ? "Comment ça marche" : tr("How it works")}</h3>
+    <section class="affiliate-steps" aria-label={tr("How it works")}>
+      <h3>{tr("How it works")}</h3>
       <ol>
         {steps().map((step, index) => (
           <li>
@@ -2869,7 +2869,7 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
 
     <Layer withBackground class="dash-section affiliate-activity">
       <TableContainer title={props.copy.commissionActivity} description={props.copy.commissionDescription}>
-      <div class="table-actions"><CommissionsCsvButton rows={props.data.commissions} filename="kmerhosting-referral-commissions.csv" fr={fr()} /></div>
+      <div class="table-actions"><CommissionsCsvButton rows={props.data.commissions} filename="kmerhosting-referral-commissions.csv" /></div>
       <Table size="lg"><TableHead><TableRow><TableHeader>{props.copy.date}</TableHeader><TableHeader>{props.copy.product}</TableHeader><TableHeader>{props.copy.sale}</TableHeader><TableHeader>{props.copy.commission}</TableHeader><TableHeader>{props.copy.status}</TableHeader></TableRow></TableHead>
       <TableBody>{props.data.commissions.map((item)=><TableRow><TableCell>{new Date(item.earned_at).toLocaleDateString(props.locale)}</TableCell><TableCell>{item.source_product}</TableCell><TableCell>{currencyFromMicros(item.gross_usd_micros)}</TableCell><TableCell>{currencyFromMicros(item.commission_usd_micros)}</TableCell><TableCell><Tag class="kh-dot" size="sm" type={item.status==="approved"||item.status==="paid"?"green":item.status==="pending"?"blue":"gray"}>{statusLabel(item.status)}</Tag></TableCell></TableRow>)}</TableBody></Table>
       </TableContainer>
@@ -2880,9 +2880,7 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
 }
 
 function affiliateProgramNames(locale: KmerLocale) {
-  return locale === "fr"
-    ? { title: "Programme d’affiliation", navigation: "Affiliation" }
-    : chineseCopy({ title: "Affiliate program", navigation: "Affiliate" });
+  return localizeCopy({ title: "Affiliate program", navigation: "Affiliate" }, locale);
 }
 
 const AFFILIATE_APPLY_URL = "https://kmerhosting.com/affiliates/apply";
@@ -2901,35 +2899,33 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
   const copyLink = async () => {
     if (!props.data!.link) return;
     await navigator.clipboard.writeText(props.data!.link);
-    __notifications.notify({ kind: "success", title: fr() ? "Lien copié" : "Link copied", subtitle: props.data!.link });
+    __notifications.notify({ kind: "success", title: tr("Link copied"), subtitle: props.data!.link });
   };
   const pending = () => props.data.status === "pending";
   const rate = () => props.data!.commissionRatePercent;
   const months = () => props.data!.recurringMonths;
   const kpis = () => [
-    { label: fr() ? "clients amenés" : "customers referred", value: String(props.data!.referrals.length) },
-    { label: fr() ? "en attente" : "pending", value: currencyFromMicros(props.data!.totals.pendingMicros) },
-    { label: fr() ? "approuvées" : "approved", value: currencyFromMicros(props.data!.totals.approvedMicros) },
-    { label: fr() ? "total gagné" : "total earned", value: currencyFromMicros(props.data!.totals.earnedMicros) },
+    { label: tr("customers referred"), value: String(props.data!.referrals.length) },
+    { label: tr("pending"), value: currencyFromMicros(props.data!.totals.pendingMicros) },
+    { label: tr("approved"), value: currencyFromMicros(props.data!.totals.approvedMicros) },
+    { label: tr("total earned"), value: currencyFromMicros(props.data!.totals.earnedMicros) },
   ];
-  const statusLabel = (status: string) => fr()
-    ? ({ pending: "en attente", approved: "approuvée", paid: "payée", reversed: "annulée" } as Record<string, string>)[status] || status
-    : ({ pending: "pending", approved: "approved", paid: "paid", reversed: "reversed" } as Record<string, string>)[status] || status;
+  const statusLabel = (status: string) => ({ pending: tr("pending"), approved: tr("approved"), paid: tr("paid"), reversed: tr("reversed") } as Record<string, string>)[status] || status;
   return (
     <Show when={props.data.status !== "none" && props.data.status !== "pending"} fallback={
       <div class="affiliate-page">
       <Layer withBackground class="affiliate-hero">
         <div class="affiliate-hero__text">
-          <p class="affiliate-hero__eyebrow">{fr() ? "Programme d’affiliation" : "Affiliate program"}</p>
+          <p class="affiliate-hero__eyebrow">{tr("Affiliate program")}</p>
           <h2>{pending()
-            ? (fr() ? "Votre candidature est en cours d’examen" : "Your application is under review")
-            : (fr() ? `Gagnez ${rate()} % sur chaque achat et renouvellement pendant ${months()} mois` : `Earn ${rate()}% on every purchase and renewal for ${months()} months`)}</h2>
+            ? tr("Your application is under review")
+            : tr("Earn {rate}% on every purchase and renewal for {months} months", { rate: rate(), months: months() })}</h2>
           <p>{pending()
-            ? (fr() ? "Nous répondons sous 5 jours ouvrés. Une fois approuvé, votre lien d’affiliation apparaît ici." : "We answer within 5 business days. Once approved, your affiliate link appears here.")
-            : (fr() ? "Le programme d’affiliation est destiné aux créateurs, blogueurs et communautés qui recommandent KmerHosting à leur audience. Il est distinct du programme de parrainage, ouvert à tous les clients." : "The affiliate program is for creators, bloggers and communities who recommend KmerHosting to an audience. It is separate from the referral program, which is open to every customer.")}</p>
+            ? tr("We answer within 5 business days. Once approved, your affiliate link appears here.")
+            : tr("The affiliate program is for creators, bloggers and communities who recommend KmerHosting to an audience. It is separate from the referral program, which is open to every customer.")}</p>
         </div>
         {!pending() && <div class="affiliate-hero__link">
-          <Button href={AFFILIATE_APPLY_URL} target="_blank" rel="noreferrer" renderIcon={Launch}>{fr() ? "Candidater" : "Apply now"}</Button>
+          <Button href={AFFILIATE_APPLY_URL} target="_blank" rel="noreferrer" renderIcon={Launch}>{tr("Apply now")}</Button>
         </div>}
       </Layer>
     </div>
@@ -2937,16 +2933,16 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
 <div class="affiliate-page">
     <Layer withBackground class="affiliate-hero">
       <div class="affiliate-hero__text">
-        <p class="affiliate-hero__eyebrow">{fr() ? "Votre lien d’affiliation" : "Your affiliate link"}</p>
-        <h2>{fr() ? `${rate()} % de ce que vos clients paient pendant leurs ${months()} premiers mois` : `${rate()}% of what your customers pay in their first ${months()} months`}</h2>
+        <p class="affiliate-hero__eyebrow">{tr("Your affiliate link")}</p>
+        <h2>{tr("{rate}% of what your customers pay in their first {months} months", { rate: rate(), months: months() })}</h2>
         <p>{props.data.status === "suspended"
-          ? (fr() ? "Votre compte affilié est suspendu : aucune nouvelle commission n’est créée. Contactez-nous pour en savoir plus." : "Your affiliate account is suspended: no new commissions are created. Contact us to learn more.")
-          : (fr() ? `Pendant ${months()} mois à partir de l’inscription d’un client avec votre lien, vous touchez ${rate()} % de chaque achat et de chaque renouvellement qu’il paie, quelle que soit la durée de l’offre choisie (1 mois, 1 an ou plus). Les commissions sont validées ${props.data.validationDays} jours, puis versées sur demande.` : `For ${months()} months from the day a customer signs up with your link, you earn ${rate()}% of every purchase and every renewal they pay, whatever the length of the plan they choose (1 month, 1 year or more). Commissions are validated for ${props.data.validationDays} days, then paid out on request.`)}</p>
+          ? tr("Your affiliate account is suspended: no new commissions are created. Contact us to learn more.")
+          : tr("For {months} months from the day a customer signs up with your link, you earn {rate}% of every purchase and every renewal they pay, whatever the length of the plan they choose (1 month, 1 year or more). Commissions are validated for {days} days, then paid out on request.", { months: months(), rate: rate(), days: props.data.validationDays })}</p>
       </div>
       <div class="affiliate-hero__link">
         <div class="affiliate-hero__link-row">
-          <TextInput id="affiliate-program-link" labelText={fr() ? "Votre lien" : "Your link"} value={props.data.link || ""} readOnly />
-          <Button renderIcon={Copy} onClick={() => void copyLink()}>{fr() ? "Copier le lien" : "Copy link"}</Button>
+          <TextInput id="affiliate-program-link" labelText={tr("Your affiliate link")} value={props.data.link || ""} readOnly />
+          <Button renderIcon={Copy} onClick={() => void copyLink()}>{tr("Copy link")}</Button>
         </div>
         <p class="affiliate-hero__code">{`Code: ${props.data.code}`}</p>
       </div>
@@ -2956,13 +2952,13 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
         <Tile class="affiliate-kpi"><span>{kpi.label}</span><strong>{kpi.value}</strong></Tile>
       ))}
     </div>
-    {props.data.link && <AffiliateLinks link={props.data.link} stats={props.data.bySub || []} fr={fr()} />}
+    {props.data.link && <AffiliateLinks link={props.data.link} stats={props.data.bySub || []} />}
     <Layer withBackground class="dash-section affiliate-activity">
-      <TableContainer title={fr() ? "Commissions" : "Commissions"} description={fr() ? "Une ligne par paiement de client éligible." : "One row per eligible customer payment."}>
-        <div class="table-actions"><CommissionsCsvButton rows={props.data.commissions} filename="kmerhosting-affiliate-commissions.csv" fr={fr()} /></div>
+      <TableContainer title={tr("Commissions")} description={tr("One row per eligible customer payment.")}>
+        <div class="table-actions"><CommissionsCsvButton rows={props.data.commissions} filename="kmerhosting-affiliate-commissions.csv" /></div>
         <Table size="lg">
           <TableHead><TableRow>
-            <TableHeader>{fr() ? "Date" : "Date"}</TableHeader><TableHeader>{fr() ? "Produit" : "Product"}</TableHeader><TableHeader>{fr() ? "Vente" : "Sale"}</TableHeader><TableHeader>{fr() ? "Commission" : "Commission"}</TableHeader><TableHeader>{fr() ? "Statut" : "Status"}</TableHeader>
+            <TableHeader>{tr("Date")}</TableHeader><TableHeader>{tr("Product")}</TableHeader><TableHeader>{tr("Sale")}</TableHeader><TableHeader>{tr("Commission")}</TableHeader><TableHeader>{tr("Status")}</TableHeader>
           </TableRow></TableHead>
           <TableBody>{props.data.commissions.map((item) => <TableRow><TableCell>{new Date(item.earned_at).toLocaleDateString(props.locale)}</TableCell><TableCell>{item.source_product}</TableCell><TableCell>{currencyFromMicros(item.gross_usd_micros)}</TableCell><TableCell>{currencyFromMicros(item.commission_usd_micros)}</TableCell><TableCell>{statusLabel(item.status)}</TableCell></TableRow>)}</TableBody>
         </Table>
@@ -4149,7 +4145,6 @@ function Overview(props: {
                   services={props.accountServices}
                   renewalsByMonth={props.analysis?.charts?.renewalsByMonth || []}
                   isDark={__homeTheme.isDark}
-                  fr={__dashCopy().locale === "fr"}
                   updatedAt={props.liveUpdatedAt}
                   refreshing={props.liveRefreshing}
                   onRefresh={props.onRefreshLive}
@@ -5696,7 +5691,7 @@ function ConnectedAccountsPanel() {
     setLoading(true);
     setError(null);
     const { data, error: identityError } = await supabaseBrowser.auth.getUserIdentities();
-    if (identityError) setError("Unable to load connected accounts.");
+    if (identityError) setError(tr("Unable to load connected accounts."));
     setIdentities((data?.identities || []).filter((identity) => identity.provider === "email" || identity.provider === "google" || identity.provider === "github"));
     setLoading(false);
   };
@@ -6193,12 +6188,12 @@ function AccountSettings(props: {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      setError("Choose a PNG, JPG or WebP image.");
+      setError(tr("Choose a PNG, JPG or WebP image."));
       event.target.value = "";
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("Profile pictures must be 5 MB or smaller.");
+      setError(tr("Profile pictures must be 5 MB or smaller."));
       event.target.value = "";
       return;
     }
@@ -6664,7 +6659,7 @@ function MfaSettings() {
 
       if (assurance?.currentLevel !== "aal2") {
         const { data: challenge, error: challengeError } = await supabaseBrowser.auth.mfa.challenge({ factorId: id });
-        if (challengeError || !challenge?.id) throw challengeError || new Error("Unable to start two-factor verification.");
+        if (challengeError || !challenge?.id) throw challengeError || new Error(tr("Unable to start two-factor verification."));
         setRemoveFactorId(id);
         setRemoveChallengeId(challenge.id);
         setRemoveCode("");
@@ -6673,7 +6668,7 @@ function MfaSettings() {
 
       const { error: removeError } = await supabaseBrowser.auth.mfa.unenroll({ factorId: id });
       if (removeError) throw removeError;
-      setMessage("Authenticator removed.");
+      setMessage(tr("Authenticator removed."));
       await loadFactors();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : tr("Unable to remove two-factor authentication."));
@@ -6701,7 +6696,7 @@ function MfaSettings() {
       setRemoveFactorId(null);
       setRemoveChallengeId(null);
       setRemoveCode("");
-      setMessage("Authenticator removed.");
+      setMessage(tr("Authenticator removed."));
       await loadFactors();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : tr("Unable to remove two-factor authentication."));

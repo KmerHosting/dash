@@ -22,10 +22,10 @@ export function PartnerAgreementBanner() {
     onCleanup(() => { active = false; });
   }));
 
-  const fr = () => documentLocale().startsWith("fr");
-  const failTitle = () => fr() ? "Impossible de vérifier vos contrats de partenariat" : tr("Unable to check your partner agreements");
-  const until = () => new Date(pending()!.expiresAt).toLocaleDateString(fr() ? "fr-FR" : "en-GB", { day: "numeric", month: "long" });
-  const title = () => fr() ? "Votre contrat de partenariat est prêt à signer" : tr("Your partner agreement is ready to sign");
+  const dateLocale = () => documentLocale() === "en" ? "en-GB" : documentLocale();
+  const failTitle = () => tr("Unable to check your partner agreements");
+  const until = () => new Date(pending()!.expiresAt).toLocaleDateString(dateLocale(), { day: "numeric", month: "long" });
+  const title = () => tr("Your partner agreement is ready to sign");
 
   return (
     <Switch>
@@ -39,8 +39,8 @@ export function PartnerAgreementBanner() {
           lowContrast
           hideCloseButton
           title={failTitle()}
-          subtitle={fr() ? "Un contrat en attente de signature peut ne pas s'afficher." : tr("An agreement waiting for your signature may not be shown.")}
-          actionButtonLabel={fr() ? "Réessayer" : tr("Try again")}
+          subtitle={tr("An agreement waiting for your signature may not be shown.")}
+          actionButtonLabel={tr("Try again")}
           onActionButtonClick={() => setAttempt((value) => value + 1)}
           statusIconDescription={failTitle()}
           aria-label={failTitle()}
@@ -55,9 +55,7 @@ export function PartnerAgreementBanner() {
           lowContrast
           hideCloseButton
           title={title()}
-          subtitle={fr()
-            ? `${pending()!.company} est accepté au programme partenaires KmerHosting (${pending()!.tier}). Signez le contrat ${pending()!.reference} avant le ${until()}.`
-            : `${pending()!.company} is approved for the KmerHosting Partner Program (${pending()!.tier}). Sign agreement ${pending()!.reference} before ${until()}.`}
+          subtitle={tr("{company} is approved for the KmerHosting Partner Program ({tier}). Sign agreement {reference} before {date}.", { company: pending()!.company, tier: pending()!.tier, reference: pending()!.reference, date: until() })}
           actionButtonLabel={tr("Review and sign")}
           onActionButtonClick={() => { window.location.href = `/partner-agreement/?agreement=${encodeURIComponent(pending()!.id)}`; }}
           statusIconDescription={title()}

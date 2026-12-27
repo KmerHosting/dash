@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { createEffect, createUniqueId, on, onCleanup } from "solid-js";
 import { createRef } from "@/lib/solid-ref";
 
@@ -79,7 +80,7 @@ export function AuthTurnstile(props: {
   }));
 
   
-  return <>{(!siteKey) ? (null) : (<div id={`turnstile-${reactId.replace(/:/g, "")}`} ref={(element) => { containerRef.current = element; }} aria-label="Bot verification" />)}</>;
+  return <>{(!siteKey) ? (null) : (<div id={`turnstile-${reactId.replace(/:/g, "")}`} ref={(element) => { containerRef.current = element; }} aria-label={tr("Bot verification")} />)}</>;
 }
 
 export const authCaptchaEnabled = Boolean(siteKey);

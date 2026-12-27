@@ -21,7 +21,7 @@ import {
   Tile,
 } from "@/carbon";
 import { affiliatePayoutCall, PayoutRequestError, type PayoutMethodKind, type PayoutOverview } from "@/lib/affiliate-payouts-api";
-import { chineseCopy } from "@/lib/ui-i18n";
+import { trObject } from "@/lib/ui-i18n";
 
 const usd = (micros: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(micros / 1_000_000);
 
@@ -115,7 +115,7 @@ export type PayoutProgram = "affiliate" | "referral";
 
 export function AffiliatePayouts(props: { locale: string; program?: PayoutProgram; onChanged?: () => void }) {
   const fr = () => props.locale === "fr";
-  const copy = () => chineseCopy(copyFor(fr(), (props.program ?? "affiliate")));
+  const copy = () => trObject(copyFor(fr(), (props.program ?? "affiliate")));
   const [data, setData] = createSignal<PayoutOverview | null>(null);
   const [error, setError] = createSignal("");
   const [message, setMessage] = createSignal("");

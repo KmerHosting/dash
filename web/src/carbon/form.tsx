@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { children, createEffect, createMemo, createSignal, For, on, onCleanup, Show, splitProps, type JSX } from 'solid-js';
 import { ChevronDown, Close, Search as SearchIcon, View, ViewOff, WarningAltFilled, WarningFilled, Checkmark, Add, Subtract } from './icons';
 import { Tooltip } from './button';
@@ -1106,8 +1107,8 @@ export function ComboBox<T>(props: ListProps<T> & { shouldFilterItem?: (data: { 
               role="button"
               class="cds--list-box__selection"
               tabIndex={0}
-              title="Clear selected item"
-              aria-label="Clear selected item"
+              title={tr("Clear selected item")}
+              aria-label={tr("Clear selected item")}
               onClick={() => choose(null)}
             >
               <Close />

@@ -2,7 +2,7 @@ import { createSignal, createEffect, on } from "solid-js";
 import { ActionableNotification, Layer, Modal, StructuredListBody, StructuredListCell, StructuredListHead, StructuredListRow, StructuredListWrapper, Tag, TextArea } from "@/carbon";
 import { dashRefunds } from "@/lib/dash-auth-api";
 import { useNotifications } from "@/lib/notifications";
-import { chineseCopy, uiLocale } from "@/lib/ui-i18n";
+import { trObject, uiLocale } from "@/lib/ui-i18n";
 
 // Invoices and receipts view: refund requests for new Shared Hosting purchases (30 days) and for the
 // first paid VPS Hosting (LXC) of the account (72 hours). Refunded to the KmerHosting account credit.
@@ -60,12 +60,12 @@ const tagType = { requested: "blue", approved: "green", rejected: "red", refunde
 export function RefundRequests() {
   const __notifications = useNotifications();
   const fr = typeof document !== "undefined" && document.documentElement.lang.startsWith("fr");
-  const copy = () => fr ? COPY.fr : chineseCopy(COPY.en);
+  const copy = () => fr ? COPY.fr : trObject(COPY.en);
   const [data, setData] = createSignal<Overview | null>(null);
   const [target, setTarget] = createSignal<Eligible | null>(null);
   const [reason, setReason] = createSignal("");
   const [busy, setBusy] = createSignal(false);
-  const locale = fr ? "fr-FR" : uiLocale().startsWith("zh-") ? uiLocale() : "en-GB";
+  const locale = fr ? "fr-FR" : uiLocale() === "en" ? "en-GB" : uiLocale();
   const isVps = (item: { product?: string }) => item.product === "lxc";
   const windows = (text: string) => text.replace("{days}", String(data()?.windowDays ?? 30)).replace("{hours}", String(data()?.vpsWindowHours ?? 72));
   const name = (item: { product?: string; description: string }) => isVps(item) ? copy().vps.replace("{description}", () => item.description) : item.description;

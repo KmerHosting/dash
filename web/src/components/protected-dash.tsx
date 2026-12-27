@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { createSignal, createEffect, on, onCleanup, type JSX } from "solid-js";
 import { useRouter } from "@/lib/router";
 import { DashStatusScreen } from "@/components/platform-gate";
@@ -63,7 +64,7 @@ export function ProtectedDash(props: { children: JSX.Element }) {
         {props.children}
       </div>
       {/* The page skeletons already show the loading state; no spinner on top of them. */}
-      {checking() ? <span class="cds--visually-hidden" role="status">Verifying your session</span> : null}
+      {checking() ? <span class="cds--visually-hidden" role="status">{tr("Verifying your session")}</span> : null}
     </div>
   ))}</>;
 }

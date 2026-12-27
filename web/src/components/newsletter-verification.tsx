@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, createEffect, on, onMount } from "solid-js";
 import { createRef } from "@/lib/solid-ref";
@@ -13,7 +14,7 @@ type Notice = { kind: "error" | "info" | "success"; text: string } | null;
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
 
 function errorMessage(error: unknown) {
-  return error instanceof NewsletterApiError ? error.message : "Unable to complete this request. Please try again.";
+  return error instanceof NewsletterApiError ? error.message : tr("Unable to complete this request. Please try again.");
 }
 
 export function NewsletterVerification() {
@@ -37,7 +38,7 @@ export function NewsletterVerification() {
 
     queueMicrotask(() => {
       if (!validEmail(candidate)) {
-        setNotice({ kind: "error", text: "Start from the newsletter form on kmerhosting.com and enter a valid email address." });
+        setNotice({ kind: "error", text: tr("Start from the newsletter form on kmerhosting.com.") });
         setReady(true);
         return;
       }
@@ -52,7 +53,7 @@ export function NewsletterVerification() {
     setSending(true);
     try {
       await requestNewsletterOtp(email()!);
-      setNotice({ kind: "info", text: `A six-digit verification code was sent to ${email()}.` });
+      setNotice({ kind: "info", text: tr("A six-digit verification code was sent to {email}.", { email: email()! }) });
     } catch (error) {
       setNotice({ kind: "error", text: errorMessage(error) });
     } finally {
@@ -72,7 +73,7 @@ export function NewsletterVerification() {
     const data = new FormData(event.currentTarget);
     const code = String(data.get("code") || "").trim();
     if (!/^\d{6}$/.test(code)) {
-      setNotice({ kind: "error", text: "Enter the complete six-digit verification code." });
+      setNotice({ kind: "error", text: tr("Enter the code sent to your email.") });
       return;
     }
     setNotice(null);
@@ -82,8 +83,8 @@ export function NewsletterVerification() {
       setSubscribed(true);
       setConfirmationEmailSent(result.confirmationEmailSent);
       setNotice(result.confirmationEmailSent
-        ? { kind: "success", text: "You are subscribed. Check your email for your unsubscribe link." }
-        : { kind: "info", text: "You are subscribed, but we could not send the confirmation email. You can manage newsletter preferences in your account or contact support." });
+        ? { kind: "success", text: tr("Newsletter subscription confirmed") }
+        : { kind: "info", text: tr("Your subscription is active, but the confirmation email could not be sent.") });
     } catch (error) {
       setNotice({ kind: "error", text: errorMessage(error) });
     } finally {
@@ -91,16 +92,16 @@ export function NewsletterVerification() {
     }
   };
 
-  const title = () => subscribed() ? "Newsletter subscription confirmed" : "Verify your newsletter subscription";
+  const title = () => subscribed() ? tr("Newsletter subscription confirmed") : tr("Verify your newsletter subscription");
   const intro = () => subscribed()
     ? confirmationEmailSent()
-      ? "Your confirmation email contains a personal unsubscribe link."
-      : "Your subscription is active, but the confirmation email could not be sent."
+      ? tr("Your confirmation email contains a personal unsubscribe link.")
+      : tr("Your subscription is active, but the confirmation email could not be sent.")
     : email()
-      ? `Confirm that ${email()} belongs to you before we add it to the newsletter.`
+      ? tr("Confirm that {email} belongs to you before we add it to the newsletter.", { email: email()! })
       : ready()
-        ? "Start from the newsletter form on kmerhosting.com."
-        : "Preparing email verification…";
+        ? tr("Start from the newsletter form on kmerhosting.com.")
+        : tr("Preparing email verification…");
 
   return (
     <div class="account-auth-shell">
@@ -108,8 +109,8 @@ export function NewsletterVerification() {
         <Grid fullWidth class="account-auth-grid">
           <Column sm={4} md={8} lg={{ span: 12, offset: 2 }}>
             <Layer withBackground class="account-auth-panel">
-              <section class="account-auth-intro" aria-label="KmerHosting newsletter">
-                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label="KmerHosting website">
+              <section class="account-auth-intro" aria-label={tr("KmerHosting newsletter")}>
+                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={tr("KmerHosting website")}>
                   <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} priority />
                 </a>
                 <div class="account-auth-heading">
@@ -122,7 +123,7 @@ export function NewsletterVerification() {
                 </div>
               </section>
 
-              <section class="account-auth-controls" aria-label="Newsletter verification form">
+              <section class="account-auth-controls" aria-label={tr("KmerHosting newsletter")}>
                 <div class="account-auth-mobile-heading">
                   <h1>{title()}</h1>
                   <p>{intro()}</p>
@@ -139,8 +140,8 @@ export function NewsletterVerification() {
                     <TextInput
                       id="newsletter-code"
                       name="code"
-                      labelText="Six-digit verification code"
-                      helperText="Enter the code sent to your email."
+                      labelText={tr("Six-digit verification code")}
+                      helperText={tr("Enter the code sent to your email.")}
                       inputMode="numeric"
                       pattern="[0-9]{6}"
                       maxLength={6}
@@ -149,10 +150,10 @@ export function NewsletterVerification() {
                     />
                     <div class="account-auth-submit-row">
                       <Button type="submit" size="md" renderIcon={Checkmark} disabled={verifying() || sending()}>{ui().verifySubscribe}</Button>
-                      {verifying() ? <InlineLoading description="Verifying…" /> : null}
+                      {verifying() ? <InlineLoading description={tr("Verifying…")} /> : null}
                     </div>
                     <Button kind="ghost" size="sm" type="button" disabled={sending() || verifying()} onClick={() => void sendCode()}>
-                      {sending() ? "Sending…" : "Send a new code"}
+                      {sending() ? tr("Sending…") : tr("Send a new code")}
                     </Button>
                   </Form>
                 )}

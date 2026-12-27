@@ -48,14 +48,6 @@ export function setUiLocale(locale: KmerLocale) {
   load(locale);
 }
 
-/**
- * English copy that has no text yet in most languages (`en`/`fr` tables, untranslated catalog keys):
- * the two Chinese tables translate it, every other language keeps what it shows today.
- */
-export function chineseCopy<T>(value: T, locale: KmerLocale = current()): T {
-  return locale.startsWith('zh-') ? localizeCopy(value, locale) : value;
-}
-
 /** The locale tr() translates to. */
 export function uiLocale() {
   return current();

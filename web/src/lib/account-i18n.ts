@@ -1,7 +1,7 @@
 import { documentLocale } from "./language";
 import { normalizeLocale, type KmerLocale } from "@/lib/locales";
 import { COMPLETE_ACCOUNT } from "./complete-i18n";
-import { chineseCopy } from "./ui-i18n";
+import { localizeCopy } from "./ui-i18n";
 
 const en = {
   emailSupportReview: "Email changes require {{support}} review.", emailSupportWord: "support", contactMissingTitle: "Contact method not available", contactNeedsPhone: "Add your phone number before choosing phone as your preferred contact method.", contactNeedsWhatsapp: "Add your WhatsApp number before choosing WhatsApp as your preferred contact method.",
@@ -133,7 +133,7 @@ const ACCOUNT_COPY_FIXES: Partial<Record<KmerLocale, Partial<AccountCopy>>> = {
     userAgent: "User-Agent complet",
   },
 };
-export function accountCopy(locale: string): AccountCopy { const code = normalizeLocale(locale) as KmerLocale; return chineseCopy({ ...enWithSections, ...(COMPLETE_ACCOUNT[code] || COMPLETE_ACCOUNT.en) as AccountCopy, ...(ACCOUNT_COPY_FIXES[code] || {}) }, code); }
+export function accountCopy(locale: string): AccountCopy { const code = normalizeLocale(locale) as KmerLocale; return localizeCopy({ ...enWithSections, ...(COMPLETE_ACCOUNT[code] || COMPLETE_ACCOUNT.en) as AccountCopy, ...(ACCOUNT_COPY_FIXES[code] || {}) }, code); }
 /** The copy for the current account language (an accessor: read it in JSX or effects). */
 export function currentAccountCopy() {
   return accountCopy(documentLocale());

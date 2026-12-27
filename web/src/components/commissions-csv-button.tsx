@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { Button } from "@/carbon";
 import { Download } from "@/carbon/icons";
 import { downloadCsv, microsToDecimal } from "@/lib/csv";
@@ -13,10 +14,8 @@ export type CommissionCsvRow = {
 };
 
 // Exports the commissions table of the Referral and Affiliate views as CSV.
-export function CommissionsCsvButton(props: { rows: CommissionCsvRow[]; filename: string; fr: boolean }) {
-  const header = () => props.fr
-    ? ["Date", "Produit", "Vente (USD)", "Commission (USD)", "Statut", "Disponible le"]
-    : ["Date", "Product", "Sale (USD)", "Commission (USD)", "Status", "Available on"];
+export function CommissionsCsvButton(props: { rows: CommissionCsvRow[]; filename: string }) {
+  const header = () => [tr("Date"), tr("Product"), `${tr("Sale")} (USD)`, `${tr("Commission")} (USD)`, tr("Status"), tr("Available on")];
   const exportRows = () => downloadCsv(
     props.filename,
     header(),
@@ -25,5 +24,5 @@ export function CommissionsCsvButton(props: { rows: CommissionCsvRow[]; filename
       microsToDecimal(item.commission_usd_micros), item.status, item.available_at.slice(0, 10),
     ]),
   );
-  return <Button kind="ghost" size="sm" renderIcon={Download} disabled={!props.rows.length} onClick={exportRows}>{props.fr ? "Exporter en CSV" : "Export CSV"}</Button>;
+  return <Button kind="ghost" size="sm" renderIcon={Download} disabled={!props.rows.length} onClick={exportRows}>{tr("Export CSV")}</Button>;
 }

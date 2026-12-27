@@ -397,7 +397,7 @@ export function DomainServiceDetail(props: { domainId: string }) {
   const saveContact = async () => {
     try {
       const parsed = JSON.parse(contactText());
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Contact data must be a JSON object.");
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(tr("Contact data must be a JSON object."));
       await call("contact-save", "/contact/save-and-assign", { role: contactRole(), contact: parsed });
     } catch (error) {
       setNotice(errorNotice(error, p().vpsActionFailed));

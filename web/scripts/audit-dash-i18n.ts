@@ -54,16 +54,11 @@ const trKeys = new Set<string>();
 for (const file of collect('src').filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))) {
   for (const match of read(file).matchAll(/\btr\(\s*"((?:[^"\\]|\\.)*)"/g)) trKeys.add(JSON.parse(`"${match[1]}"`));
 }
-// chineseCopy("English text"): only the two Chinese tables translate it.
-const chineseKeys = new Set<string>();
-for (const file of collect('src').filter((path) => /\.tsx?$/.test(path))) {
-  for (const match of read(file).matchAll(/\bchineseCopy\(\s*"((?:[^"\\]|\\.)*)"/g)) chineseKeys.add(JSON.parse(`"${match[1]}"`));
-}
 const tableFiles = readdirSync('src/lib/i18n/ui').filter((name) => name.endsWith('.json'));
 for (const locale of SUPPORTED_LOCALES.filter((code) => code !== 'en')) {
   if (!tableFiles.includes(`${locale}.json`)) { v.push(`src/lib/i18n/ui/${locale}.json is missing.`); continue; }
   const table = JSON.parse(read(`src/lib/i18n/ui/${locale}.json`)) as Record<string, string>;
-  for (const key of locale.startsWith('zh-') ? new Set([...trKeys, ...chineseKeys]) : trKeys) {
+  for (const key of trKeys) {
     if (!table[key]?.trim()) v.push(`src/lib/i18n/ui/${locale}.json has no translation for tr(${JSON.stringify(key)}).`);
     else if ((key.match(/\{\w+\}/g) ?? []).sort().join() !== (table[key].match(/\{\w+\}/g) ?? []).sort().join()) {
       v.push(`src/lib/i18n/ui/${locale}.json changes the {placeholders} of tr(${JSON.stringify(key)}).`);

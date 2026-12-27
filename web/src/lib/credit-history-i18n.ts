@@ -1,6 +1,6 @@
 // Wording for the credit history table. English and French are written, Chinese is in i18n/ui; other languages fall back to English.
 import { normalizeLocale } from "./locales";
-import { chineseCopy } from "./ui-i18n";
+import { localizeCopy } from "./ui-i18n";
 
 export type CreditHistoryCopy = {
   title: string; intro: string; empty: string; failed: string; date: string; type: string; description: string; amount: string; balance: string;
@@ -25,5 +25,5 @@ const fr: CreditHistoryCopy = {
 };
 
 export function creditHistoryCopy(locale: string): CreditHistoryCopy {
-  return locale === "fr" ? fr : chineseCopy(en, normalizeLocale(locale) ?? "en");
+  return locale === "fr" ? fr : localizeCopy(en, normalizeLocale(locale) ?? "en");
 }

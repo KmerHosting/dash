@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { createContext, createEffect, createSignal, For, on, onCleanup, onMount, Show, splitProps, useContext, type JSX } from 'solid-js';
 import { Dynamic, Portal } from 'solid-js/web';
 import { CopyButton, IconButton } from './button';
@@ -606,7 +607,7 @@ export function TabList(props: DivProps & { contained?: boolean; fullWidth?: boo
       <button
         aria-hidden="true"
         tabIndex={-1}
-        aria-label="Scroll left"
+        aria-label={tr("Scroll left")}
         class={cx('cds--tab--overflow-nav-button', 'cds--tab--overflow-nav-button--previous', { 'cds--tab--overflow-nav-button--hidden': !(scrollable() && scrollLeft() > 0) })}
         type="button"
         onClick={() => scrollBy(-1)}
@@ -619,7 +620,7 @@ export function TabList(props: DivProps & { contained?: boolean; fullWidth?: boo
       <button
         aria-hidden="true"
         tabIndex={-1}
-        aria-label="Scroll right"
+        aria-label={tr("Scroll right")}
         class={cx('cds--tab--overflow-nav-button', 'cds--tab--overflow-nav-button--next', {
           'cds--tab--overflow-nav-button--hidden': !(scrollable() && list && scrollLeft() + list.clientWidth + 1 < list.scrollWidth),
         })}

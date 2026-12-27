@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-i18n";
 import { createSignal, onCleanup, onMount } from "solid-js";
 import { HandoffScreen } from "@/components/handoff-screen";
 import { useRouter } from "@/lib/router";
@@ -69,14 +70,14 @@ type ExchangeResponse = {
 
 /** src/app/directadmin-login: trades a one-time ticket for a DirectAdmin login URL. */
 export function DirectAdminLogin() {
-  const [message, setMessage] = createSignal("Preparing your DirectAdmin session…");
+  const [message, setMessage] = createSignal(tr("Your DirectAdmin session is being prepared."));
   const [failed, setFailed] = createSignal(false);
 
   onMount(() => {
     const run = async () => {
       try {
         const ticket = new URLSearchParams(window.location.search).get("ticket") || "";
-        if (!apiUrl || ticket.length < 32) throw new Error("This DirectAdmin login link is invalid or expired.");
+        if (!apiUrl || ticket.length < 32) throw new Error(tr("This DirectAdmin login link is invalid or expired."));
 
         const response = await fetch(
           `${apiUrl}/functions/v1/hosting-panel-access?ticket=${encodeURIComponent(ticket)}&exchange=1`,
@@ -91,20 +92,20 @@ export function DirectAdminLogin() {
         const payload = (await response.json().catch(() => ({}))) as ExchangeResponse;
 
         if (!response.ok) {
-          throw new Error(payload.error?.message || "Unable to prepare DirectAdmin access.");
+          throw new Error(payload.error?.message || tr("Unable to open DirectAdmin."));
         }
 
         const loginUrl = String(payload.url || "");
         const target = new URL(loginUrl);
         if (target.protocol !== "https:") {
-          throw new Error("DirectAdmin returned an invalid login response.");
+          throw new Error(tr("DirectAdmin did not return a valid login URL."));
         }
 
-        setMessage("Opening DirectAdmin…");
+        setMessage(tr("Opening DirectAdmin"));
         window.location.replace(target.toString());
       } catch (error) {
         setFailed(true);
-        setMessage(error instanceof Error ? error.message : "Unable to open DirectAdmin.");
+        setMessage(error instanceof Error ? error.message : tr("Unable to open DirectAdmin."));
       }
     };
 
@@ -113,8 +114,8 @@ export function DirectAdminLogin() {
 
   return (
     <HandoffScreen
-      title={failed() ? "DirectAdmin access failed" : "Opening DirectAdmin"}
-      text={failed() ? "You can close this tab and try again from your KmerHosting Dashboard." : "Your DirectAdmin session is being prepared."}
+      title={failed() ? tr("DirectAdmin access failed") : tr("Opening DirectAdmin")}
+      text={failed() ? tr("You can close this tab and try again from your KmerHosting Dashboard.") : tr("Your DirectAdmin session is being prepared.")}
       message={message()}
       failed={failed()}
     />

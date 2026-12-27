@@ -337,7 +337,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
           markRecoveryUser(data.user?.id);
           window.history.replaceState({}, "", "/reset-password/");
         }
-        if (!(await hasRecoverySession())) throw new Error("This password recovery link is invalid or has expired.");
+        if (!(await hasRecoverySession())) throw new Error(tr("This password recovery link is invalid or has expired."));
         if (active) setRecoveryReady(true);
       } catch {
         if (active) failRecovery();
@@ -362,7 +362,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
     const timer = window.setTimeout(() => {
       setNotice({
         kind: "success",
-        text: "Your email is confirmed. Sign in with your email and password to open your account.",
+        text: tr("Your email is confirmed. Sign in with your email and password to open your account."),
       });
     }, 0);
     onCleanup(() => window.clearTimeout(timer));
@@ -407,7 +407,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         provider,
         options: { redirectTo: `${window.location.origin}/auth/callback/` },
       });
-      if (error || !data.url) throw error || new Error("OAuth is unavailable.");
+      if (error || !data.url) throw error || new Error(tr("Sign-in unavailable"));
       window.location.assign(data.url);
     } catch (error) {
       window.sessionStorage.removeItem(pendingOAuthProviderKey);
@@ -424,7 +424,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback/` },
     });
-    if (error || !data.url) throw error || new Error("Unable to continue provider linking.");
+    if (error || !data.url) throw error || new Error(tr("We could not complete the provider sign-in request."));
     // Keep the recovery marker until the callback succeeds so a cancelled or
     // failed provider flow can be retried without losing the user's intent.
     window.location.assign(data.url);
@@ -621,7 +621,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         setConfirmationSentTo(email);
         // A link sent moments ago is still on its way: the panel shows when to ask again.
         setAutoResend(resendWait() <= 0);
-        setNotice({ kind: "info", text: "Your email is not verified. Open the confirmation link we send you to finish creating your account." });
+        setNotice({ kind: "info", text: tr("Your email is not verified. Open the confirmation link we send you to finish creating your account.") });
         return;
       }
       if (error) throw new DashAuthError("Email or password is invalid.", "invalid_credentials");
@@ -794,9 +794,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       id="register-newsletter-opt-in"
                       checked={newsletterOptIn()}
                       onChange={(_event, { checked }) => setNewsletterOptIn(checked)}
-                      labelText={__dashCopy().locale === "fr"
-                        ? "Je souhaite recevoir la newsletter et les annonces commerciales de KmerHosting par e-mail (facultatif)."
-                        : "I want to receive the KmerHosting newsletter and promotional updates by email (optional)."}
+                      labelText={tr("I want to receive the KmerHosting newsletter and promotional updates by email (optional).")}
                     />
                   </div>
                 ) : null}

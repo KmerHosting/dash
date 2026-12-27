@@ -1,7 +1,7 @@
 import { documentLocale } from "./language";
 import { normalizeLocale, type KmerLocale } from "@/lib/locales";
 import { COMPLETE_PROVIDER } from "./complete-i18n";
-import { chineseCopy } from "./ui-i18n";
+import { localizeCopy } from "./ui-i18n";
 
 export type ProviderCopy = {
   property: string; value: string;
@@ -36,7 +36,7 @@ const overrides: Partial<Record<KmerLocale, Partial<ProviderCopy>>> = {
   fa:{status:"وضعیت",hostname:"نام میزبان",memory:"حافظه",storage:"فضا",operatingSystem:"سیستم‌عامل",location:"موقعیت",created:"ایجاد شده",nextCharge:"هزینه بعدی",keepService:"حفظ سرویس",requestCancellation:"درخواست لغو",domain:"دامنه",expires:"انقضا",registration:"ثبت",current:"فعلی",registered:"ثبت‌شده",domainManagement:"مدیریت دامنه",overview:"نمای کلی",nameservers:"نام‌سرورها",privacy:"حریم خصوصی",transfer:"انتقال",contacts:"مخاطبان",personalNameservers:"نام‌سرورهای شخصی",registrationDetails:"جزئیات ثبت",billingRenewal:"صورتحساب و تمدید",autoRenew:"تمدید خودکار",off:"خاموش",on:"روشن",renewalPeriod:"دوره تمدید",yearPrice:"قیمت یک سال",renew:"تمدید",restore:"بازیابی",keepDomain:"حفظ دامنه",cancelRenewal:"لغو تمدید",managedDns:"DNS مدیریت‌شده",customNameservers:"نام‌سرورهای سفارشی",saveNameservers:"ذخیره نام‌سرورها",registrationPrivacy:"حریم خصوصی ثبت",highPrivacy:"حریم خصوصی بالا",publicRegistration:"ثبت عمومی",transferControls:"کنترل انتقال",refreshTransfer:"تازه‌سازی وضعیت انتقال",lockTransfer:"قفل انتقال",unlockTransfer:"باز کردن قفل انتقال",getAuthCode:"دریافت کد مجوز",authCode:"کد مجوز",assignContact:"اختصاص مخاطب جدید به‌عنوان",registrant:"ثبت‌کننده",administrative:"اداری",technical:"فنی",billingRole:"صورتحساب",createAssign:"ایجاد و اختصاص مخاطب",saveHost:"ذخیره میزبان",deleteHost:"حذف میزبان",confirmRenewal:"تأیید تمدید دامنه",confirm:"تأیید تمدید",submitting:"در حال ارسال…",cancel:"لغو"}
 };
 
-export function providerCopy(locale: string): ProviderCopy { const code = normalizeLocale(locale) || "en"; return chineseCopy(COMPLETE_PROVIDER[code as KmerLocale] || COMPLETE_PROVIDER.en, code); }
+export function providerCopy(locale: string): ProviderCopy { const code = normalizeLocale(locale) || "en"; return localizeCopy(COMPLETE_PROVIDER[code as KmerLocale] || COMPLETE_PROVIDER.en, code); }
 /** The copy for the current account language (an accessor: read it in JSX or effects). */
 export function currentProviderCopy() {
   return providerCopy(documentLocale());

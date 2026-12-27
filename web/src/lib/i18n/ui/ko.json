@@ -2438,5 +2438,10 @@
 "Create snapshot": "snapshot 만들기",
 "Update": "업데이트",
 "Cancellation queued": "해지가 대기 중입니다",
-"Passwords do not match": "비밀번호가 일치하지 않습니다"
+"Passwords do not match": "비밀번호가 일치하지 않습니다",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "이 키는 내 KmerHosting 계정과 내가 관리하는 연동에만 사용하겠습니다. 계정 생성, 대량 또는 자동 주문, 제한 우회에는 사용하지 않겠습니다. KmerHosting은 이런 방식으로 사용된 키를 제한, 정지 또는 취소할 수 있습니다.",
+"Open, answer and close support tickets": "지원 티켓 열기, 답변, 닫기",
+"Start credit recharges and manage renewals": "크레딧 충전 시작 및 갱신 관리",
+"Update your profile and notifications": "프로필과 알림을 업데이트",
+"Read affiliate status": "제휴 상태 읽기"
 }

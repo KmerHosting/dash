@@ -2431,5 +2431,10 @@
 "Create snapshot": "Crea snapshot",
 "Update": "Aggiorna",
 "Cancellation queued": "Disdetta in coda",
-"Passwords do not match": "Le password non corrispondono"
+"Passwords do not match": "Le password non corrispondono",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "Userò questa chiave solo per il mio account KmerHosting e per integrazioni che controllo. Non la userò per creare account, effettuare ordini in massa o automatizzati, né per aggirare i limiti. KmerHosting può limitare, sospendere o revocare una chiave usata in questo modo.",
+"Open, answer and close support tickets": "Aprire, rispondere e chiudere i ticket di assistenza",
+"Start credit recharges and manage renewals": "Avviare ricariche del credito e gestire i rinnovi",
+"Update your profile and notifications": "Aggiornare profilo e notifiche",
+"Read affiliate status": "Leggere lo stato di affiliato"
 }

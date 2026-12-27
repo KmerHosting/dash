@@ -2437,5 +2437,10 @@
 "total earned": "累計收益",
 "{company} is approved for the KmerHosting Partner Program ({tier}). Sign agreement {reference} before {date}.": "{company} 已獲准加入 KmerHosting 合作夥伴計劃（{tier}）。請在 {date} 之前簽署協議 {reference}。",
 "{months} months": "{months} 個月",
-"{rate}% of what your customers pay in their first {months} months": "客戶在前 {months} 個月內付款金額的 {rate}%"
+"{rate}% of what your customers pay in their first {months} months": "客戶在前 {months} 個月內付款金額的 {rate}%",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "我只會將此金鑰用於我自己的 KmerHosting 帳戶和我控制的整合。我不會用它建立帳戶、大量或自動下單，或規避限制。KmerHosting 可能會限制、暫停或撤銷以這種方式使用的金鑰。",
+"Open, answer and close support tickets": "建立、回覆和關閉支援工單",
+"Start credit recharges and manage renewals": "發起餘額儲值並管理續費",
+"Update your profile and notifications": "更新您的個人資料和通知",
+"Read affiliate status": "讀取推廣聯盟狀態"
 }

@@ -2433,5 +2433,10 @@
 "Create snapshot": "Utwórz snapshot",
 "Update": "Zaktualizuj",
 "Cancellation queued": "Anulowanie w kolejce",
-"Passwords do not match": "Hasła nie są zgodne"
+"Passwords do not match": "Hasła nie są zgodne",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "Będę używać tego klucza wyłącznie do własnego konta KmerHosting i integracji, które kontroluję. Nie będę go używać do tworzenia kont, składania masowych lub zautomatyzowanych zamówień ani do obchodzenia limitów. KmerHosting może ograniczyć, zawiesić lub unieważnić klucz używany w ten sposób.",
+"Open, answer and close support tickets": "Otwierać, odpowiadać i zamykać zgłoszenia do pomocy",
+"Start credit recharges and manage renewals": "Rozpoczynać doładowania środków i zarządzać odnowieniami",
+"Update your profile and notifications": "Aktualizować profil i powiadomienia",
+"Read affiliate status": "Czytać status partnera afiliacyjnego"
 }

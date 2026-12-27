@@ -2397,5 +2397,10 @@
 "All": "همه",
 "Refund": "بازپرداخت",
 "KmerHosting support": "پشتیبانی KmerHosting",
-"From": "از"
+"From": "از",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "از این کلید فقط برای حساب KmerHosting خودم و یکپارچه‌سازی‌هایی که در اختیار دارم استفاده می‌کنم. از آن برای ساخت حساب، ثبت سفارش‌های انبوه یا خودکار، یا دور زدن محدودیت‌ها استفاده نمی‌کنم. KmerHosting ممکن است کلیدی را که این‌گونه استفاده شود محدود، تعلیق یا لغو کند.",
+"Open, answer and close support tickets": "باز کردن، پاسخ دادن و بستن تیکت‌های پشتیبانی",
+"Start credit recharges and manage renewals": "شروع شارژ اعتبار و مدیریت تمدیدها",
+"Update your profile and notifications": "به‌روزرسانی نمایه و اعلان‌ها",
+"Read affiliate status": "خواندن وضعیت همکاری در فروش"
 }

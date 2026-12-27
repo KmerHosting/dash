@@ -2433,5 +2433,10 @@
 "Update": "Atualizar",
 "Cancellation queued": "Cancelamento em fila",
 "Passwords do not match": "As palavras-passe não coincidem",
-"Total": "Total"
+"Total": "Total",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "Usarei esta chave apenas para minha própria conta KmerHosting e para integrações que eu controlo. Não a usarei para criar contas, fazer pedidos em massa ou automatizados, nem para contornar limites. A KmerHosting pode limitar, suspender ou revogar uma chave usada dessa forma.",
+"Open, answer and close support tickets": "Abrir, responder e fechar tickets de suporte",
+"Start credit recharges and manage renewals": "Iniciar recargas de crédito e gerenciar renovações",
+"Update your profile and notifications": "Atualizar seu perfil e notificações",
+"Read affiliate status": "Ler status de afiliado"
 }

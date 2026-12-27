@@ -338,11 +338,11 @@ const apiKeyScopeOptions = [
   ["kvm:power:write", "Dangerous: control KVM instance power"],
   ["kvm:snapshots:write", "Dangerous: delete or restore KVM snapshots"],
   ["kvm:subscription:write", "Manage KVM auto-renewal"],
-  ["account:write", "Update your profile, notifications and referral"],
+  ["account:write", "Update your profile and notifications"],
   ["support:read", "Read support tickets"],
-  ["support:write", "Open, answer, close and rate support tickets"],
+  ["support:write", "Open, answer and close support tickets"],
   ["billing:read", "Read invoices, credit history, refunds and renewals"],
-  ["billing:write", "Start credit recharges, request refunds and manage renewals"],
+  ["billing:write", "Start credit recharges and manage renewals"],
   ["orders:write", "Dangerous: buy, renew and upgrade services with account credit"],
   ["domains:transfer:write", "Dangerous: lock, unlock and transfer domains, and reveal transfer codes"],
   ["email:credentials:write", "Dangerous: change mailbox passwords"],
@@ -350,7 +350,7 @@ const apiKeyScopeOptions = [
   ["hosting:credentials:write", "Dangerous: reveal and reset hosting passwords"],
   ["reseller:read", "Read reseller status, catalog, orders and pools"],
   ["reseller:write", "Manage reseller orders and pool servers"],
-  ["affiliate:read", "Read affiliate status and payouts"],
+  ["affiliate:read", "Read affiliate status"],
   ["affiliate:write", "Apply to the affiliate program"],
   ["affiliate:payouts:write", "Dangerous: request affiliate payouts"],
 ] as const;
@@ -1332,6 +1332,7 @@ export function DashApp(props: { initialView?: View }) {
   const [apiKeyCurrentIpv4, setApiKeyCurrentIpv4] = createSignal<string | null>(null);
   const [apiKeyCurrentIpv4Loading, setApiKeyCurrentIpv4Loading] = createSignal(false);
   const [apiKeyDangerAcknowledged, setApiKeyDangerAcknowledged] = createSignal(false);
+  const [apiKeyUsageAccepted, setApiKeyUsageAccepted] = createSignal(false);
   const [createdApiKey, setCreatedApiKey] = createSignal<string | null>(null);
   const [apiKeySubmitting, setApiKeySubmitting] = createSignal(false);
   const [apiKeyModalNotice, setApiKeyModalNotice] = createSignal<Notice>(null);
@@ -1726,6 +1727,7 @@ export function DashApp(props: { initialView?: View }) {
       setApiKeyCustomConfirmed(false);
       setApiKeyAllowedIpv4("");
       setApiKeyDangerAcknowledged(false);
+      setApiKeyUsageAccepted(false);
     } catch (error) {
       setApiKeyModalNotice({
         kind: "error",
@@ -2135,6 +2137,7 @@ export function DashApp(props: { initialView?: View }) {
     setApiKeyCustomConfirmed(false);
     setApiKeyAllowedIpv4("");
     setApiKeyDangerAcknowledged(false);
+    setApiKeyUsageAccepted(false);
     setApiKeyCurrentIpv4(null);
     setShowKeyModal(true);
     setApiKeyCurrentIpv4Loading(true);
@@ -2616,12 +2619,13 @@ export function DashApp(props: { initialView?: View }) {
               {apiKeyHasDangerousScopes() ? (
                 <Checkbox id="api-key-danger-confirm" labelText={ui().understandDangerous} checked={apiKeyDangerAcknowledged()} onChange={(_event, data) => setApiKeyDangerAcknowledged(Boolean(data.checked))} />
               ) : null}
+              <Checkbox id="api-key-usage-confirm" labelText={ui().acceptApiUsage} checked={apiKeyUsageAccepted()} onChange={(_event, data) => setApiKeyUsageAccepted(Boolean(data.checked))} />
             </>
           )}
         </ModalBody>
         <ModalFooter>
           <Button kind="secondary" disabled={apiKeySubmitting()} onClick={() => setShowKeyModal(false)}>{createdApiKey() ? ui().done : ui().cancel}</Button>
-          {!createdApiKey() ? <Button onClick={() => void createApiKey()} disabled={apiKeySubmitting() || !apiKeyName().trim() || !apiKeyScopes().length || apiKeyIpv4Invalid() || (apiKeyExpiration() === "custom" && !apiKeyCustomConfirmed()) || (apiKeyHasDangerousScopes() && (!apiKeyIpv4Values().length || !apiKeyDangerAcknowledged()))}>{apiKeySubmitting() ? ui().creating : ui().createKey}</Button> : null}
+          {!createdApiKey() ? <Button onClick={() => void createApiKey()} disabled={apiKeySubmitting() || !apiKeyUsageAccepted() || !apiKeyName().trim() || !apiKeyScopes().length || apiKeyIpv4Invalid() || (apiKeyExpiration() === "custom" && !apiKeyCustomConfirmed()) || (apiKeyHasDangerousScopes() && (!apiKeyIpv4Values().length || !apiKeyDangerAcknowledged()))}>{apiKeySubmitting() ? ui().creating : ui().createKey}</Button> : null}
         </ModalFooter>
       </ComposedModal>
 

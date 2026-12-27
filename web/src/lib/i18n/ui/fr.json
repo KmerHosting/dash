@@ -2222,5 +2222,10 @@
 "Property": "Propriété",
 "Next charge": "Prochain débit",
 "add {size} GB for {price}/month. The first charge covers the days left until the next renewal.": "ajoutez {size} Go pour {price}/mois. Le premier paiement couvre les jours restants avant le prochain renouvellement.",
-"Pending": "En attente"
+"Pending": "En attente",
+"I will use this key only for my own KmerHosting account and integrations I control. I will not use it to create accounts, place bulk or automated orders, or get around limits. KmerHosting may limit, suspend or revoke a key that is used this way.": "Je n'utiliserai cette clé que pour mon propre compte KmerHosting et des intégrations que je contrôle. Je ne l'utiliserai pas pour créer des comptes, passer des commandes en masse ou automatisées, ni pour contourner des limites. KmerHosting peut limiter, suspendre ou révoquer une clé utilisée ainsi.",
+"Open, answer and close support tickets": "Ouvrir, répondre et fermer les tickets de support",
+"Start credit recharges and manage renewals": "Lancer des recharges de crédit et gérer les renouvellements",
+"Update your profile and notifications": "Modifier votre profil et vos notifications",
+"Read affiliate status": "Lire le statut d’affilié"
 }

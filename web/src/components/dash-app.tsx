@@ -1009,14 +1009,15 @@ const databasePlans = [
 
 // Database Hosting lives in the LXC portal; this page presents it and opens it with SSO.
 // Free VPS: requested in the LXC portal, one per account, free indefinitely while it is used.
-export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<void>; services: AccountService[]; loading: boolean; waitlisted?: boolean; invitedUntil?: string | null }) {
+export function FreeVpsView(props: { onOpen: (returnPath: string, sameTab?: boolean) => Promise<void>; services: AccountService[]; loading: boolean; waitlisted?: boolean; invitedUntil?: string | null }) {
   // The sign-in to the portal takes a few seconds: the button says so and ignores more clicks.
   const [opening, setOpening] = createSignal(false);
   const open = async (returnPath: string) => {
     if (opening()) return;
     setOpening(true);
     try {
-      await props.onOpen(returnPath);
+      // Same tab: a new one is easy to miss, and the button then seems to do nothing.
+      await props.onOpen(returnPath, true);
     } finally {
       setOpening(false);
     }
@@ -1041,12 +1042,13 @@ export function FreeVpsView(props: { onOpen: (returnPath: string) => Promise<voi
         <h2>{invited() ? tr("A place is available for you") : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
       </div>
       {waiting() && <p class="fvps__lead">{tr("We will email you when a Free VPS is available.")}</p>}
+      {!invited() && !waiting() && <p class="fvps__lead">{tr("Places are limited. Join the waitlist and we will email you when a place is available for you.")}</p>}
       <FreeVpsBox available={invited()}>
         {invited()
           ? <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Open the Free VPS page")}</Button>
           : waiting()
             ? <Button kind="tertiary" size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("View details")}</Button>
-            : <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Request my Free VPS")}</Button>}
+            : <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps?join=waitlist")}>{opening() ? tr("Opening…") : tr("Join the waitlist")}</Button>}
       </FreeVpsBox>
       {note()}
     </div>
@@ -2053,10 +2055,11 @@ export function DashApp(props: { initialView?: View }) {
   };
 
   // Opens a page of the LXC portal (VPS Server and Database Hosting) with single sign-on.
-  const openLxcPath = async (returnPath: string) => {
+  const openLxcPath = async (returnPath: string, sameTab = false) => {
     try {
       const result = await dashAuth<{ authorizeUrl: string }>("/sso/launch", { product: "lxc", returnPath });
-      openLink({ url: result.authorizeUrl });
+      if (sameTab) window.location.assign(result.authorizeUrl);
+      else openLink({ url: result.authorizeUrl });
     } catch (error) {
       setNotice({
         kind: "error",

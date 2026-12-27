@@ -17,18 +17,18 @@ describe('Free VPS button', () => {
     document.body.append(root);
     dispose = render(() => <FreeVpsView onOpen={onOpen} services={[]} loading={false} />, root);
     const button = () => root.querySelector<HTMLButtonElement>('.vps-box button')!;
-    expect(button().textContent).toContain('Request my Free VPS');
+    expect(button().textContent).toContain('Join the waitlist');
     button().click();
     button().click();
     await settle();
     expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(onOpen).toHaveBeenCalledWith('/dashboard/free-vps');
+    expect(onOpen).toHaveBeenCalledWith('/dashboard/free-vps?join=waitlist', true);
     expect(button().disabled).toBe(true);
     expect(button().textContent).toContain('Opening…');
     finish();
     await settle();
     expect(button().disabled).toBe(false);
-    expect(button().textContent).toContain('Request my Free VPS');
+    expect(button().textContent).toContain('Join the waitlist');
   });
 
   it('shows the server itself to someone who has one', async () => {
@@ -51,7 +51,7 @@ describe('Free VPS button', () => {
     dispose = render(() => <FreeVpsView onOpen={async () => {}} services={[]} loading={false} waitlisted />, root);
     expect(root.textContent).toContain("You're on the list");
     expect(root.textContent).toContain('We will email you when a Free VPS is available.');
-    expect(root.textContent).not.toContain('Request my Free VPS');
+    expect(root.textContent).not.toContain('Join the waitlist');
   });
 
   it('shows the reserved place and opens the portal page', async () => {
@@ -64,7 +64,7 @@ describe('Free VPS button', () => {
     expect(root.textContent).not.toContain("You're on the list");
     root.querySelector<HTMLButtonElement>('.vps-box button')!.click();
     await settle();
-    expect(onOpen).toHaveBeenCalledWith('/dashboard/free-vps');
+    expect(onOpen).toHaveBeenCalledWith('/dashboard/free-vps', true);
   });
 
   it.each([null, undefined, '', 'not a date', '2020-01-01T00:00:00Z'])('stays as before without an open invitation (%s)', (until) => {

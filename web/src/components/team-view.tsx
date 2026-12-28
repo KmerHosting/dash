@@ -1,6 +1,6 @@
 import { createSignal, onMount, Show, type JSX } from "solid-js";
-import { Button, Checkbox, InlineNotification, Modal, Select, SelectItem, Tag, TextInput, Tile } from "@/carbon";
-import { Add, Email, Renew } from "@/carbon/icons";
+import { Button, Checkbox, IconButton, InlineNotification, Modal, Select, SelectItem, TextInput } from "@/carbon";
+import { Add, Email, Renew, UserAvatar } from "@/carbon/icons";
 import { SectionSkeleton } from "@/components/loading-skeletons";
 import { dashTeam } from "@/lib/dash-auth-api";
 import { closeMemberAccount, may, memberAccount, openMemberAccount, PERMISSIONS, ROLES, roleOf, type MemberAccount, type Permission } from "@/lib/member-account";
@@ -47,6 +47,7 @@ function AccessModal(props: { draft: Draft | null; busy: boolean; error: string;
       onRequestClose={props.onClose}
       onRequestSubmit={props.onSubmit}
       size="sm"
+      class="team-access"
     >
       <Show when={!props.draft?.member}>
         <div class="modal-field">
@@ -96,19 +97,19 @@ function AccessModal(props: { draft: Draft | null; busy: boolean; error: string;
   );
 }
 
-function Row(props: { title: string; tag: string; details: string; children?: JSX.Element }) {
+/** One person, invitation or account: a mark, who it is, the role, then what can be done. */
+function Row(props: { mark: JSX.Element; quiet?: boolean; title: string; role: string; details: string; children?: JSX.Element }) {
   return (
-    <div class="account-session">
-      <div class="account-session__head">
-        <div>
-          <div class="account-session__title"><strong>{props.title}</strong><Tag size="sm" type="blue">{props.tag}</Tag></div>
-          <span>{props.details}</span>
-        </div>
-        <div class="team-row__actions">{props.children}</div>
-      </div>
-    </div>
+    <li>
+      <span class="team-mark" classList={{ "team-mark--quiet": props.quiet }} aria-hidden="true">{props.mark}</span>
+      <div class="team-row__who"><strong>{props.title}</strong><span>{props.details}</span></div>
+      <span class="team-row__role">{props.role}</span>
+      <div class="team-row__actions">{props.children}</div>
+    </li>
   );
 }
+
+const initial = (text: string) => [...text.trim()][0]?.toUpperCase() ?? "";
 
 export function TeamView(props: { overview: TeamOverview | null; onOverview: () => void }) {
   const notifications = useNotifications();
@@ -188,61 +189,83 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
   }, (text) => { setConfirm(null); notifyError(text); });
 
   const open = (next: Draft) => { setDraftError(""); setDraft(next); };
+  const invite = () => open({ member: null, email: "", permissions: [...ROLES.viewer] });
 
   return (
     <div class="team-view">
-      <Tile class="account-sessions-card">
-        <div class="account-sessions-card__heading">
-          <div>
-            <h4>{tr("People on this account")}</h4>
-            <p>{tr("Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.")}</p>
-          </div>
-          <div class="account-sessions-card__heading-actions">
-            <Button kind="ghost" size="sm" renderIcon={Renew} disabled={busy()} onClick={() => void load()}>{tr("Refresh")}</Button>
-            <Button size="sm" renderIcon={Add} disabled={!team() || busy() || others() >= team()!.limit} onClick={() => open({ member: null, email: "", permissions: [...ROLES.viewer] })}>{tr("Invite a person")}</Button>
-          </div>
-        </div>
-        {!team() && !error() ? <SectionSkeleton table={{ columns: 3 }} /> : null}
-        {error() ? <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load the team")} subtitle={error()} /> : null}
-        <Show when={team()}>
-          <p class="table-secondary">{others() ? tr("{count} of {limit} places used", { count: others(), limit: team()!.limit }) : tr("You are the only person on this account.")}</p>
-          <div class="account-session-list">
-            {team()!.members.map((person) => (
-              <Row title={person.name || person.email} tag={roleLabel(person.role)} details={[person.name ? person.email : "", tr("Since {date}", { date: day(person.since) })].filter(Boolean).join(" · ")}>
-                {person.canChange ? (
-                  <>
-                    <Button kind="ghost" size="sm" disabled={busy()} onClick={() => open({ member: person, email: person.email, permissions: person.permissions })}>{tr("Change access")}</Button>
-                    <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => setConfirm({ kind: "remove", person })}>{tr("Remove access")}</Button>
-                  </>
-                ) : null}
-              </Row>
-            ))}
-            {team()!.invitations.map((invitation) => (
-              <Row title={invitation.email} tag={roleLabel(invitation.role)} details={invitation.expired ? tr("Invitation expired") : tr("Invited, expires on {date}", { date: day(invitation.expiresAt) })}>
-                {invitation.canChange ? (
-                  <>
-                    <Button kind="ghost" size="sm" disabled={busy()} onClick={() => void run(() => send(invitation.email, invitation.permissions), notifyError)}>{tr("Send again")}</Button>
-                    <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => void cancelInvitation(invitation)}>{tr("Cancel invitation")}</Button>
-                  </>
-                ) : null}
-              </Row>
-            ))}
-          </div>
+      <Show when={team()} fallback={(
+        <section class="svc-panel team-panel" aria-busy={!error()}>
+          {error()
+            ? (
+              <>
+                <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load the team")} subtitle={error()} />
+                <Button kind="tertiary" size="sm" onClick={() => void load()}>{tr("Try again")}</Button>
+              </>
+            )
+            : <SectionSkeleton lines={3} />}
+        </section>
+      )}>
+        <Show when={others()} fallback={(
+          <section class="svc-panel team-empty">
+            <span class="team-mark" aria-hidden="true"><UserAvatar size={24} /></span>
+            <h3>{tr("People on this account")}</h3>
+            <p>{tr("Give other people access to this account, with the permissions you choose.")}</p>
+            <Button size="sm" renderIcon={Add} disabled={busy()} onClick={invite}>{tr("Invite a person")}</Button>
+          </section>
+        )}>
+          <section class="svc-panel team-panel">
+            <div class="team-panel__head">
+              <div>
+                <h3>{tr("People on this account")}</h3>
+                <p>{tr("{count} of {limit} places used", { count: others(), limit: team()!.limit })}</p>
+              </div>
+              <IconButton kind="ghost" size="sm" align="bottom" label={tr("Refresh")} class="vps-box__refresh" disabled={busy()} onClick={() => void load()}><Renew size={16} /></IconButton>
+              <Button size="sm" renderIcon={Add} disabled={busy() || others() >= team()!.limit} onClick={invite}>{tr("Invite a person")}</Button>
+            </div>
+            {error() ? <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load the team")} subtitle={error()} /> : null}
+            <ul class="team-list">
+              {team()!.members.map((person) => (
+                <Row mark={initial(person.name || person.email)} title={person.name || person.email} role={roleLabel(person.role)} details={[person.name ? person.email : "", tr("Since {date}", { date: day(person.since) })].filter(Boolean).join(" · ")}>
+                  {person.canChange ? (
+                    <>
+                      <Button kind="ghost" size="sm" disabled={busy()} onClick={() => open({ member: person, email: person.email, permissions: person.permissions })}>{tr("Change access")}</Button>
+                      <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => setConfirm({ kind: "remove", person })}>{tr("Remove access")}</Button>
+                    </>
+                  ) : null}
+                </Row>
+              ))}
+              {team()!.invitations.map((invitation) => (
+                <Row mark={<Email size={16} />} quiet title={invitation.email} role={roleLabel(invitation.role)} details={invitation.expired ? tr("Invitation expired") : tr("Invited, expires on {date}", { date: day(invitation.expiresAt) })}>
+                  {invitation.canChange ? (
+                    <>
+                      <Button kind="ghost" size="sm" disabled={busy()} onClick={() => void run(() => send(invitation.email, invitation.permissions), notifyError)}>{tr("Send again")}</Button>
+                      <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => void cancelInvitation(invitation)}>{tr("Cancel invitation")}</Button>
+                    </>
+                  ) : null}
+                </Row>
+              ))}
+            </ul>
+          </section>
         </Show>
-      </Tile>
+      </Show>
 
       <Show when={!memberAccount() && props.overview?.accounts.length}>
-        <Tile class="account-sessions-card">
-          <div class="account-sessions-card__heading"><div><h4>{tr("Accounts you work on")}</h4><p>{tr("Other people gave you access to these accounts.")}</p></div></div>
-          <div class="account-session-list">
+        <section class="svc-panel team-panel">
+          <div class="team-panel__head">
+            <div>
+              <h3>{tr("Accounts you work on")}</h3>
+              <p>{tr("Other people gave you access to these accounts.")}</p>
+            </div>
+          </div>
+          <ul class="team-list">
             {props.overview!.accounts.map((account) => (
-              <Row title={account.name} tag={roleLabel(account.role)} details={account.email}>
+              <Row mark={initial(account.name)} title={account.name} role={roleLabel(account.role)} details={account.email}>
                 <Button kind="ghost" size="sm" onClick={() => openMemberAccount(account)}>{tr("Open")}</Button>
                 <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => setConfirm({ kind: "leave", account })}>{tr("Leave")}</Button>
               </Row>
             ))}
-          </div>
-        </Tile>
+          </ul>
+        </section>
       </Show>
 
       <AccessModal draft={draft()} busy={busy()} error={draftError()} onChange={setDraft} onClose={() => setDraft(null)} onSubmit={() => void submit()} />

@@ -154,6 +154,15 @@ describe('team', { timeout: 60_000 }, () => {
     await shown('Invitation sent to New@example.com');
   });
 
+  it('offers one way to invite when nobody else is on the account', async () => {
+    answers['dashboard-team/members'] = () => reply({ limit: 10, members: [], invitations: [] });
+    open('/?view=team');
+    await shown('Give other people access to this account, with the permissions you choose.');
+    const invite = [...document.querySelectorAll('.team-view button')].filter((element) => element.textContent?.trim() === 'Invite a person');
+    expect(invite).toHaveLength(1);
+    expect(text()).not.toContain('places used');
+  });
+
   it('answers an invitation from the overview', async () => {
     answers['dashboard-team/overview'] = () => reply({ accounts: [], invitations: [invitation] });
     answers['dashboard-team/invitations/accept'] = () => reply({ account: { ...invitation.account, permissions: invitation.permissions } });

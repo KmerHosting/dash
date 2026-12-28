@@ -1752,7 +1752,7 @@
 "{v0} of {v1}": "{v0} van {v1}",
 "{client} wants to access your KmerHosting account": "{client} wil toegang tot uw KmerHosting-account",
 "Signed in as {email}": "Aangemeld als {email}",
-"Continue to KmerHosting Community as {name}": "Doorgaan naar KmerHosting Community als {name}",
+"Continue to KmerHosting Community": "Doorgaan naar KmerHosting Community",
 "Continue": "Doorgaan",
 "Other members never see your email address, your services or your invoices.": "Andere leden zien nooit uw e-mailadres, uw diensten of uw facturen.",
 "Opening KmerHosting Community": "KmerHosting Community wordt geopend",

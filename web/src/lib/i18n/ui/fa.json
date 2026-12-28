@@ -1762,7 +1762,7 @@
 "{v0} of {v1}": "{v0} از {v1}",
 "{client} wants to access your KmerHosting account": "{client} می‌خواهد به حساب KmerHosting شما دسترسی داشته باشد",
 "Signed in as {email}": "وارد شده با {email}",
-"Continue to KmerHosting Community as {name}": "ادامه به KmerHosting Community با نام {name}",
+"Continue to KmerHosting Community": "ادامه به KmerHosting Community",
 "Continue": "ادامه",
 "Other members never see your email address, your services or your invoices.": "اعضای دیگر هرگز نشانی ایمیل، سرویس‌ها یا فاکتورهای شما را نمی‌بینند.",
 "Opening KmerHosting Community": "در حال باز کردن KmerHosting Community",

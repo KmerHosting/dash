@@ -1758,7 +1758,7 @@
 "{v0} of {v1}": "{v0} von {v1}",
 "{client} wants to access your KmerHosting account": "{client} möchte auf Ihr KmerHosting-Konto zugreifen",
 "Signed in as {email}": "Angemeldet als {email}",
-"Continue to KmerHosting Community as {name}": "Weiter zu KmerHosting Community als {name}",
+"Continue to KmerHosting Community": "Weiter zu KmerHosting Community",
 "Continue": "Weiter",
 "Other members never see your email address, your services or your invoices.": "Andere Mitglieder sehen niemals Ihre E-Mail-Adresse, Ihre Dienste oder Ihre Rechnungen.",
 "Opening KmerHosting Community": "KmerHosting Community wird geöffnet",

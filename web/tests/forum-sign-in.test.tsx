@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "solid-js/web";
+import { CarbonThemeProvider } from "@/components/carbon-theme-provider";
 import { ForumSignIn } from "@/components/forum-sign-in";
 import { forumRequest, safeCallback } from "@/lib/forum-sign-in";
 import { supabaseBrowser } from "@/lib/supabase-browser";
@@ -44,7 +45,7 @@ describe("forum sign-in", () => {
     window.history.replaceState(null, "", address);
     const root = document.createElement("div");
     document.body.append(root);
-    dispose = render(() => <ForumSignIn open={open} />, root);
+    dispose = render(() => <CarbonThemeProvider><ForumSignIn open={open} /></CarbonThemeProvider>, root);
     await settle();
     return root;
   };
@@ -52,7 +53,8 @@ describe("forum sign-in", () => {
 
   it("asks the first time, then goes straight through", async () => {
     const root = await show();
-    expect(root.querySelector("h1")?.textContent).toBe("Continue to KmerHosting Community as Awa N.");
+    expect(root.querySelector("h1")?.textContent).toBe("Continue to KmerHosting Community");
+    expect(root.querySelector(".forum-gate__account")?.textContent).toBe("AAwa N.awa@example.com");
     expect(fetched).not.toHaveBeenCalled();
     button(root, "Continue")!.click();
     await settle();

@@ -11,6 +11,7 @@ import { AuthStateBridge, DirectAdminLogin, Impersonation, LegacyRedirect } from
 const AuthScreen = lazy(() => import("@/components/auth-screen").then((module) => ({ default: module.AuthScreen })));
 const DashApp = lazy(() => import("@/components/dash-app").then((module) => ({ default: module.DashApp })));
 const ChargeApproval = lazy(() => import("@/components/charge-approval").then((module) => ({ default: module.ChargeApproval })));
+const ForumSignIn = lazy(() => import("@/components/forum-sign-in").then((module) => ({ default: module.ForumSignIn })));
 const McpOAuthAuthorize = lazy(() => import("@/components/mcp-oauth-authorize").then((module) => ({ default: module.McpOAuthAuthorize })));
 const OAuthCallback = lazy(() => import("@/components/oauth-callback").then((module) => ({ default: module.OAuthCallback })));
 const MfaChallenge = lazy(() => import("@/components/mfa-challenge").then((module) => ({ default: module.MfaChallenge })));
@@ -68,6 +69,12 @@ const STATIC: Record<string, Page> = {
       <ChargeApproval />
     </ProtectedDash>
   )),
+  // forum.kmerhosting.com signs in with this account.
+  "/forum/sign-in": page("/forum/sign-in", () => (
+    <ProtectedDash>
+      <ForumSignIn />
+    </ProtectedDash>
+  ), "Sign in to the community"),
   // Public on purpose: anyone with the link can pay a pending order (credit needs the owner signed in).
   "/order/pay": page("/order/pay", () => <OrderPay />, "Pay an order"),
   "/newsletter": page("/newsletter", () => <NewsletterVerification />, "Newsletter verification"),

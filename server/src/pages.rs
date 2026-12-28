@@ -34,6 +34,7 @@ pub const STATIC_PAGES: &[&str] = &[
     "/domains",
     "/email-hosting",
     "/forgot-password",
+    "/forum/sign-in",
     "/impersonate",
     "/login",
     "/mfa",
@@ -83,6 +84,13 @@ pub const NOT_FOUND_META: Meta = Meta {
 
 /// Pages that set their own metadata in the Next.js app.
 const PAGE_META: &[(&str, Meta)] = &[
+    (
+        "/forum/sign-in",
+        Meta {
+            title: "Sign in to the community | KmerHosting Dashboard",
+            description: "Continue to KmerHosting Community with your KmerHosting account.",
+        },
+    ),
     (
         "/newsletter",
         Meta {

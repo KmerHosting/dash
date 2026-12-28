@@ -34,7 +34,7 @@ Build time, same names as the Next.js build (public values, compiled into the in
 | `NEXT_PUBLIC_SUPABASE_URL` | the production project URL (default) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the production publishable key |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | the production Turnstile site key |
-| `NEXT_PUBLIC_LXC_URL`, `NEXT_PUBLIC_ADMIN_URL` | leave unset (production domains) |
+| `NEXT_PUBLIC_LXC_URL`, `NEXT_PUBLIC_ADMIN_URL`, `NEXT_PUBLIC_FORUM_URL` | leave unset (production domains) |
 
 GitHub builds the releases with these values, kept as repository variables of the same names
 (Settings > Secrets and variables > Actions > Variables); the build fails if the key is missing.

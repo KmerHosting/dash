@@ -1,11 +1,11 @@
 import { SectionSkeleton } from "@/components/loading-skeletons";
-import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createRenderEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { Button, InlineLoading, InlineNotification, Layer, RadioTile } from "@/carbon";
 import { Login, Purchase, Wallet } from "@/carbon/icons";
 import { DashAuthError, orderPublic } from "@/lib/dash-auth-api";
 import { currentDashCopy } from "@/lib/dash-i18n";
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
-import { tr } from "@/lib/ui-i18n";
+import { setUiLocale, tr } from "@/lib/ui-i18n";
 
 // /order/pay/?t=<token>: pays a pending order. Public on purpose, so anyone with the link can pay
 // for the account owner by card, PayPal or Mobile Money. Paying with account credit needs the
@@ -36,6 +36,7 @@ export const externalChargeMicros = (micros: number) => Math.max(MIN_EXTERNAL_MI
 
 export function OrderPay() {
   const ui = () => currentDashCopy().copy.strings;
+  createRenderEffect(() => setUiLocale(currentDashCopy().locale));
   const params = typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search);
   const token = params.get("t") || "";
   const returnedInvoice = params.get("topup") || "";

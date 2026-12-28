@@ -1,7 +1,7 @@
-import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
-import { Button, InlineNotification, Layer } from "@/carbon";
-import { Checkmark, Wallet } from "@/carbon/icons";
+import { Button, SkeletonText } from "@/carbon";
+import { CheckmarkOutline, Close, CloudOffline, Time, Wallet, WarningAltFilled } from "@/carbon/icons";
+import { StepHead, StepNotice, StepPage } from "@/components/step-card";
 import { useRouter } from "@/lib/router";
 import { DashAuthError, clearDashSession, dashAuth } from "@/lib/dash-auth-api";
 import { chargeApprovalCopy } from "@/lib/charge-approval-i18n";
@@ -87,72 +87,75 @@ export function ChargeApproval() {
     window.location.assign(`/?view=credit&checkout_amount=${amount}${back}`);
   };
 
+  const details = () => (
+    <div class="step-card__panel">
+      <dl>
+        <div><dt>{copy().application}</dt><dd>{merchant()}</dd></div>
+        <div><dt>{copy().item}</dt><dd>{charge()!.description}</dd></div>
+        {!pending() && charge()!.status !== "paid" ? <div><dt>{__dashCopy().copy.strings.amount}</dt><dd>{usd(charge()!.amountMicros)}</dd></div> : null}
+        {pending() ? <div><dt>{copy().balance}</dt><dd>{usd(view()!.balanceMicros)}</dd></div> : null}
+        {pending() && !shortMicros() ? <div><dt>{copy().balanceAfter}</dt><dd>{usd(view()!.balanceMicros - charge()!.amountMicros)}</dd></div> : null}
+        {charge()!.refundedMicros ? <div><dt>{copy().refunded}</dt><dd>{usd(charge()!.refundedMicros)}</dd></div> : null}
+      </dl>
+    </div>
+  );
+
   return (
-    <main class="charge-page">
-      <Layer withBackground class="charge-panel">
-        <p class="charge-brand">KmerHosting</p>
-        <h1>{view() ? withMerchant(copy().title) : copy().loadingTitle}</h1>
+    <StepPage busy={!view() && !missing() && !error()}>
+      {!view() && !missing() && !error() ? (
+        <div class="step-card__loading" aria-hidden="true"><SkeletonText heading width="70%" /><SkeletonText width="90%" /><SkeletonText width="60%" /></div>
+      ) : null}
 
-        {!view() && !missing() && !error() ? <SectionSkeleton lines={4} /> : null}
+      {missing() ? (
+        <StepHead mark={<Wallet size={24} />} title={copy().missingTitle} text={copy().missingBody}>
+          <div class="step-card__actions">
+            <Button onClick={() => void switchAccount()}>{copy().switchAccount}</Button>
+            <Button kind="ghost" href="/">{copy().dashboard}</Button>
+          </div>
+        </StepHead>
+      ) : null}
 
-        {missing() ? (
-          <>
-            <InlineNotification kind="error" lowContrast hideCloseButton title={copy().missingTitle} subtitle={copy().missingBody} />
-            <div class="charge-actions">
-              <Button kind="secondary" href="/">{copy().dashboard}</Button>
-              <Button onClick={() => void switchAccount()}>{copy().switchAccount}</Button>
-            </div>
-          </>
-        ) : null}
+      {!view() && !missing() && error() ? (
+        <StepHead mark={<CloudOffline size={24} />} title={copy().failedTitle} text={error()!}>
+          <div class="step-card__actions"><Button href="/">{copy().dashboard}</Button></div>
+        </StepHead>
+      ) : null}
 
-        {error() && (!charge() || pending()) ? <InlineNotification kind="error" lowContrast hideCloseButton title={copy().failedTitle} subtitle={error()} /> : null}
+      {view() && charge() && pending() ? (
+        <StepHead mark={<Wallet size={24} />} title={withMerchant(copy().title)}>
+          <p class="step-card__amount">{usd(charge()!.amountMicros)}</p>
+          {details()}
+          {error() ? <StepNotice error icon={<WarningAltFilled size={16} />} title={copy().failedTitle} text={error()!} /> : null}
+          {shortMicros() ? <StepNotice icon={<WarningAltFilled size={16} />} title={copy().shortTitle} text={copy().shortBody.replace("{amount}", usd(shortMicros()))} /> : null}
+          <div class="step-card__actions step-card__actions--pair">
+            <Button kind="tertiary" onClick={() => void act("cancel")} disabled={Boolean(busy())}>{copy().cancel}</Button>
+            {shortMicros() ? (
+              <Button onClick={addCredit} disabled={Boolean(busy())}>{copy().addCredit}</Button>
+            ) : (
+              <Button onClick={() => void act("approve")} disabled={Boolean(busy())}>
+                {busy() === "approve" ? copy().paying : copy().pay.replace("{amount}", usd(charge()!.amountMicros))}
+              </Button>
+            )}
+          </div>
+          <p class="step-card__note">{withMerchant(copy().note)}</p>
+        </StepHead>
+      ) : null}
 
-        {view() && charge() ? (
-          <>
-            <p class="charge-amount">{usd(charge()!.amountMicros)}</p>
-            <dl class="charge-details">
-              <div><dt>{copy().application}</dt><dd>{merchant()}</dd></div>
-              <div><dt>{copy().item}</dt><dd>{charge()!.description}</dd></div>
-              {pending() ? <div><dt>{copy().balance}</dt><dd>{usd(view()!.balanceMicros)}</dd></div> : null}
-              {pending() && !shortMicros() ? <div><dt>{copy().balanceAfter}</dt><dd>{usd(view()!.balanceMicros - charge()!.amountMicros)}</dd></div> : null}
-              {charge()!.refundedMicros ? <div><dt>{copy().refunded}</dt><dd>{usd(charge()!.refundedMicros)}</dd></div> : null}
-            </dl>
-
-            {pending() && shortMicros() ? (
-              <InlineNotification kind="warning" lowContrast hideCloseButton title={copy().shortTitle} subtitle={copy().shortBody.replace("{amount}", usd(shortMicros()))} />
-            ) : null}
-            {!pending() ? (
-              <InlineNotification
-                kind={charge()!.status === "paid" ? "success" : "info"}
-                lowContrast
-                hideCloseButton
-                title={copy().status[charge()!.status]}
-                subtitle={withMerchant(charge()!.status === "paid" ? copy().paidBody : copy().closedBody)}
-              />
-            ) : null}
-
-            <div class="charge-actions">
-              {pending() ? (
-                <>
-                  <Button kind="secondary" onClick={() => void act("cancel")} disabled={Boolean(busy())}>{copy().cancel}</Button>
-                  {shortMicros() ? (
-                    <Button renderIcon={Wallet} onClick={addCredit} disabled={Boolean(busy())}>{copy().addCredit}</Button>
-                  ) : (
-                    <Button renderIcon={Checkmark} onClick={() => void act("approve")} disabled={Boolean(busy())}>
-                      {busy() === "approve" ? copy().paying : copy().pay.replace("{amount}", usd(charge()!.amountMicros))}
-                    </Button>
-                  )}
-                </>
-              ) : (
-                <Button onClick={() => { if (charge()!.returnUrl.startsWith("https://")) window.location.assign(charge()!.returnUrl); }}>
-                  {withMerchant(copy().back)}
-                </Button>
-              )}
-            </div>
-            {pending() ? <p class="charge-note">{withMerchant(copy().note)}</p> : null}
-          </>
-        ) : null}
-      </Layer>
-    </main>
+      {view() && charge() && !pending() ? (
+        <StepHead
+          mark={charge()!.status === "paid" ? <CheckmarkOutline size={24} /> : charge()!.status === "expired" ? <Time size={24} /> : <Close size={24} />}
+          title={copy().status[charge()!.status]}
+          text={withMerchant(charge()!.status === "paid" ? copy().paidBody : copy().closedBody)}
+        >
+          {charge()!.status === "paid" ? <p class="step-card__amount">{usd(charge()!.amountMicros)}</p> : null}
+          {details()}
+          <div class="step-card__actions">
+            <Button onClick={() => { if (charge()!.returnUrl.startsWith("https://")) window.location.assign(charge()!.returnUrl); }}>
+              {withMerchant(copy().back)}
+            </Button>
+          </div>
+        </StepHead>
+      ) : null}
+    </StepPage>
   );
 }

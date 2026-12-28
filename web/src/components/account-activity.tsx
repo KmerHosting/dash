@@ -45,6 +45,15 @@ function securityTitle(code: string) {
     case "service.auto_renew_changed": return tr("Auto-renew changed");
     case "service.credential_revealed": return tr("Service password viewed");
     case "service.credential_saved": return tr("Service password saved");
+    case "team.member.write": return tr("Change made by a person on the account");
+    case "team.sso.launched": return tr("VPS portal opened by a person on the account");
+    case "team.invitation.sent": return tr("Invitation sent");
+    case "team.invitation.revoked": return tr("Invitation cancelled");
+    case "team.invitation.accepted": return tr("Invitation accepted");
+    case "team.invitation.declined": return tr("Invitation declined");
+    case "team.member.updated": return tr("Access updated");
+    case "team.member.removed": return tr("Access removed");
+    case "team.member.left": return tr("A person left the account");
     default: return tr("Other account action");
   }
 }

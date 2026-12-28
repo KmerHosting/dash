@@ -18,7 +18,7 @@ const READS = new Set([
   "dashboard-service-inventory-v2/account/network", "dashboard-service-inventory-v2/account/lxc-usage", "dashboard-service-inventory-v2/hosting/summary",
   "dashboard-camerpay/status", "dashboard-camerpay/list", "dashboard-camerpay/order/status", "dashboard-stripe/status", "dashboard-stripe/config",
   "dashboard-orders/list", "dashboard-orders/public/view", "dashboard-pricing", "dashboard-renewals/summary",
-  "dashboard-lxc-offers:mine", "dashboard-mcp-oauth/me/connections",
+  "dashboard-lxc-offers:mine", "dashboard-mcp-oauth/me/connections", "dashboard-team/members", "dashboard-team/overview", "dashboard-team/invitations/view",
   "dashboard-kvm-provider/details", "dashboard-kvm-provider/jobs", "dashboard-kvm-provider/snapshots/list",
   "dashboard-spaceship-provider/list", "dashboard-spaceship-provider/details", "dashboard-spaceship-provider/contact/read",
   "dashboard-spaceship-provider/dns/list", "dashboard-spaceship-provider/personal-nameservers/list",

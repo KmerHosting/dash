@@ -34,6 +34,7 @@ const PAGES = [
   '/newsletter/',
   '/newsletter/unsubscribe/',
   '/partner-agreement/',
+  '/team-invitation/',
   '/impersonate/',
   '/directadmin-login/',
   '/auth-state/',

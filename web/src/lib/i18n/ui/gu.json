@@ -2469,10 +2469,8 @@
 "Invitation cancelled": "આમંત્રણ રદ થયું",
 "Access removed": "ઍક્સેસ દૂર થઈ",
 "People on this account": "આ ખાતા પરના લોકો",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "તમારો પાસવર્ડ શેર કર્યા વિના બીજાને ઍક્સેસ આપો. દરેક વ્યક્તિ પોતાના KmerHosting ખાતાથી સાઇન ઇન કરે છે અને તેના ફેરફારો ખાતાની પ્રવૃત્તિમાં નોંધાય છે.",
 "Unable to load the team": "ટીમ લોડ થઈ શકી નહીં",
 "{count} of {limit} places used": "{limit} માંથી {count} જગ્યાઓ વપરાઈ",
-"You are the only person on this account.": "આ ખાતા પર ફક્ત તમે જ છો.",
 "Since {date}": "{date} થી",
 "Remove access": "ઍક્સેસ દૂર કરો",
 "Invitation expired": "આમંત્રણની મુદત પૂરી થઈ",
@@ -2535,5 +2533,7 @@
 "Team": "ટીમ",
 "Give other people access to this account, with the permissions you choose.": "તમે પસંદ કરેલી પરવાનગીઓ સાથે બીજા લોકોને આ ખાતાની ઍક્સેસ આપો.",
 "Copy of your data": "તમારા ડેટાની નકલ",
-"Ended services": "સમાપ્ત થયેલી સેવાઓ"
+"Ended services": "સમાપ્ત થયેલી સેવાઓ",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "તેની મુદત પૂરી થઈ છે, તેનો જવાબ પહેલેથી અપાયો છે, તે રદ કે બદલવામાં આવ્યું છે, અથવા લિંક અધૂરી છે. છેલ્લા ઇમેઇલની લિંક ખોલો, અથવા નવું આમંત્રણ માગો.",
+"Nothing changes on your account.": "તમારા ખાતામાં કંઈ બદલાતું નથી."
 }

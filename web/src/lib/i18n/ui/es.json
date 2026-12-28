@@ -2427,10 +2427,8 @@
 "Invitation cancelled": "Invitación cancelada",
 "Access removed": "Acceso retirado",
 "People on this account": "Personas en esta cuenta",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "Dé acceso a otras personas sin compartir su contraseña. Cada una inicia sesión con su propia cuenta de KmerHosting y sus cambios quedan registrados en la actividad de la cuenta.",
 "Unable to load the team": "No se pudo cargar el equipo",
 "{count} of {limit} places used": "{count} de {limit} plazas usadas",
-"You are the only person on this account.": "Usted es la única persona en esta cuenta.",
 "Since {date}": "Desde el {date}",
 "Remove access": "Retirar acceso",
 "Invitation expired": "Invitación caducada",
@@ -2494,5 +2492,7 @@
 "Give other people access to this account, with the permissions you choose.": "Dé a otras personas acceso a esta cuenta, con los permisos que elija.",
 "Email address": "Correo electrónico",
 "Copy of your data": "Copia de tus datos",
-"Ended services": "Servicios finalizados"
+"Ended services": "Servicios finalizados",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "Ha caducado, ya se respondió, se canceló o se sustituyó, o el enlace está incompleto. Abra el enlace del último correo o pida una nueva invitación.",
+"Nothing changes on your account.": "Nada cambia en su cuenta."
 }

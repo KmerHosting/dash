@@ -2469,10 +2469,8 @@
 "Invitation cancelled": "ఆహ్వానం రద్దు చేయబడింది",
 "Access removed": "యాక్సెస్ తొలగించబడింది",
 "People on this account": "ఈ ఖాతాలోని వ్యక్తులు",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "మీ పాస్‌వర్డ్‌ను పంచుకోకుండా ఇతరులకు యాక్సెస్ ఇవ్వండి. ప్రతి వ్యక్తి తమ సొంత KmerHosting ఖాతాతో సైన్ ఇన్ చేస్తారు, వారి మార్పులు ఖాతా కార్యకలాపంలో నమోదవుతాయి.",
 "Unable to load the team": "టీమ్‌ను లోడ్ చేయలేకపోయాము",
 "{count} of {limit} places used": "{limit} స్థానాల్లో {count} ఉపయోగించబడ్డాయి",
-"You are the only person on this account.": "ఈ ఖాతాలో మీరు మాత్రమే ఉన్నారు.",
 "Since {date}": "{date} నుండి",
 "Remove access": "యాక్సెస్ తొలగించండి",
 "Invitation expired": "ఆహ్వానం గడువు ముగిసింది",
@@ -2535,5 +2533,7 @@
 "Team": "టీమ్",
 "Give other people access to this account, with the permissions you choose.": "మీరు ఎంచుకున్న అనుమతులతో ఇతరులకు ఈ ఖాతా యాక్సెస్ ఇవ్వండి.",
 "Copy of your data": "మీ డేటా కాపీ",
-"Ended services": "ముగిసిన సేవలు"
+"Ended services": "ముగిసిన సేవలు",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "దీని గడువు ముగిసింది, దీనికి ఇప్పటికే సమాధానం ఇచ్చారు, ఇది రద్దు చేయబడింది లేదా మార్చబడింది, లేదా లింక్ అసంపూర్తిగా ఉంది. తాజా ఇమెయిల్‌లోని లింక్‌ను తెరవండి, లేదా కొత్త ఆహ్వానం అడగండి.",
+"Nothing changes on your account.": "మీ ఖాతాలో ఏమీ మారదు."
 }

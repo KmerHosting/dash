@@ -2469,10 +2469,8 @@
 "Invitation cancelled": "Davet iptal edildi",
 "Access removed": "Erişim kaldırıldı",
 "People on this account": "Bu hesaptaki kişiler",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "Parolanızı paylaşmadan başkalarına erişim verin. Herkes kendi KmerHosting hesabıyla oturum açar ve yaptığı değişiklikler hesap etkinliğine kaydedilir.",
 "Unable to load the team": "Ekip yüklenemedi",
 "{count} of {limit} places used": "{limit} yerin {count} tanesi kullanılıyor",
-"You are the only person on this account.": "Bu hesaptaki tek kişi sizsiniz.",
 "Since {date}": "{date} tarihinden beri",
 "Remove access": "Erişimi kaldır",
 "Invitation expired": "Davetin süresi doldu",
@@ -2535,5 +2533,7 @@
 "Team": "Ekip",
 "Give other people access to this account, with the permissions you choose.": "Seçtiğiniz izinlerle başkalarına bu hesaba erişim verin.",
 "Copy of your data": "Verilerinizin kopyası",
-"Ended services": "Sona eren hizmetler"
+"Ended services": "Sona eren hizmetler",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "Davetin süresi doldu, davet zaten yanıtlandı, iptal edildi veya değiştirildi ya da bağlantı eksik. En son e-postadaki bağlantıyı açın veya yeni bir davet isteyin.",
+"Nothing changes on your account.": "Hesabınızda hiçbir şey değişmez."
 }

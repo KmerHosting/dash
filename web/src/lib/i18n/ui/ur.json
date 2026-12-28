@@ -2432,10 +2432,8 @@
 "Invitation cancelled": "دعوت منسوخ ہو گئی",
 "Access removed": "رسائی ہٹا دی گئی",
 "People on this account": "اس اکاؤنٹ پر موجود لوگ",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "اپنا پاس ورڈ بتائے بغیر دوسروں کو رسائی دیں۔ ہر شخص اپنے KmerHosting اکاؤنٹ سے سائن ان کرتا ہے اور اس کی تبدیلیاں اکاؤنٹ کی سرگرمی میں درج ہوتی ہیں۔",
 "Unable to load the team": "ٹیم لوڈ نہیں ہو سکی",
 "{count} of {limit} places used": "{limit} میں سے {count} جگہیں استعمال ہو چکی ہیں",
-"You are the only person on this account.": "اس اکاؤنٹ پر صرف آپ ہیں۔",
 "Since {date}": "{date} سے",
 "Remove access": "رسائی ہٹائیں",
 "Invitation expired": "دعوت کی میعاد ختم ہو گئی",
@@ -2499,5 +2497,7 @@
 "Give other people access to this account, with the permissions you choose.": "اپنی منتخب کردہ اجازتوں کے ساتھ دوسروں کو اس اکاؤنٹ تک رسائی دیں۔",
 "Email address": "ای میل پتہ",
 "Copy of your data": "آپ کے ڈیٹا کی نقل",
-"Ended services": "ختم شدہ سروسز"
+"Ended services": "ختم شدہ سروسز",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "اس کی میعاد ختم ہو چکی ہے، اس کا جواب پہلے ہی دیا جا چکا ہے، یہ منسوخ یا تبدیل ہو چکی ہے، یا لنک نامکمل ہے۔ تازہ ترین ای میل کا لنک کھولیں، یا نئی دعوت مانگیں۔",
+"Nothing changes on your account.": "آپ کے اکاؤنٹ میں کچھ تبدیل نہیں ہوتا۔"
 }

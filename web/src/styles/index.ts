@@ -11,6 +11,7 @@ import './auth-refinements.scss';
 import './mcp-oauth.scss';
 import './charge-approval.scss';
 import './forum-gate.scss';
+import './invitation.scss';
 import './auth-modern.scss';
 import './smooth-ui.scss';
 import './status-screens.css';

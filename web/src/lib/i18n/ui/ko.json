@@ -2472,10 +2472,8 @@
 "Invitation cancelled": "초대가 취소되었습니다",
 "Access removed": "권한이 제거되었습니다",
 "People on this account": "이 계정의 사용자",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "비밀번호를 공유하지 않고 다른 사람에게 권한을 부여하세요. 각자 자신의 KmerHosting 계정으로 로그인하며 변경 사항은 계정 활동에 기록됩니다.",
 "Unable to load the team": "팀을 불러올 수 없습니다",
 "{count} of {limit} places used": "{limit}자리 중 {count}자리 사용 중",
-"You are the only person on this account.": "이 계정에는 본인만 있습니다.",
 "Since {date}": "{date}부터",
 "Remove access": "권한 제거",
 "Invitation expired": "초대 만료됨",
@@ -2538,5 +2536,7 @@
 "Team": "팀",
 "Give other people access to this account, with the permissions you choose.": "선택한 권한으로 다른 사람에게 이 계정의 권한을 부여하세요.",
 "Copy of your data": "내 데이터 사본",
-"Ended services": "종료된 서비스"
+"Ended services": "종료된 서비스",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "만료되었거나 이미 응답했거나 취소 또는 교체된 초대이거나, 링크가 완전하지 않습니다. 최신 이메일의 링크를 열거나 새 초대를 요청하세요.",
+"Nothing changes on your account.": "회원님의 계정은 변경되지 않습니다."
 }

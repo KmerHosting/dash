@@ -2462,10 +2462,8 @@
 "Invitation cancelled": "Uitnodiging ingetrokken",
 "Access removed": "Toegang verwijderd",
 "People on this account": "Personen op dit account",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "Geef anderen toegang zonder uw wachtwoord te delen. Iedereen logt in met een eigen KmerHosting-account en wijzigingen worden vastgelegd in de accountactiviteit.",
 "Unable to load the team": "Kan het team niet laden",
 "{count} of {limit} places used": "{count} van {limit} plaatsen gebruikt",
-"You are the only person on this account.": "U bent de enige persoon op dit account.",
 "Since {date}": "Sinds {date}",
 "Remove access": "Toegang verwijderen",
 "Invitation expired": "Uitnodiging verlopen",
@@ -2528,5 +2526,7 @@
 "Team": "Team",
 "Give other people access to this account, with the permissions you choose.": "Geef anderen toegang tot dit account, met de rechten die u kiest.",
 "Copy of your data": "Kopie van uw gegevens",
-"Ended services": "Beëindigde diensten"
+"Ended services": "Beëindigde diensten",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "Ze is verlopen, al beantwoord, geannuleerd of vervangen, of de link is onvolledig. Open de link in de nieuwste e-mail of vraag een nieuwe uitnodiging.",
+"Nothing changes on your account.": "Er verandert niets aan uw account."
 }

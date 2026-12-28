@@ -2471,10 +2471,8 @@
 "Invitation cancelled": "邀請已取消",
 "Access removed": "權限已移除",
 "People on this account": "此帳戶的成員",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "無需共用密碼即可讓他人使用帳戶。每個人使用自己的 KmerHosting 帳戶登入，其變更會記錄在帳戶活動中。",
 "Unable to load the team": "無法載入團隊",
 "{count} of {limit} places used": "已使用 {count} / {limit} 個名額",
-"You are the only person on this account.": "此帳戶只有您一人。",
 "Since {date}": "自 {date} 起",
 "Remove access": "移除權限",
 "Invitation expired": "邀請已過期",
@@ -2537,5 +2535,7 @@
 "Give other people access to this account, with the permissions you choose.": "按您選擇的權限讓其他人使用此帳戶。",
 "Email address": "電子郵件地址",
 "Copy of your data": "您的資料副本",
-"Ended services": "已結束的服務"
+"Ended services": "已結束的服務",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "它已過期，或已被回覆、取消或取代，或連結不完整。請開啟最新電子郵件中的連結，或索取新的邀請。",
+"Nothing changes on your account.": "您的帳戶不會有任何變化。"
 }

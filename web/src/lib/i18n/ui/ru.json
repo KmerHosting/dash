@@ -2469,10 +2469,8 @@
 "Invitation cancelled": "Приглашение отменено",
 "Access removed": "Доступ отозван",
 "People on this account": "Люди в этом аккаунте",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "Дайте доступ другим людям, не сообщая свой пароль. Каждый входит в свой аккаунт KmerHosting, а изменения записываются в активность аккаунта.",
 "Unable to load the team": "Не удалось загрузить команду",
 "{count} of {limit} places used": "Занято мест: {count} из {limit}",
-"You are the only person on this account.": "В этом аккаунте только вы.",
 "Since {date}": "С {date}",
 "Remove access": "Отозвать доступ",
 "Invitation expired": "Приглашение истекло",
@@ -2535,5 +2533,7 @@
 "Team": "Команда",
 "Give other people access to this account, with the permissions you choose.": "Дайте другим людям доступ к этому аккаунту с выбранными правами.",
 "Copy of your data": "Копия ваших данных",
-"Ended services": "Завершённые услуги"
+"Ended services": "Завершённые услуги",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "Срок его действия истёк, на него уже ответили, его отменили или заменили, либо ссылка неполная. Откройте ссылку из последнего письма или попросите новое приглашение.",
+"Nothing changes on your account.": "В вашем аккаунте ничего не меняется."
 }

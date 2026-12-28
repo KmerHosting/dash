@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.126.0](https://github.com/KmerHosting/dash/compare/v2.125.0...v2.126.0) (2026-12-28)
+
+
+### Features
+
+* **authorize:** calmer authorization and payment approval screens ([#205](https://github.com/KmerHosting/dash/issues/205)) ([831a63d](https://github.com/KmerHosting/dash/commit/831a63d680fcea379ab442c428fa7d3b0916f38d))
+
 ## [2.125.0](https://github.com/KmerHosting/dash/compare/v2.124.0...v2.125.0) (2026-12-28)
 
 

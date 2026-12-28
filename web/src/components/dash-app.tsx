@@ -6331,7 +6331,7 @@ function AccountSettings(props: {
       </Modal>
       <Tabs selectedIndex={accountTab()} onChange={({ selectedIndex }) => setAccountTab(selectedIndex)}>
         <TabList aria-label={copy().accountSettings} contained={false} class="account-tabs">
-          <Tab>{copy().profile}</Tab><Tab>{copy().billing}</Tab><Tab>{copy().connectedAccounts}</Tab><Tab>{copy().notifications}</Tab><Tab>{copy().security}</Tab><Tab>{copy().myData}</Tab><Tab>{copy().accountDeletion}</Tab>
+          <Tab>{copy().profile}</Tab><Tab>{copy().billing}</Tab><Tab>{copy().connectedAccounts}</Tab><Tab>{copy().notifications}</Tab><Tab>{copy().security}</Tab><Tab>{copy().accountDeletion}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel>
@@ -6363,6 +6363,32 @@ function AccountSettings(props: {
                 </Grid>
                 <FormAction saving={saving()} label={copy().saveProfile} onClick={() => void saveProfileDetails()} />
               </Form>
+            </Layer>
+            <Layer class="account-form-layer account-data" id="my-data">
+              <div class="account-panel-heading">
+                <h3>{copy().myData}</h3>
+                <p>{copy().myDataIntro}</p>
+              </div>
+              <div class="account-data__row">
+                <div>
+                  <h4>{tr("Copy of your data")}</h4>
+                  <p>{copy().dataExportIntro}</p>
+                </div>
+                <div class="account-data__actions">
+                  <Button size="md" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("json")}>{copy().downloadJson}</Button>
+                  <Button size="md" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("csv")}>{copy().downloadCsv}</Button>
+                  {exportingFormat() ? <InlineLoading description={ui().preparingExport.replace("{{format}}", exportingFormat()!.toUpperCase())} /> : null}
+                </div>
+              </div>
+              <div class="account-data__row">
+                <div>
+                  <h4>{copy().accountDeletion}</h4>
+                  <p>{copy().accountDeletionNote}</p>
+                </div>
+                <div class="account-data__actions">
+                  <Button size="md" kind="ghost" onClick={() => setAccountTab(5)}>{copy().goToDeletion}</Button>
+                </div>
+              </div>
             </Layer>
           </TabPanel>
           <TabPanel>
@@ -6426,20 +6452,6 @@ function AccountSettings(props: {
               <SessionManagement active={accountTab() === 4} />
               <ConnectedApps active={accountTab() === 4} />
               <AccountActivity active={accountTab() === 4} />
-            </Layer>
-          </TabPanel>
-          <TabPanel>
-            <Layer class="account-form-layer" id="my-data">
-              <h3>{copy().myData}</h3>
-              <p class="body-copy">{copy().myDataIntro}</p>
-              <p class="body-copy">{copy().dataExportIntro}</p>
-              <div class="form-action">
-                <Button renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("json")}>{copy().downloadJson}</Button>
-                <Button kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("csv")}>{copy().downloadCsv}</Button>
-                {exportingFormat() ? <InlineLoading description={ui().preparingExport.replace("{{format}}", exportingFormat()!.toUpperCase())} /> : null}
-              </div>
-              <p class="table-secondary">{copy().accountDeletionNote}</p>
-              <Button kind="ghost" onClick={() => setAccountTab(6)}>{copy().goToDeletion}</Button>
             </Layer>
           </TabPanel>
           <TabPanel>

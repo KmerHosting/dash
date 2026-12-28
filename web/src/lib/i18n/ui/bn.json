@@ -2505,10 +2505,8 @@
 "Invitation cancelled": "আমন্ত্রণ বাতিল হয়েছে",
 "Access removed": "অ্যাক্সেস সরানো হয়েছে",
 "People on this account": "এই অ্যাকাউন্টের ব্যক্তিরা",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "পাসওয়ার্ড শেয়ার না করেই অন্যদের অ্যাক্সেস দিন। প্রত্যেকে নিজের KmerHosting অ্যাকাউন্ট দিয়ে সাইন ইন করেন এবং তাঁদের পরিবর্তন অ্যাকাউন্টের কার্যকলাপে লেখা থাকে।",
 "Unable to load the team": "টিম লোড করা যায়নি",
 "{count} of {limit} places used": "{limit}টির মধ্যে {count}টি জায়গা ব্যবহৃত",
-"You are the only person on this account.": "এই অ্যাকাউন্টে শুধু আপনিই আছেন।",
 "Since {date}": "{date} থেকে",
 "Remove access": "অ্যাক্সেস সরান",
 "Invitation expired": "আমন্ত্রণের মেয়াদ শেষ",
@@ -2571,5 +2569,7 @@
 "Team": "টিম",
 "Give other people access to this account, with the permissions you choose.": "আপনার বেছে নেওয়া অনুমতি দিয়ে অন্যদের এই অ্যাকাউন্টের অ্যাক্সেস দিন।",
 "Copy of your data": "আপনার ডেটার কপি",
-"Ended services": "শেষ হওয়া পরিষেবা"
+"Ended services": "শেষ হওয়া পরিষেবা",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "এর মেয়াদ শেষ হয়েছে, এর উত্তর আগেই দেওয়া হয়েছে, এটি বাতিল বা প্রতিস্থাপিত হয়েছে, অথবা লিঙ্কটি অসম্পূর্ণ। সর্বশেষ ইমেলের লিঙ্কটি খুলুন, অথবা নতুন আমন্ত্রণ চান।",
+"Nothing changes on your account.": "আপনার অ্যাকাউন্টে কিছুই বদলায় না।"
 }

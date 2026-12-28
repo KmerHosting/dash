@@ -148,11 +148,3 @@
 }
 
 .topup-reminder__details.cds--btn { margin-inline: -0.75rem; padding-inline: 0.75rem; }
-
-// Invitation to an account (components/team-invitation.tsx).
-.team-permissions {
-  display: grid;
-  gap: 0.25rem;
-  padding-inline-start: 1.25rem;
-  list-style: disc;
-}

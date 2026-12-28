@@ -2508,10 +2508,8 @@
 "Invitation cancelled": "招待を取り消しました",
 "Access removed": "アクセス権を削除しました",
 "People on this account": "このアカウントのメンバー",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "パスワードを共有せずに、ほかの人にアクセス権を付与できます。各自が自分の KmerHosting アカウントでログインし、変更はアカウントのアクティビティに記録されます。",
 "Unable to load the team": "チームを読み込めません",
 "{count} of {limit} places used": "{limit} 人中 {count} 人分を使用中",
-"You are the only person on this account.": "このアカウントを使用しているのはあなただけです。",
 "Since {date}": "{date} から",
 "Remove access": "アクセス権を削除",
 "Invitation expired": "招待の期限切れ",
@@ -2574,5 +2572,7 @@
 "Team": "チーム",
 "Give other people access to this account, with the permissions you choose.": "選択した権限で、ほかの人にこのアカウントへのアクセス権を付与します。",
 "Copy of your data": "データのコピー",
-"Ended services": "終了したサービス"
+"Ended services": "終了したサービス",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "有効期限切れ、回答済み、取り消し済み、または新しい招待に置き換えられたか、リンクが不完全です。最新のメールのリンクを開くか、新しい招待を依頼してください。",
+"Nothing changes on your account.": "あなたのアカウントは何も変わりません。"
 }

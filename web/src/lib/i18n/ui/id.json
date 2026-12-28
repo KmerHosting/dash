@@ -2502,10 +2502,8 @@
 "Invitation cancelled": "Undangan dibatalkan",
 "Access removed": "Akses dicabut",
 "People on this account": "Orang di akun ini",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "Beri orang lain akses tanpa membagikan kata sandi Anda. Setiap orang masuk dengan akun KmerHosting sendiri, dan perubahannya dicatat di aktivitas akun.",
 "Unable to load the team": "Tim tidak dapat dimuat",
 "{count} of {limit} places used": "{count} dari {limit} tempat terpakai",
-"You are the only person on this account.": "Anda satu-satunya orang di akun ini.",
 "Since {date}": "Sejak {date}",
 "Remove access": "Cabut akses",
 "Invitation expired": "Undangan kedaluwarsa",
@@ -2568,5 +2566,7 @@
 "Team": "Tim",
 "Give other people access to this account, with the permissions you choose.": "Beri orang lain akses ke akun ini, dengan izin yang Anda pilih.",
 "Copy of your data": "Salinan data Anda",
-"Ended services": "Layanan yang telah berakhir"
+"Ended services": "Layanan yang telah berakhir",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "Undangan ini sudah kedaluwarsa, dijawab, dibatalkan, atau diganti, atau tautannya tidak lengkap. Buka tautan di email terbaru, atau minta undangan baru.",
+"Nothing changes on your account.": "Tidak ada yang berubah di akun Anda."
 }

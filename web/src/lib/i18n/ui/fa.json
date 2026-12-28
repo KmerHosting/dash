@@ -2467,10 +2467,8 @@
 "Invitation cancelled": "دعوت‌نامه لغو شد",
 "Access removed": "دسترسی حذف شد",
 "People on this account": "افراد این حساب",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "بدون به‌اشتراک‌گذاری رمز خود به دیگران دسترسی بدهید. هر شخص با حساب KmerHosting خودش وارد می‌شود و تغییراتش در فعالیت حساب ثبت می‌شود.",
 "Unable to load the team": "بارگذاری تیم ممکن نشد",
 "{count} of {limit} places used": "{count} از {limit} جا استفاده شده است",
-"You are the only person on this account.": "شما تنها فرد این حساب هستید.",
 "Since {date}": "از {date}",
 "Remove access": "حذف دسترسی",
 "Invitation expired": "دعوت‌نامه منقضی شد",
@@ -2534,5 +2532,7 @@
 "Give other people access to this account, with the permissions you choose.": "با مجوزهایی که انتخاب می‌کنید به دیگران دسترسی این حساب را بدهید.",
 "Email address": "نشانی ایمیل",
 "Copy of your data": "رونوشت داده‌های شما",
-"Ended services": "سرویس‌های پایان‌یافته"
+"Ended services": "سرویس‌های پایان‌یافته",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "منقضی شده، پیش‌تر به آن پاسخ داده شده، لغو یا جایگزین شده است، یا پیوند ناقص است. پیوند آخرین ایمیل را باز کنید یا دعوت‌نامه جدیدی بخواهید.",
+"Nothing changes on your account.": "هیچ چیز در حساب شما تغییر نمی‌کند."
 }

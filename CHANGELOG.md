@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.124.0](https://github.com/KmerHosting/dash/compare/v2.123.0...v2.124.0) (2026-12-28)
+
+
+### Features
+
+* **team:** calmer invitation screens and Team page ([#202](https://github.com/KmerHosting/dash/issues/202)) ([e509527](https://github.com/KmerHosting/dash/commit/e509527cffe323cfdea75684cab4b2c52fde9068))
+
 ## [2.123.0](https://github.com/KmerHosting/dash/compare/v2.122.0...v2.123.0) (2026-12-28)
 
 

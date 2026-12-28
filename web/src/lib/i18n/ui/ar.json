@@ -2467,10 +2467,8 @@
 "Invitation cancelled": "تم إلغاء الدعوة",
 "Access removed": "تمت إزالة الصلاحيات",
 "People on this account": "الأشخاص على هذا الحساب",
-"Give other people access without sharing your password. Each person signs in with their own KmerHosting account, and their changes are recorded in the account activity.": "امنح الآخرين الوصول دون مشاركة كلمة مرورك. يسجّل كل شخص الدخول بحسابه الخاص على KmerHosting، وتُسجَّل تغييراته في نشاط الحساب.",
 "Unable to load the team": "تعذّر تحميل الفريق",
 "{count} of {limit} places used": "تم استخدام {count} من {limit} أماكن",
-"You are the only person on this account.": "أنت الشخص الوحيد على هذا الحساب.",
 "Since {date}": "منذ {date}",
 "Remove access": "إزالة الصلاحيات",
 "Invitation expired": "انتهت صلاحية الدعوة",
@@ -2534,5 +2532,7 @@
 "Give other people access to this account, with the permissions you choose.": "امنح أشخاصًا آخرين الوصول إلى هذا الحساب بالصلاحيات التي تختارها.",
 "Email address": "البريد الإلكتروني",
 "Copy of your data": "نسخة من بياناتك",
-"Ended services": "الخدمات المنتهية"
+"Ended services": "الخدمات المنتهية",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "انتهت صلاحيتها أو تم الرد عليها بالفعل أو أُلغيت أو استُبدلت، أو أن الرابط غير مكتمل. افتح رابط أحدث رسالة بريد إلكتروني، أو اطلب دعوة جديدة.",
+"Nothing changes on your account.": "لا يتغير شيء في حسابك."
 }

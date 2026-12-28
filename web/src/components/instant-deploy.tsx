@@ -99,7 +99,7 @@ function QuotaBar(props: { quota: InstantQuota }) {
     <ProgressBar
       label={tr("Storage used")}
       value={Math.round(ratio() * 100)}
-      status={ratio() >= 1 ? "error" : "finished"}
+      status={ratio() >= 1 ? "error" : "active"}
       helperText={tr("{used} of {limit}", { used: formatBytes(props.quota.usedBytes), limit: formatBytes(props.quota.limitBytes) })}
     />
   );

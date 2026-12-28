@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.125.0](https://github.com/KmerHosting/dash/compare/v2.124.0...v2.125.0) (2026-12-28)
+
+
+### Features
+
+* **instant:** deploy on the customer's own domain, 1 GB of free space ([#200](https://github.com/KmerHosting/dash/issues/200)) ([be3a18c](https://github.com/KmerHosting/dash/commit/be3a18c6d884d8dcb7019eabaa94a66ead51cf87))
+
 ## [2.124.0](https://github.com/KmerHosting/dash/compare/v2.123.0...v2.124.0) (2026-12-28)
 
 

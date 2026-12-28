@@ -422,6 +422,45 @@
   margin-block: spacing.$spacing-06;
 }
 
+// "My data", under the profile form: one line for the download, one for the way to the deletion.
+.account-data { display: grid; }
+
+.account-data__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: spacing.$spacing-05 spacing.$spacing-07;
+  margin-block-start: spacing.$spacing-06;
+  padding-block-start: spacing.$spacing-06;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+}
+
+.account-data__row > div:first-child { display: grid; max-inline-size: 42rem; gap: spacing.$spacing-02; }
+
+.account-data__row h4 {
+  margin: 0;
+  @include type.type-style('heading-compact-01');
+}
+
+.account-data__row p {
+  margin: 0;
+  color: var(--cds-text-secondary);
+  @include type.type-style('body-compact-01');
+}
+
+.account-data__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: spacing.$spacing-03;
+}
+
+@media (max-width: 66rem) {
+  .account-data__row { grid-template-columns: minmax(0, 1fr); }
+  .account-data__actions { justify-content: flex-start; }
+}
+
 .account-security-layout,
 .account-deletion-layout {
   display: grid;

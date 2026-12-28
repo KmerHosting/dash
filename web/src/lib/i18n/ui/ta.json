@@ -1760,7 +1760,7 @@
 "{v0} of {v1}": "{v1} இல் {v0}",
 "{client} wants to access your KmerHosting account": "{client} உங்கள் KmerHosting கணக்கை அணுக விரும்புகிறது",
 "Signed in as {email}": "{email} ஆக உள்நுழைந்துள்ளீர்கள்",
-"Continue to KmerHosting Community as {name}": "{name} ஆக KmerHosting Community-க்குச் செல்லவும்",
+"Continue to KmerHosting Community": "KmerHosting Community-க்குச் செல்லவும்",
 "Continue": "தொடரவும்",
 "Other members never see your email address, your services or your invoices.": "மற்ற உறுப்பினர்கள் உங்கள் மின்னஞ்சல் முகவரி, சேவைகள் அல்லது விலைப்பட்டியல்களை ஒருபோதும் பார்ப்பதில்லை.",
 "Opening KmerHosting Community": "KmerHosting Community திறக்கப்படுகிறது",

@@ -1760,7 +1760,7 @@
 "{v0} of {v1}": "{v1} पैकी {v0}",
 "{client} wants to access your KmerHosting account": "{client} ला तुमच्या KmerHosting खात्याचा अॅक्सेस हवा आहे",
 "Signed in as {email}": "{email} म्हणून साइन इन केले",
-"Continue to KmerHosting Community as {name}": "{name} म्हणून KmerHosting Community वर जा",
+"Continue to KmerHosting Community": "KmerHosting Community वर जा",
 "Continue": "सुरू ठेवा",
 "Other members never see your email address, your services or your invoices.": "इतर सदस्यांना तुमचा ईमेल पत्ता, सेवा किंवा इनव्हॉइस कधीही दिसत नाहीत.",
 "Opening KmerHosting Community": "KmerHosting Community उघडत आहे",

@@ -1,6 +1,6 @@
-import { SectionSkeleton } from "@/components/loading-skeletons";
 import { Match, Show, Switch, createRenderEffect, createSignal, onCleanup, onMount } from "solid-js";
-import { Button, InlineNotification, Layer } from "@/carbon";
+import { Button, InlineNotification, SkeletonText } from "@/carbon";
+import { useDashTheme } from "@/components/carbon-theme-provider";
 import { useRouter } from "@/lib/router";
 import { forumUrl } from "@/lib/app-urls";
 import { clearDashSession, hasDashImpersonationSession } from "@/lib/dash-auth-api";
@@ -14,10 +14,11 @@ import { setUiLocale, tr } from "@/lib/ui-i18n";
 // first time the person confirms with one button; afterwards the page goes straight through.
 // ProtectedDash, around this page, sends to the sign-in or the two-factor page and back.
 
-type Person = { id: string; name: string };
+type Person = { id: string; name: string; email: string };
 
 export function ForumSignIn(props: { open?: (url: string) => void }) {
   const router = useRouter();
+  const theme = useDashTheme();
   createRenderEffect(() => setUiLocale(currentDashCopy().locale));
   const request = forumRequest(window.location.search);
   const [person, setPerson] = createSignal<Person | null>(null);
@@ -55,7 +56,7 @@ export function ForumSignIn(props: { open?: (url: string) => void }) {
     if (!session || await needsMfaChallenge().catch(() => true) || !active) return;
     // The signed-in person, never the account of somebody else they may be working on.
     const name = session.user.user_metadata?.full_name;
-    setPerson({ id: session.user.id, name: typeof name === "string" && name.trim() ? name.trim() : session.user.email || "" });
+    setPerson({ id: session.user.id, name: typeof name === "string" ? name.trim() : "", email: session.user.email || "" });
     if (forumRemembered(session.user.id)) void go();
   });
 
@@ -74,29 +75,46 @@ export function ForumSignIn(props: { open?: (url: string) => void }) {
   };
 
   return (
-    <main class="charge-page">
-      <Layer withBackground class="charge-panel">
-        <p class="charge-brand">KmerHosting</p>
-        <Switch fallback={<><h1>{tr("Opening KmerHosting Community")}</h1><SectionSkeleton lines={3} /></>}>
+    <main class="forum-gate">
+      <section class="forum-gate__card" aria-labelledby="forum-gate-title" aria-busy={!failure() && !person()}>
+        <img class="forum-gate__logo" src={theme.isDark ? "/brand/logo-inline-white.png" : "/brand/logo-inline-blue.png"} alt="KmerHosting" width={539} height={100} />
+        <Switch
+          fallback={(
+            <>
+              <h1 id="forum-gate-title">{tr("Opening KmerHosting Community")}</h1>
+              <div class="forum-gate__account" aria-hidden="true">
+                <span class="forum-gate__avatar" />
+                <span class="forum-gate__who"><SkeletonText width="55%" /><SkeletonText width="80%" /></span>
+              </div>
+            </>
+          )}
+        >
           <Match when={failure()}>
-            <h1>{tr("KmerHosting Community could not be opened")}</h1>
+            <h1 id="forum-gate-title">{tr("KmerHosting Community could not be opened")}</h1>
             <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />
-            <div class="charge-actions">
+            <div class="forum-gate__actions">
               <Show when={failure() === "failed"} fallback={<Button href={forumUrl}>{tr("Back to the community")}</Button>}>
                 <Button onClick={() => void go()}>{tr("Try again")}</Button>
               </Show>
             </div>
           </Match>
           <Match when={person() && !forumRemembered(person()!.id)}>
-            <h1>{tr("Continue to KmerHosting Community as {name}", { name: person()!.name })}</h1>
-            <p class="charge-note">{tr("Other members never see your email address, your services or your invoices.")}</p>
-            <div class="charge-actions">
-              <Button kind="ghost" onClick={() => void useAnotherAccount()} disabled={opening()}>{tr("Use another account")}</Button>
-              <Button onClick={() => void go()} disabled={opening()}>{tr("Continue")}</Button>
+            <h1 id="forum-gate-title">{tr("Continue to KmerHosting Community")}</h1>
+            <div class="forum-gate__account">
+              <span class="forum-gate__avatar" aria-hidden="true">{[...(person()!.name || person()!.email)][0]?.toUpperCase()}</span>
+              <span class="forum-gate__who">
+                <Show when={person()!.name}><strong>{person()!.name}</strong></Show>
+                <span>{person()!.email}</span>
+              </span>
             </div>
+            <div class="forum-gate__actions">
+              <Button onClick={() => void go()} disabled={opening()}>{tr("Continue")}</Button>
+              <Button kind="ghost" onClick={() => void useAnotherAccount()} disabled={opening()}>{tr("Use another account")}</Button>
+            </div>
+            <p class="forum-gate__note">{tr("Other members never see your email address, your services or your invoices.")}</p>
           </Match>
         </Switch>
-      </Layer>
+      </section>
     </main>
   );
 }

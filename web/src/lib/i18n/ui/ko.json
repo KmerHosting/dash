@@ -1763,7 +1763,7 @@
 "{v0} of {v1}": "{v0} / {v1}",
 "{client} wants to access your KmerHosting account": "{client}에서 KmerHosting 계정에 접근하려고 합니다",
 "Signed in as {email}": "{email} 계정으로 로그인됨",
-"Continue to KmerHosting Community as {name}": "{name}(으)로 KmerHosting Community 계속하기",
+"Continue to KmerHosting Community": "KmerHosting Community로 계속하기",
 "Continue": "계속",
 "Other members never see your email address, your services or your invoices.": "다른 회원은 회원님의 이메일 주소, 서비스 또는 청구서를 볼 수 없습니다.",
 "Opening KmerHosting Community": "KmerHosting Community를 여는 중",

@@ -1763,7 +1763,7 @@
 "{v0} of {v1}": "{v0} / {v1}",
 "{client} wants to access your KmerHosting account": "{client} 想要存取您的 KmerHosting 帳戶",
 "Signed in as {email}": "已以 {email} 身分登入",
-"Continue to KmerHosting Community as {name}": "以 {name} 的身分前往 KmerHosting Community",
+"Continue to KmerHosting Community": "前往 KmerHosting Community",
 "Continue": "繼續",
 "Other members never see your email address, your services or your invoices.": "其他成員永遠看不到您的電子郵件地址、服務或帳單。",
 "Opening KmerHosting Community": "正在開啟 KmerHosting Community",

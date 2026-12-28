@@ -1759,7 +1759,7 @@
 "{v0} of {v1}": "{v0} trên {v1}",
 "{client} wants to access your KmerHosting account": "{client} muốn truy cập tài khoản KmerHosting của bạn",
 "Signed in as {email}": "Đã đăng nhập bằng {email}",
-"Continue to KmerHosting Community as {name}": "Tiếp tục đến KmerHosting Community với tên {name}",
+"Continue to KmerHosting Community": "Tiếp tục đến KmerHosting Community",
 "Continue": "Tiếp tục",
 "Other members never see your email address, your services or your invoices.": "Các thành viên khác không bao giờ thấy địa chỉ email, dịch vụ hoặc hóa đơn của bạn.",
 "Opening KmerHosting Community": "Đang mở KmerHosting Community",

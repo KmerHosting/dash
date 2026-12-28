@@ -1760,7 +1760,7 @@
 "{v0} of {v1}": "{v0} / {v1}",
 "{client} wants to access your KmerHosting account": "{client}, KmerHosting hesabınıza erişmek istiyor",
 "Signed in as {email}": "{email} olarak oturum açıldı",
-"Continue to KmerHosting Community as {name}": "KmerHosting Community sitesine {name} olarak devam edin",
+"Continue to KmerHosting Community": "KmerHosting Community sitesine devam edin",
 "Continue": "Devam et",
 "Other members never see your email address, your services or your invoices.": "Diğer üyeler e-posta adresinizi, hizmetlerinizi veya faturalarınızı asla görmez.",
 "Opening KmerHosting Community": "KmerHosting Community açılıyor",

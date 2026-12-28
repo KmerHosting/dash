@@ -1755,7 +1755,7 @@
 "{v0} of {v1}": "{v0} dari {v1}",
 "{client} wants to access your KmerHosting account": "{client} ingin mengakses akun KmerHosting Anda",
 "Signed in as {email}": "Masuk sebagai {email}",
-"Continue to KmerHosting Community as {name}": "Lanjutkan ke KmerHosting Community sebagai {name}",
+"Continue to KmerHosting Community": "Lanjutkan ke KmerHosting Community",
 "Continue": "Lanjutkan",
 "Other members never see your email address, your services or your invoices.": "Anggota lain tidak pernah melihat alamat email, layanan, atau faktur Anda.",
 "Opening KmerHosting Community": "Membuka KmerHosting Community",

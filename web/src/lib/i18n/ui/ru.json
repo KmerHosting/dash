@@ -1760,7 +1760,7 @@
 "{v0} of {v1}": "{v0} из {v1}",
 "{client} wants to access your KmerHosting account": "{client} запрашивает доступ к вашему аккаунту KmerHosting",
 "Signed in as {email}": "Вы вошли как {email}",
-"Continue to KmerHosting Community as {name}": "Перейти в KmerHosting Community как {name}",
+"Continue to KmerHosting Community": "Перейти в KmerHosting Community",
 "Continue": "Продолжить",
 "Other members never see your email address, your services or your invoices.": "Другие участники никогда не видят ваш адрес электронной почты, услуги и счета.",
 "Opening KmerHosting Community": "Открываем KmerHosting Community",

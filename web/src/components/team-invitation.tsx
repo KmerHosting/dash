@@ -174,7 +174,7 @@ export function TeamInvitation() {
                 <Card
                   mark={<Time size={24} />}
                   title={tr("This invitation is not valid")}
-                  text={tr("It was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.")}
+                  text={tr("It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.")}
                 >
                   <Show when={current.accounts.length}>
                     <div class="invite-card__panel">

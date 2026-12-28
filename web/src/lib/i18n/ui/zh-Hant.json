@@ -2538,6 +2538,6 @@
 "Email address": "電子郵件地址",
 "Copy of your data": "您的資料副本",
 "Ended services": "已結束的服務",
-"It was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "它已被回覆、取消或取代，或連結不完整。請開啟最新電子郵件中的連結，或索取新的邀請。",
+"It has expired, was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "它已過期，或已被回覆、取消或取代，或連結不完整。請開啟最新電子郵件中的連結，或索取新的邀請。",
 "Nothing changes on your account.": "您的帳戶不會有任何變化。"
 }

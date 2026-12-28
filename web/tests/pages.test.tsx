@@ -25,6 +25,7 @@ const PAGES = [
   '/login/',
   '/register/',
   '/forgot-password/',
+  '/forum/sign-in/',
   '/reset-password/',
   '/mfa/',
   '/auth/callback/',

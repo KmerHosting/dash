@@ -7,6 +7,7 @@ Allow: /
 # Sign-in steps, payments, agreements and links that hold a personal code.
 Disallow: /api/
 Disallow: /auth/callback
+Disallow: /forum/
 Disallow: /mfa
 Disallow: /oauth/
 Disallow: /order/

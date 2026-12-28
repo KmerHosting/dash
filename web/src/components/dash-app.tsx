@@ -235,6 +235,7 @@ import { FreeVpsBox, LxcServicesWorkspace } from "@/components/lxc-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
+import { supportPrefill, withoutSupportPrefill, type SupportPrefill } from "@/lib/support-prefill";
 import { shrinkProfilePhoto } from "@/lib/profile-photo";
 import { FailedTopupsReminder, OrdersPanel, TopupsPanel } from "@/components/billing-tabs";
 import { TeamInvitations, TeamView, type TeamOverview } from "@/components/team-view";
@@ -1449,6 +1450,14 @@ export function DashApp(props: { initialView?: View }) {
     setShowRechargeModal(true);
   });
 
+  // A link to a new support request: the form opens filled in, the customer sends it.
+  const requestedSupport = typeof window === "undefined" ? null : supportPrefill(window.location.search);
+  createEffect(on([() => Boolean(account())], ([signedIn]) => {
+    if (!signedIn || !requestedSupport) return;
+    window.history.replaceState(window.history.state, "", withoutSupportPrefill(window.location.href));
+    setShowSupportModal(true);
+  }));
+
   onMount(() => {
     const params = new URLSearchParams(window.location.search);
     // CamerPay may return the merchant reference under different names
@@ -2617,7 +2626,7 @@ export function DashApp(props: { initialView?: View }) {
       </Content>
 
       <PortalItemModal item={selectedPortalItem()} onClose={() => setSelectedPortalItem(null)} onOpen={launchService} />
-      <SupportRequestModal open={showSupportModal()} onClose={() => setShowSupportModal(false)} />
+      <SupportRequestModal prefill={requestedSupport} open={showSupportModal()} onClose={() => setShowSupportModal(false)} />
       <FreeGrantModal grant={openGrant()} open={grantModalOpen()} busy={grantBusy()} onClaim={() => void claimGrant()} onClose={closeGrantModal} />
       <BugReportModal open={showBugReportModal()} onClose={() => setShowBugReportModal(false)} />
       {paletteReady() ? <CommandPalette open={paletteOpen()} items={paletteItems()} onClose={() => setPaletteOpen(false)} onOpened={loadPaletteTickets} /> : null}
@@ -3314,13 +3323,15 @@ async function attachmentBase64(file: File) {
   return btoa(binary);
 }
 
-function SupportRequestModal(props: { open: boolean; onClose: () => void }) {
+function SupportRequestModal(props: { open: boolean; onClose: () => void; prefill?: SupportPrefill | null }) {
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
   const __notifications = useNotifications();
   const [channel, setChannel] = createSignal<"email" | "chat">("email");
   const [recipient, setRecipient] = createSignal<string>(supportRecipients[0]);
-  const [subject, setSubject] = createSignal("");
+  const [subject, setSubject] = createSignal(props.prefill?.subject ?? "");
+  // Once the options are there: a select keeps only a value it already lists.
+  onMount(() => { if (props.prefill) setRecipient(props.prefill.recipient); });
   const [message, setMessage] = createSignal("");
   const [files, setFiles] = createSignal<File[]>([]);
   const [submitting, setSubmitting] = createSignal(false);

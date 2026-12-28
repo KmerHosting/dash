@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onCleanup, Show, For, type JSX } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, Show, For, type Accessor, type JSX } from "solid-js";
 import { Button, IconButton, SkeletonPlaceholder, SkeletonText, Tag } from "@/carbon";
 import { Add, Launch, Renew } from "@/carbon/icons";
 import { MetaLine } from "@/components/meta-line";
@@ -48,8 +48,10 @@ const isLxc = (item: LxcService) => item.id.toLowerCase().startsWith("lxc:") || 
 const hasEnded = (item: LxcService) => ENDED.includes(item.status.toLowerCase());
 const serverName = (item: LxcService) => item.name.split(/\s+·\s+/).filter(Boolean).pop() || item.name;
 
+export type TagState = { type: "green" | "red" | "warm-gray" | "gray"; label: string };
+
 // Billing decides first (suspended, payment due, ended); otherwise the server's own state when known.
-function serverState(item: LxcService, live?: string | null): { type: "green" | "red" | "warm-gray" | "gray"; label: string } {
+export function serverState(item: LxcService, live?: string | null): TagState {
   const billing = item.status.toLowerCase();
   if (billing === "expired") return { type: "red", label: tr("Expired") };
   if (hasEnded(item)) return { type: "red", label: tr("Cancelled") };
@@ -64,7 +66,7 @@ function serverState(item: LxcService, live?: string | null): { type: "green" | 
 }
 
 // Memory and storage are counted in steps of 1024, traffic in steps of 1000, as they are sold.
-function bytes(value: number, step: 1000 | 1024) {
+export function bytes(value: number, step: 1000 | 1024) {
   const units = ["megabyte", "gigabyte", "terabyte"];
   let amount = value / step ** 2;
   let unit = 0;
@@ -82,7 +84,7 @@ function ago(value: string, now: number) {
 }
 
 /** One thin bar: blue, orange from 75 %, red from 90 %. */
-function Meter(props: { label: string; percent: number | null; text: string | null; loading: boolean }) {
+export function Meter(props: { label: string; percent: number | null; text: string | null; loading: boolean }) {
   const percent = () => Math.min(100, Math.max(0, props.percent ?? 0));
   const level = () => (percent() >= 90 ? "high" : percent() >= 75 ? "warn" : "ok");
   return (
@@ -93,7 +95,7 @@ function Meter(props: { label: string; percent: number | null; text: string | nu
           <span class="vps-meter__value" classList={{ "vps-meter__value--none": props.text === null }}>{props.text ?? tr("Not available")}</span>
         </Show>
       </div>
-      <Show when={!props.loading && props.text !== null} fallback={<span class="vps-meter__track" />}>
+      <Show when={!props.loading && props.text !== null && props.percent !== null} fallback={<span class="vps-meter__track" classList={{ "vps-meter__track--none": !props.loading && props.text !== null }} />}>
         <span class="vps-meter__track" role="meter" aria-label={props.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent())} aria-valuetext={props.text!}>
           <span class={`vps-meter__fill vps-meter__fill--${level()}`} style={{ "inline-size": `${percent() > 0 ? Math.max(percent(), 1) : 0}%` }} />
         </span>
@@ -102,33 +104,126 @@ function Meter(props: { label: string; percent: number | null; text: string | nu
   );
 }
 
-function ServerBox(props: {
-  item: LxcService;
-  usage?: Usage;
-  loading: boolean;
-  refreshing: boolean;
-  paused: boolean;
-  now: number;
-  onRefresh: () => void;
-  onManage: () => Promise<void> | void;
-}) {
+export type VpsUsage = {
+  of: (id: string) => Usage | undefined;
+  loading: Accessor<boolean>;
+  refreshing: (id: string) => boolean;
+  /** Loading, or refreshed less than 30 seconds ago. */
+  busy: (id: string) => boolean;
+  updated: (id: string) => string;
+  refresh: (id: string) => Promise<void>;
+};
+
+/** The saved measures: one request for all servers (or for `only`), then one per click on refresh. */
+export function createVpsUsage(servers: Accessor<LxcService[]>, accountLoading: Accessor<boolean>, only?: string): VpsUsage {
+  const { notify } = useNotifications();
+  // Kept here, by service id: the boxes are drawn again each time the account reloads.
+  const [usage, setUsage] = createSignal<Record<string, Usage>>({});
+  const [loading, setLoading] = createSignal(true);
+  const [refreshing, setRefreshing] = createSignal<Record<string, boolean>>({});
+  const [paused, setPaused] = createSignal<Record<string, boolean>>({});
+  const [now, setNow] = createSignal(Date.now());
+  const pauses = new Set<number>();
+  let closed = false;
+
+  // Only the words "5 min ago" follow this clock; it sends nothing.
+  const clock = window.setInterval(() => setNow(Date.now()), 30_000);
+  onCleanup(() => {
+    closed = true;
+    window.clearInterval(clock);
+    pauses.forEach((timer) => window.clearTimeout(timer));
+  });
+
+  const read = async (body: { serviceId?: string }) => {
+    const result = await dashAuth<{ servers?: Usage[] }>("/account/lxc-usage", body);
+    if (closed) return;
+    const rows = Array.isArray(result?.servers) ? result.servers : [];
+    setNow(Date.now());
+    setUsage((current) => ({ ...current, ...Object.fromEntries(rows.map((row) => [row.serviceId, row])) }));
+  };
+
+  // Once, as soon as the account says there are some.
+  let asked = false;
+  createEffect(() => {
+    if (asked || accountLoading() || !servers().some((item) => !hasEnded(item))) return;
+    asked = true;
+    read(only ? { serviceId: only } : {}).catch(() => undefined).finally(() => setLoading(false));
+  });
+
+  const refresh = async (id: string) => {
+    if (refreshing()[id] || paused()[id]) return;
+    setRefreshing((current) => ({ ...current, [id]: true }));
+    setPaused((current) => ({ ...current, [id]: true }));
+    const timer = window.setTimeout(() => {
+      pauses.delete(timer);
+      setPaused((current) => ({ ...current, [id]: false }));
+    }, REFRESH_PAUSE_MS);
+    pauses.add(timer);
+    try {
+      await read({ serviceId: id });
+    } catch {
+      if (!closed) notify({ kind: "error", title: tr("Unable to refresh this server"), subtitle: tr("Try again in a moment.") });
+    } finally {
+      setRefreshing((current) => ({ ...current, [id]: false }));
+    }
+  };
+
+  return {
+    of: (id) => usage()[id],
+    loading,
+    refreshing: (id) => Boolean(refreshing()[id]),
+    busy: (id) => loading() || Boolean(refreshing()[id] || paused()[id]),
+    updated: (id) => { const at = usage()[id]?.sampledAt; return at ? tr("Updated {v0}", { v0: ago(at, now()) }) : ""; },
+    refresh,
+  };
+}
+
+/** The refresh button of one server. */
+export function VpsRefresh(props: { id: string; usage: VpsUsage }) {
+  return (
+    <IconButton
+      kind="ghost" size="sm" align="top-end" label={tr("Refresh")}
+      class={props.usage.refreshing(props.id) ? "vps-box__refresh vps-box__refresh--busy" : "vps-box__refresh"}
+      disabled={props.usage.busy(props.id)}
+      onClick={() => void props.usage.refresh(props.id)}
+    >
+      <Renew size={16} />
+    </IconButton>
+  );
+}
+
+/** The four bars of one server. */
+export function VpsMeters(props: { id: string; usage: VpsUsage; class?: string }) {
+  const usage = () => props.usage.of(props.id);
+  const loading = () => props.usage.loading();
+  const share = (used?: number | null, limit?: number | null) => (used != null && limit ? (used / limit) * 100 : null);
+  const usedOf = (used: number | null | undefined, limit: number | null | undefined, step: 1000 | 1024) =>
+    used != null && limit ? tr("{v0} of {v1}", { v0: bytes(used, step), v1: bytes(limit, step) }) : null;
+  const cpu = () => {
+    const value = usage();
+    if (value?.cpuPercent == null) return null;
+    const percent = new Intl.NumberFormat(uiLocale(), { style: "percent", maximumFractionDigits: value.cpuPercent < 10 ? 1 : 0 }).format(value.cpuPercent / 100);
+    return value.vcpu ? tr("{v0} of {v1}", { v0: percent, v1: tr("{v0} vCPU", { v0: value.vcpu }) }) : percent;
+  };
+  return (
+    <div class={props.class ?? "vps-box__meters"} classList={{ "vps-box__meters--busy": props.usage.refreshing(props.id) }}>
+      <Meter label={tr("CPU")} loading={loading()} percent={usage()?.cpuPercent ?? null} text={cpu()} />
+      <Meter label={tr("RAM")} loading={loading()} percent={share(usage()?.memoryUsedBytes, usage()?.memoryLimitBytes)} text={usedOf(usage()?.memoryUsedBytes, usage()?.memoryLimitBytes, 1024)} />
+      <Meter label={tr("Storage")} loading={loading()} percent={share(usage()?.diskUsedBytes, usage()?.diskLimitBytes)} text={usedOf(usage()?.diskUsedBytes, usage()?.diskLimitBytes, 1024)} />
+      <Meter label={tr("Monthly traffic")} loading={loading()} percent={share(usage()?.trafficUsedBytes, usage()?.trafficLimitBytes)} text={usedOf(usage()?.trafficUsedBytes, usage()?.trafficLimitBytes, 1000)} />
+    </div>
+  );
+}
+
+export function ServerBox(props: { item: LxcService; usage: VpsUsage; logo?: JSX.Element; onManage: () => Promise<void> | void }) {
   const [opening, setOpening] = createSignal(false);
   const titleId = () => `vps-${props.item.id.replace(/[^\w-]/g, "-")}`;
-  const state = () => serverState(props.item, props.usage?.status);
+  const state = () => serverState(props.item, props.usage.of(props.item.id)?.status);
   const ended = () => hasEnded(props.item);
   const free = () => /\bfree\b/i.test(props.item.plan || "");
   const renews = () => {
     const date = props.item.renewsAt && !ended() && !free() ? new Date(props.item.renewsAt) : null;
     return date && !Number.isNaN(date.getTime()) ? `${tr("Renews")} ${new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(date)}` : null;
-  };
-  const share = (used?: number | null, limit?: number | null) => (used != null && limit ? (used / limit) * 100 : null);
-  const usedOf = (used: number | null | undefined, limit: number | null | undefined, step: 1000 | 1024) =>
-    used != null && limit ? tr("{v0} of {v1}", { v0: bytes(used, step), v1: bytes(limit, step) }) : null;
-  const cpu = () => {
-    const usage = props.usage;
-    if (usage?.cpuPercent == null) return null;
-    const percent = new Intl.NumberFormat(uiLocale(), { style: "percent", maximumFractionDigits: usage.cpuPercent < 10 ? 1 : 0 }).format(usage.cpuPercent / 100);
-    return usage.vcpu ? tr("{v0} of {v1}", { v0: percent, v1: tr("{v0} vCPU", { v0: usage.vcpu }) }) : percent;
   };
   const manage = async () => {
     if (opening()) return;
@@ -137,31 +232,18 @@ function ServerBox(props: {
   };
 
   return (
-    <article class="vps-box" aria-labelledby={titleId()} aria-busy={props.loading || props.refreshing}>
+    <article class="vps-box" aria-labelledby={titleId()} aria-busy={props.usage.loading() || props.usage.refreshing(props.item.id)}>
       <header class="vps-box__head">
+        {props.logo}
         <h3 id={titleId()} class="vps-box__name" title={serverName(props.item)}>{serverName(props.item)}</h3>
         <Tag class="kh-dot" size="sm" type={state().type}>{state().label}</Tag>
-        <Show when={!ended()}>
-          <IconButton
-            kind="ghost" size="sm" align="top-end" label={tr("Refresh")}
-            class={props.refreshing ? "vps-box__refresh vps-box__refresh--busy" : "vps-box__refresh"}
-            disabled={props.loading || props.refreshing || props.paused}
-            onClick={() => props.onRefresh()}
-          >
-            <Renew size={16} />
-          </IconButton>
-        </Show>
+        <Show when={!ended()}><VpsRefresh id={props.item.id} usage={props.usage} /></Show>
       </header>
       <MetaLine class="vps-box__meta" items={[props.item.plan, renews()]} />
       <Show when={!ended()}>
-        <div class="vps-box__meters" classList={{ "vps-box__meters--busy": props.refreshing }}>
-          <Meter label={tr("CPU")} loading={props.loading} percent={props.usage?.cpuPercent ?? null} text={cpu()} />
-          <Meter label={tr("RAM")} loading={props.loading} percent={share(props.usage?.memoryUsedBytes, props.usage?.memoryLimitBytes)} text={usedOf(props.usage?.memoryUsedBytes, props.usage?.memoryLimitBytes, 1024)} />
-          <Meter label={tr("Storage")} loading={props.loading} percent={share(props.usage?.diskUsedBytes, props.usage?.diskLimitBytes)} text={usedOf(props.usage?.diskUsedBytes, props.usage?.diskLimitBytes, 1024)} />
-          <Meter label={tr("Monthly traffic")} loading={props.loading} percent={share(props.usage?.trafficUsedBytes, props.usage?.trafficLimitBytes)} text={usedOf(props.usage?.trafficUsedBytes, props.usage?.trafficLimitBytes, 1000)} />
-        </div>
+        <VpsMeters id={props.item.id} usage={props.usage} />
         <footer class="vps-box__foot">
-          <span class="vps-box__updated">{props.usage?.sampledAt ? tr("Updated {v0}", { v0: ago(props.usage.sampledAt, props.now) }) : ""}</span>
+          <span class="vps-box__updated">{props.usage.updated(props.item.id)}</span>
           <Button kind="tertiary" size="sm" disabled={opening()} aria-label={`${tr("Manage")} ${serverName(props.item)}`} onClick={() => void manage()}>{opening() ? tr("Opening…") : tr("Manage")}</Button>
         </footer>
       </Show>
@@ -204,59 +286,8 @@ export function LxcServicesWorkspace(props: {
 }) {
   const __dashCopy = currentDashCopy;
   const pages = () => __dashCopy().copy.pages;
-  const { notify } = useNotifications();
   const servers = createMemo(() => props.items.filter(isLxc));
-
-  // Kept here, by service id: the boxes are drawn again each time the account reloads.
-  const [usage, setUsage] = createSignal<Record<string, Usage>>({});
-  const [usageLoading, setUsageLoading] = createSignal(true);
-  const [refreshing, setRefreshing] = createSignal<Record<string, boolean>>({});
-  const [paused, setPaused] = createSignal<Record<string, boolean>>({});
-  const [now, setNow] = createSignal(Date.now());
-  const pauses = new Set<number>();
-  let closed = false;
-
-  // Only the words "5 min ago" follow this clock; it sends nothing.
-  const clock = window.setInterval(() => setNow(Date.now()), 30_000);
-  onCleanup(() => {
-    closed = true;
-    window.clearInterval(clock);
-    pauses.forEach((timer) => window.clearTimeout(timer));
-  });
-
-  const read = async (body: { serviceId?: string }) => {
-    const result = await dashAuth<{ servers?: Usage[] }>("/account/lxc-usage", body);
-    if (closed) return;
-    const rows = Array.isArray(result?.servers) ? result.servers : [];
-    setNow(Date.now());
-    setUsage((current) => ({ ...current, ...Object.fromEntries(rows.map((row) => [row.serviceId, row])) }));
-  };
-
-  // One request for all servers, once, as soon as the account says there are some.
-  let asked = false;
-  createEffect(() => {
-    if (asked || props.loading || !servers().some((item) => !hasEnded(item))) return;
-    asked = true;
-    read({}).catch(() => undefined).finally(() => setUsageLoading(false));
-  });
-
-  const refresh = async (id: string) => {
-    if (refreshing()[id] || paused()[id]) return;
-    setRefreshing((current) => ({ ...current, [id]: true }));
-    setPaused((current) => ({ ...current, [id]: true }));
-    const timer = window.setTimeout(() => {
-      pauses.delete(timer);
-      setPaused((current) => ({ ...current, [id]: false }));
-    }, REFRESH_PAUSE_MS);
-    pauses.add(timer);
-    try {
-      await read({ serviceId: id });
-    } catch {
-      if (!closed) notify({ kind: "error", title: tr("Unable to refresh this server"), subtitle: tr("Try again in a moment.") });
-    } finally {
-      setRefreshing((current) => ({ ...current, [id]: false }));
-    }
-  };
+  const usage = createVpsUsage(servers, () => props.loading);
 
   return (
     <Show
@@ -279,18 +310,7 @@ export function LxcServicesWorkspace(props: {
           </div>
           <div class="vps-boxes">
             <For each={servers()}>
-              {(item) => (
-                <ServerBox
-                  item={item}
-                  usage={usage()[item.id]}
-                  loading={usageLoading()}
-                  refreshing={Boolean(refreshing()[item.id])}
-                  paused={Boolean(paused()[item.id])}
-                  now={now()}
-                  onRefresh={() => void refresh(item.id)}
-                  onManage={() => props.onOpen(vpsPortalPath(item))}
-                />
-              )}
+              {(item) => <ServerBox item={item} usage={usage} onManage={() => props.onOpen(vpsPortalPath(item))} />}
             </For>
           </div>
         </div>

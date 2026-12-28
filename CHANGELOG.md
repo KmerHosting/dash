@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.123.0](https://github.com/KmerHosting/dash/compare/v2.122.0...v2.123.0) (2026-12-28)
+
+
+### Features
+
+* services with their specs, a calmer service page and affiliate page ([#199](https://github.com/KmerHosting/dash/issues/199)) ([317e3ed](https://github.com/KmerHosting/dash/commit/317e3ed6b2d50ba072a8315dab9be410b6973fde))
+
 ## [2.122.0](https://github.com/KmerHosting/dash/compare/v2.121.0...v2.122.0) (2026-12-28)
 
 

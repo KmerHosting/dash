@@ -85,6 +85,9 @@ function panelBlockedReason(status: unknown, isFree: boolean) {
   return tr("The control panel is not available for this service right now.");
 }
 
+// "My services" opens a workspace on one service with ?service=; otherwise the first one is shown.
+const requestedService = () => new URLSearchParams(window.location.search).get("service");
+
 function errorMessage(error: unknown) {
   if (error instanceof DashAuthError || error instanceof Error) return error.message;
   return tr("Try again in a moment.");
@@ -860,7 +863,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
       setCatalog(priceData.prices || []);
       setIncludedDomains(entitlementData.entitlements || []);
       setIncludedDomainId((current) => current || entitlementData.entitlements?.find((item) => item.status === "available")?.id || "");
-      setSelectedId((current) => current || next.domains[0]?.id || (shipDomains[0] ? spaceshipRowId(shipDomains[0]) : ""));
+      setSelectedId((current) => current || next.domains.find((domain) => domain.domain_name === requestedService())?.id || next.domains[0]?.id || (shipDomains[0] ? spaceshipRowId(shipDomains[0]) : ""));
       setContactId((current) => current || contactData.contacts?.find((contact) => contact.is_default)?.id || contactData.contacts?.[0]?.id || "");
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load domains"), subtitle: errorMessage(error) });
@@ -2428,7 +2431,7 @@ export function EmailHostingWorkspace() {
       ]);
       setData(next);
       setCatalog(catalogData);
-      setServiceId((current) => current || next.services[0]?.id || "");
+      setServiceId((current) => current || next.services.find((service) => service.domain_name === requestedService())?.id || next.services[0]?.id || "");
       setOrderPlanId((current) => current || catalogData.plans[0]?.id || "");
       setOrderTerm((current) => current || String(catalogData.terms[0]?.months || 1));
       setTransactions(transactionData.transactions || []);
@@ -3492,7 +3495,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       ]);
       setData(bootstrap);
       setCancellations(cancellation);
-      setSelectedId((current) => current || bootstrap.services[0]?.id || "");
+      setSelectedId((current) => current || bootstrap.services.find((service) => service.id === requestedService())?.id || bootstrap.services[0]?.id || "");
       setOrderPlan((current) => current || bootstrap.plans.find((plan) => plan.published && plan.active !== false && planMatchesStack(plan.code, props.stack))?.code || "");
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load Shared Hosting"), subtitle: errorMessage(error) });
@@ -4654,6 +4657,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
     try {
       const next = await dashProduct<ResellerBootstrap>("hosting", "management", "/reseller/bootstrap", {});
       setData(next);
+      setSelectedId((current) => current || requestedService());
       const requestedPlanCode = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("plan") || "";
       setPlanCode((current) => current || next.plans.find((plan) => plan.published && plan.code === requestedPlanCode)?.code || next.plans.find((plan) => plan.published)?.code || "");
     } catch (error) {

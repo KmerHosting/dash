@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.121.0](https://github.com/KmerHosting/dash/compare/v2.120.0...v2.121.0) (2026-12-28)
+
+
+### Features
+
+* sign in to the community with a KmerHosting account ([#193](https://github.com/KmerHosting/dash/issues/193)) ([a3d6e4e](https://github.com/KmerHosting/dash/commit/a3d6e4e56fcb88a937a88685605434982b7e2279))
+
 ## [2.120.0](https://github.com/KmerHosting/dash/compare/v2.119.0...v2.120.0) (2026-12-28)
 
 

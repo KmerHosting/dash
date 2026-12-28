@@ -92,7 +92,7 @@ describe('My services', { timeout: 30_000 }, () => {
     expect(page.querySelectorAll('.kh-dot').length).toBe(1);
     expect(page.textContent!.match(/Active/g)?.length).toBe(1);
     expect(page.textContent!.match(/shop\.example/g)?.length).toBe(1);
-    expect(facts(page)).toEqual({ Storage: '512 MB of 15 GB', 'Email accounts': '0 of 5', Databases: '1', 'Renews on': 'Dec 26, 2027', 'Auto-renew': 'On', 'Renewal price': '$14.22 / 3 months', Created: 'Sep 26, 2026', Panel: 'DirectAdmin' });
+    expect(facts(page)).toEqual({ Storage: '512 MB of 15 GB', 'Email accounts': '0 of 5', Databases: '1', 'Renews on': 'Dec 26, 2027', 'Auto-renew': 'On', 'Renewal price': '$14.22 / 3 months', Created: 'Sep 26, 2026' });
   });
 
   it('offers nothing to open on an ended service', async () => {

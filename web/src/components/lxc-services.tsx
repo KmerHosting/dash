@@ -95,7 +95,7 @@ export function Meter(props: { label: string; percent: number | null; text: stri
           <span class="vps-meter__value" classList={{ "vps-meter__value--none": props.text === null }}>{props.text ?? tr("Not available")}</span>
         </Show>
       </div>
-      <Show when={!props.loading && props.text !== null && props.percent !== null} fallback={<span class="vps-meter__track" />}>
+      <Show when={!props.loading && props.text !== null && props.percent !== null} fallback={<span class="vps-meter__track" classList={{ "vps-meter__track--none": !props.loading && props.text !== null }} />}>
         <span class="vps-meter__track" role="meter" aria-label={props.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent())} aria-valuetext={props.text!}>
           <span class={`vps-meter__fill vps-meter__fill--${level()}`} style={{ "inline-size": `${percent() > 0 ? Math.max(percent(), 1) : 0}%` }} />
         </span>

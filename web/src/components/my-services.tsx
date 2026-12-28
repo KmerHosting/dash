@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal, For, Match, onCleanup, onMount, Show, Switch, untrack, type Accessor, type JSX } from "solid-js";
 import { Button, Tag } from "@/carbon";
 import { Application, Earth, Email, Launch, VirtualMachine } from "@/carbon/icons";
-import { bytes, createVpsUsage, Meter, ServerBox, serverState, VpsMeters, vpsPortalPath, VpsRefresh, type LxcService, type TagState } from "@/components/lxc-services";
+import { bytes, createVpsUsage, Meter, ServerBox, serverState, VpsMeters, vpsPortalPath, VpsRefresh, type LxcService, type TagState, type VpsUsage } from "@/components/lxc-services";
 import { MetaLine } from "@/components/meta-line";
 import { dashHosting, dashProduct } from "@/lib/dash-auth-api";
 import { currentManagedHostingCopy } from "@/lib/managed-hosting-i18n";
@@ -216,6 +216,13 @@ function Facts(props: { items: Fact[]; class?: string }) {
 
 const planLine = (item: ServiceItem) => item.plan && item.plan !== serviceTitle(item) ? item.plan : item.category;
 
+/** On its own page, a hosting plan is followed by its panel when its name does not say it. */
+function planDetails(item: ServiceItem) {
+  const plan = planLine(item);
+  const panel = ["hosting", "reseller"].includes(serviceKind(item)) ? panelName(item) : null;
+  return [plan, panel && !plan.toLowerCase().includes(panel.toLowerCase()) ? item.category : null];
+}
+
 function ServiceBox(props: { item: ServiceItem; rows: ServiceRows; onManage: () => void }) {
   const titleId = () => `svc-${props.item.id.replace(/[^\w-]/g, "-")}`;
   const state = () => serviceState(props.item);
@@ -310,16 +317,15 @@ function HostingMeters(props: { item: ServiceItem; rows: ServiceRows }) {
   );
 }
 
-function VpsPanel(props: { item: ServiceItem }) {
-  const usage = createVpsUsage(() => [props.item], () => false, untrack(() => props.item.id));
+function VpsPanel(props: { item: ServiceItem; usage: VpsUsage }) {
   return (
     <>
       <div class="svc-panel__head">
         <h3 id="svc-usage">{tr("Usage")}</h3>
-        <span class="vps-box__updated">{usage.updated(props.item.id)}</span>
-        <VpsRefresh id={props.item.id} usage={usage} />
+        <span class="vps-box__updated">{props.usage.updated(props.item.id)}</span>
+        <VpsRefresh id={props.item.id} usage={props.usage} />
       </div>
-      <VpsMeters class="svc-facts" usage={usage} id={props.item.id} />
+      <VpsMeters class="svc-facts" usage={props.usage} id={props.item.id} />
     </>
   );
 }
@@ -328,11 +334,11 @@ function VpsPanel(props: { item: ServiceItem }) {
 export function ServicePage(props: { item: ServiceItem; rows: ServiceRows; canOpen: (target: ServiceTarget) => boolean; onOpen: (target: ServiceTarget) => Promise<void> | void }) {
   const [opening, setOpening] = createSignal(false);
   const kind = () => serviceKind(props.item);
-  const state = () => serviceState(props.item);
+  const usage = createVpsUsage(() => kind() === "vps" ? [props.item] : [], () => false, untrack(() => props.item.id));
+  const state = () => kind() === "vps" ? serverState(props.item, usage.of(props.item.id)?.status) : serviceState(props.item);
   const ended = () => hasEnded(props.item);
   const row = () => props.rows.row(rowId(props.item));
   const more = (): Fact[] => [
-    { label: tr("Panel"), value: kind() === "hosting" || kind() === "reseller" ? panelName(props.item, row()) : null },
     { label: tr("IP address"), value: row()?.details?.ipv4_address?.replace(/\/\d+$/, "") || null },
     { label: tr("Location"), value: row()?.details?.data_center || null },
     { label: tr("Operating system"), value: row()?.details?.operating_system || null },
@@ -358,7 +364,8 @@ export function ServicePage(props: { item: ServiceItem; rows: ServiceRows; canOp
     setOpening(true);
     try { await props.onOpen(target); } finally { setOpening(false); }
   };
-  const facts = () => [...billing(props.item, props.rows), ...(ended() ? [] : more())];
+  const facts = () => billing(props.item, props.rows);
+  const note = () => ended() && kind() === "hosting" ? tr("This service is cancelled. Its control panel is no longer available.") : null;
   return (
     <div class="svc-page">
       <header class="svc-head">
@@ -368,25 +375,25 @@ export function ServicePage(props: { item: ServiceItem; rows: ServiceRows; canOp
             <h2 class="svc-head__name">{serviceTitle(props.item)}</h2>
             <Tag class="kh-dot" type={state().type}>{state().label}</Tag>
           </div>
-          <p>{planLine(props.item)}</p>
+          <MetaLine items={planDetails(props.item)} />
         </div>
         <Show when={action() && props.canOpen(action()!.target)}>
           <Button size="md" renderIcon={"portal" in action()!.target ? Launch : undefined} disabled={opening()} onClick={() => void open(action()!.target)}>{opening() ? tr("Opening…") : action()!.label}</Button>
         </Show>
       </header>
-      <Show when={ended() && kind() === "hosting"}><p class="svc-page__note">{tr("This service is cancelled. Its control panel is no longer available.")}</p></Show>
       <Show when={!ended() && ["vps", "hosting", "kvm", "reseller"].includes(kind())}>
         <section class="svc-panel" aria-labelledby="svc-usage">
-          <Switch fallback={<><h3 id="svc-usage">{tr("Plan")}</h3><Facts items={specs(props.item, props.rows, false)} /></>}>
-            <Match when={kind() === "vps"}><VpsPanel item={props.item} /></Match>
+          <Switch fallback={<><h3 id="svc-usage">{tr("Plan")}</h3><Facts items={[...specs(props.item, props.rows, false), ...more()]} /></>}>
+            <Match when={kind() === "vps"}><VpsPanel item={props.item} usage={usage} /></Match>
             <Match when={kind() === "hosting" && props.item.status.toLowerCase() === "active"}><h3 id="svc-usage">{tr("Usage")}</h3><HostingMeters item={props.item} rows={props.rows} /></Match>
           </Switch>
         </section>
       </Show>
-      <Show when={facts().length}>
+      <Show when={facts().length || note()}>
         <section class="svc-panel" aria-label={tr("Billing")}>
           <Show when={!ended() && kind() !== "domain" && kind() !== "email"}><h3>{tr("Billing")}</h3></Show>
-          <Facts items={facts()} />
+          <Show when={note()}><p>{note()}</p></Show>
+          <Show when={facts().length}><Facts items={facts()} /></Show>
         </section>
       </Show>
     </div>

@@ -3027,9 +3027,10 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
         </Show>
       </div>
     }>
-<div class="affiliate-page">
+<div class="affiliate-page aff-page">
     <section class="aff-hero">
       <div class="aff-hero__text">
+        <Show when={props.data.status === "suspended"}><Tag class="kh-dot" type="red">{tr("Suspended")}</Tag></Show>
         <h2>{tr("{rate}% of what your customers pay in their first {months} months", { rate: rate(), months: months() })}</h2>
         <p>{props.data.status === "suspended"
           ? tr("Your affiliate account is suspended: no new commissions are created. Contact us to learn more.")
@@ -3056,7 +3057,7 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
           <TableHead><TableRow>
             <TableHeader>{tr("Date")}</TableHeader><TableHeader>{tr("Product")}</TableHeader><TableHeader>{tr("Sale")}</TableHeader><TableHeader>{tr("Commission")}</TableHeader><TableHeader>{tr("Status")}</TableHeader>
           </TableRow></TableHead>
-          <TableBody>{props.data.commissions.map((item) => <TableRow><TableCell>{new Date(item.earned_at).toLocaleDateString(props.locale)}</TableCell><TableCell>{item.source_product}</TableCell><TableCell>{currencyFromMicros(item.gross_usd_micros)}</TableCell><TableCell>{currencyFromMicros(item.commission_usd_micros)}</TableCell><TableCell>{statusLabel(item.status)}</TableCell></TableRow>)}</TableBody>
+          <TableBody>{props.data.commissions.map((item) => <TableRow><TableCell>{new Date(item.earned_at).toLocaleDateString(props.locale)}</TableCell><TableCell>{item.source_product}</TableCell><TableCell>{currencyFromMicros(item.gross_usd_micros)}</TableCell><TableCell>{currencyFromMicros(item.commission_usd_micros)}</TableCell><TableCell><Tag class="kh-dot" size="sm" type={["approved", "paid"].includes(item.status) ? "green" : item.status === "pending" ? "blue" : "gray"}>{statusLabel(item.status)}</Tag></TableCell></TableRow>)}</TableBody>
         </Table>
       </TableContainer>
     </Layer>

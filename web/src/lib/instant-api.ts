@@ -25,10 +25,29 @@ export type InstantDeployment = {
 
 export type InstantDatabase = { id: string; engine: InstantEngine; sizeBytes?: number; envKeys?: string[]; status: string };
 
+/** The domain a project waits for, or the last one it asked for (server/src/instant/domains.rs in lxc-hosting). */
+export type InstantDomainSetup = {
+  domain: string;
+  status: "remove" | "waiting" | "issuing" | "active" | "expired" | "conflict" | "failed" | "released";
+  reason?: string | null;
+  /** Where the domain points now, when it is not our server. */
+  found: string[];
+  /** The value of the A record. */
+  ipv4: string;
+  checkedAt?: string | null;
+  expiresAt?: string | null;
+};
+
+export type InstantDomainTarget = { hostId: string; ipv4: string };
+
 export type InstantProject = {
   id: string;
   name: string;
-  domain: string;
+  /** null until the domain is verified. */
+  domain: string | null;
+  /** A free address from before own domains were required. */
+  freeAddress?: boolean;
+  domainSetup?: InstantDomainSetup | null;
   sourceType: "zip" | "git";
   gitUrl?: string | null;
   gitBranch?: string | null;
@@ -93,7 +112,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 /** Multipart upload with progress (fetch has no upload progress). */
-async function upload<T>(path: string, file: File, onProgress: (ratio: number) => void): Promise<T> {
+async function upload<T>(path: string, file: File, onProgress: (ratio: number) => void, fields: Record<string, string> = {}): Promise<T> {
   const auth = await headers();
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -108,6 +127,8 @@ async function upload<T>(path: string, file: File, onProgress: (ratio: number) =
       else reject(toError(xhr.status, body));
     };
     const form = new FormData();
+    // The server reads the fields first and stops there when one is missing.
+    for (const [name, value] of Object.entries(fields)) form.append(name, value);
     form.append("file", file, file.name);
     xhr.send(form);
   });
@@ -122,8 +143,16 @@ export const instantApi = {
     return Array.isArray(body) ? body : body?.projects || [];
   },
   project: (id: string) => request<InstantProjectDetail>(`/projects/${encodeURIComponent(id)}`),
-  createFromFile: (file: File, onProgress: (ratio: number) => void) => upload<Created>("/projects", file, onProgress),
-  createFromGit: (input: { gitUrl: string; branch?: string; token?: string; rootDir?: string; name?: string }) =>
+  /** The address new projects' A records point to. */
+  domainTarget: () => request<InstantDomainTarget>("/domain-target"),
+  /** Refuses a domain that cannot be used, before anything is uploaded. */
+  checkDomain: (domain: string, hostId?: string) =>
+    request<InstantDomainTarget & { domain: string }>("/domains/check", { method: "POST", body: JSON.stringify({ domain, hostId }) }),
+  /** Another domain for a project; without one, looks at the current one again. */
+  setDomain: (id: string, domain?: string) =>
+    request<{ project: InstantProject }>(`/projects/${encodeURIComponent(id)}/domain`, { method: "POST", body: JSON.stringify({ domain }) }),
+  createFromFile: (file: File, target: { domain: string; hostId: string }, onProgress: (ratio: number) => void) => upload<Created>("/projects", file, onProgress, target),
+  createFromGit: (input: { domain: string; hostId?: string; gitUrl: string; branch?: string; token?: string; rootDir?: string; name?: string }) =>
     request<Created>("/projects", { method: "POST", body: JSON.stringify(input) }),
   update: (id: string, patch: { name?: string; env?: Record<string, string>; buildCmd?: string; startCmd?: string; rootDir?: string; branch?: string; token?: string }) =>
     request<InstantProject>(`/projects/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) }),

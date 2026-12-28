@@ -2,15 +2,16 @@ import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { Button, InlineNotification, PasswordInput, ProgressBar, Tag, TextInput, Tile, Toggle } from "@/carbon";
 import { Add, ChevronLeft, DataBase, Launch, Renew, Settings, TrashCan, Upload } from "@/carbon/icons";
 import { WorkspaceSkeleton } from "@/components/loading-skeletons";
+import { DomainField, ProjectDomain, WaitingDomainTag, domainFailure, domainPending, waitsForDomain } from "@/components/instant-domain";
 import { useConfirm } from "@/lib/confirm";
 import { tr } from "@/lib/ui-i18n";
 import {
   ARCHIVE_PATTERN, MAX_UPLOAD_BYTES, InstantApiError, formatBytes, instantApi,
-  type InstantEngine, type InstantProject, type InstantProjectDetail, type InstantQuota,
+  type InstantDomainTarget, type InstantEngine, type InstantProject, type InstantProjectDetail, type InstantQuota,
 } from "@/lib/instant-api";
 
 // Instant deploy (free, Vercel-like): drop an archive or give a Git URL; we detect the framework,
-// build, run and give a free domain. The API lives in the LXC portal (/api/instant/*).
+// build, run and put it online on the customer's own domain (instant-domain.tsx). The API lives in the LXC portal (/api/instant/*).
 
 type Failure = { message: string; hint?: string };
 const asFailure = (error: unknown): Failure => error instanceof InstantApiError
@@ -31,6 +32,17 @@ const statusLabel = (status: string) => ({
 } as Record<string, string>)[status] || status;
 export function InstantStatusDot(props: { status: string }) {
   return <Tag class="kh-dot" type={statusType(props.status)} size="sm">{statusLabel(props.status)}</Tag>;
+}
+function ProjectStatus(props: { project: InstantProject }) {
+  return <Show when={waitsForDomain(props.project)} fallback={<InstantStatusDot status={props.project.status} />}><WaitingDomainTag /></Show>;
+}
+/** The link once the project has an address, the name alone while it waits for it. */
+function ProjectAddress(props: { project: InstantProject; onClick?: (event: MouseEvent) => void }) {
+  return (
+    <Show when={props.project.domain} fallback={<span class="instant-muted">{props.project.domainSetup?.domain}</span>}>
+      <a href={`https://${props.project.domain}`} target="_blank" rel="noopener noreferrer" onClick={(event) => props.onClick?.(event)}>{props.project.domain}</a>
+    </Show>
+  );
 }
 const busy = (status?: string) => status === "queued" || status === "building" || status === "deleting";
 
@@ -87,7 +99,7 @@ function QuotaBar(props: { quota: InstantQuota }) {
     <ProgressBar
       label={tr("Storage used")}
       value={Math.round(ratio() * 100)}
-      status={ratio() >= 1 ? "error" : "finished"}
+      status={ratio() >= 1 ? "error" : "active"}
       helperText={tr("{used} of {limit}", { used: formatBytes(props.quota.usedBytes), limit: formatBytes(props.quota.limitBytes) })}
     />
   );
@@ -97,8 +109,8 @@ export function ProUpsell() {
   return (
     <Tile class="database-hosting__intro instant-upsell">
       <div>
-        <h2>{tr("Pro — $5/month, 20 GB, custom domains")}</h2>
-        <p>{tr("Your free 3 GB are full. Delete a project or a database to free space, or move to Pro when it opens.")}</p>
+        <h2>{tr("Pro — $5/month, 20 GB")}</h2>
+        <p>{tr("Your free 1 GB is full. Delete a project or a database to free space, or move to Pro when it opens.")}</p>
       </div>
       <div class="database-hosting__actions"><Button size="md" disabled>{tr("Coming soon")}</Button></div>
     </Tile>
@@ -121,6 +133,9 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
   const [loadError, setLoadError] = createSignal<Failure | null>(null);
   const [progress, setProgress] = createSignal<number | null>(null);
   const [failure, setFailure] = createSignal<Failure | null>(null);
+  const [domain, setDomain] = createSignal("");
+  const [domainError, setDomainError] = createSignal("");
+  const [target, setTarget] = createSignal<InstantDomainTarget | null>(null);
   const [gitUrl, setGitUrl] = createSignal("");
   const [branch, setBranch] = createSignal("");
   const [rootDir, setRootDir] = createSignal("");
@@ -133,31 +148,50 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
     .catch((error) => setLoadError(asFailure(error)));
   onMount(() => {
     void load();
+    instantApi.domainTarget().then(setTarget).catch(() => undefined);
     const timer = window.setInterval(() => { if (projects()?.some((item) => busy(item.status))) void load(); }, 5000);
     onCleanup(() => window.clearInterval(timer));
   });
   const full = () => Boolean(quota() && quota()!.usedBytes >= quota()!.limitBytes);
 
+  let domainInput: HTMLInputElement | undefined;
+  const refuseDomain = (message: string) => { setDomainError(message); setTimeout(() => domainInput?.focus()); };
+  /** The domain goes first: a refusal comes before the upload, next to the field. */
+  const checkedDomain = async () => {
+    setFailure(null); setDomainError("");
+    if (!domain().trim()) { refuseDomain(tr("Enter the domain of your project.")); return null; }
+    const checked = await instantApi.checkDomain(domain().trim(), target()?.hostId);
+    setTarget({ hostId: checked.hostId, ipv4: checked.ipv4 });
+    return { domain: checked.domain, hostId: checked.hostId };
+  };
+  const refuse = (error: unknown) => { const refused = domainFailure(error); if (refused) refuseDomain(refused); else setFailure(asFailure(error)); };
+
   const uploadFile = async (file: File) => {
-    setFailure(null); setProgress(0);
+    setSubmitting(true);
     try {
-      const created = await instantApi.createFromFile(file, setProgress);
+      const checked = await checkedDomain();
+      if (!checked) return;
+      setProgress(0);
+      const created = await instantApi.createFromFile(file, checked, setProgress);
       props.onOpen(created.project.id);
-    } catch (error) { setFailure(asFailure(error)); } finally { setProgress(null); }
+    } catch (error) { refuse(error); } finally { setProgress(null); setSubmitting(false); }
   };
   const deployGit = async (event: Event) => {
     event.preventDefault();
     if (!/^https?:\/\/\S+$/i.test(gitUrl().trim())) return setFailure({ message: tr("Enter the HTTPS URL of your Git repository.") });
-    setFailure(null); setSubmitting(true);
+    setSubmitting(true);
     try {
+      const checked = await checkedDomain();
+      if (!checked) return;
       const created = await instantApi.createFromGit({
+        ...checked,
         gitUrl: gitUrl().trim(),
         branch: branch().trim() || undefined,
         rootDir: rootDir().trim() || undefined,
         token: isPrivate() && token().trim() ? token().trim() : undefined,
       });
       props.onOpen(created.project.id);
-    } catch (error) { setFailure(asFailure(error)); } finally { setSubmitting(false); }
+    } catch (error) { refuse(error); } finally { setSubmitting(false); }
   };
 
   return (
@@ -168,8 +202,9 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
       <Show when={full()}><ProUpsell /></Show>
       <Tile class="instant-panel">
         <h2>{tr("Deploy a project")}</h2>
-        <p class="instant-muted">{tr("Drop your project and we detect the framework, build it and put it online with a free HTTPS domain. Node.js, Python, PHP, Go, Rust, Ruby, Java, .NET, Docker and static sites.")}</p>
-        <ArchiveDrop disabled={progress() !== null || full()} onFile={(file) => void uploadFile(file)} />
+        <p class="instant-muted">{tr("Drop your project and we detect the framework, build it and put it online on your domain, with HTTPS included. Node.js, Python, PHP, Go, Rust, Ruby, Java, .NET, Docker and static sites.")}</p>
+        <DomainField id="instant-domain" ref={(el) => { domainInput = el; }} value={domain()} error={domainError()} ipv4={target()?.ipv4} disabled={submitting()} onInput={(value) => { setDomain(value); setDomainError(""); }} />
+        <ArchiveDrop disabled={submitting() || full()} onFile={(file) => void uploadFile(file)} />
         <Show when={progress() !== null}>
           <ProgressBar label={tr("Uploading")} value={Math.round((progress() || 0) * 100)} helperText={`${Math.round((progress() || 0) * 100)}%`} />
         </Show>
@@ -206,8 +241,8 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
                 <div class="instant-row" role="button" tabIndex={0} onClick={() => props.onOpen(item.id)} onKeyDown={(event) => { if (event.key === "Enter") props.onOpen(item.id); }}>
                   <strong class="instant-row__name">{item.name}</strong>
                   <span class="instant-muted">{item.framework || tr("Detecting")}</span>
-                  <InstantStatusDot status={item.status} />
-                  <a href={`https://${item.domain}`} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>{item.domain}</a>
+                  <ProjectStatus project={item} />
+                  <ProjectAddress project={item} onClick={(event) => event.stopPropagation()} />
                   <span class="instant-muted">{when(item.updatedAt || item.createdAt)}</span>
                 </div>
               )}</For>
@@ -259,8 +294,10 @@ function InstantProjectPage(props: { id: string; onBack: () => void }) {
   onMount(() => {
     void load().then(loadLogs);
     instantApi.quota().then(setQuota).catch(() => undefined);
+    let tick = 0;
     const timer = window.setInterval(() => {
       if (busy(project()?.status) || busy(latest()?.status)) void load().then(loadLogs);
+      else if (domainPending(project()?.domainSetup) && (tick = (tick + 1) % 3) === 0) void load();
     }, 3000);
     onCleanup(() => window.clearInterval(timer));
   });
@@ -276,7 +313,7 @@ function InstantProjectPage(props: { id: string; onBack: () => void }) {
   const remove = async () => {
     const ok = await confirm({
       title: tr("Delete this project?"),
-      body: tr("The site, its files, its databases and its domain are deleted for good. This cannot be undone."),
+      body: tr("The site, its files and its databases are deleted for good. This cannot be undone."),
       confirmLabel: tr("Delete project"),
       danger: true,
     });
@@ -296,9 +333,9 @@ function InstantProjectPage(props: { id: string; onBack: () => void }) {
           <div>
             <h2>{project()!.name}</h2>
             <p class="instant-meta">
-              <InstantStatusDot status={project()!.status} />
+              <ProjectStatus project={project()!} />
               <span>{project()!.framework || latest()?.detected?.framework || tr("Detecting")}</span>
-              <a href={`https://${project()!.domain}`} target="_blank" rel="noopener noreferrer">{project()!.domain}</a>
+              <ProjectAddress project={project()!} />
             </p>
           </div>
           <div class="database-hosting__actions">
@@ -321,6 +358,8 @@ function InstantProjectPage(props: { id: string; onBack: () => void }) {
         <Show when={project()!.status === "suspended"}>
           <InlineNotification kind="warning" lowContrast hideCloseButton title={tr("This project is suspended.")} subtitle={project()!.statusReason || undefined} />
         </Show>
+
+        <ProjectDomain project={project()!} disabled={working()} onDomain={async (domain) => { await instantApi.setDomain(props.id, domain); await load(); }} />
 
         <Show when={project()!.sourceType === "zip"}>
           <Tile class="instant-panel">

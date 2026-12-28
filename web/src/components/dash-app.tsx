@@ -635,7 +635,7 @@ const pageCopy: Record<
   "account-connected": { title: "Connected accounts", description: "Sign-in providers linked to your central account." },
   "account-security": { title: "Security", description: "Password, two-factor authentication, sessions and connected apps." },
   team: { title: "Team", description: "Give other people access to this account, with the permissions you choose." },
-  "instant-deploy": { title: "Instant deploy", description: "Drop a project or give a Git URL: we detect the framework, build it and put it online with a free domain." },
+  "instant-deploy": { title: "Instant deploy", description: "Drop a project or give a Git URL: we detect the framework, build it and put it online on your domain." },
   "free-vps": { title: "Free VPS Server", description: "A small free Linux server on LXC virtualization to learn, test and run small projects." },
   "ip-addresses": { title: "IP addresses", description: "The IP addresses of your hosting and servers, with the server each one belongs to." },
   "ssl-certificates": { title: "SSL certificates", description: "Free SSL for the domains served by your hosting and servers, with a live HTTPS check." },

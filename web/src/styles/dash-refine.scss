@@ -716,6 +716,38 @@ a.cds--side-nav__link:focus:not(:focus-visible),
 .instant-drop--compact { padding: 1.5rem; }
 .instant-form { display: grid; gap: 1rem; }
 .instant-form__row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.instant-domain { position: relative; }
+.instant-domain__label { display: flex; align-items: center; gap: 0.125rem; margin-block-end: 0.25rem; }
+.instant-domain__label .cds--label { margin: 0; }
+.instant-domain-help__button {
+  display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--cds-icon-secondary); cursor: pointer;
+}
+.instant-domain-help__button svg { fill: currentColor; }
+.instant-domain-help__button:is(:hover, [aria-expanded="true"]) { background: var(--cds-layer-hover-01); color: var(--cds-link-primary); }
+.instant-domain-help__button:focus-visible { outline: 2px solid var(--cds-focus); }
+// A finger needs more room than the icon shows.
+@media (pointer: coarse) { .instant-domain-help__button { position: relative; } .instant-domain-help__button::after { content: ""; position: absolute; inset: -0.625rem; } }
+.instant-domain-help__panel {
+  position: absolute; z-index: 20; inset-block-start: 1.875rem; inset-inline-start: 0; display: grid; gap: 0.75rem;
+  inline-size: min(30rem, 100%); padding: 1.25rem; border: 1px solid var(--cds-border-subtle-01); border-radius: var(--kh-radius-lg, 1rem);
+  background: var(--cds-background); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 18%); color: var(--cds-text-primary); font-size: 0.875rem; line-height: 1.5;
+}
+.instant-domain-help__panel ol { display: grid; gap: 0.75rem; margin: 0; padding-inline-start: 1.125rem; list-style: decimal; }
+.instant-domain-help__panel p { margin: 0; color: var(--cds-text-secondary); font-size: 0.8125rem; }
+.instant-record { inline-size: 100%; margin-block: 0.5rem; border-collapse: collapse; }
+.instant-record :is(th, td) { padding: 0.375rem 0.5rem 0.375rem 0; border-block-end: 1px solid var(--cds-border-subtle-01); text-align: start; }
+.instant-record th { color: var(--cds-text-secondary); font-size: 0.75rem; font-weight: 400; }
+.instant-record__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; color: var(--cds-text-secondary); }
+.instant-record__value { display: inline-flex; align-items: center; gap: 0.125rem; min-inline-size: 0; color: var(--cds-text-primary); }
+.instant-record__value code { overflow-wrap: anywhere; }
+.instant-record-list { display: grid; margin: 0; border-radius: var(--kh-radius, 0.75rem); background: var(--cds-layer-02); }
+.instant-record-list > div { display: grid; grid-template-columns: minmax(4rem, 8rem) minmax(0, 1fr); align-items: center; min-block-size: 2.75rem; padding: 0.25rem 1rem; }
+.instant-record-list > div + div { border-block-start: 1px solid var(--cds-border-subtle-01); }
+.instant-record-list dt { color: var(--cds-text-secondary); font-size: 0.875rem; }
+.instant-record-list dd { margin: 0; }
+.instant-small { margin: 0; font-size: 0.8125rem; }
+.instant-domain-actions { align-items: center; }
 .instant-help { display: grid; gap: 0.375rem; padding-inline-start: 1.25rem; list-style: disc; color: var(--cds-text-secondary); font-size: 0.875rem; }
 .instant-list { display: grid; gap: 0.5rem; }
 .instant-row {

@@ -1,4 +1,7 @@
-import { createSignal, createEffect, on } from "solid-js";
+import { createSignal, createEffect, createRenderEffect, on, Show } from "solid-js";
+import { Button } from "@/carbon";
+import { UserAvatar } from "@/carbon/icons";
+import { StepHead, StepPage } from "@/components/step-card";
 import { useSessionLink } from "@/components/session-link";
 import { useRouter } from "@/lib/router";
 import {
@@ -10,7 +13,7 @@ import {
 } from "@/lib/dash-auth-api";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { signupEmailErrorFromServer } from "@/lib/signup-email-guard";
-import { tr } from "@/lib/ui-i18n";
+import { setUiLocale, tr } from "@/lib/ui-i18n";
 import { clearMfaContinuation, needsMfaChallenge, readMfaContinuation, saveMfaContinuation } from "@/lib/mfa-auth";
 import { currentDashCopy } from "@/lib/dash-i18n";
 import { ensureLanguageBody } from "@/lib/language-preference";
@@ -36,7 +39,7 @@ function callbackParam(search: URLSearchParams, hash: URLSearchParams, name: str
 }
 
 function providerName(provider: OAuthProvider | null) {
-  return provider === "google" ? "Google" : provider === "github" ? "GitHub" : "your provider";
+  return provider === "google" ? "Google" : provider === "github" ? "GitHub" : "Google / GitHub";
 }
 
 // Short, plain failure text; the provider code and description go to the console only.
@@ -86,6 +89,7 @@ export function OAuthCallback() {
   const router = useRouter();
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
+  createRenderEffect(() => setUiLocale(__dashCopy().locale));
   const [message, setMessage] = createSignal(tr("Signing you in"));
   const [failed, setFailed] = createSignal(false);
 
@@ -259,12 +263,15 @@ export function OAuthCallback() {
   }));
 
   return (
-    <HandoffScreen
-      title={failed() ? tr("Sign-in unavailable") : tr("Signing you in")}
-      text={failed() ? tr("We could not complete the provider sign-in request.") : tr("Your KmerHosting session is being prepared.")}
-      message={message()}
-      failed={failed()}
-      actions={failed() ? [{ label: ui().backToSignIn, href: "/login/" }, { label: ui().createAccount, href: "/register/", kind: "tertiary" }] : []}
-    />
+    <Show when={failed()} fallback={<HandoffScreen title={tr("Signing you in")} text={tr("Your KmerHosting session is being prepared.")} message={message()} />}>
+      <StepPage>
+        <StepHead mark={<UserAvatar size={24} />} title={tr("Sign-in unavailable")} text={message() || tr("We could not complete the provider sign-in request.")}>
+          <div class="step-card__actions">
+            <Button href="/login/">{ui().backToSignIn}</Button>
+            <Button kind="tertiary" href="/register/">{ui().createAccount}</Button>
+          </div>
+        </StepHead>
+      </StepPage>
+    </Show>
   );
 }

@@ -1,14 +1,13 @@
-import { SectionSkeleton } from "@/components/loading-skeletons";
-import { createSignal, createEffect, on, Show, For } from "solid-js";
-import { Button, Checkbox, InlineNotification } from "@/carbon";
+import { createSignal, createEffect, createRenderEffect, on, Show, For } from "solid-js";
+import { Button, Checkbox, SkeletonText } from "@/carbon";
 import { createToastOnChange } from "@/lib/notifications";
-import { Application, Earth, Email, Information, Renew, UserAvatar, VirtualMachine, WarningAltFilled } from "@/carbon/icons";
+import { Application, CloudOffline, Earth, Email, Information, Renew, UserAvatar, VirtualMachine, WarningAltFilled } from "@/carbon/icons";
 import { useRouter } from "@/lib/router";
 import { clearDashSession, dashAuth, hasDashSession } from "@/lib/dash-auth-api";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { currentDashCopy } from "@/lib/dash-i18n";
-import { tr } from "@/lib/ui-i18n";
-import { useDashTheme } from "@/components/carbon-theme-provider";
+import { setUiLocale, tr } from "@/lib/ui-i18n";
+import { initial, StepHead, StepNotice, StepPage, StepPerson } from "@/components/step-card";
 
 // The consent screen an MCP client (ChatGPT, Claude, an IDE…) opens when it connects to
 // mcp.kmerhosting.com. Only the presentation lives here: the request, the scopes sent back, the
@@ -103,8 +102,8 @@ function definitionFor(scope: string): ScopeDefinition {
 
 export function McpOAuthAuthorize() {
   const router = useRouter();
-  const theme = useDashTheme();
   const __dashCopy = currentDashCopy;
+  createRenderEffect(() => setUiLocale(__dashCopy().locale));
   const ui = () => __dashCopy().copy.strings;
   const [info, setInfo] = createSignal<AuthorizationInfo | null>(null);
   const [selectedScopes, setSelectedScopes] = createSignal<string[]>([]);
@@ -186,53 +185,55 @@ export function McpOAuthAuthorize() {
   const canAllow = () => Boolean(info()) && !submitting() && selectedCount() > 0 && (selectedDangerousScopes().length === 0 || dangerousAcknowledged());
 
   return (
-    <main class="mcp-consent">
-      <div class="mcp-consent__column">
-        <a class="mcp-consent__brand" href="/" aria-label="KmerHosting">
-          <img src={theme.isDark ? "/brand/logo-inline-white.png" : "/brand/logo-inline-blue.png"} alt="" width={539} height={100} />
-        </a>
-
-        <section class="mcp-consent__panel" aria-labelledby="mcp-consent-title" aria-busy={loading()}>
-          <Show when={info()} fallback={
-            <div class="mcp-consent__loading">
-              <Show when={loading()} fallback={<p class="mcp-consent__muted">{ui().unablePrepareAuthorization}</p>}>
-                <SectionSkeleton lines={6} />
-              </Show>
+    <StepPage
+      wide
+      busy={loading()}
+      after={info() ? (
+        <p class="step-page__after">
+          <span>{tr("You can remove this access at any time.")}</span>
+          <a href="/?view=account-security">{tr("Manage connected apps")}</a>
+        </p>
+      ) : null}
+    >
+      <Show when={info()} fallback={
+        <Show when={loading()} fallback={(
+          <StepHead mark={<CloudOffline size={24} />} title={ui().unablePrepareAuthorization} text={error() && error() !== ui().unablePrepareAuthorization ? error()! : undefined}>
+            <div class="step-card__actions">
+              <Button onClick={() => window.location.reload()}>{tr("Try again")}</Button>
+              <Button kind="ghost" href="/">{tr("Open the dashboard")}</Button>
             </div>
-          }>
-            <header class="mcp-consent__header">
-              <span class="mcp-consent__app-mark" aria-hidden="true">{clientName().trim().charAt(0).toUpperCase() || "?"}</span>
-              <h1 id="mcp-consent-title">{tr("{client} wants to access your KmerHosting account", { client: clientName() })}</h1>
-              <Show when={accountEmail()}>
-                <p class="mcp-consent__account">
-                  <span>{tr("Signed in as {email}", { email: accountEmail() })}</span>
-                  <button type="button" class="mcp-consent__link" onClick={() => void useAnotherAccount()}>{tr("Use another account")}</button>
-                </p>
-              </Show>
-            </header>
+          </StepHead>
+        )}>
+          <div class="step-card__loading" aria-hidden="true"><SkeletonText heading width="70%" /><SkeletonText width="90%" /><SkeletonText width="60%" /></div>
+        </Show>
+      }>
+        <StepHead mark={initial(clientName()) || "?"} title={tr("{client} wants to access your KmerHosting account", { client: clientName() })}>
+          <Show when={accountEmail()}>
+            <StepPerson email={accountEmail()} label={tr("Signed in as {email}", { email: accountEmail() })}>
+              <button type="button" class="step-card__link" onClick={() => void useAnotherAccount()}>{tr("Use another account")}</button>
+            </StepPerson>
+          </Show>
 
-            <Show when={!info()!.verified}>
-              <InlineNotification kind="warning" lowContrast hideCloseButton class="mcp-consent__notice" title={tr("Unverified app")} subtitle={tr("KmerHosting has not reviewed this app. Only continue if you started this connection yourself and trust {host}.", { host: redirectHostOf(info()!) })} />
-            </Show>
-            <Show when={info()!.withheldScopes?.length}>
-              <InlineNotification
-                kind="info"
-                lowContrast
-                hideCloseButton
-                class="mcp-consent__notice"
-                title={tr("Some permissions are not available")}
-                subtitle={tr("Terminal, root credential and reinstall access are only granted to apps reviewed by KmerHosting. Not granted: {scopes}.", { scopes: info()!.withheldScopes!.map((scope) => tr(definitionFor(scope).label)).join(", ") })}
-              />
-            </Show>
+          <Show when={!info()!.verified}>
+            <StepNotice icon={<WarningAltFilled size={16} />} title={tr("Unverified app")} text={tr("KmerHosting has not reviewed this app. Only continue if you started this connection yourself and trust {host}.", { host: redirectHostOf(info()!) })} />
+          </Show>
+          <Show when={info()!.withheldScopes?.length}>
+            <StepNotice
+              icon={<Information size={16} />}
+              info
+              title={tr("Some permissions are not available")}
+              text={tr("Terminal, root credential and reinstall access are only granted to apps reviewed by KmerHosting. Not granted: {scopes}.", { scopes: info()!.withheldScopes!.map((scope) => tr(definitionFor(scope).label)).join(", ") })}
+            />
+          </Show>
 
-            <div class="mcp-consent__list-head">
+          <div class="step-card__panel">
+            <div class="step-card__list-head">
               <h2>{tr("{client} will be able to", { client: clientName() })}</h2>
-              <button type="button" class="mcp-consent__link" onClick={() => { setSelectedScopes(allSelected() ? [] : info()!.scopes); setDangerousAcknowledged(false); }}>
+              <button type="button" class="step-card__link" onClick={() => { setSelectedScopes(allSelected() ? [] : info()!.scopes); setDangerousAcknowledged(false); }}>
                 {allSelected() ? ui().clearAll : ui().selectAll}
               </button>
             </div>
-
-            <ul class="mcp-consent__scopes">
+            <ul class="step-card__scopes">
               <For each={orderedScopes()}>
                 {(scope) => {
                   const definition = definitionFor(scope);
@@ -241,47 +242,37 @@ export function McpOAuthAuthorize() {
                   const Icon = dangerous ? WarningAltFilled : groupIcons[definition.group];
                   const checked = () => selectedScopes().includes(scope);
                   return (
-                    <li class="mcp-consent__scope" classList={{ "is-off": !checked(), "is-dangerous": dangerous }}>
-                      <span class="mcp-consent__scope-icon"><Icon size={16} aria-hidden="true" /></span>
-                      <label class="mcp-consent__scope-text" for={id}>
-                        <span class="mcp-consent__scope-label">{tr(definition.label)}</span>
-                        <span class="mcp-consent__scope-description">{tr(definition.description, { client: clientName() })}</span>
+                    <li classList={{ "is-off": !checked(), "is-dangerous": dangerous }}>
+                      <Icon size={16} aria-hidden="true" />
+                      <label for={id}>
+                        <span>{tr(definition.label)}</span>
+                        <span>{tr(definition.description, { client: clientName() })}</span>
                       </label>
-                      <Checkbox id={id} hideLabel labelText={tr(definition.label)} checked={checked()} onChange={(_event, data) => toggleScope(scope, data.checked)} class="mcp-consent__scope-check" />
+                      <Checkbox id={id} hideLabel labelText={tr(definition.label)} checked={checked()} onChange={(_event, data) => toggleScope(scope, data.checked)} />
                     </li>
                   );
                 }}
               </For>
             </ul>
+          </div>
 
-            <Show when={selectedCount() === 0}>
-              <p class="mcp-consent__hint" aria-live="polite">{ui().selectPermission}</p>
-            </Show>
-
-            <Show when={selectedDangerousScopes().length}>
-              <div class="mcp-consent__danger">
-                <p>{ui().dangerousPermissionsBody}</p>
-                <Checkbox id="mcp-dangerous-scope-confirm" labelText={ui().dangerousPermissionsConfirm} checked={dangerousAcknowledged()} onChange={(_event, data) => setDangerousAcknowledged(Boolean(data.checked))} />
-              </div>
-            </Show>
-
-            <footer class="mcp-consent__footer">
-              <div class="mcp-consent__actions">
-                <Button kind="secondary" onClick={deny} disabled={submitting()}>{ui().cancel}</Button>
-                <Button kind="primary" onClick={() => void approve()} disabled={!canAllow()}>
-                  {submitting() ? ui().submitting : tr("Allow")}
-                </Button>
-              </div>
-              <p class="mcp-consent__muted">{tr("After you allow access, you return to {host}.", { host: redirectHostOf(info()!) })}</p>
-            </footer>
+          <Show when={selectedDangerousScopes().length}>
+            <StepNotice icon={<WarningAltFilled size={16} />} text={ui().dangerousPermissionsBody}>
+              <Checkbox id="mcp-dangerous-scope-confirm" labelText={ui().dangerousPermissionsConfirm} checked={dangerousAcknowledged()} onChange={(_event, data) => setDangerousAcknowledged(Boolean(data.checked))} />
+            </StepNotice>
           </Show>
-        </section>
 
-        <p class="mcp-consent__after">
-          <span>{tr("You can remove this access at any time.")}</span>
-          <a href="/?view=account-security">{tr("Manage connected apps")}</a>
-        </p>
-      </div>
-    </main>
+          <div class="step-card__actions step-card__actions--pair">
+            <Button kind="tertiary" onClick={deny} disabled={submitting()}>{ui().cancel}</Button>
+            <Button kind="primary" onClick={() => void approve()} disabled={!canAllow()}>
+              {submitting() ? ui().submitting : tr("Allow")}
+            </Button>
+          </div>
+          <p class="step-card__note" classList={{ "step-card__note--error": selectedCount() === 0 }} aria-live="polite">
+            {selectedCount() === 0 ? ui().selectPermission : tr("After you allow access, you return to {host}.", { host: redirectHostOf(info()!) })}
+          </p>
+        </StepHead>
+      </Show>
+    </StepPage>
   );
 }

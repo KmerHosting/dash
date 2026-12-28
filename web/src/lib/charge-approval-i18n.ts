@@ -1,4 +1,4 @@
-// Wording of the payment approval page. English and French are written, Chinese is in i18n/ui; other languages fall back to English.
+// Wording of the payment approval page. English and French are written here, the other languages are in i18n/ui.
 import { normalizeLocale } from "./locales";
 import { localizeCopy } from "./ui-i18n";
 

@@ -2538,5 +2538,7 @@
 "Team": "팀",
 "Give other people access to this account, with the permissions you choose.": "선택한 권한으로 다른 사람에게 이 계정의 권한을 부여하세요.",
 "Copy of your data": "내 데이터 사본",
-"Ended services": "종료된 서비스"
+"Ended services": "종료된 서비스",
+"It was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "이미 응답했거나 취소 또는 교체된 초대이거나, 링크가 완전하지 않습니다. 최신 이메일의 링크를 열거나 새 초대를 요청하세요.",
+"Nothing changes on your account.": "회원님의 계정은 변경되지 않습니다."
 }

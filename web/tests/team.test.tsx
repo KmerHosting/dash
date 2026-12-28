@@ -2,13 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'solid-js/web';
 import { accountSummary } from './fixtures';
 
-const session = { access_token: 'member-session', user: { id: 'me' } };
+const session = { access_token: 'member-session', user: { id: 'me', email: 'me@example.com' } };
+let signedIn = true;
 vi.mock('@/lib/supabase-browser', () => ({
-  currentSupabaseSession: async () => null,
+  currentSupabaseSession: async () => session,
   currentSupabaseAccessToken: async () => session.access_token,
   supabaseBrowser: {
     auth: {
-      getClaims: async () => ({ data: { claims: { sub: 'me' } }, error: null }),
+      getClaims: async () => ({ data: signedIn ? { claims: { sub: 'me' } } : null, error: null }),
       getSession: async () => ({ data: { session: null }, error: null }),
       getUserIdentities: async () => ({ data: { identities: [] }, error: null }),
       signOut: async () => ({ error: null }),
@@ -21,6 +22,7 @@ vi.mock('@/lib/supabase-browser', () => ({
 
 import { App } from '@/app/app';
 import { dashAuth, dashTeam, partnerProgramAccount } from '@/lib/dash-auth-api';
+import { setUiLocale } from '@/lib/ui-i18n';
 import { may, mayView, memberAccount, memberHeaders, PERMISSIONS, reloadMemberAccount, roleOf, ROLES } from '@/lib/member-account';
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
@@ -52,6 +54,7 @@ describe('team', { timeout: 60_000 }, () => {
   const called = (end: string) => calls.filter((call) => call.url.endsWith(end));
 
   beforeEach(() => {
+    signedIn = true;
     calls = [];
     answers = {
       '?path=%2Faccount%2Fsummary': () => reply({ ...accountSummary, impersonation: null }),
@@ -174,6 +177,50 @@ describe('team', { timeout: 60_000 }, () => {
     answers['dashboard-team/invitations/view'] = () => reply({ error: { code: 'invitation_other_address', message: 'x', details: { email: 'p***@example.com' } } }, 403);
     open('/team-invitation/?token=abc');
     await shown('This invitation was sent to p***@example.com. Sign in with that address.');
+    expect(text()).toContain('Signed in as me@example.com');
     expect(button('Use another account')).toBeDefined();
+  });
+
+  const invalid = () => reply({ error: { code: 'invitation_not_found', message: 'x' } }, 404);
+
+  it('asks to sign in before anything is read', async () => {
+    signedIn = false;
+    open('/team-invitation/?token=abc');
+    await shown('You are invited to a KmerHosting account');
+    expect(button('Sign in')!.getAttribute('href')).toBe('/login/?return_to=%2Fteam-invitation%2F%3Ftoken%3Dabc');
+    expect(button('Create an account')!.getAttribute('href')).toBe('/register/?return_to=%2Fteam-invitation%2F%3Ftoken%3Dabc');
+    expect(called('dashboard-team/invitations/view')).toEqual([]);
+  });
+
+  it('opens the invitation sent again when the link is an older one', async () => {
+    answers['dashboard-team/invitations/view'] = invalid;
+    answers['dashboard-team/overview'] = () => reply({ accounts: [], invitations: [invitation] });
+    answers['dashboard-team/invitations/decline'] = () => reply({ ok: true });
+    open('/team-invitation/?token=old');
+    await shown('Invitation to the account of Ngo SARL');
+    button('Decline')!.click();
+    await shown('Invitation declined');
+    expect(called('dashboard-team/invitations/decline')[0].body).toEqual({ invitationId: 'inv-1' });
+  });
+
+  it('shows the accounts already open to the person when the link does not work', async () => {
+    answers['dashboard-team/invitations/view'] = invalid;
+    answers['dashboard-team/overview'] = () => reply({ accounts: [{ ...invitation.account, role: 'viewer', permissions: ['services.view'] }], invitations: [] });
+    open('/team-invitation/?token=used');
+    await shown('This invitation is not valid');
+    expect(text()).toContain('Accounts you work on');
+    button('Open')!.click();
+    expect(memberAccount()?.id).toBe(OWNER);
+  });
+
+  it('speaks the language of the visitor', async () => {
+    signedIn = false;
+    const language = (locale: string) => window.dispatchEvent(new CustomEvent('kmerhosting:language-change', { detail: locale }));
+    language('fr');
+    // As on a first visit: the text tables start in English, whatever the browser asks for.
+    setUiLocale('en');
+    open('/team-invitation/?token=abc');
+    await shown('Vous êtes invité à un compte KmerHosting');
+    language('en');
   });
 });

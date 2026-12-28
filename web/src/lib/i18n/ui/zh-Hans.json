@@ -2537,5 +2537,7 @@
 "Give other people access to this account, with the permissions you choose.": "按您选择的权限让其他人使用此账户。",
 "Email address": "电子邮件地址",
 "Copy of your data": "您的数据副本",
-"Ended services": "已结束的服务"
+"Ended services": "已结束的服务",
+"It was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "它已被答复、取消或替换，或者链接不完整。请打开最新电子邮件中的链接，或索取新的邀请。",
+"Nothing changes on your account.": "您的账户不会有任何变化。"
 }

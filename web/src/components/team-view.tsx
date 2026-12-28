@@ -1,6 +1,6 @@
 import { createSignal, onMount, Show, type JSX } from "solid-js";
-import { ActionableNotification, Button, Checkbox, InlineNotification, Modal, Select, SelectItem, Tag, TextInput, Tile } from "@/carbon";
-import { Add, Renew } from "@/carbon/icons";
+import { Button, Checkbox, InlineNotification, Modal, Select, SelectItem, Tag, TextInput, Tile } from "@/carbon";
+import { Add, Email, Renew } from "@/carbon/icons";
 import { SectionSkeleton } from "@/components/loading-skeletons";
 import { dashTeam } from "@/lib/dash-auth-api";
 import { closeMemberAccount, may, memberAccount, openMemberAccount, PERMISSIONS, ROLES, roleOf, type MemberAccount, type Permission } from "@/lib/member-account";
@@ -287,22 +287,17 @@ export function TeamInvitations(props: { overview: TeamOverview | null; onAnswer
   return (
     <>
       {(props.overview?.invitations ?? []).map((invitation) => (
-        <ActionableNotification
-          class="review-invite-card"
-          kind="info"
-          role="status"
-          inline
-          lowContrast
-          hideCloseButton
-          title={tr("Invitation to the account of {name}", { name: invitation.account.name })}
-          subtitle={tr("Role: {role}. Sent by {email}.", { role: roleLabel(invitation.role), email: invitation.account.email })}
-          closeOnEscape={false}
-        >
-          <div class="review-invite-card__actions">
+        <section class="invite-note" role="status">
+          <span class="invite-note__mark" aria-hidden="true"><Email size={20} /></span>
+          <div class="invite-note__text">
+            <p>{tr("Invitation to the account of {name}", { name: invitation.account.name })}</p>
+            <p>{tr("Role: {role}. Sent by {email}.", { role: roleLabel(invitation.role), email: invitation.account.email })}</p>
+          </div>
+          <div class="invite-note__actions">
             <Button size="sm" disabled={busy()} onClick={() => void answer(invitation, true)}>{tr("Accept")}</Button>
             <Button size="sm" kind="ghost" disabled={busy()} onClick={() => void answer(invitation, false)}>{tr("Decline")}</Button>
           </div>
-        </ActionableNotification>
+        </section>
       ))}
     </>
   );

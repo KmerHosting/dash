@@ -1,0 +1,268 @@
+@use '@carbon/styles/scss/spacing' as spacing;
+@use '@carbon/styles/scss/type' as type;
+
+// Invitation to work on somebody's account: the page of the emailed link (components/team-invitation.tsx)
+// and the note on the overview (components/team-view.tsx). One centred column; on a phone the card has
+// no outline, as on the community page (forum-gate.scss).
+
+.invite-page {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: spacing.$spacing-05;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+.invite-card {
+  display: grid;
+  justify-items: center;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  padding: spacing.$spacing-08 spacing.$spacing-07 spacing.$spacing-07;
+  border: 1px solid var(--cds-border-subtle-00);
+  border-radius: var(--kh-radius-lg);
+  text-align: center;
+
+  h1 {
+    margin: spacing.$spacing-05 0 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+
+.invite-card__logo {
+  block-size: 1.75rem;
+  inline-size: auto;
+}
+
+.invite-card__mark,
+.invite-note__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  background: var(--cds-highlight);
+  color: var(--cds-link-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+
+  svg { fill: currentColor; }
+}
+
+.invite-card__mark { margin-block-start: spacing.$spacing-07; }
+
+.invite-card__text {
+  margin: spacing.$spacing-03 0 0;
+  color: var(--cds-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.invite-card__loading {
+  display: grid;
+  justify-items: center;
+  inline-size: 100%;
+  margin-block-start: spacing.$spacing-07;
+}
+
+// Who is signed in, under the address the invitation was sent to.
+.invite-card__person {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-04;
+  inline-size: 100%;
+  margin: spacing.$spacing-06 0 0;
+  padding: spacing.$spacing-04 spacing.$spacing-05;
+  border-radius: var(--kh-radius);
+  background: var(--cds-layer-01);
+  text-align: start;
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  > span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    background: var(--cds-layer-accent-01);
+    font-weight: 600;
+  }
+
+  > bdi {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.invite-card__panel {
+  display: grid;
+  gap: spacing.$spacing-04;
+  inline-size: 100%;
+  margin-block-start: spacing.$spacing-06;
+  padding: spacing.$spacing-05;
+  border-radius: var(--kh-radius);
+  background: var(--cds-layer-01);
+  text-align: start;
+  font-size: 0.875rem;
+  line-height: 1.45;
+
+  dl,
+  ul {
+    display: grid;
+    gap: spacing.$spacing-03;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: spacing.$spacing-05;
+  }
+
+  dt {
+    flex: none;
+    color: var(--cds-text-secondary);
+  }
+
+  dd {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  dl + h2 {
+    padding-block-start: spacing.$spacing-04;
+    border-block-start: 1px solid var(--cds-border-subtle-01);
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: spacing.$spacing-03;
+    color: var(--cds-text-secondary);
+  }
+
+  li svg {
+    flex: none;
+    margin-block-start: 0.125rem;
+    fill: var(--cds-link-primary);
+  }
+
+  .invite-card__accounts li {
+    align-items: center;
+    justify-content: space-between;
+    color: var(--cds-text-primary);
+    overflow-wrap: anywhere;
+  }
+}
+
+.invite-card__actions {
+  display: grid;
+  gap: spacing.$spacing-03;
+  inline-size: 100%;
+  margin-block-start: spacing.$spacing-06;
+
+  .cds--btn {
+    justify-content: center;
+    inline-size: 100%;
+    max-inline-size: none;
+    padding-inline: spacing.$spacing-05;
+    text-align: center;
+  }
+}
+
+.invite-card__note {
+  margin: spacing.$spacing-05 0 0;
+  color: var(--cds-text-secondary);
+  text-wrap: balance;
+  @include type.type-style('helper-text-01');
+}
+
+// On the overview and the Team page: an invitation waiting for an answer.
+.invite-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: spacing.$spacing-04 spacing.$spacing-05;
+  inline-size: min(100%, 96rem);
+  margin: 0 auto spacing.$spacing-05;
+  padding: spacing.$spacing-05 spacing.$spacing-06;
+  border-radius: var(--kh-radius-lg);
+  background: var(--cds-layer-01);
+}
+
+.invite-note__mark {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+}
+
+.invite-note__text {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  p:first-child {
+    color: var(--cds-text-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.invite-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-03;
+
+  .cds--btn { padding-inline: spacing.$spacing-05; }
+}
+
+// The Team page's panels line up with the note above them.
+.team-view .account-sessions-card.cds--tile { max-inline-size: none; }
+
+@media (max-width: 41.98rem) {
+  .invite-card {
+    padding-inline: 0;
+    border: 0;
+  }
+
+  .invite-note { padding: spacing.$spacing-05; }
+
+  .invite-note__text { flex-basis: calc(100% - 4rem); }
+
+  .invite-note__actions {
+    inline-size: 100%;
+
+    .cds--btn {
+      flex: 1 1 0;
+      justify-content: center;
+      max-inline-size: none;
+      padding-inline: spacing.$spacing-04;
+    }
+  }
+}

@@ -2535,5 +2535,7 @@
 "Team": "టీమ్",
 "Give other people access to this account, with the permissions you choose.": "మీరు ఎంచుకున్న అనుమతులతో ఇతరులకు ఈ ఖాతా యాక్సెస్ ఇవ్వండి.",
 "Copy of your data": "మీ డేటా కాపీ",
-"Ended services": "ముగిసిన సేవలు"
+"Ended services": "ముగిసిన సేవలు",
+"It was already answered, cancelled or replaced, or the link is incomplete. Open the link of the latest email, or ask for a new invitation.": "దీనికి ఇప్పటికే సమాధానం ఇచ్చారు, ఇది రద్దు చేయబడింది లేదా మార్చబడింది, లేదా లింక్ అసంపూర్తిగా ఉంది. తాజా ఇమెయిల్‌లోని లింక్‌ను తెరవండి, లేదా కొత్త ఆహ్వానం అడగండి.",
+"Nothing changes on your account.": "మీ ఖాతాలో ఏమీ మారదు."
 }

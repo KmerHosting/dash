@@ -53,6 +53,7 @@ pub const STATIC_PAGES: &[&str] = &[
     "/reseller-hosting",
     "/reset-password",
     "/shared-hosting",
+    "/team-invitation",
 ];
 
 /// Retired registration steps: the export sent them to `/register/`.

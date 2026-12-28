@@ -182,6 +182,7 @@ import {
   dashAuth,
   dashCreditPath,
   dashDownload,
+  dashTeam,
   clearImpersonationSession,
   clearDashSession,
   hasDashImpersonationSession,
@@ -236,6 +237,9 @@ import { IpAddressesView, SslCertificatesView } from "@/components/network-works
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
 import { shrinkProfilePhoto } from "@/lib/profile-photo";
 import { FailedTopupsReminder, OrdersPanel, TopupsPanel } from "@/components/billing-tabs";
+import { TeamInvitations, TeamView, type TeamOverview } from "@/components/team-view";
+import { closeMemberAccount, may, mayView, memberAccount, openMemberAccount, roleOf, takeEndedAccount, updateMemberPermissions } from "@/lib/member-account";
+import { roleLabel } from "@/lib/team-texts";
 
 export type View =
   | "overview"
@@ -284,6 +288,7 @@ export type View =
   | "custom-plan"
   | "ip-addresses"
   | "ssl-certificates"
+  | "team"
   | `service:${string}`
   | `account-service:${string}`
   | `custom:${string}`
@@ -573,6 +578,8 @@ type DashAccount = {
   }>;
   unreadNotificationCount?: number;
   impersonation: { adminUserId: string; expiresAt: string } | null;
+  // The signed-in person, when they work on somebody else's account.
+  member?: { id: string; email: string; fullName: string; permissions: string[]; role: string } | null;
   freeGrants?: FreeGrant[];
   freeVpsWaitlisted?: boolean;
   freeVpsInvitedUntil?: string | null;
@@ -622,6 +629,7 @@ const pageCopy: Record<
   "account-billing": { title: "Billing details", description: "The billing address and details used on your invoices." },
   "account-connected": { title: "Connected accounts", description: "Sign-in providers linked to your central account." },
   "account-security": { title: "Security", description: "Password, two-factor authentication, sessions and connected apps." },
+  team: { title: "Team", description: "Give other people access to this account, with the permissions you choose." },
   "instant-deploy": { title: "Instant deploy", description: "Drop a project or give a Git URL: we detect the framework, build it and put it online with a free domain." },
   "free-vps": { title: "Free VPS Server", description: "A small free Linux server on LXC virtualization to learn, test and run small projects." },
   "ip-addresses": { title: "IP addresses", description: "The IP addresses of your hosting and servers, with the server each one belongs to." },
@@ -696,6 +704,7 @@ const navigationGroups: Array<{ key: string; label: string; icon: typeof Dash; i
   ] },
   { key: "account", label: "Account", icon: UserAvatar, items: [
     { id: "account", label: "Profile", icon: UserAvatar },
+    { id: "team", label: "Team", icon: Partnership },
     { id: "account-billing", label: "Billing details", icon: Wallet },
     { id: "account-connected", label: "Connected accounts", icon: Share },
     { id: "account-security", label: "Security", icon: Settings },
@@ -1175,9 +1184,9 @@ function PageHeading(props: {
       ) : showServiceActions() ? (
         <div class="portal-page-head__actions">
           <span id="portal-page-actions" class="portal-page-head__slot" />
-          <Button kind="ghost" size="sm" renderIcon={Wallet} onClick={props.onAddCredit}>
+          {may("billing.view") ? <Button kind="ghost" size="sm" renderIcon={Wallet} onClick={props.onAddCredit}>
             {__dashCopy().copy.strings.addCredit}
-          </Button>
+          </Button> : null}
           <Button kind="tertiary" size="sm" renderIcon={ViewIcon} onClick={props.onSeeAllFeatures}>
             {__dashCopy().copy.strings.seeAllFeatures}
           </Button>
@@ -1234,7 +1243,16 @@ export function DashApp(props: { initialView?: View }) {
   // client render is never applied to the prerendered markup, leaving the window closed.
   const [requestedCheckoutAmount, setRequestedCheckoutAmount] = createSignal("");
   const [requestedContinueUrl, setRequestedContinueUrl] = createSignal<string | null>(null);
-  const [showRechargeModal, setShowRechargeModal] = createSignal(false);
+  const [showRechargeModal, setRechargeModal] = createSignal(false);
+  const [showSupportModal, setSupportModal] = createSignal(false);
+  // On somebody else's account, a window that needs a permission says so instead of opening.
+  const refuseWithout = (permission: Parameters<typeof may>[0]) => {
+    if (may(permission)) return false;
+    setNotice({ kind: "warning", title: tr("You do not have permission to do this on this account. Ask its owner.") });
+    return true;
+  };
+  const setShowRechargeModal = (open: boolean) => { if (!open || !refuseWithout("billing.view")) setRechargeModal(open); };
+  const setShowSupportModal = (open: boolean) => { if (!open || !refuseWithout("support")) setSupportModal(open); };
   // Failed recharges settled by the next recharge (Recharges tab, failed-recharge reminder).
   const [rechargeRetryOf, setRechargeRetryOf] = createSignal<string[]>([]);
   // Billing documents view tabs: invoices, orders, recharges (?tab=orders|topups).
@@ -1248,6 +1266,7 @@ export function DashApp(props: { initialView?: View }) {
   const setNotice = (next: Notice) => { if (next) __notifications.notify(next); };
   // Support requests are only fetched when the search opens.
   const loadPaletteTickets = () => {
+    if (!may("support")) return;
     void dashAuth<{ tickets: SupportTicketSummary[] }>("/account/support/list", {})
       .then((result) => setPaletteTickets(result.tickets))
       .catch(() => setNotice({ kind: "error", title: tr("Unable to load your support requests"), subtitle: tr("Try again in a moment.") }));
@@ -1258,7 +1277,6 @@ export function DashApp(props: { initialView?: View }) {
   const quickActionsTriggerRef = createRef<HTMLButtonElement | null>(null);
   const notificationsTriggerRef = createRef<HTMLButtonElement | null>(null);
   const accountTriggerRef = createRef<HTMLButtonElement | null>(null);
-  const [showSupportModal, setShowSupportModal] = createSignal(false);
   const [showBugReportModal, setShowBugReportModal] = createSignal(false);
   const [account, setAccount] = createSignal<DashAccount | null>(null);
   // The first render (also the static HTML) draws the desktop layout with the sidebar open, so
@@ -1305,7 +1323,8 @@ export function DashApp(props: { initialView?: View }) {
       source: normalizeLanguageSource(profile.preferredLanguageSource),
       cookie: localeFromCookie(document.cookie),
       lastSynced: readSyncedLanguage(),
-      impersonating: Boolean(account()?.impersonation),
+      // Another person's account: its language is not ours to change.
+      impersonating: Boolean(account()?.impersonation || memberAccount()),
     });
     const locale = sync.locale;
     if (sync.save && !savedCookieLanguage) {
@@ -1372,7 +1391,7 @@ export function DashApp(props: { initialView?: View }) {
     : view() === "reseller"
       ? { title: resellerNames().title, description: resellerNames().description }
       : pageForView(view(), __dashCopy().copy, __dashCopy().locale) || pageForView("services", __dashCopy().copy, __dashCopy().locale)!;
-  const navigationGroups = () => localizedNavigationGroups(__dashCopy().copy).map((group) => ({ ...group, items: group.items.map((item) => item.id === "offers" ? { ...item, label: tr("My offers") } : item.id === "referral" ? { ...item, label: referralCopy().navigation } : item.id === "reseller" ? { ...item, label: resellerNames().navigation } : item.id === "affiliate" ? { ...item, label: affiliateProgramCopy().navigation } : item).filter((item) => item.id !== "reseller" || resellerMenuVisible(partnerStatus() ?? null)) }));
+  const navigationGroups = () => localizedNavigationGroups(__dashCopy().copy).map((group) => ({ ...group, items: group.items.map((item) => item.id === "offers" ? { ...item, label: tr("My offers") } : item.id === "referral" ? { ...item, label: referralCopy().navigation } : item.id === "reseller" ? { ...item, label: resellerNames().navigation } : item.id === "affiliate" ? { ...item, label: affiliateProgramCopy().navigation } : item).filter((item) => mayView(item.id) && (item.id !== "reseller" || resellerMenuVisible(partnerStatus() ?? null))) })).filter((group) => group.items.length);
   const unreadNotificationCount = () => Math.max(
     0,
     account()?.unreadNotificationCount ?? account()?.events.filter((event) => !event.readAt).length ?? 0,
@@ -1456,6 +1475,9 @@ export function DashApp(props: { initialView?: View }) {
       dashAuth<DashAccount>("/account/summary", {})
         .then((summary) => {
           if (active) setAccount(summary);
+          if (summary.member) updateMemberPermissions(summary.member.permissions);
+          // The website header shows the signed-in person, not the account they work on.
+          if (memberAccount()) return;
           void currentSupabaseSession().then((session) => {
             syncDashAuthHintFromSession(session, {
               fullName: summary.profile.fullName,
@@ -1543,7 +1565,7 @@ export function DashApp(props: { initialView?: View }) {
   // The Reseller menu entry appears only for an approved or active reseller partner.
   const accountUserId = () => account()?.user.id;
   createEffect(on([() => accountUserId()], () => {
-    if (!accountUserId()) return;
+    if (!accountUserId() || memberAccount()) return;
     let active = true;
     loadPartnerStatus()
       .then((result) => { if (active) setPartnerStatus(result); })
@@ -1595,7 +1617,7 @@ export function DashApp(props: { initialView?: View }) {
   });
 
   createEffect(on([view], () => {
-    if (!["analytics", "overview", "credit"].includes(view())) return;
+    if (!["analytics", "overview", "credit"].includes(view()) || !may("billing.view")) return;
     let active = true;
     setAnalysisLoading(true);
     dashAuth<AccountAnalysis>("/account/analysis", {})
@@ -1613,10 +1635,10 @@ export function DashApp(props: { initialView?: View }) {
     try {
       const [summary, result] = await Promise.all([
         dashAuth<DashAccount>("/account/summary", {}),
-        dashAuth<AccountAnalysis>("/account/analysis", {}),
+        may("billing.view") ? dashAuth<AccountAnalysis>("/account/analysis", {}) : null,
       ]);
       setAccount(summary);
-      setAnalysis(result);
+      if (result) setAnalysis(result);
       setLiveUpdatedAt(new Date());
     } catch {
       // Background refresh: the next tick retries.
@@ -1654,6 +1676,10 @@ export function DashApp(props: { initialView?: View }) {
   };
 
   const navigateTo = (nextView: View) => {
+    if (!mayView(nextView)) {
+      setNotice({ kind: "warning", title: tr("You do not have permission to do this on this account. Ask its owner.") });
+      return;
+    }
     setNotice(null);
     setActiveHeaderPanel(null);
     setSelectedPortalItem(null);
@@ -1671,9 +1697,11 @@ export function DashApp(props: { initialView?: View }) {
   };
 
   const paletteItems = (): PaletteItem[] => [
+    ...([
     { id: "action:support", group: "actions", label: ui().supportNewRequest, keywords: "help contact ticket aide", run: () => setShowSupportModal(true) },
     { id: "action:credit", group: "actions", label: ui().addCredit, keywords: "top up recharge payment balance crédit", run: () => setShowRechargeModal(true) },
     { id: "action:key", group: "actions", label: ui().createApiKey, keywords: "api token developer clé", run: () => { navigateTo("keys"); createKey(); } },
+    ] satisfies PaletteItem[]).filter((item) => item.id === "action:support" ? may("support") : item.id === "action:credit" ? may("billing.view") : !memberAccount()),
     { id: "action:bug", group: "actions", label: ui().reportBug, keywords: "problem issue error", run: () => setShowBugReportModal(true) },
     { id: "action:theme", group: "actions", label: __dashTheme.isDark ? __dashCopy().copy.useLightTheme : __dashCopy().copy.useDarkTheme, keywords: "dark light theme mode sombre clair", run: __dashTheme.toggleTheme },
     ...(account()?.services ?? []).map((service): PaletteItem => ({
@@ -1987,6 +2015,21 @@ export function DashApp(props: { initialView?: View }) {
     }
   };
 
+  // Accounts of other people this person works on, and invitations waiting for an answer.
+  const [teamOverview, setTeamOverview] = createSignal<TeamOverview | null>(null);
+  const loadTeamOverview = () => {
+    if (hasDashImpersonationSession()) return;
+    // Nothing is shown without it; the Team page and the next visit ask again.
+    void dashTeam<TeamOverview>("/overview").then(setTeamOverview).catch(() => undefined);
+  };
+  onMount(() => {
+    loadTeamOverview();
+    const ended = takeEndedAccount();
+    if (ended) setNotice({ kind: "warning", title: tr("Your access to the account of {name} has ended", { name: ended }) });
+  });
+  // A link or a notification can ask for a view that this account does not give.
+  createEffect(() => { if (!mayView(view())) setView("overview"); });
+
   const logOut = async () => {
     await clearDashSession().catch(() => undefined);
     router.push("/login/");
@@ -2158,8 +2201,8 @@ export function DashApp(props: { initialView?: View }) {
 
   return (
     <div class="portal-shell">
-      <PromoBanner locale={__dashCopy().locale} surface="dash" offers={account()?.profile.notificationPreferences.marketingOffers !== false} onTopUp={() => setShowRechargeModal(true)} />
-      <Show when={account()}>
+      {memberAccount() ? null : <PromoBanner locale={__dashCopy().locale} surface="dash" offers={account()?.profile.notificationPreferences.marketingOffers !== false} onTopUp={() => setShowRechargeModal(true)} />}
+      <Show when={account() && !memberAccount()}>
         <LanguageSuggestionCard
           locale={__dashCopy().locale as KmerLocale}
           userChose={account()?.profile.preferredLanguageSource === "user" || Boolean(account()?.impersonation)}
@@ -2179,7 +2222,7 @@ export function DashApp(props: { initialView?: View }) {
               />
               <BrandHeaderName isDark={__dashTheme.isDark} />
               <HeaderGlobalBar>
-                <Button
+                {may("billing.spend") ? <Button
                   size="sm"
                   kind="primary"
                   renderIcon={Add}
@@ -2189,7 +2232,7 @@ export function DashApp(props: { initialView?: View }) {
                   aria-label={tr("Create")}
                 >
                   <span class="portal-create-action__label">{tr("Create")}</span>
-                </Button>
+                </Button> : null}
                 <HeaderGlobalAction
                   class="portal-search-action"
                   aria-label={`${ui().searchDashboard} (${paletteShortcut()})`}
@@ -2215,7 +2258,7 @@ export function DashApp(props: { initialView?: View }) {
                 >
                   <Help size={20} />
                 </HeaderGlobalAction>
-                <HeaderGlobalAction
+                {memberAccount() ? null : <HeaderGlobalAction
                   ref={(element) => { notificationsTriggerRef.current = element; }}
                   class="portal-notification-action"
                   aria-label={unreadNotificationCount() > 0 ? `Notifications, ${unreadNotificationCount()} unread` : tr("Notifications")}
@@ -2227,7 +2270,7 @@ export function DashApp(props: { initialView?: View }) {
                   {unreadNotificationCount() > 0 ? (
                     <span class="portal-notification-badge" aria-hidden="true">{notificationBadgeLabel()}</span>
                   ) : null}
-                </HeaderGlobalAction>
+                </HeaderGlobalAction>}
                 <HeaderGlobalAction
                   ref={(element) => { accountTriggerRef.current = element; }}
                   aria-label={tr("Account menu")}
@@ -2235,7 +2278,7 @@ export function DashApp(props: { initialView?: View }) {
                   tooltipAlignment="end"
                   onClick={() => setActiveHeaderPanel((current) => current === "account" ? null : "account")}
                 >
-                  <ProfileAvatar src={profilePhoto() || account()?.profile.profilePhotoUrl || null} name={account()?.profile.fullName} email={account()?.profile.email} size={32} />
+                  <ProfileAvatar src={profilePhoto() || account()?.profile.profilePhotoUrl || null} name={account()?.member?.fullName || account()?.profile.fullName} email={account()?.member?.email || account()?.profile.email} size={32} />
                 </HeaderGlobalAction>
               </HeaderGlobalBar>
             </Header>
@@ -2282,6 +2325,7 @@ export function DashApp(props: { initialView?: View }) {
                 <AccountPanel
                   account={account()}
                   profilePhoto={profilePhoto()}
+                  accounts={teamOverview()?.accounts ?? []}
                   onClose={() => setActiveHeaderPanel(null)}
                   labels={Object.fromEntries(navigationGroups().flatMap((group) => group.items).map((item) => [item.id, item.label]))}
                   onNavigate={navigateTo}
@@ -2396,6 +2440,19 @@ export function DashApp(props: { initialView?: View }) {
             <Button kind="ghost" size="sm" onClick={() => void stopImpersonation()}>{ui().stopImpersonation}</Button>
           </div>
         ) : null}
+        <Show when={memberAccount()}>
+          <div class="portal-impersonation">
+            <InlineNotification
+              class="portal-impersonation-banner"
+              kind="info"
+              lowContrast
+              hideCloseButton
+              title={tr("You are working on the account of {name}", { name: memberAccount()!.name || memberAccount()!.email })}
+              subtitle={tr("Your role: {role}. Your changes are recorded in the activity of this account.", { role: roleLabel(roleOf(memberAccount()!.permissions)) })}
+            />
+            <Button kind="ghost" size="sm" onClick={closeMemberAccount}>{tr("Back to my account")}</Button>
+          </div>
+        </Show>
 
         <PageHeading
           view={view()}
@@ -2405,7 +2462,7 @@ export function DashApp(props: { initialView?: View }) {
           onSeeAllFeatures={() => navigateTo("pricing")}
         />
 
-        {account() && ["overview", "renewals", "credit", "services"].includes(view()) ? (
+        {account() && may("billing.view") && ["overview", "renewals", "credit", "services"].includes(view()) ? (
           <RenewalCreditBanner
             creditMicros={account()!.credit.balanceMicros}
             onTopUp={(amount) => {
@@ -2415,8 +2472,9 @@ export function DashApp(props: { initialView?: View }) {
           />
         ) : null}
 
-        {account() && view() === "overview" ? <PartnerAgreementBanner /> : null}
-        {account() && view() === "overview" && !account()!.impersonation ? <ReviewInviteCard /> : null}
+        {["overview", "team"].includes(view()) && !memberAccount() ? <TeamInvitations overview={teamOverview()} onAnswered={loadTeamOverview} /> : null}
+        {account() && view() === "overview" && !memberAccount() ? <PartnerAgreementBanner /> : null}
+        {account() && view() === "overview" && !account()!.impersonation && !memberAccount() ? <ReviewInviteCard /> : null}
         {view() === "overview" && waitingGrant() ? <FreeGrantBanner grant={waitingGrant()!} busy={grantBusy()} onClaim={() => void claimGrant()} /> : null}
 
         <Keyed by={view()}><div class="portal-view">
@@ -2424,7 +2482,7 @@ export function DashApp(props: { initialView?: View }) {
             accountLoading()
               ? <OverviewSkeleton />
               : <Overview
-                  firstName={greetingName(account()?.profile)}
+                  firstName={account()?.member ? account()!.member!.fullName.split(" ")[0] : greetingName(account()?.profile)}
                   onNavigate={navigateTo}
                   onOrder={() => navigateTo("getting-started")}
                   onRecharge={() => setShowRechargeModal(true)}
@@ -2452,7 +2510,7 @@ export function DashApp(props: { initialView?: View }) {
           )}
           {view() === "domains" && <DomainsWorkspace onSupport={() => setShowSupportModal(true)} />}
           {view() === "email-hosting" && <EmailHostingWorkspace />}
-          {view() === "shared-hosting" && <><SharedHostingWorkspace /><NotificationEmailsPanel /></>}
+          {view() === "shared-hosting" && <><SharedHostingWorkspace />{memberAccount() ? null : <NotificationEmailsPanel />}</>}
           {hostingStackForView(view()) ? <SharedHostingWorkspace stack={hostingStackForView(view())} /> : null}
           {view() === "instant-deploy" && <InstantDeployView />}
           {view() === "free-vps" && <FreeVpsView onOpen={openLxcPath} services={account()?.services || []} loading={accountLoading()} waitlisted={account()?.freeVpsWaitlisted} invitedUntil={account()?.freeVpsInvitedUntil} />}
@@ -2505,7 +2563,7 @@ export function DashApp(props: { initialView?: View }) {
               </TabList>
               <TabPanels>
                 <TabPanel class="hosting-manage__panel">
-                  <RefundRequests />
+                  {memberAccount() ? null : <RefundRequests />}
                   <BillingDocuments
                     documents={billingDocuments()}
                     loading={billingDocumentsLoading()}
@@ -2518,6 +2576,7 @@ export function DashApp(props: { initialView?: View }) {
             </Tabs>
           )}
           {view() === "custom-services" && <ManagedHosting />}
+          {view() === "team" && <TeamView overview={teamOverview()} onOverview={loadTeamOverview} />}
           {view() === "developer-tools" && <DeveloperToolsCatalog items={developerTools} onInfo={setSelectedPortalItem} onOpen={launchService} />}
           {view() === "notifications" && (
             <NotificationsView
@@ -2563,7 +2622,7 @@ export function DashApp(props: { initialView?: View }) {
       <BugReportModal open={showBugReportModal()} onClose={() => setShowBugReportModal(false)} />
       {paletteReady() ? <CommandPalette open={paletteOpen()} items={paletteItems()} onClose={() => setPaletteOpen(false)} onOpened={loadPaletteTickets} /> : null}
       <Keyed by={`${requestedCheckoutAmount()}|${rechargeRetryOf().join(",")}`}><RechargeModal open={showRechargeModal()} onClose={() => { setShowRechargeModal(false); if (rechargeRetryOf().length) { setRechargeRetryOf([]); setRequestedCheckoutAmount(""); } }} onCreateLink={createRechargeLink} initialAmount={requestedCheckoutAmount()} continueUrl={requestedContinueUrl()} retryOf={rechargeRetryOf()} onSupport={() => { setShowRechargeModal(false); setShowSupportModal(true); }} /></Keyed>
-      <FailedTopupsReminder ready={Boolean(account())} otherWindow={grantWindowDue} onPayNow={openRecharge} onDetails={() => { setBillingTab(2); navigateTo("billing-documents"); window.history.replaceState({}, "", "/?view=billing-documents&tab=topups"); }} />
+      <FailedTopupsReminder ready={Boolean(account()) && !memberAccount()} otherWindow={grantWindowDue} onPayNow={openRecharge} onDetails={() => { setBillingTab(2); navigateTo("billing-documents"); window.history.replaceState({}, "", "/?view=billing-documents&tab=topups"); }} />
       <RechargeStatusModal open={Boolean(rechargeStatusInvoice())} invoiceId={rechargeStatusInvoice()} returnStatus={rechargeReturnStatus()} returnReason={rechargeReturnReason()} onClose={closeRechargeStatus} />
 
       <ComposedModal open={showKeyModal()} onClose={() => setShowKeyModal(false)} size="sm">
@@ -3894,6 +3953,7 @@ function BugReportModal(props: { open: boolean; onClose: () => void }) {
 function AccountPanel(props: {
   account: DashAccount | null;
   profilePhoto: string | null;
+  accounts: TeamOverview["accounts"];
   labels: Record<string, string>;
   onClose: () => void;
   onNavigate: (view: View) => void;
@@ -3904,11 +3964,14 @@ function AccountPanel(props: {
   const actions: { view: View; icon: typeof Add }[] = [
     { view: "account", icon: UserAvatar },
     { view: "account-security", icon: Password },
+    { view: "team", icon: Partnership },
     { view: "billing-documents", icon: DocumentPdf },
     { view: "renewals", icon: Renew },
     { view: "keys", icon: Api },
   ];
-  const name = () => props.account?.profile.fullName || props.account?.user.fullName || ui().customer;
+  const name = () => props.account?.member ? props.account.member.fullName || props.account.member.email : props.account?.profile.fullName || props.account?.user.fullName || ui().customer;
+  // Own account first, then the accounts of other people.
+  const choices = () => [{ id: "", name: tr("My account"), detail: "", open: closeMemberAccount }, ...props.accounts.map((item) => ({ id: item.id, name: item.name, detail: roleLabel(item.role), open: () => openMemberAccount(item) }))];
   return (
     <div class="header-panel-content">
       <div class="header-panel-heading account-menu__heading">
@@ -3918,13 +3981,24 @@ function AccountPanel(props: {
         </div>
         <PanelClose onClose={props.onClose} />
       </div>
-      <ClickableTile class="account-menu__credit" onClick={() => props.onNavigate("credit")}>
+      {props.accounts.length || memberAccount() ? (
+        <section class="create-panel__group" aria-label={tr("Accounts")}>
+          <h3 class="create-panel__group-label">{tr("Accounts")}</h3>
+          {choices().map((item) => (
+            <button type="button" class="create-panel__item" aria-current={(memberAccount()?.id ?? "") === item.id ? "true" : undefined} onClick={() => ((memberAccount()?.id ?? "") === item.id ? props.onClose() : item.open())}>
+              <span class="create-panel__icon" aria-hidden="true">{(memberAccount()?.id ?? "") === item.id ? <Checkmark size={20} /> : <UserAvatar size={20} />}</span>
+              <span class="create-panel__text"><strong>{item.name}</strong><span>{item.detail}</span></span>
+            </button>
+          ))}
+        </section>
+      ) : null}
+      {may("billing.view") ? <ClickableTile class="account-menu__credit" onClick={() => props.onNavigate("credit")}>
         <Wallet size={20} aria-hidden="true" />
         <span>{ui().accountCredit}</span>
         <strong>{currency(props.account?.credit.balanceCents ?? 0)}</strong>
-      </ClickableTile>
+      </ClickableTile> : null}
       <div class="support-quick-actions">
-        {actions.map(({ view, icon: Icon }) => (
+        {actions.filter(({ view }) => mayView(view)).map(({ view, icon: Icon }) => (
           <Button kind="ghost" class="quick-action" onClick={() => props.onNavigate(view)}>
             <Icon size={32} class="quick-action__icon" aria-hidden="true" />
             <span class="support-quick-action__label">{props.labels[view]}</span>
@@ -4099,8 +4173,8 @@ function Overview(props: {
             <p class="home-hero__summary">{summary()}</p>
           </div>
           <div class="home-hero__actions">
-            {props.accountServices.length ? null : <Button renderIcon={Add} onClick={props.onOrder}>{ui().getStarted}</Button>}
-            <Button kind="tertiary" renderIcon={Wallet} onClick={props.onRecharge}>{ui().purchaseCredit}</Button>
+            {props.accountServices.length || !may("billing.spend") ? null : <Button renderIcon={Add} onClick={props.onOrder}>{ui().getStarted}</Button>}
+            {may("billing.view") ? <Button kind="tertiary" renderIcon={Wallet} onClick={props.onRecharge}>{ui().purchaseCredit}</Button> : null}
           </div>
         </div>
       </Column>
@@ -4127,7 +4201,7 @@ function Overview(props: {
             { label: ui().homeActiveServices, value: `${activeCount()}/${props.accountServices.length}`, hint: ui().manageServices, view: "services" as View, icon: Application },
             { label: ui().renewals30, value: props.analysisLoading ? "—" : money(renewalPricing().amount), hint: ui().manageRenewals, view: "renewals" as View, icon: Renew },
             { label: ui().homeNextRenewal, value: next() ? inDays(daysUntil(next().renewsAt!)) : "—", hint: next() ? next().name : ui().homeNothingDue, view: "renewals" as View, icon: Time },
-          ].map((kpi) => (
+          ].filter((kpi) => mayView(kpi.view) && (kpi.icon !== Renew || may("billing.view"))).map((kpi) => (
             <Column sm={2} md={4} lg={4} class="home-cell">
               <ClickableTile class="home-kpi" onClick={() => props.onNavigate(kpi.view)}>
                 <span class="home-kpi__top">
@@ -4179,7 +4253,7 @@ function Overview(props: {
               </ContainedList>
               <div class="section-action"><Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => props.onNavigate("renewals")}>{ui().manageRenewals}</Button></div>
             </Layer>
-            <Layer withBackground class="dash-section home-side">
+            {memberAccount() ? null : <Layer withBackground class="dash-section home-side">
               <ContainedList label={ui().recentActivity} kind="disclosed" class="home-list">
                 {props.events.slice(0, 5).map((item) => (
                   <ContainedListItem onClick={() => props.onNavigate("notifications")}>
@@ -4195,7 +4269,7 @@ function Overview(props: {
                 {props.events.length === 0 ? <ContainedListItem>{ui().noActivity}</ContainedListItem> : null}
               </ContainedList>
               <div class="section-action"><Button kind="ghost" size="sm" renderIcon={Notification} onClick={() => props.onNavigate("notifications")}>{ui().viewNotifications}</Button></div>
-            </Layer>
+            </Layer>}
           </Column>
         </>
       )}
@@ -5087,7 +5161,7 @@ function Credit(props: {
           </div>
         </section>
       </Column>
-      {savedCardsVisible ? (
+      {savedCardsVisible && !memberAccount() ? (
         <Column sm={4} md={8} lg={16} class="credit-page__cell">
           <SavedCards locale={__dashCopy().locale} />
         </Column>

@@ -5,6 +5,7 @@ import { syncDashAuthHint } from "@/lib/dash-auth-hint";
 import { tr } from "@/lib/ui-i18n";
 import { retryOnce, type Failure } from "@/lib/retry-once";
 import { actionName, repeatOf } from "@/lib/request-safety";
+import { forgetMemberAccount, may, memberAccessEnded, memberHeaders } from "@/lib/member-account";
 
 export type DashAuthResponse = {
   user: { id: string; email: string; fullName: string; role: string; emailVerifiedAt: string | null; createdAt: string };
@@ -25,6 +26,7 @@ const domainProviderFunction = "dashboard-spaceship-provider";
 const productGatewayFunction = "dashboard-product-gateway";
 const pricingFunction = "dashboard-pricing";
 const ordersFunction = "dashboard-orders";
+const teamFunction = "dashboard-team";
 const productReturnPathKey = "kmerhosting_dash_sso_return_to";
 const impersonationSessionKey = "kmerhosting_dash_impersonation";
 
@@ -47,6 +49,21 @@ export const promoErrorMessages: Record<string, string> = {
   free_grant_not_found: "This free offer is not available.",
   free_grant_already_claimed: "This free offer has already been claimed.",
   free_grant_expired: "This free offer has expired.",
+};
+
+// Refusals on somebody else's account, and answers of the Team page.
+const teamErrorMessages: Record<string, string> = {
+  member_route_not_allowed: "Only the owner of this account can do this.",
+  member_permission_required: "You do not have permission to do this on this account. Ask its owner.",
+  member_access_ended: "You no longer have access to this account.",
+  team_not_allowed: "You cannot give or change these permissions. Ask the owner of the account.",
+  team_own_email: "This is the email of the account's owner.",
+  team_already_member: "This person already works on the account.",
+  team_limit_reached: "The account has no place left. Remove a person or an invitation first.",
+  team_not_found: "This person or invitation is no longer there.",
+  team_email_invalid: "Enter a valid email address.",
+  team_too_many_invitations: "Too many invitations today. Try again tomorrow.",
+  invitation_not_found: "This invitation is no longer valid. Ask for a new one.",
 };
 
 export function promoErrorMessage(code: unknown) {
@@ -96,7 +113,7 @@ export class DashAuthError extends Error {
     /** HTTP status of the failed request; undefined when the request never reached the server. */
     public status?: number,
   ) {
-    const promoMessage = promoErrorMessage(code);
+    const promoMessage = promoErrorMessage(code) || teamErrorMessages[code];
     super(promoMessage ? tr(promoMessage) : needsSupportGuidance(code, status) ? withDashSupportGuidance(message) : message);
   }
 }
@@ -160,10 +177,12 @@ function callFunction(functionName: string, path: string, body: Record<string, u
 
 async function dashFunction<T>(functionName: string, path: string, body: Record<string, unknown>): Promise<T> {
   if (!apiUrl || !publishableKey) throw new DashAuthError("Dashboard authentication is not configured.", "configuration_missing");
+  const member = memberHeaders(functionName, path);
+  if (!member) throw new DashAuthError("", "member_route_not_allowed", null, 403);
   const response = await callFunction(functionName, path, body, async () => {
     const accessToken = await currentSupabaseAccessToken();
     const impersonation = typeof window === "undefined" ? null : window.sessionStorage.getItem(impersonationSessionKey);
-    return { ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...(impersonation ? { "x-kmerhosting-impersonation": impersonation } : {}) };
+    return { ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...(impersonation ? { "x-kmerhosting-impersonation": impersonation } : member) };
   });
   if (!response) throw new DashAuthError(tr("KmerHosting could not be reached."), "network_error");
   const payload = await response.json().catch(() => ({}));
@@ -172,11 +191,13 @@ async function dashFunction<T>(functionName: string, path: string, body: Record<
     if (response.status === 401 && ["session_expired", "session_required", "impersonation_expired", "impersonation_unavailable"].includes(String(error?.code || ""))) {
       const wasImpersonating = typeof window !== "undefined" && Boolean(window.sessionStorage.getItem(impersonationSessionKey));
       clearImpersonationSession();
+      forgetMemberAccount();
       syncDashAuthHint(null);
       if (!wasImpersonating || ["session_expired", "session_required"].includes(String(error?.code || ""))) {
         await supabaseBrowser.auth.signOut({ scope: "local" }).catch(() => undefined);
       }
     }
+    if (error?.code === "member_access_ended") memberAccessEnded();
     throw new DashAuthError(
       error?.message || "Unable to complete this request.",
       error?.code,
@@ -298,6 +319,8 @@ export async function dashDownload(path: string, body: Record<string, unknown>) 
   if (!accessToken && !impersonationToken) {
     throw new DashAuthError("Sign in to download this document.", "session_required");
   }
+  const member = memberHeaders(authFunction, path);
+  if (!member) throw new DashAuthError("", "member_route_not_allowed", null, 403);
 
   const response = await fetch(`${apiUrl}/functions/v1/${authFunction}${path}`, {
     method: "POST",
@@ -305,7 +328,7 @@ export async function dashDownload(path: string, body: Record<string, unknown>) 
       "Content-Type": "application/json",
       apikey: publishableKey,
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      ...(impersonationToken ? { "x-kmerhosting-impersonation": impersonationToken } : {}),
+      ...(impersonationToken ? { "x-kmerhosting-impersonation": impersonationToken } : member),
     },
     body: JSON.stringify(body),
   }).catch(() => null);
@@ -317,6 +340,7 @@ export async function dashDownload(path: string, body: Record<string, unknown>) 
     if (response.status === 401 && ["session_expired", "session_required", "impersonation_expired", "impersonation_unavailable"].includes(String(error?.code || ""))) {
       const wasImpersonating = Boolean(impersonationToken);
       clearImpersonationSession();
+      forgetMemberAccount();
       syncDashAuthHint(null);
       if (!wasImpersonating || ["session_expired", "session_required"].includes(String(error?.code || ""))) {
         await supabaseBrowser.auth.signOut({ scope: "local" }).catch(() => undefined);
@@ -393,6 +417,11 @@ export async function dashProduct<T>(product: "domain" | "emails" | "hosting", s
   return first;
 }
 
+/** People on an account and their invitations (dashboard-team). */
+export async function dashTeam<T>(path: string, body: Record<string, unknown> = {}): Promise<T> {
+  return dashFunction<T>(teamFunction, path, body);
+}
+
 /** Orders of the signed-in customer (dashboard-orders). */
 export async function dashOrders<T>(path: "/list" | "/pay-with-credit", body: Record<string, unknown> = {}): Promise<T> {
   return dashFunction<T>(ordersFunction, path, body);
@@ -411,12 +440,20 @@ export async function orderPublic<T>(functionName: "dashboard-orders" | "dashboa
   if (!apiUrl || !publishableKey) throw new DashAuthError("Dashboard authentication is not configured.", "configuration_missing");
   const response = await callFunction(functionName, path, body, async (): Promise<Record<string, string>> => {
     const accessToken = hasDashImpersonationSession() ? null : await currentSupabaseAccessToken().catch(() => null);
-    return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+    if (!accessToken) return {};
+    // On somebody else's account, the order page can offer that account's credit.
+    const member = functionName === "dashboard-orders" && may("billing.view") && may("billing.spend") ? memberHeaders(functionName, path) : null;
+    return { Authorization: `Bearer ${accessToken}`, ...member };
   });
   if (!response) throw new DashAuthError(tr("KmerHosting could not be reached."), "network_error");
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = payload?.error;
+    // No longer a member of the open account: the page stays public.
+    if (error?.code === "member_access_ended" && path === "/public/view") {
+      forgetMemberAccount();
+      return orderPublic<T>(functionName, path, body);
+    }
     throw new DashAuthError(error?.message || "Unable to complete this request.", error?.code, null, response.status);
   }
   return payload as T;
@@ -439,12 +476,14 @@ export function clearPendingReturnPath() {
 
 /** Supabase Auth owns persistence and refresh tokens; custom session storage is retired. */
 export async function clearDashSession() {
+  forgetMemberAccount();
   clearImpersonationSession();
   syncDashAuthHint(null);
   await supabaseBrowser.auth.signOut({ scope: "local" });
 }
 
 export function saveImpersonationSession(token: string) {
+  forgetMemberAccount();
   if (typeof window !== "undefined") window.sessionStorage.setItem(impersonationSessionKey, token);
 }
 
@@ -497,6 +536,7 @@ export async function partnerProgramPublic<T>(body: Record<string, unknown>): Pr
 export async function partnerProgramAccount<T>(body: Record<string, unknown>): Promise<T | null> {
   if (!apiUrl || !publishableKey) throw new PartnerRequestError("The signing service is not configured.", "configuration_missing");
   if (!(await hasDashSession())) return null;
+  if (!memberHeaders("partner-program", "")) return null;
   const response = await callFunction("partner-program", "", body, async () => {
     const accessToken = await currentSupabaseAccessToken();
     const impersonation = typeof window !== "undefined" ? window.sessionStorage.getItem(impersonationSessionKey) : null;

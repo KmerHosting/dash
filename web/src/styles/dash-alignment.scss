@@ -564,6 +564,17 @@
   gap: spacing.$spacing-02;
 }
 
+.team-view {
+  display: grid;
+  gap: spacing.$spacing-05;
+}
+
+.team-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
 .account-session-list {
   display: grid;
 }

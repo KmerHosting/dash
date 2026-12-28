@@ -17,6 +17,7 @@ const MfaChallenge = lazy(() => import("@/components/mfa-challenge").then((modul
 const NewsletterVerification = lazy(() => import("@/components/newsletter-verification").then((module) => ({ default: module.NewsletterVerification })));
 const NewsletterUnsubscribe = lazy(() => import("@/components/newsletter-unsubscribe").then((module) => ({ default: module.NewsletterUnsubscribe })));
 const OrderPay = lazy(() => import("@/components/order-pay").then((module) => ({ default: module.OrderPay })));
+const TeamInvitation = lazy(() => import("@/components/team-invitation").then((module) => ({ default: module.TeamInvitation })));
 const PartnerAgreement = lazy(() => import("@/components/partner-agreement").then((module) => ({ default: module.PartnerAgreement })));
 
 export type Page = {
@@ -72,6 +73,7 @@ const STATIC: Record<string, Page> = {
   "/newsletter": page("/newsletter", () => <NewsletterVerification />, "Newsletter verification"),
   "/newsletter/unsubscribe": page("/newsletter/unsubscribe", () => <NewsletterUnsubscribe />, "Newsletter preferences"),
   "/partner-agreement": page("/partner-agreement", () => <PartnerAgreement />, "Sign your partner agreement"),
+  "/team-invitation": page("/team-invitation", () => <TeamInvitation />, "Invitation"),
   "/impersonate": page("/impersonate", () => <Impersonation />),
   "/directadmin-login": page("/directadmin-login", () => <DirectAdminLogin />),
   "/auth-state": page("/auth-state", () => <AuthStateBridge />),

@@ -33,6 +33,8 @@ export function ProtectedDash(props: { children: JSX.Element }) {
       } catch (error) {
         if (!active) return;
         const status = error instanceof DashAuthError ? error.status : undefined;
+        // The page is going back to the person's own account.
+        if (error instanceof DashAuthError && error.code === "member_access_ended") return;
         if (status === 403) setFailure("forbidden");
         // Anything that is not an API answer means the request never reached the server
         // (offline, network failure).

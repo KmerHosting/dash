@@ -153,7 +153,7 @@ $kh-radius: 0.75rem;
   background: transparent;
 
   > * {
-    animation: kh-auth-rise 600ms $kh-ease both;
+    animation: kh-auth-rise 600ms $kh-ease backwards;
   }
 
   @for $i from 1 through 8 {
@@ -247,7 +247,7 @@ $kh-radius: 0.75rem;
 // Status pages (OAuth callback, email verification…): a centred rounded card.
 .account-auth-status-panel {
   border-radius: 1rem;
-  animation: kh-auth-rise 600ms $kh-ease both;
+  animation: kh-auth-rise 600ms $kh-ease backwards;
 }
 
 // The theme switch floats in the corner above both halves.

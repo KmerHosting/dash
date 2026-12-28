@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.119.0](https://github.com/KmerHosting/dash/compare/v2.118.1...v2.119.0) (2026-12-28)
+
+
+### Features
+
+* add team members, roles and invitations ([#188](https://github.com/KmerHosting/dash/issues/188)) ([608868b](https://github.com/KmerHosting/dash/commit/608868ba92dee1595fab2dc53cfb126e6b58314d))
+
 ## [2.118.1](https://github.com/KmerHosting/dash/compare/v2.118.0...v2.118.1) (2026-12-27)
 
 

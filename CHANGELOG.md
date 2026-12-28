@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.122.0](https://github.com/KmerHosting/dash/compare/v2.121.0...v2.122.0) (2026-12-28)
+
+
+### Features
+
+* redesign the step before the community ([#197](https://github.com/KmerHosting/dash/issues/197)) ([12da604](https://github.com/KmerHosting/dash/commit/12da60427f75c5dee9f2e6a0a05216a1107adfe8))
+
 ## [2.121.0](https://github.com/KmerHosting/dash/compare/v2.120.0...v2.121.0) (2026-12-28)
 
 

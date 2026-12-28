@@ -3243,7 +3243,7 @@ function NotificationsView(props: {
   );
 }
 
-const supportRecipients = ["support@kmerhosting.com", "billing@kmerhosting.com", "sales@kmerhosting.com", "migrations@kmerhosting.com", "hello@kmerhosting.com"] as const;
+const supportRecipients = ["support@kmerhosting.com", "billing@kmerhosting.com", "sales@kmerhosting.com", "migration@kmerhosting.com", "hello@kmerhosting.com"] as const;
 const supportAttachmentTypes = ["application/pdf", "image/png", "image/jpeg", "image/webp", "text/plain"];
 
 async function attachmentBase64(file: File) {

@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.120.0](https://github.com/KmerHosting/dash/compare/v2.119.0...v2.120.0) (2026-12-28)
+
+
+### Features
+
+* move My Data into the account profile ([#191](https://github.com/KmerHosting/dash/issues/191)) ([5a1683e](https://github.com/KmerHosting/dash/commit/5a1683e99972963ec215d07054da2eeab5fb2af9))
+
+
+### Bug Fixes
+
+* centre pop-ups on the whole screen ([#190](https://github.com/KmerHosting/dash/issues/190)) ([0a4535b](https://github.com/KmerHosting/dash/commit/0a4535b20bfebf10ca5122523ab26d5571b99e2a))
+
 ## [2.119.0](https://github.com/KmerHosting/dash/compare/v2.118.1...v2.119.0) (2026-12-28)
 
 

@@ -1,7 +1,7 @@
 import { adminUrl } from "@/lib/app-urls";
 import { openLiveChat } from "@/lib/live-chat";
 import { Keyed } from "@/components/keyed";
-import { Match, Show, Switch as SolidSwitch, createSignal, createMemo, createEffect, createRenderEffect, lazy, on, onMount, onCleanup, batch, Suspense, type ComponentProps, type JSX } from "solid-js";
+import { For, Match, Show, Switch as SolidSwitch, createSignal, createMemo, createEffect, createRenderEffect, lazy, on, onMount, onCleanup, batch, Suspense, type ComponentProps, type JSX } from "solid-js";
 import { createRef } from "@/lib/solid-ref";
 import type { FieldEvent } from "@/carbon";
 import { createClientNav } from "@/lib/client-nav";
@@ -232,6 +232,7 @@ import { CommandPalette, createCommandPaletteShortcut, type PaletteItem } from "
 import { saveBlob } from "@/lib/save-blob";
 import { localizeCopy, setUiLocale, tr, trObject } from "@/lib/ui-i18n";
 import { FreeVpsBox, LxcServicesWorkspace } from "@/components/lxc-services";
+import { createServiceRows, MyServices, ServicePage, serviceTitle, type ServiceTarget } from "@/components/my-services";
 import { WorkspaceSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
 import { IpAddressesView, SslCertificatesView } from "@/components/network-workspace";
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
@@ -520,6 +521,9 @@ type AccountService = {
   features: string[];
   renewsAt: string | null;
   detailView: View;
+  autoRenew?: boolean;
+  managementMode?: string;
+  sourceSystem?: string;
   // LXC servers: their id in the VPS portal.
   instanceId?: string;
 };
@@ -881,10 +885,8 @@ function accountServiceIdForView(view: View) {
   return view.startsWith("account-service:") ? view.slice("account-service:".length) : null;
 }
 
-function accountServiceDetailView(item: AccountService): View {
-  return item.detailView.startsWith("service:")
-    ? (`account-service:${item.id}` as View)
-    : item.detailView;
+function accountServiceDetailView(item: Pick<AccountService, "id">): View {
+  return `account-service:${item.id}` as View;
 }
 
 type DashUiCopy = ReturnType<typeof currentDashCopy>["copy"];
@@ -1376,6 +1378,8 @@ export function DashApp(props: { initialView?: View }) {
   const apiKeyIpv4Values = () => parseApiKeyIpv4Allowlist(apiKeyAllowedIpv4());
   const apiKeyIpv4Invalid = () => apiKeyIpv4Values().length > 20 || apiKeyIpv4Values().some((value) => !apiKeyIpv4Pattern.test(value));
   const apiKeyHasDangerousScopes = () => apiKeyScopes().some((scope) => dangerousApiKeyScopes.has(scope));
+  const serviceRows = createServiceRows(() => (view() === "services" || view().startsWith("account-service:")) && Boolean(account()?.services.length));
+  const servicesTitle = () => navigationGroups().flatMap((group) => group.items).find((item) => item.id === "services")?.label || tr("My services");
   const selectedAccountServiceId = () => accountServiceIdForView(view());
   const selectedAccountService = () => selectedAccountServiceId()
     ? account()?.services.find((item) => item.id === selectedAccountServiceId()) ?? null
@@ -1694,6 +1698,13 @@ export function DashApp(props: { initialView?: View }) {
     setSelectedPortalItem(null);
     setView(nextView);
     if (!nextView.includes(":")) window.history.pushState({}, "", nextView === "overview" ? "/" : `/?view=${encodeURIComponent(nextView)}`);
+  };
+
+  // The page that manages one service, opened on that service.
+  const openServiceTarget = async (target: ServiceTarget) => {
+    if ("portal" in target) return openLxcPath(target.portal);
+    navigateTo(target.view);
+    if (target.select && mayView(target.view)) window.history.replaceState({}, "", `/?view=${target.view}&service=${encodeURIComponent(target.select)}`);
   };
 
   const openSupportTicket = (ticketId: string) => {
@@ -2506,8 +2517,10 @@ export function DashApp(props: { initialView?: View }) {
                 />
           )}
           {view() === "services" && (accountLoading()
-            ? <ServiceGridSkeleton count={6} />
-            : <AccountServiceGrid items={account()?.services ?? []} onNavigate={navigateTo} onOrder={() => navigateTo("getting-started")} />
+            ? <ServiceBoxesSkeleton count={6} />
+            : account()?.services.length
+              ? <MyServices title={servicesTitle()} items={account()!.services} rows={serviceRows} onManage={(item) => navigateTo(accountServiceDetailView(item))} />
+              : <NoServices onOrder={mayView("getting-started") ? () => navigateTo("getting-started") : undefined} />
           )}
           {view() === "lxc-services" && (
             <LxcServicesWorkspace
@@ -2537,19 +2550,19 @@ export function DashApp(props: { initialView?: View }) {
               onOpenCatalogItem={openCatalogItem}
             />
           )}
-          {view().startsWith("account-service:") && selectedAccountService() ? (
-            <PageBreadcrumb trail={[
-              { label: navigationGroups().flatMap((group) => group.items).find((item) => item.id === "services")?.label || tr("My services"), href: "/?view=services", onClick: () => navigateTo("services") },
-              { label: selectedAccountService()!.name },
-            ]} />
-          ) : null}
-          {view().startsWith("account-service:") && (
-            <AccountServiceDetail
-              item={selectedAccountService()}
-              loading={accountLoading()}
-              onNavigate={navigateTo}
-              onOpen={launchService}
-            />
+          {view().startsWith("account-service:") && (accountLoading()
+            ? <WorkspaceSkeleton tabs={0} />
+            : selectedAccountService() ? (
+              <>
+                <PageBreadcrumb trail={[
+                  { label: servicesTitle(), href: "/?view=services", onClick: () => navigateTo("services") },
+                  { label: serviceTitle(selectedAccountService()!) },
+                ]} />
+                <ServicePage item={selectedAccountService()!} rows={serviceRows} canOpen={(target) => "portal" in target || mayView(target.view)} onOpen={openServiceTarget} />
+              </>
+            ) : (
+              <InlineNotification kind="error" lowContrast hideCloseButton title={ui().noAttachedServices} subtitle={ui().noServicesYetDescription} />
+            )
           )}
           {view() === "getting-started" && <GettingStarted account={account()} loading={accountLoading()} accountId={account()?.user.id || "anonymous"} onOpen={launchService} onNavigate={navigateTo} onRecharge={() => setShowRechargeModal(true)} />}
           {view() === "renewals" && <Renewals />}
@@ -2962,7 +2975,7 @@ const AFFILIATE_APPLY_URL = "https://kmerhosting.com/affiliates/apply";
 
 function AffiliateProgramView(props: { data: AffiliateProgramSummary | null; loading: boolean; locale: KmerLocale }) {
   return (
-    <Show when={!props.loading && props.data} fallback={<AffiliateSkeleton />}>
+    <Show when={!props.loading && props.data} fallback={<SkeletonPlaceholder class="aff-skeleton" />}>
       <AffiliateProgramBody data={props.data!} locale={props.locale} />
     </Show>
   );
@@ -2987,41 +3000,49 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
   ];
   const statusLabel = (status: string) => ({ pending: tr("pending"), approved: tr("approved"), paid: tr("paid"), reversed: tr("reversed") } as Record<string, string>)[status] || status;
   return (
-    <Show when={props.data.status !== "none" && props.data.status !== "pending"} fallback={
+    <Show when={props.data.status !== "none" && !pending()} fallback={
       <div class="affiliate-page">
-      <Layer withBackground class="affiliate-hero">
-        <div class="affiliate-hero__text">
-          <p class="affiliate-hero__eyebrow">{tr("Affiliate program")}</p>
+        <section class="aff-intro">
+          <span class="aff-intro__icon" aria-hidden="true">{pending() ? <Time size={24} /> : <Partnership size={24} />}</span>
           <h2>{pending()
             ? tr("Your application is under review")
             : tr("Earn {rate}% on every purchase and renewal for {months} months", { rate: rate(), months: months() })}</h2>
           <p>{pending()
             ? tr("We answer within 5 business days. Once approved, your affiliate link appears here.")
             : tr("The affiliate program is for creators, bloggers and communities who recommend KmerHosting to an audience. It is separate from the referral program, which is open to every customer.")}</p>
-        </div>
-        {!pending() && <div class="affiliate-hero__link">
-          <Button href={AFFILIATE_APPLY_URL} target="_blank" rel="noreferrer" renderIcon={Launch}>{tr("Apply now")}</Button>
-        </div>}
-      </Layer>
-    </div>
+          <Show when={!pending()}>
+            <Button href={AFFILIATE_APPLY_URL} target="_blank" rel="noreferrer" renderIcon={Launch}>{tr("Apply now")}</Button>
+          </Show>
+        </section>
+        <Show when={!pending()}>
+          <ol class="aff-steps">
+            <For each={[
+              { title: tr("Join the affiliate program"), text: tr("We answer within 5 business days. Once approved, your affiliate link appears here.") },
+              { title: tr("Share your link"), text: tr("Send your link to friends, clients or your audience.") },
+              { title: tr("Payouts"), text: tr("Your approved commissions are paid out on request from $50.") },
+            ]}>{(step, index) => (
+              <li><span aria-hidden="true">{index() + 1}</span><h3>{step.title}</h3><p>{step.text}</p></li>
+            )}</For>
+          </ol>
+        </Show>
+      </div>
     }>
 <div class="affiliate-page">
-    <Layer withBackground class="affiliate-hero">
-      <div class="affiliate-hero__text">
-        <p class="affiliate-hero__eyebrow">{tr("Your affiliate link")}</p>
+    <section class="aff-hero">
+      <div class="aff-hero__text">
         <h2>{tr("{rate}% of what your customers pay in their first {months} months", { rate: rate(), months: months() })}</h2>
         <p>{props.data.status === "suspended"
           ? tr("Your affiliate account is suspended: no new commissions are created. Contact us to learn more.")
           : tr("For {months} months from the day a customer signs up with your link, you earn {rate}% of every purchase and every renewal they pay, whatever the length of the plan they choose (1 month, 1 year or more). Commissions are validated for {days} days, then paid out on request.", { months: months(), rate: rate(), days: props.data.validationDays })}</p>
       </div>
-      <div class="affiliate-hero__link">
-        <div class="affiliate-hero__link-row">
+      <Show when={props.data.link}>
+        <div class="affiliate-hero__link-row aff-hero__link">
           <TextInput id="affiliate-program-link" labelText={tr("Your affiliate link")} value={props.data.link || ""} readOnly />
           <Button renderIcon={Copy} onClick={() => void copyLink()}>{tr("Copy link")}</Button>
         </div>
         <p class="affiliate-hero__code">{`Code: ${props.data.code}`}</p>
-      </div>
-    </Layer>
+      </Show>
+    </section>
     <div class="affiliate-kpis">
       {kpis().map((kpi) => (
         <Tile class="affiliate-kpi"><span>{kpi.label}</span><strong>{kpi.value}</strong></Tile>
@@ -4078,11 +4099,11 @@ function OverviewSkeleton() {
   );
 }
 
-// Same footprint as the service cards.
-function ServiceGridSkeleton(props: { count: number }) {
+// Same footprint as the service boxes.
+function ServiceBoxesSkeleton(props: { count: number }) {
   return (
-    <div class="vps-grid" aria-busy="true">
-      {Array.from({ length: props.count }, () => <SkeletonPlaceholder class="vps-card-skeleton" />)}
+    <div class="vps-boxes" aria-busy="true">
+      {Array.from({ length: props.count }, () => <SkeletonPlaceholder class="vps-box-skeleton" />)}
     </div>
   );
 }
@@ -4232,18 +4253,14 @@ function Overview(props: {
                 description={ui().yourServicesDescription}
                 action={<Button kind="ghost" size="sm" renderIcon={Application} onClick={() => props.onNavigate("services")}>{ui().manageServices}</Button>}
               />
-              {props.accountServices.length ? (
-                <HomeServicesCharts
-                  services={props.accountServices}
-                  renewalsByMonth={props.analysis?.charts?.renewalsByMonth || []}
-                  isDark={__homeTheme.isDark}
-                  updatedAt={props.liveUpdatedAt}
-                  refreshing={props.liveRefreshing}
-                  onRefresh={props.onRefreshLive}
-                />
-              ) : (
-                <AccountServiceGrid items={props.accountServices} onNavigate={props.onNavigate} onOrder={props.onOrder} />
-              )}
+              <HomeServicesCharts
+                services={props.accountServices}
+                renewalsByMonth={props.analysis?.charts?.renewalsByMonth || []}
+                isDark={__homeTheme.isDark}
+                updatedAt={props.liveUpdatedAt}
+                refreshing={props.liveRefreshing}
+                onRefresh={props.onRefreshLive}
+              />
             </Layer>
           </Column>
           <Column sm={4} md={8} lg={6} class="home-cell home-side-column">
@@ -4288,75 +4305,21 @@ function Overview(props: {
   );
 }
 
-function inventoryStatusType(status: string) {
-  if (["active", "running", "provisioned", "paid"].includes(status.toLowerCase())) return "green" as const;
-  if (["suspended", "expired", "cancelled", "terminated", "payment_failed"].includes(status.toLowerCase())) return "red" as const;
-  if (["pending", "provisioning"].includes(status.toLowerCase())) return "warm-gray" as const;
-  return "gray" as const;
-}
-
-// What a service card shows, without repeating the same words: the identifier (domain, hostname or
-// instance) as the title, the plan once, and at most two details the title and plan don't already say.
-function serviceCardText(item: AccountService) {
-  const parts = item.name.split(/\s+·\s+/).map((part) => part.trim()).filter(Boolean);
-  const title = parts[parts.length - 1] || item.name;
-  const plan = item.plan && item.plan !== title ? item.plan : null;
-  const said = [item.name, item.plan || "", item.category].map((text) => text.toLowerCase());
-  const details = item.features
-    .filter((feature) => {
-      const value = feature.trim().toLowerCase();
-      return value && !said.some((text) => text === value || text.includes(value) || value.includes(text) && text.length > 3);
-    })
-    .slice(0, 2);
-  return { title, plan, details };
-}
-
-// Picture of a service: the server drawing for a VPS, the panel logo for hosting, an icon for the rest.
-function ServicePicture(props: { item: AccountService }) {
-  const kind = () => `${props.item.category} ${props.item.plan || ""} ${props.item.name}`.toLowerCase();
-  if (/vps|lxc|kvm/.test(props.item.category.toLowerCase())) return <ServerDrawing tone={inventoryStatusType(props.item.status)} />;
-  if (/cpanel/.test(kind())) return <img class="service-picture" src="/service-logos/cpanel.svg" alt="" width="56" height="56" />;
-  if (/directadmin/.test(kind())) return <img class="service-picture" src="/service-logos/directadmin.svg" alt="" width="56" height="56" />;
-  const Icon = /domain/.test(props.item.category.toLowerCase()) ? Earth : /mail/.test(props.item.category.toLowerCase()) ? Email : Application;
-  return <Icon size={48} class="service-picture" aria-hidden="true" />;
-}
-
-// One service: picture, name, plan and renewal, status. The whole card opens it.
-function ServiceCard(props: { item: AccountService; renewsLabel: string; title: string; onOpen: () => void }) {
+function NoServices(props: { onOrder?: () => void }) {
+  const ui = () => currentDashCopy().copy.strings;
   return (
-    <ClickableTile class="vps-card" title={props.title} onClick={props.onOpen}>
-      <span class="vps-card__picture"><ServicePicture item={props.item} /></span>
-      <strong class="vps-card__name">{serviceCardText(props.item).title}</strong>
-      <span class="vps-card__meta">
-        {[props.item.plan || props.item.category, props.item.renewsAt ? `${props.renewsLabel} ${new Date(props.item.renewsAt).toLocaleDateString()}` : null].filter(Boolean).join(" · ")}
-      </span>
-      <Tag class="kh-dot" size="sm" type={inventoryStatusType(props.item.status)}>{props.item.status}</Tag>
-    </ClickableTile>
-  );
-}
-
-function AccountServiceGrid(props: { items: AccountService[]; onNavigate: (view: View) => void; onOrder?: () => void }) {
-  const __dashCopy = currentDashCopy;
-  const ui = () => __dashCopy().copy.strings;
-  return <>{!props.items.length ? (
     <div class="vps-empty">
       <ServerDrawing />
       <h2>{ui().noServicesYet}</h2>
       {props.onOrder ? <Button renderIcon={Add} onClick={props.onOrder}>{ui().chooseService}</Button> : null}
     </div>
-  ) : (
-    <div class="vps-grid">
-      {props.items.map((item) => (
-        <ServiceCard item={item} renewsLabel={ui().renews} title={ui().viewDetails} onOpen={() => props.onNavigate(accountServiceDetailView(item))} />
-      ))}
-    </div>
-  )}</>;
+  );
 }
 
-// A small rack server; its lights take the colour of the status.
-function ServerDrawing(props: { tone?: "green" | "red" | "warm-gray" | "gray" }) {
+// A small rack server.
+function ServerDrawing() {
   return (
-    <svg class={`server-drawing server-drawing--${props.tone ?? "gray"}`} viewBox="0 0 96 72" width="96" height="72" aria-hidden="true">
+    <svg class="server-drawing" viewBox="0 0 96 72" width="96" height="72" aria-hidden="true">
       {[4, 27, 50].map((y) => (
         <g>
           <rect class="server-drawing__unit" x="4" y={y} width="88" height="18" rx="5" />
@@ -4367,72 +4330,6 @@ function ServerDrawing(props: { tone?: "green" | "red" | "warm-gray" | "gray" })
     </svg>
   );
 }
-
-function AccountServiceDetail(props: {
-  item: AccountService | null;
-  loading: boolean;
-  onNavigate: (view: View) => void;
-  onOpen: (item: PortalItem) => void;
-}) {
-  const __dashCopy = currentDashCopy;
-  const ui = () => __dashCopy().copy.strings;
-
-  
-  
-
-  const portalId = () => props.item!.detailView.startsWith("service:")
-    ? props.item!.detailView.slice("service:".length)
-    : null;
-  const portal = () => portalId() ? services.find((service) => service.id === portalId()) ?? null : null;
-
-  return <>{(props.loading) ? (<WorkspaceSkeleton tabs={0} />) : (!props.item) ? ((
-      <InlineNotification
-        kind="error"
-        lowContrast
-        hideCloseButton
-        title={ui().noAttachedServices}
-        subtitle={ui().noServicesYetDescription}
-      />
-    )) : ((
-    <div class="provider-service-detail sd">
-      <Tile class="sd-hero">
-        <div class="sd-hero__main">
-          <span class={`fh-claimed__dot${/active|running/i.test(props.item.status) ? " fh-claimed__dot--on" : ""}`} aria-hidden="true" />
-          <div class="sd-hero__copy">
-            <p class="product-workspace-header__eyebrow">{props.item.category}</p>
-            <h2 class="sd-hero__name">{props.item.name}</h2>
-            <div class="fh-claimed__meta">
-              <Tag class="kh-dot" type={inventoryStatusType(props.item.status)} size="sm">{props.item.status}</Tag>
-              {props.item.plan ? <Tag type="cool-gray" size="sm">{props.item.plan}</Tag> : null}
-            </div>
-          </div>
-          <div class="sd-hero__actions">
-            <Button kind="ghost" size="md" onClick={() => props.onNavigate("services")}>{ui().manageServices}</Button>
-            {portal() ? <Button size="md" renderIcon={Launch} onClick={() => props.onOpen(portal()!)}>{ui().openPortal}</Button> : null}
-          </div>
-        </div>
-        <dl class="sd-facts" aria-label={ui().viewDetails}>
-          <div><dt>{ui().type}</dt><dd>{props.item.category}</dd></div>
-          <div><dt>{ui().service}</dt><dd>{props.item.plan || props.item.category}</dd></div>
-          <div><dt>{__dashCopy().copy.renewal}</dt><dd>{props.item.renewsAt ? new Date(props.item.renewsAt).toLocaleDateString() : ui().noRenewalDate}</dd></div>
-          <div><dt>{ui().status}</dt><dd>{props.item.status}</dd></div>
-        </dl>
-      </Tile>
-
-      {props.item.features.length ? (
-        <Tile class="sd-features">
-          <h3>{ui().whatSupports}</h3>
-          <ul>
-            {props.item.features.map((feature) => (
-              <li><Checkmark size={16} aria-hidden="true" /><span>{feature}</span></li>
-            ))}
-          </ul>
-        </Tile>
-      ) : null}
-    </div>
-  ))}</>;
-}
-
 
 function SectionHeading(props: { title: string; description: string; action?: JSX.Element }) {
   return (

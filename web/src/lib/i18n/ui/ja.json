@@ -2509,7 +2509,7 @@
 "Technical": "技術担当",
 "Custom": "カスタム",
 "See services, addresses and renewals": "サービス、アドレス、更新の表示",
-"Manage services: power, DNS, mailboxes, snapshots": "サービスの管理：電源、DNS、メールボックス、スナップショット",
+"Manage services: power, DNS, mailboxes, snapshots": "サービスの管理：電源、DNS、メールボックス、snapshot",
 "Open passwords, control panels and terminals": "パスワード、コントロールパネル、ターミナルを開く",
 "Cancel, delete or restore services and transfer domains out": "サービスの解約、削除、復元とドメインの移管",
 "See credit, invoices and orders, and add credit": "クレジット、請求書、注文の表示とクレジットの追加",

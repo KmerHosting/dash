@@ -2507,7 +2507,7 @@
 "Administrator": "管理員",
 "Custom": "自訂",
 "See services, addresses and renewals": "檢視服務、地址和續約",
-"Manage services: power, DNS, mailboxes, snapshots": "管理服務：電源、DNS、信箱、快照",
+"Manage services: power, DNS, mailboxes, snapshots": "管理服務：電源、DNS、信箱、snapshot",
 "Open passwords, control panels and terminals": "開啟密碼、控制面板和終端機",
 "Cancel, delete or restore services and transfer domains out": "取消、刪除或還原服務，以及轉出網域",
 "See credit, invoices and orders, and add credit": "檢視餘額、發票和訂單，並儲值",

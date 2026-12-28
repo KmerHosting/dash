@@ -2468,7 +2468,7 @@
 "Technical": "فنی",
 "Custom": "سفارشی",
 "See services, addresses and renewals": "دیدن سرویس‌ها، نشانی‌ها و تمدیدها",
-"Manage services: power, DNS, mailboxes, snapshots": "مدیریت سرویس‌ها: روشن و خاموش، DNS، صندوق‌های ایمیل، اسنپ‌شات‌ها",
+"Manage services: power, DNS, mailboxes, snapshots": "مدیریت سرویس‌ها: روشن و خاموش، DNS، صندوق‌های ایمیل، snapshotها",
 "Open passwords, control panels and terminals": "باز کردن رمزها، کنترل پنل‌ها و ترمینال‌ها",
 "Cancel, delete or restore services and transfer domains out": "لغو، حذف یا بازیابی سرویس‌ها و انتقال دامنه‌ها به بیرون",
 "See credit, invoices and orders, and add credit": "دیدن اعتبار، صورت‌حساب‌ها و سفارش‌ها و افزودن اعتبار",

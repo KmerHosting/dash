@@ -46,7 +46,7 @@ for (const [size, width, height] of [['ordinateur', 1280, 900], ['telephone', 39
       await run(`document.querySelectorAll('.account-settings [role="tab"]')[6].click()`);
       await until(`document.querySelector('#account-deletion .acct-actions:last-child button:not([disabled])') && document.querySelector('#account-deletion dl')`, 'status');
       await Bun.sleep(1500);
-      await run(`document.querySelectorAll('#account-deletion .acct-group')[2].scrollIntoView({ block: 'end' }); window.scrollBy(0, 40)`);
+      await run(`document.querySelectorAll('#account-deletion .acct-group')[2].scrollIntoView({ block: 'center' })`);
       await Bun.sleep(500);
       await shot(`${size}-${lang}-${asked ? 'enregistree' : 'avant'}`);
       if (!asked) {

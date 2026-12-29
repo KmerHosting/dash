@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.127.0](https://github.com/KmerHosting/dash/compare/v2.126.1...v2.127.0) (2026-12-29)
+
+
+### Features
+
+* **account:** one calm layout for the account page, My Data in its own tab ([#209](https://github.com/KmerHosting/dash/issues/209)) ([fdeaefb](https://github.com/KmerHosting/dash/commit/fdeaefb85802090401317c0e83784eade453454a))
+
 ## [2.126.1](https://github.com/KmerHosting/dash/compare/v2.126.0...v2.126.1) (2026-12-29)
 
 

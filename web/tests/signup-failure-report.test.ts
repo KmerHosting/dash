@@ -16,6 +16,12 @@ describe('failed sign-up report', () => {
     expect(reasons()).toEqual([]);
   });
 
+  it('skips the address of a deleted account', async () => {
+    reportSignupFailure('a@example.com', { message: "This email address can't be used to create a new account until 2027-03-29.", status: 400 });
+    await settle();
+    expect(reasons()).toEqual([]);
+  });
+
   it('names a lost connection and keeps the code of other errors', async () => {
     reportSignupFailure('a@example.com', { message: 'Failed to fetch', status: 0 });
     reportSignupFailure('a@example.com', { message: 'Weak', code: 'weak_password', status: 422 });

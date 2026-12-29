@@ -2014,6 +2014,7 @@
 "The upload was interrupted.": "اپ لوڈ رک گیا۔",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "ہم عارضی یا ڈسپوزایبل ای میل پتے قبول نہیں کر سکتے۔ براہ کرم کسی مستقل ای میل پتے سے سائن اپ کریں (مثال کے طور پر Gmail، Outlook یا آپ کی کمپنی کی ای میل)۔",
 "This email address doesn't look valid. Please check it and try again.": "یہ ای میل پتہ درست نہیں لگتا۔ براہ کرم اسے چیک کریں اور دوبارہ کوشش کریں۔",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "یہ ای میل پتہ ایک حذف شدہ اکاؤنٹ کا تھا اور ابھی استعمال نہیں کیا جا سکتا۔ براہ کرم کوئی دوسرا پتہ استعمال کریں۔",
 "Enter a valid country calling code, for example 237.": "درست ملکی کوڈ درج کریں، مثلاً 237۔",
 "Phone calling code": "فون کا ملکی کوڈ",
 "Suggested: +{{code}}": "تجویز: +{{code}}",

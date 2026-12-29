@@ -2012,6 +2012,7 @@
 "The upload was interrupted.": "అప్‌లోడ్ ఆగిపోయింది.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "మేము తాత్కాలిక లేదా డిస్పోజబుల్ ఇమెయిల్ చిరునామాలను అంగీకరించలేము. దయచేసి శాశ్వత ఇమెయిల్ చిరునామాతో సైన్ అప్ చేయండి (ఉదాహరణకు Gmail, Outlook లేదా మీ కంపెనీ ఇమెయిల్).",
 "This email address doesn't look valid. Please check it and try again.": "ఈ ఇమెయిల్ చిరునామా చెల్లుబాటు అయ్యేలా కనిపించడం లేదు. దయచేసి దాన్ని తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "ఈ ఇమెయిల్ చిరునామా తొలగించిన ఖాతాకు చెందినది, దీన్ని ఇంకా ఉపయోగించలేరు. దయచేసి మరో చిరునామాను ఉపయోగించండి.",
 "Enter a valid country calling code, for example 237.": "చెల్లుబాటు అయ్యే దేశ కోడ్‌ను నమోదు చేయండి, ఉదా. 237.",
 "Phone calling code": "ఫోన్ దేశ కోడ్",
 "Suggested: +{{code}}": "సూచన: +{{code}}",

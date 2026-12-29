@@ -2085,6 +2085,7 @@
 "The upload was interrupted.": "上傳已中斷。",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "我們不接受臨時或一次性電子郵件地址。請使用永久電子郵件地址註冊（例如 Gmail、Outlook 或您的公司電子信箱）。",
 "This email address doesn't look valid. Please check it and try again.": "此電子郵件地址似乎無效。請檢查後重試。",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "此電子郵件地址屬於已刪除的帳戶，目前還不能使用。請使用其他地址。",
 "Enter a valid country calling code, for example 237.": "請輸入有效的國家/地區區號，例如 237。",
 "Phone calling code": "電話國家/地區區號",
 "Suggested: +{{code}}": "建議：+{{code}}",

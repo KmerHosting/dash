@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.128.0](https://github.com/KmerHosting/dash/compare/v2.127.1...v2.128.0) (2026-12-29)
+
+
+### Features
+
+* **support:** choose the service and the priority of a request ([#214](https://github.com/KmerHosting/dash/issues/214)) ([77bf8c3](https://github.com/KmerHosting/dash/commit/77bf8c378eaafb644632494bea82d003aa008d2f))
+
 ## [2.127.1](https://github.com/KmerHosting/dash/compare/v2.127.0...v2.127.1) (2026-12-29)
 
 

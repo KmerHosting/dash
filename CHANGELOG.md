@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.126.1](https://github.com/KmerHosting/dash/compare/v2.126.0...v2.126.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **loading:** table titles load like the other placeholders ([#207](https://github.com/KmerHosting/dash/issues/207)) ([028c4a4](https://github.com/KmerHosting/dash/commit/028c4a43cb9418985b1f3f8716d2ccb779052c10))
+
 ## [2.126.0](https://github.com/KmerHosting/dash/compare/v2.125.0...v2.126.0) (2026-12-28)
 
 

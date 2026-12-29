@@ -2586,5 +2586,10 @@
 "Details": "详情",
 "Not linked": "未关联",
 "The calling code must match your country.": "国际区号必须与您的国家/地区一致。",
-"Storage and rights": "存储与权利"
+"Storage and rights": "存储与权利",
+"About": "相关服务",
+"No service in particular": "无特定服务",
+"Low": "低",
+"Medium": "中",
+"High": "高"
 }

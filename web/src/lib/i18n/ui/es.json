@@ -2543,5 +2543,10 @@
 "Details": "Detalles",
 "Not linked": "No vinculado",
 "The calling code must match your country.": "El prefijo debe corresponder a su país.",
-"Storage and rights": "Almacenamiento y derechos"
+"Storage and rights": "Almacenamiento y derechos",
+"About": "Servicio relacionado",
+"No service in particular": "Ningún servicio en particular",
+"Low": "Baja",
+"Medium": "Media",
+"High": "Alta"
 }

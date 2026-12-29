@@ -2587,5 +2587,10 @@
 "Details": "세부정보",
 "Not linked": "연결되지 않음",
 "The calling code must match your country.": "국가 번호는 거주 국가와 일치해야 합니다.",
-"Storage and rights": "저장 및 권리"
+"Storage and rights": "저장 및 권리",
+"About": "관련 서비스",
+"No service in particular": "특정 서비스 없음",
+"Low": "낮음",
+"Medium": "보통",
+"High": "높음"
 }

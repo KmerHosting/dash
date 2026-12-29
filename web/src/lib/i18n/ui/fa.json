@@ -2547,5 +2547,10 @@
 "Details": "جزئیات",
 "Not linked": "متصل نیست",
 "The calling code must match your country.": "کد تماس باید با کشور شما مطابقت داشته باشد.",
-"Storage and rights": "ذخیره‌سازی و حقوق"
+"Storage and rights": "ذخیره‌سازی و حقوق",
+"About": "سرویس مربوط",
+"No service in particular": "بدون سرویس مشخص",
+"Low": "کم",
+"Medium": "متوسط",
+"High": "زیاد"
 }

@@ -2584,5 +2584,10 @@
 "Details": "विवरण",
 "Not linked": "लिंक नहीं है",
 "The calling code must match your country.": "कॉलिंग कोड आपके देश से मेल खाना चाहिए।",
-"Storage and rights": "संग्रहण और अधिकार"
+"Storage and rights": "संग्रहण और अधिकार",
+"About": "संबंधित सेवा",
+"No service in particular": "कोई विशेष सेवा नहीं",
+"Low": "कम",
+"Medium": "मध्यम",
+"High": "उच्च"
 }

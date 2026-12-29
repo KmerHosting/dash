@@ -2583,5 +2583,10 @@
 "Details": "Chi tiết",
 "Not linked": "Chưa liên kết",
 "The calling code must match your country.": "Mã quốc gia phải khớp với quốc gia của bạn.",
-"Storage and rights": "Lưu trữ và quyền"
+"Storage and rights": "Lưu trữ và quyền",
+"About": "Dịch vụ liên quan",
+"No service in particular": "Không có dịch vụ cụ thể",
+"Low": "Thấp",
+"Medium": "Trung bình",
+"High": "Cao"
 }

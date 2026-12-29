@@ -2584,5 +2584,10 @@
 "Details": "বিস্তারিত",
 "Not linked": "লিঙ্ক করা নেই",
 "The calling code must match your country.": "কলিং কোড আপনার দেশের সঙ্গে মিলতে হবে।",
-"Storage and rights": "সংরক্ষণ ও অধিকার"
+"Storage and rights": "সংরক্ষণ ও অধিকার",
+"About": "সংশ্লিষ্ট পরিষেবা",
+"No service in particular": "নির্দিষ্ট কোনো পরিষেবা নয়",
+"Low": "কম",
+"Medium": "মাঝারি",
+"High": "উচ্চ"
 }

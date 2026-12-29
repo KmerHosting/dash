@@ -592,6 +592,16 @@
   font-size: 0.8125rem;
 }
 
+.support-thread__detail {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.support-thread__detail strong {
+  color: var(--cds-text-primary);
+  font-weight: 500;
+}
+
 .support-thread__messages {
   display: grid;
   gap: spacing.$spacing-05;
@@ -689,6 +699,8 @@
 
 .support-composer__box {
   display: grid;
+  // The long hint of the toolbar is cut, it never widens the box.
+  grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--cds-border-subtle-01);
   border-radius: 0.875rem;
   background: var(--cds-field-01);

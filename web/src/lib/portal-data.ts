@@ -98,7 +98,7 @@ export const services: PortalItem[] = createMutable<PortalItem[]>([
     status: "Available",
     url: "https://dash.kmerhosting.com/reseller-hosting/",
     preview: "Order and manage a DirectAdmin reseller service, claim an annual domain benefit, and open DirectAdmin from your central Dashboard.",
-    notes: ["Launch, Scale, Pro and Agency plans", "Paid orders are activated after payment", "Annual domain benefits are claimed in the Dashboard > Domains", "Private nameservers included on Pro and Agency"],
+    notes: ["Launch, Scale, Pro, Agency and Unlimited plans", "Paid orders are activated after payment", "Annual domain benefits are claimed in the Dashboard > Domains", "Private nameservers included on Pro, Agency and Unlimited"],
   },
   {
     id: "bare-metal",
@@ -153,12 +153,12 @@ export const developerTools: PortalItem[] = [
   {
     id: "sdk",
     name: "KmerHosting SDK",
-    description: "Use official client libraries for KmerHosting API workflows in TypeScript, Python, PHP and Java.",
+    description: "Use official client libraries for KmerHosting API workflows in TypeScript, Python, PHP, Java and Rust.",
     kind: "Developer tool",
     status: "Available",
     url: "https://kmerhosting.com/docs/developer/sdk",
     preview: "Choose the SDK that matches your application stack and keep API authentication server-side.",
-    notes: ["TypeScript, Python, PHP and Java packages", "Shared resource model across account, domains, hosting, email, LXC and KVM", "API-key authentication with idempotent writes"],
+    notes: ["TypeScript, Python, PHP, Java and Rust packages", "Shared resource model across account, domains, hosting, email, LXC and KVM", "API-key authentication with idempotent writes"],
     githubUrl: "https://github.com/KmerHosting/sdk",
     setup: [
       { label: "TypeScript", description: "Install the official TypeScript SDK.", code: "npm install @kmerhosting/sdk" },

@@ -326,6 +326,7 @@ const sharedFamilyOrder: SharedPlanFamily[] = ["general", "php", "wordpress", "n
 function resellerPlanFeatures(plan: SharedPlan, copy: PricingCopy) {
   const sourceFeatures = featureStrings(plan.features);
   const advancedDomainBenefit = /-(?:pro|agency)$/.test(plan.code.toLowerCase());
+  const privateNameservers = /-(?:pro|agency|unlimited)$/.test(plan.code.toLowerCase());
   const storage = plan.storage_gb ? tr("{v0} GB NVMe storage", { v0: plan.storage_gb }) : "";
   const accountLimit = plan.account_limit == null ? tr("Unlimited DirectAdmin accounts") : tr("{v0} DirectAdmin accounts", { v0: plan.account_limit });
   const bandwidth = plan.bandwidth_gb == null
@@ -342,7 +343,7 @@ function resellerPlanFeatures(plan: SharedPlan, copy: PricingCopy) {
     accountLimit,
     bandwidth,
     advancedDomainBenefit ? copy.resellerDomainAdvanced : copy.resellerDomainStandard,
-    advancedDomainBenefit ? copy.resellerPrivateNameservers : copy.resellerNoPrivateNameservers,
+    privateNameservers ? copy.resellerPrivateNameservers : copy.resellerNoPrivateNameservers,
     advancedDomainBenefit ? copy.resellerSslAdvanced : copy.resellerSsl,
     ...details,
   ].filter(Boolean)));

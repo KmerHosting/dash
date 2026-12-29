@@ -7,6 +7,8 @@ export const DISPOSABLE_EMAIL_MESSAGE =
 export const NOT_ACCEPTED_EMAIL_MESSAGE =
   "Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.";
 export const INVALID_EMAIL_MESSAGE = "This email address doesn't look valid. Please check it and try again.";
+export const DELETED_ACCOUNT_EMAIL_MESSAGE =
+  "This email address belonged to a deleted account and can't be used yet. Please use another address.";
 
 // Permanent providers refused by hand (blocked_email_domains rows with reason 'manual').
 const NOT_ACCEPTED = new Set([
@@ -53,5 +55,6 @@ export function signupEmailErrorFromServer(message: string): string | null {
   if (/temporary or disposable email/i.test(message)) return DISPOSABLE_EMAIL_MESSAGE;
   if (/email provider aren.t accepted/i.test(message)) return NOT_ACCEPTED_EMAIL_MESSAGE;
   if (/email address doesn.t look valid/i.test(message)) return INVALID_EMAIL_MESSAGE;
+  if (/can.t be used to create a new account until/i.test(message)) return DELETED_ACCOUNT_EMAIL_MESSAGE;
   return null;
 }

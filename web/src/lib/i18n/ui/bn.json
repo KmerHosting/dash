@@ -2012,6 +2012,7 @@
 "The upload was interrupted.": "আপলোড থেমে গেছে।",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "আমরা অস্থায়ী বা ডিসপোজেবল ইমেল ঠিকানা গ্রহণ করতে পারি না। অনুগ্রহ করে একটি স্থায়ী ইমেল ঠিকানা দিয়ে সাইন আপ করুন (যেমন Gmail, Outlook বা আপনার কোম্পানির ইমেল)।",
 "This email address doesn't look valid. Please check it and try again.": "এই ইমেল ঠিকানাটি সঠিক বলে মনে হচ্ছে না। অনুগ্রহ করে এটি যাচাই করে আবার চেষ্টা করুন।",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "এই ইমেল ঠিকানাটি একটি মুছে ফেলা অ্যাকাউন্টের ছিল এবং এখনও ব্যবহার করা যাবে না। অন্য একটি ঠিকানা ব্যবহার করুন।",
 "Enter a valid country calling code, for example 237.": "একটি বৈধ দেশের কোড দিন, যেমন 237।",
 "Phone calling code": "ফোনের দেশ কোড",
 "Suggested: +{{code}}": "পরামর্শ: +{{code}}",
@@ -2588,5 +2589,11 @@
 "No service in particular": "নির্দিষ্ট কোনো পরিষেবা নয়",
 "Low": "কম",
 "Medium": "মাঝারি",
-"High": "উচ্চ"
+"High": "উচ্চ",
+"Your account will be deleted on {v0}": "আপনার অ্যাকাউন্ট {v0} তারিখে মুছে ফেলা হবে",
+"Until then it works as usual, and you can cancel the request.": "ততদিন এটি আগের মতোই কাজ করবে এবং আপনি অনুরোধ বাতিল করতে পারবেন।",
+"If a service is still active that day, nothing is deleted.": "সেদিন কোনো পরিষেবা সক্রিয় থাকলে কিছুই মুছে ফেলা হয় না।",
+"Cancel the request": "অনুরোধ বাতিল করুন",
+"Request deletion": "মুছে ফেলার অনুরোধ করুন",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "আপনি যেকোনো সময় মুছে ফেলার অনুরোধ করতে পারেন। অ্যাকাউন্ট তৈরির কমপক্ষে 60 দিন পরে এবং কোনো পরিষেবা সক্রিয় না থাকলেই তা মুছে ফেলা হয়।"
 }

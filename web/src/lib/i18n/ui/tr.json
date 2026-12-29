@@ -2012,6 +2012,7 @@
 "The upload was interrupted.": "Yükleme kesildi.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Geçici veya tek kullanımlık e-posta adreslerini kabul edemiyoruz. Lütfen kalıcı bir e-posta adresiyle kaydolun (örneğin Gmail, Outlook veya şirket e-postanız).",
 "This email address doesn't look valid. Please check it and try again.": "Bu e-posta adresi geçerli görünmüyor. Lütfen kontrol edip tekrar deneyin.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "Bu e-posta adresi silinmiş bir hesaba aitti ve henüz kullanılamaz. Lütfen başka bir adres kullanın.",
 "Enter a valid country calling code, for example 237.": "Geçerli bir ülke arama kodu girin, örneğin 237.",
 "Phone calling code": "Telefon ülke kodu",
 "Suggested: +{{code}}": "Öneri: +{{code}}",
@@ -2588,5 +2589,11 @@
 "No service in particular": "Belirli bir hizmet yok",
 "Low": "Düşük",
 "Medium": "Orta",
-"High": "Yüksek"
+"High": "Yüksek",
+"Your account will be deleted on {v0}": "Hesabınızın silineceği tarih: {v0}",
+"Until then it works as usual, and you can cancel the request.": "O güne kadar her zamanki gibi çalışır ve talebi iptal edebilirsiniz.",
+"If a service is still active that day, nothing is deleted.": "O gün hâlâ etkin bir hizmet varsa hiçbir şey silinmez.",
+"Cancel the request": "Talebi iptal et",
+"Request deletion": "Silme talebinde bulun",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Silme talebinde istediğiniz zaman bulunabilirsiniz. Hesap, oluşturulmasından en erken 60 gün sonra ve yalnızca etkin hizmet kalmadıysa silinir."
 }

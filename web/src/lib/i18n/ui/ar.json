@@ -2014,6 +2014,7 @@
 "The upload was interrupted.": "انقطع الرفع.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "لا يمكننا قبول عناوين البريد الإلكتروني المؤقتة أو المستهلكة. يُرجى التسجيل بعنوان بريد إلكتروني دائم (مثل Gmail أو Outlook أو بريد شركتك).",
 "This email address doesn't look valid. Please check it and try again.": "لا يبدو أن عنوان البريد الإلكتروني هذا صالح. يُرجى التحقق منه والمحاولة مرة أخرى.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "كان عنوان البريد الإلكتروني هذا تابعًا لحساب محذوف ولا يمكن استخدامه بعد. يُرجى استخدام عنوان آخر.",
 "Enter a valid country calling code, for example 237.": "أدخل رمز اتصال دولي صالحًا، مثل 237.",
 "Phone calling code": "رمز اتصال الدولة",
 "Suggested: +{{code}}": "مقترح: +{{code}}",
@@ -2551,5 +2552,11 @@
 "No service in particular": "لا خدمة محددة",
 "Low": "منخفضة",
 "Medium": "متوسطة",
-"High": "عالية"
+"High": "عالية",
+"Your account will be deleted on {v0}": "سيُحذف حسابك في {v0}",
+"Until then it works as usual, and you can cancel the request.": "حتى ذلك الحين يعمل كالمعتاد، ويمكنك إلغاء الطلب.",
+"If a service is still active that day, nothing is deleted.": "إذا كانت هناك خدمة لا تزال نشطة في ذلك اليوم، فلن يُحذف أي شيء.",
+"Cancel the request": "إلغاء الطلب",
+"Request deletion": "طلب الحذف",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "يمكنك طلب الحذف في أي وقت. يُحذف الحساب بعد 60 يومًا على الأقل من إنشائه، وفقط إذا لم تعد هناك أي خدمة نشطة."
 }

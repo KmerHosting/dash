@@ -2009,6 +2009,7 @@
 "The upload was interrupted.": "La subida se interrumpió.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "No podemos aceptar direcciones de correo temporales o desechables. Regístrate con una dirección de correo permanente (por ejemplo Gmail, Outlook o el correo de tu empresa).",
 "This email address doesn't look valid. Please check it and try again.": "Esta dirección de correo no parece válida. Revísala e inténtalo de nuevo.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "Esta dirección de correo pertenecía a una cuenta eliminada y todavía no se puede usar. Usa otra dirección.",
 "Enter a valid country calling code, for example 237.": "Introduce un prefijo de país válido, por ejemplo 237.",
 "Phone calling code": "Prefijo telefónico",
 "Suggested: +{{code}}": "Sugerencia: +{{code}}",
@@ -2547,5 +2548,11 @@
 "No service in particular": "Ningún servicio en particular",
 "Low": "Baja",
 "Medium": "Media",
-"High": "Alta"
+"High": "Alta",
+"Your account will be deleted on {v0}": "Tu cuenta se eliminará el {v0}",
+"Until then it works as usual, and you can cancel the request.": "Hasta entonces funciona con normalidad y puedes cancelar la solicitud.",
+"If a service is still active that day, nothing is deleted.": "Si un servicio sigue activo ese día, no se elimina nada.",
+"Cancel the request": "Cancelar la solicitud",
+"Request deletion": "Solicitar la eliminación",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Puedes solicitar la eliminación en cualquier momento. La cuenta se elimina como pronto 60 días después de su creación, y solo si ningún servicio sigue activo."
 }

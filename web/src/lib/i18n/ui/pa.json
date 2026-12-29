@@ -2012,6 +2012,7 @@
 "The upload was interrupted.": "ਅੱਪਲੋਡ ਰੁਕ ਗਿਆ।",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "ਅਸੀਂ ਅਸਥਾਈ ਜਾਂ ਡਿਸਪੋਜ਼ੇਬਲ ਈਮੇਲ ਪਤੇ ਸਵੀਕਾਰ ਨਹੀਂ ਕਰ ਸਕਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਕਿਸੇ ਸਥਾਈ ਈਮੇਲ ਪਤੇ ਨਾਲ ਸਾਈਨ ਅੱਪ ਕਰੋ (ਉਦਾਹਰਨ ਲਈ Gmail, Outlook ਜਾਂ ਤੁਹਾਡੀ ਕੰਪਨੀ ਦੀ ਈਮੇਲ)।",
 "This email address doesn't look valid. Please check it and try again.": "ਇਹ ਈਮੇਲ ਪਤਾ ਸਹੀ ਨਹੀਂ ਲੱਗਦਾ। ਕਿਰਪਾ ਕਰਕੇ ਇਸਨੂੰ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "ਇਹ ਈਮੇਲ ਪਤਾ ਇੱਕ ਮਿਟਾਏ ਗਏ ਖਾਤੇ ਦਾ ਸੀ ਅਤੇ ਅਜੇ ਵਰਤਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਪਤਾ ਵਰਤੋ।",
 "Enter a valid country calling code, for example 237.": "ਸਹੀ ਦੇਸ਼ ਕੋਡ ਦਰਜ ਕਰੋ, ਜਿਵੇਂ 237।",
 "Phone calling code": "ਫ਼ੋਨ ਦੇਸ਼ ਕੋਡ",
 "Suggested: +{{code}}": "ਸੁਝਾਅ: +{{code}}",
@@ -2588,5 +2589,11 @@
 "No service in particular": "ਕੋਈ ਖ਼ਾਸ ਸੇਵਾ ਨਹੀਂ",
 "Low": "ਘੱਟ",
 "Medium": "ਦਰਮਿਆਨੀ",
-"High": "ਉੱਚ"
+"High": "ਉੱਚ",
+"Your account will be deleted on {v0}": "ਤੁਹਾਡਾ ਖਾਤਾ {v0} ਨੂੰ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ",
+"Until then it works as usual, and you can cancel the request.": "ਉਦੋਂ ਤੱਕ ਇਹ ਆਮ ਵਾਂਗ ਕੰਮ ਕਰਦਾ ਹੈ ਅਤੇ ਤੁਸੀਂ ਬੇਨਤੀ ਰੱਦ ਕਰ ਸਕਦੇ ਹੋ।",
+"If a service is still active that day, nothing is deleted.": "ਜੇ ਉਸ ਦਿਨ ਕੋਈ ਸੇਵਾ ਅਜੇ ਵੀ ਸਰਗਰਮ ਹੈ, ਤਾਂ ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ ਜਾਂਦਾ।",
+"Cancel the request": "ਬੇਨਤੀ ਰੱਦ ਕਰੋ",
+"Request deletion": "ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਕਰੋ",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਕਰ ਸਕਦੇ ਹੋ। ਖਾਤਾ ਬਣਨ ਤੋਂ ਘੱਟੋ-ਘੱਟ 60 ਦਿਨ ਬਾਅਦ ਅਤੇ ਸਿਰਫ਼ ਤਾਂ ਮਿਟਾਇਆ ਜਾਂਦਾ ਹੈ ਜੇ ਕੋਈ ਸੇਵਾ ਸਰਗਰਮ ਨਾ ਹੋਵੇ।"
 }

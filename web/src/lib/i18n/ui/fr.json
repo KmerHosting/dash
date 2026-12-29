@@ -1856,6 +1856,7 @@
 "The upload was interrupted.": "L'envoi a été interrompu.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Nous ne pouvons pas accepter les adresses e-mail temporaires ou jetables. Veuillez vous inscrire avec une adresse e-mail permanente (par exemple Gmail, Outlook ou l'e-mail de votre entreprise).",
 "This email address doesn't look valid. Please check it and try again.": "Cette adresse e-mail ne semble pas valide. Veuillez la vérifier et réessayer.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "Cette adresse e-mail appartenait à un compte supprimé et ne peut pas encore être réutilisée. Veuillez en utiliser une autre.",
 "Enter a valid country calling code, for example 237.": "Saisissez un indicatif pays valide, par exemple 237.",
 "Phone calling code": "Indicatif téléphonique",
 "Suggested: +{{code}}": "Suggestion : +{{code}}",
@@ -2376,5 +2377,11 @@
 "No service in particular": "Aucun service en particulier",
 "Low": "Basse",
 "Medium": "Moyenne",
-"High": "Haute"
+"High": "Haute",
+"Your account will be deleted on {v0}": "Votre compte sera supprimé le {v0}",
+"Until then it works as usual, and you can cancel the request.": "D’ici là, il fonctionne normalement et vous pouvez annuler la demande.",
+"If a service is still active that day, nothing is deleted.": "Si un service est encore actif ce jour-là, rien n’est supprimé.",
+"Cancel the request": "Annuler la demande",
+"Request deletion": "Demander la suppression",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Vous pouvez demander la suppression à tout moment. Le compte est supprimé au plus tôt 60 jours après sa création, et seulement si aucun service n’est encore actif."
 }

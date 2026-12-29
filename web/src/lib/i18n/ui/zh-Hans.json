@@ -2085,6 +2085,7 @@
 "The upload was interrupted.": "上传已中断。",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "我们不接受临时或一次性电子邮件地址。请使用永久电子邮件地址注册（例如 Gmail、Outlook 或您的公司邮箱）。",
 "This email address doesn't look valid. Please check it and try again.": "此电子邮件地址似乎无效。请检查后重试。",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "此邮箱地址属于已删除的账户，目前还不能使用。请使用其他地址。",
 "Enter a valid country calling code, for example 237.": "请输入有效的国家/地区区号，例如 237。",
 "Phone calling code": "电话国家/地区区号",
 "Suggested: +{{code}}": "建议：+{{code}}",
@@ -2590,5 +2591,11 @@
 "No service in particular": "无特定服务",
 "Low": "低",
 "Medium": "中",
-"High": "高"
+"High": "高",
+"Your account will be deleted on {v0}": "您的账户将于{v0}删除",
+"Until then it works as usual, and you can cancel the request.": "在此之前账户可照常使用，您也可以取消请求。",
+"If a service is still active that day, nothing is deleted.": "如果当天仍有服务处于活动状态，则不会删除任何内容。",
+"Cancel the request": "取消请求",
+"Request deletion": "请求删除",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "您可以随时请求删除。账户最早在创建满 60 天后删除，且仅在没有任何活动服务时删除。"
 }

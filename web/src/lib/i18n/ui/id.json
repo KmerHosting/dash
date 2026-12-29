@@ -2007,6 +2007,7 @@
 "The upload was interrupted.": "Unggahan terputus.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Kami tidak dapat menerima alamat email sementara atau sekali pakai. Silakan daftar dengan alamat email permanen (misalnya Gmail, Outlook, atau email perusahaan Anda).",
 "This email address doesn't look valid. Please check it and try again.": "Alamat email ini tampaknya tidak valid. Silakan periksa dan coba lagi.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "Alamat email ini milik akun yang sudah dihapus dan belum dapat digunakan. Gunakan alamat lain.",
 "Enter a valid country calling code, for example 237.": "Masukkan kode negara telepon yang valid, misalnya 237.",
 "Phone calling code": "Kode negara telepon",
 "Suggested: +{{code}}": "Saran: +{{code}}",
@@ -2585,5 +2586,11 @@
 "No service in particular": "Tidak ada layanan tertentu",
 "Low": "Rendah",
 "Medium": "Sedang",
-"High": "Tinggi"
+"High": "Tinggi",
+"Your account will be deleted on {v0}": "Akun Anda akan dihapus pada {v0}",
+"Until then it works as usual, and you can cancel the request.": "Sampai saat itu akun berfungsi seperti biasa dan Anda dapat membatalkan permintaan.",
+"If a service is still active that day, nothing is deleted.": "Jika masih ada layanan aktif pada hari itu, tidak ada yang dihapus.",
+"Cancel the request": "Batalkan permintaan",
+"Request deletion": "Minta penghapusan",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Anda dapat meminta penghapusan kapan saja. Akun dihapus paling cepat 60 hari setelah dibuat, dan hanya jika tidak ada layanan yang masih aktif."
 }

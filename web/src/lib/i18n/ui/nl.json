@@ -2005,6 +2005,7 @@
 "The upload was interrupted.": "De upload is onderbroken.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "We kunnen geen tijdelijke of wegwerp-e-mailadressen accepteren. Meld je aan met een permanent e-mailadres (bijvoorbeeld Gmail, Outlook of je zakelijke e-mail).",
 "This email address doesn't look valid. Please check it and try again.": "Dit e-mailadres lijkt niet geldig. Controleer het en probeer het opnieuw.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "Dit e-mailadres hoorde bij een verwijderd account en kan nog niet worden gebruikt. Gebruik een ander adres.",
 "Enter a valid country calling code, for example 237.": "Voer een geldige landcode in, bijvoorbeeld 237.",
 "Phone calling code": "Telefoonlandcode",
 "Suggested: +{{code}}": "Suggestie: +{{code}}",
@@ -2581,5 +2582,11 @@
 "No service in particular": "Geen specifieke dienst",
 "Low": "Laag",
 "Medium": "Gemiddeld",
-"High": "Hoog"
+"High": "Hoog",
+"Your account will be deleted on {v0}": "Uw account wordt verwijderd op {v0}",
+"Until then it works as usual, and you can cancel the request.": "Tot dan werkt het zoals gewoonlijk en kunt u het verzoek annuleren.",
+"If a service is still active that day, nothing is deleted.": "Als er die dag nog een dienst actief is, wordt er niets verwijderd.",
+"Cancel the request": "Verzoek annuleren",
+"Request deletion": "Verwijdering aanvragen",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "U kunt de verwijdering op elk moment aanvragen. Het account wordt op zijn vroegst 60 dagen na het aanmaken verwijderd, en alleen als er geen dienst meer actief is."
 }

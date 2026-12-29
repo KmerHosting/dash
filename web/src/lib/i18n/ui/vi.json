@@ -2011,6 +2011,7 @@
 "The upload was interrupted.": "Quá trình tải lên bị gián đoạn.",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "Chúng tôi không thể chấp nhận địa chỉ email tạm thời hoặc dùng một lần. Vui lòng đăng ký bằng địa chỉ email cố định (ví dụ Gmail, Outlook hoặc email công ty của bạn).",
 "This email address doesn't look valid. Please check it and try again.": "Địa chỉ email này có vẻ không hợp lệ. Vui lòng kiểm tra và thử lại.",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "Địa chỉ email này thuộc về một tài khoản đã xóa và chưa thể sử dụng lại. Vui lòng dùng địa chỉ khác.",
 "Enter a valid country calling code, for example 237.": "Nhập mã quốc gia điện thoại hợp lệ, ví dụ 237.",
 "Phone calling code": "Mã quốc gia điện thoại",
 "Suggested: +{{code}}": "Gợi ý: +{{code}}",
@@ -2587,5 +2588,11 @@
 "No service in particular": "Không có dịch vụ cụ thể",
 "Low": "Thấp",
 "Medium": "Trung bình",
-"High": "Cao"
+"High": "Cao",
+"Your account will be deleted on {v0}": "Tài khoản của bạn sẽ bị xóa vào {v0}",
+"Until then it works as usual, and you can cancel the request.": "Cho đến lúc đó, tài khoản vẫn hoạt động bình thường và bạn có thể hủy yêu cầu.",
+"If a service is still active that day, nothing is deleted.": "Nếu hôm đó vẫn còn dịch vụ đang hoạt động, sẽ không có gì bị xóa.",
+"Cancel the request": "Hủy yêu cầu",
+"Request deletion": "Yêu cầu xóa",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Bạn có thể yêu cầu xóa bất cứ lúc nào. Tài khoản bị xóa sớm nhất 60 ngày sau khi tạo, và chỉ khi không còn dịch vụ nào hoạt động."
 }

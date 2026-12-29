@@ -2014,6 +2014,7 @@
 "The upload was interrupted.": "اپ لوڈ رک گیا۔",
 "We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).": "ہم عارضی یا ڈسپوزایبل ای میل پتے قبول نہیں کر سکتے۔ براہ کرم کسی مستقل ای میل پتے سے سائن اپ کریں (مثال کے طور پر Gmail، Outlook یا آپ کی کمپنی کی ای میل)۔",
 "This email address doesn't look valid. Please check it and try again.": "یہ ای میل پتہ درست نہیں لگتا۔ براہ کرم اسے چیک کریں اور دوبارہ کوشش کریں۔",
+"This email address belonged to a deleted account and can't be used yet. Please use another address.": "یہ ای میل پتہ ایک حذف شدہ اکاؤنٹ کا تھا اور ابھی استعمال نہیں کیا جا سکتا۔ براہ کرم کوئی دوسرا پتہ استعمال کریں۔",
 "Enter a valid country calling code, for example 237.": "درست ملکی کوڈ درج کریں، مثلاً 237۔",
 "Phone calling code": "فون کا ملکی کوڈ",
 "Suggested: +{{code}}": "تجویز: +{{code}}",
@@ -2552,5 +2553,11 @@
 "No service in particular": "کوئی خاص سروس نہیں",
 "Low": "کم",
 "Medium": "درمیانی",
-"High": "زیادہ"
+"High": "زیادہ",
+"Your account will be deleted on {v0}": "آپ کا اکاؤنٹ {v0} کو حذف کر دیا جائے گا",
+"Until then it works as usual, and you can cancel the request.": "اس وقت تک یہ معمول کے مطابق کام کرتا ہے اور آپ درخواست منسوخ کر سکتے ہیں۔",
+"If a service is still active that day, nothing is deleted.": "اگر اس دن کوئی سروس اب بھی فعال ہو تو کچھ حذف نہیں ہوتا۔",
+"Cancel the request": "درخواست منسوخ کریں",
+"Request deletion": "حذف کرنے کی درخواست کریں",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "آپ کسی بھی وقت حذف کرنے کی درخواست کر سکتے ہیں۔ اکاؤنٹ بننے کے کم از کم 60 دن بعد حذف ہوتا ہے، اور صرف اس صورت میں جب کوئی سروس فعال نہ ہو۔"
 }

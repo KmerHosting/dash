@@ -18,7 +18,7 @@ const summary = (lang: string) => ({ ...accountSummary, impersonation: null,
   profile: { ...accountSummary.profile, email: 'aicha@example.com', fullName: 'Aïcha Nguemo', firstName: 'Aïcha', lastName: 'Nguemo', preferredLanguage: lang } });
 const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
 const exp = Math.floor(Date.now() / 1000) + 36000;
-const user = { id: accountSummary.user.id, aud: 'authenticated', role: 'authenticated', email: 'aicha@example.com', app_metadata: { provider: 'email' }, user_metadata: {}, identities: [], created_at: '2026-12-19T09:00:00Z' };
+const user = { id: accountSummary.user.id, aud: 'authenticated', role: 'authenticated', email: 'aicha@example.com', app_metadata: { provider: 'email' }, user_metadata: {}, identities: [], created_at: '2026-12-20T09:00:00Z' };
 const session = { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, exp, role: 'authenticated', aal: 'aal1', session_id: user.id, amr: [] })}.c2ln`, refresh_token: 'r', token_type: 'bearer', expires_in: 36000, expires_at: exp, user };
 const inject = (lang: string, asked: boolean) => `(() => {
   localStorage.setItem('sb-example-auth-token', ${JSON.stringify(JSON.stringify(session))});
@@ -29,7 +29,7 @@ const inject = (lang: string, asked: boolean) => `(() => {
     if (!url.includes('example.supabase.co')) return url.startsWith('/') || url.startsWith(location.origin) ? real(input, init) : reply({}, 404);
     if (url.includes('/auth/v1/user')) return reply(${JSON.stringify(user)});
     if (url.includes('/account/summary')) return reply(${JSON.stringify(summary(lang))});
-    if (url.includes('/account/deletion/status')) return reply({ exists: true, eligible: false, minimumAgeDays: 60, reRegistrationWaitDays: 90, createdAt: '2026-12-19T09:00:00Z', eligibleAt: '2027-02-17T09:00:00Z', accountAgeDays: 10, creditMicros: 4200000, outstandingDebtMicros: 0, activeServiceCount: 0, blockers: [], ...(asked ? { requestedAt: '2026-12-29T09:00:00Z', scheduledFor: '2027-02-17T09:00:00Z' } : {}) });
+    if (url.includes('/account/deletion/status')) return reply({ exists: true, eligible: false, minimumAgeDays: 60, reRegistrationWaitDays: 90, createdAt: '2026-12-20T09:00:00Z', eligibleAt: '2027-02-18T09:00:00Z', accountAgeDays: 9, creditMicros: 4200000, outstandingDebtMicros: 0, activeServiceCount: 0, blockers: [], ...(asked ? { requestedAt: '2026-12-29T09:00:00Z', scheduledFor: '2027-02-18T09:00:00Z' } : {}) });
     return reply({ items: [], notifications: [], data: [] });
   };
 })()`;

@@ -2585,5 +2585,10 @@
 "Details": "詳細資料",
 "Not linked": "未連結",
 "The calling code must match your country.": "國際區碼必須與您的國家/地區一致。",
-"Storage and rights": "儲存與權利"
+"Storage and rights": "儲存與權利",
+"About": "相關服務",
+"No service in particular": "無特定服務",
+"Low": "低",
+"Medium": "中",
+"High": "高"
 }

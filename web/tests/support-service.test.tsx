@@ -13,14 +13,14 @@ let sent: Record<string, unknown>[] = [];
 let dispose = () => {};
 
 /** Opens an address of the dashboard on an account with these services and this request. */
-function open(search: string, owned: unknown[], serviceId: string | null = null) {
+function open(search: string, owned: unknown[], details: { serviceId?: string; priority?: string } = {}) {
   window.sessionStorage.setItem("kmerhosting_dash_impersonation", "test-impersonation-token");
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = decodeURIComponent(String(input instanceof Request ? input.url : input));
     const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
     if (url.endsWith("/account/summary")) return answer({ ...accountSummary, services: owned });
-    if (url.endsWith("/account/support/view")) return answer({ ticket: { ...ticket, serviceId }, messages: [] });
-    if (url.endsWith("/account/support/list")) return answer({ tickets: [] });
+    if (url.endsWith("/account/support/view")) return answer({ ticket: { ...ticket, ...details }, messages: [] });
+    if (url.endsWith("/account/support/list")) return answer({ tickets: [{ ...ticket, ...details }] });
     if (url.endsWith("/account/support/tickets")) {
       sent.push(JSON.parse(String(init?.body)));
       return answer({ ticketId: ticket.id, reference: ticket.reference });
@@ -34,6 +34,7 @@ function open(search: string, owned: unknown[], serviceId: string | null = null)
 }
 
 const field = <T extends HTMLElement>(name: string) => document.querySelector<T>(`#support-${name}`)!;
+const details = () => [...document.querySelectorAll(".support-thread__detail")].map((item) => item.textContent);
 const form = () => vi.waitFor(() => expect(document.querySelector(".cds--modal.is-visible #support-subject")).toBeTruthy(), { timeout: 10_000 });
 function fill(name: string, value: string, event = "input") {
   const input = field<HTMLInputElement>(name);
@@ -82,6 +83,30 @@ it("never requires a service", async () => {
   await form();
   await submit();
   expect(sent[0]).not.toHaveProperty("serviceId");
+  expect(sent[0]).toMatchObject({ priority: "medium" });
+});
+
+it("sends the chosen priority, then starts again from medium", async () => {
+  open("/?view=support-requests&new=1&subject=Site%20down", []);
+  await form();
+  expect([...field<HTMLSelectElement>("priority").options].map((option) => option.text)).toEqual(["Low", "Medium", "High"]);
+  expect(field<HTMLSelectElement>("priority").value).toBe("medium");
+  fill("priority", "high", "change");
+  // The choice is still the one shown after a look at the live chat.
+  fill("channel", "chat", "change");
+  fill("channel", "email", "change");
+  expect(field<HTMLSelectElement>("priority").value).toBe("high");
+  fill("subject", "Site down");
+  await submit();
+  expect(sent[0]).toMatchObject({ priority: "high" });
+  await vi.waitFor(() => expect(field<HTMLSelectElement>("priority").value).toBe("medium"));
+});
+
+it("shows the priority in the list and in the request", async () => {
+  open("/?view=support-requests", services, { priority: "high" });
+  await vi.waitFor(() => expect(document.querySelector("tbody tr td:nth-child(3)")?.textContent).toBe("High"), { timeout: 10_000 });
+  document.querySelector<HTMLButtonElement>("tbody tr td:last-child button")!.click();
+  await vi.waitFor(() => expect(details()).toEqual(["Priority High"]));
 });
 
 it("shows no choice on an account without services", async () => {
@@ -91,12 +116,12 @@ it("shows no choice on an account without services", async () => {
 });
 
 it("names the service in the request, also once it has ended", async () => {
-  open(`/?view=support-requests&ticket=${ticket.id}`, services, id(4));
-  await vi.waitFor(() => expect(document.querySelector(".support-thread__service")?.textContent).toBe("About old.example"), { timeout: 10_000 });
+  open(`/?view=support-requests&ticket=${ticket.id}`, services, { serviceId: id(4) });
+  await vi.waitFor(() => expect(details()).toEqual(["About old.example", "Priority Medium"]), { timeout: 10_000 });
 });
 
 it("says nothing for a request without a service", async () => {
   open(`/?view=support-requests&ticket=${ticket.id}`, services);
   await vi.waitFor(() => expect(document.querySelector(".support-thread__title")?.textContent).toBe("Site down"), { timeout: 10_000 });
-  expect(document.querySelector(".support-thread__service")).toBeNull();
+  expect(details()).toEqual(["Priority Medium"]);
 });

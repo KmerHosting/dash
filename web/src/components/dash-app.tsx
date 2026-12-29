@@ -3360,6 +3360,7 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
   // The service the request is about, never required. The account is read again now and then: the
   // list changes only when a service does, and the choice then starts over.
   const [serviceId, setServiceId] = createSignal("");
+  const [priority, setPriority] = createSignal<SupportPriority>("medium");
   const services = createMemo(() => [...serviceNames(props.services.filter((item) => !hasEnded(item)))], undefined, { equals: (before, after) => String(before) === String(after) });
   createEffect(on(services, () => setServiceId(""), { defer: true }));
   const [subject, setSubject] = createSignal(props.prefill?.subject ?? "");
@@ -3383,6 +3384,7 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
 
   const reset = () => {
     setServiceId("");
+    setPriority("medium");
     setSubject("");
     setMessage("");
     setFiles([]);
@@ -3421,7 +3423,7 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
         contentType: file.type,
         base64: await attachmentBase64(file),
       })));
-      const response = await dashAuth<{ ticketId: string; reference?: string }>("/account/support/tickets", { recipient: recipient(), serviceId: serviceId() || undefined, subject: subject(), message: message(), attachments });
+      const response = await dashAuth<{ ticketId: string; reference?: string }>("/account/support/tickets", { recipient: recipient(), serviceId: serviceId() || undefined, priority: priority(), subject: subject(), message: message(), attachments });
       __notifications.notify({ kind: "success", title: ui().supportSubmitted, subtitle: ui().requestSubmitted.replace("{{reference}}", response.reference || response.ticketId.slice(0, 8)) });
       window.dispatchEvent(new Event(supportUpdatedEvent));
       reset();
@@ -3457,6 +3459,9 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
                     <For each={services()}>{([id, name]) => <SelectItem value={id} text={name} />}</For>
                   </Select>
                 </Show>
+                <Select id="support-priority" labelText={tr("Priority")} value={priority()} onChange={(event) => setPriority(event.target.value as SupportPriority)}>
+                  {(["low", "medium", "high"] as const).map((value) => <SelectItem value={value} text={supportPriorityLabel(value)} />)}
+                </Select>
                 <TextInput
                   id="support-subject"
                   labelText={ui().subject}
@@ -3506,7 +3511,8 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
 
 const supportUpdatedEvent = "kh-support-updated";
 type SupportStatus = "open" | "answered" | "customer_reply" | "in_progress" | "on_hold" | "closed";
-type SupportTicketSummary = { id: string; reference: string; department: string; subject: string; status: SupportStatus; createdAt: string; updatedAt: string; lastReplyAt: string | null; lastReplyBy: "customer" | "staff" | null; rating?: "up" | "down" | null; ratingComment?: string | null; ratedAt?: string | null; serviceId?: string | null };
+type SupportPriority = "low" | "medium" | "high";
+type SupportTicketSummary = { id: string; reference: string; department: string; subject: string; status: SupportStatus; createdAt: string; updatedAt: string; lastReplyAt: string | null; lastReplyBy: "customer" | "staff" | null; rating?: "up" | "down" | null; ratingComment?: string | null; ratedAt?: string | null; serviceId?: string | null; priority?: SupportPriority | null };
 
 /** Thumbs up or down once the team has answered; an optional comment follows the choice. */
 function SupportRating(props: { ticket: SupportTicketSummary; onRated: (thread: { ticket: SupportTicketSummary; messages: SupportThreadMessage[] }) => void }) {
@@ -3590,6 +3596,13 @@ type SupportThreadMessage = { id: string; author: "customer" | "staff"; authorNa
 const supportStatusTag: Record<SupportStatus, "blue" | "green" | "purple" | "teal" | "warm-gray" | "gray"> = {
   open: "blue", answered: "green", customer_reply: "purple", in_progress: "teal", on_hold: "warm-gray", closed: "gray",
 };
+
+const supportPriorityTag: Record<SupportPriority, "gray" | "warm-gray" | "red"> = { low: "gray", medium: "warm-gray", high: "red" };
+
+/** The priority of a request. One sent before the choice existed counts as medium. */
+const supportPriority = (ticket: SupportTicketSummary): SupportPriority => ticket.priority && Object.hasOwn(supportPriorityTag, ticket.priority) ? ticket.priority : "medium";
+
+const supportPriorityLabel = (priority: SupportPriority) => priority === "low" ? tr("Low") : priority === "high" ? tr("High") : tr("Medium");
 
 function supportStatusLabel(ui: Record<string, string>, status: SupportStatus) {
   const labels: Record<SupportStatus, string> = {
@@ -3783,12 +3796,13 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
       ) : tickets().length ? (
         <TableContainer>
           <Table aria-label={ui().supportRequestsTitle}>
-            <TableHead><TableRow><TableHeader>{ui().subject}</TableHeader><TableHeader>{ui().department}</TableHeader><TableHeader>{ui().status}</TableHeader><TableHeader>{ui().supportLastUpdate}</TableHeader><TableHeader>{ui().actions}</TableHeader></TableRow></TableHead>
+            <TableHead><TableRow><TableHeader>{ui().subject}</TableHeader><TableHeader>{ui().department}</TableHeader><TableHeader>{tr("Priority")}</TableHeader><TableHeader>{ui().status}</TableHeader><TableHeader>{ui().supportLastUpdate}</TableHeader><TableHeader>{ui().actions}</TableHeader></TableRow></TableHead>
             <TableBody>
               {shown().map((ticket) => (
                 <TableRow>
                   <TableCell><strong>{ticket.subject}</strong><SupportReference reference={ticket.reference} /></TableCell>
                   <TableCell>{supportDepartment(ticket.department)}</TableCell>
+                  <TableCell><Tag class="kh-dot" type={supportPriorityTag[supportPriority(ticket)]} size="sm">{supportPriorityLabel(supportPriority(ticket))}</Tag></TableCell>
                   <TableCell><Tag class="kh-dot" type={supportStatusTag[ticket.status]} size="sm">{supportStatusLabel(ui(), ticket.status)}</Tag></TableCell>
                   <TableCell>{date(ticket.lastReplyAt || ticket.updatedAt)}</TableCell>
                   <TableCell><Button kind="ghost" size="sm" onClick={() => open(ticket.id)}>{ui().supportView}</Button></TableCell>
@@ -3815,7 +3829,8 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
             <div class="support-thread__meta">
               <SupportReference reference={ticket().reference} />
               <span>{supportDepartment(ticket().department)}</span>
-              <Show when={service()}>{(name) => <span class="support-thread__service">{tr("About")} <strong>{name()}</strong></span>}</Show>
+              <Show when={service()}>{(name) => <span class="support-thread__detail">{tr("About")} <strong>{name()}</strong></span>}</Show>
+              <span class="support-thread__detail">{tr("Priority")} <strong>{supportPriorityLabel(supportPriority(ticket()))}</strong></span>
               <span>{ui().supportOpened.replace("{{date}}", date(ticket().createdAt))}</span>
             </div>
           </div>
@@ -3890,7 +3905,7 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
         </form>
       </Layer>
       </Match>
-      <Match when={loading()}><Layer withBackground class="dash-section" aria-busy="true"><DataTableSkeleton columnCount={5} rowCount={4} showHeader showToolbar={false} /></Layer></Match>
+      <Match when={loading()}><Layer withBackground class="dash-section" aria-busy="true"><DataTableSkeleton columnCount={6} rowCount={4} showHeader showToolbar={false} /></Layer></Match>
     </SolidSwitch>
   );
 }

@@ -2585,5 +2585,8 @@
 "The calling code must match your country.": "அழைப்புக் குறியீடு உங்கள் நாட்டுடன் பொருந்த வேண்டும்.",
 "Storage and rights": "சேமிப்பு மற்றும் உரிமைகள்",
 "About": "தொடர்புடைய சேவை",
-"No service in particular": "குறிப்பிட்ட சேவை இல்லை"
+"No service in particular": "குறிப்பிட்ட சேவை இல்லை",
+"Low": "குறைவு",
+"Medium": "நடுத்தரம்",
+"High": "அதிகம்"
 }

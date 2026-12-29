@@ -2544,5 +2544,8 @@
 "The calling code must match your country.": "Die Vorwahl muss zu Ihrem Land passen.",
 "Storage and rights": "Speicherung und Rechte",
 "About": "Betrifft",
-"No service in particular": "Kein bestimmter Dienst"
+"No service in particular": "Kein bestimmter Dienst",
+"Low": "Niedrig",
+"Medium": "Mittel",
+"High": "Hoch"
 }

@@ -2585,5 +2585,8 @@
 "The calling code must match your country.": "Ülke kodu ülkenizle eşleşmelidir.",
 "Storage and rights": "Saklama ve haklar",
 "About": "İlgili hizmet",
-"No service in particular": "Belirli bir hizmet yok"
+"No service in particular": "Belirli bir hizmet yok",
+"Low": "Düşük",
+"Medium": "Orta",
+"High": "Yüksek"
 }

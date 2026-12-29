@@ -2582,5 +2582,8 @@
 "The calling code must match your country.": "Kode telepon harus sesuai dengan negara Anda.",
 "Storage and rights": "Penyimpanan dan hak",
 "About": "Layanan terkait",
-"No service in particular": "Tidak ada layanan tertentu"
+"No service in particular": "Tidak ada layanan tertentu",
+"Low": "Rendah",
+"Medium": "Sedang",
+"High": "Tinggi"
 }

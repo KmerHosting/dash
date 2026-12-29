@@ -2585,5 +2585,8 @@
 "The calling code must match your country.": "Телефонный код должен соответствовать вашей стране.",
 "Storage and rights": "Хранение и права",
 "About": "О чём обращение",
-"No service in particular": "Без привязки к сервису"
+"No service in particular": "Без привязки к сервису",
+"Low": "Низкий",
+"Medium": "Средний",
+"High": "Высокий"
 }

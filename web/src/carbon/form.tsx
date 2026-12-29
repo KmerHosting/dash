@@ -1,5 +1,5 @@
 import { tr } from "@/lib/ui-i18n";
-import { children, createEffect, createMemo, createSignal, For, on, onCleanup, Show, splitProps, type JSX } from 'solid-js';
+import { children, createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show, splitProps, type JSX } from 'solid-js';
 import { ChevronDown, Close, Search as SearchIcon, View, ViewOff, WarningAltFilled, WarningFilled, Checkmark, Add, Subtract } from './icons';
 import { Tooltip } from './button';
 import type { ButtonKind, ButtonSize } from './button';
@@ -455,10 +455,17 @@ export function Select(props: SelectProps) {
     'children',
   ]);
   const state = () => normalized(local.id, local);
+  // The browser keeps only a value that is already listed: the first one is set once the options are there.
+  let element: HTMLSelectElement | undefined;
+  onMount(() => {
+    const chosen = [...(element?.options ?? [])].find((option) => option.value === String(rest.value));
+    if (chosen) chosen.selected = true;
+  });
   const input = () => (
     <>
       <select
         {...rest}
+        ref={element}
         id={local.id}
         class="cds--select-input"
         disabled={state().disabled}

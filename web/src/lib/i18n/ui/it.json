@@ -2581,5 +2581,8 @@
 "The calling code must match your country.": "Il prefisso deve corrispondere al tuo paese.",
 "Storage and rights": "Conservazione e diritti",
 "About": "Servizio interessato",
-"No service in particular": "Nessun servizio in particolare"
+"No service in particular": "Nessun servizio in particolare",
+"Low": "Bassa",
+"Medium": "Media",
+"High": "Alta"
 }

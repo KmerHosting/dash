@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.129.0](https://github.com/KmerHosting/dash/compare/v2.128.0...v2.129.0) (2026-12-29)
+
+
+### Features
+
+* **account:** request the deletion of a young account, and cancel it ([#213](https://github.com/KmerHosting/dash/issues/213)) ([92b6421](https://github.com/KmerHosting/dash/commit/92b642144e3bcf3f41b46bcb930208facd76b6ad))
+
 ## [2.128.0](https://github.com/KmerHosting/dash/compare/v2.127.1...v2.128.0) (2026-12-29)
 
 

@@ -185,7 +185,8 @@ body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *)
   background: transparent;
 }
 .cds--data-table.cds--skeleton :is(th, td) { padding-block: 0.625rem; padding-inline: 0 1rem; }
-.cds--data-table.cds--skeleton :is(th, td) span {
+.cds--data-table.cds--skeleton :is(th, td) span,
+.cds--data-table-container.cds--skeleton :is(.cds--data-table-header__title, .cds--data-table-header__description) {
   position: relative;
   display: block;
   overflow: hidden;
@@ -196,7 +197,13 @@ body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *)
 }
 .cds--data-table.cds--skeleton th span { inline-size: 45%; block-size: 0.75rem; }
 .cds--data-table.cds--skeleton tbody tr:nth-child(even) td span { inline-size: 55%; }
-.cds--data-table.cds--skeleton :is(th, td) span::before {
+// The title and text above the table: the same bars, on the same edge as the columns, with the
+// line heights of the loaded heading.
+.portal-shell .portal-view .cds--data-table-container.cds--skeleton .cds--data-table-header { padding: 0 0 1rem; }
+.cds--data-table-container.cds--skeleton .cds--data-table-header__title { inline-size: min(12rem, 45%); block-size: 1.125rem; margin-block: 0.125rem; }
+.cds--data-table-container.cds--skeleton .cds--data-table-header__description { inline-size: min(22rem, 75%); margin-block: 0.4375rem 0.1875rem; }
+.cds--data-table.cds--skeleton :is(th, td) span::before,
+.cds--data-table-container.cds--skeleton :is(.cds--data-table-header__title, .cds--data-table-header__description)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -205,7 +212,8 @@ body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *)
   animation: kh-shimmer 1.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cds--data-table.cds--skeleton :is(th, td) span::before { animation: none; display: none; }
+  .cds--data-table.cds--skeleton :is(th, td) span::before,
+  .cds--data-table-container.cds--skeleton :is(.cds--data-table-header__title, .cds--data-table-header__description)::before { animation: none; display: none; }
 }
 
 // Loading placeholders keep the footprint of the loaded page (see loading-skeletons.tsx).

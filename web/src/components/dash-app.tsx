@@ -6044,6 +6044,7 @@ function AccountSettings(props: {
   const [deletingAccount, setDeletingAccount] = createSignal(false);
   // Too young to be deleted now: the request waits for the day it is old enough.
   const deletionWaits = () => Boolean(deletionStatus()?.exists) && (deletionStatus()!.accountAgeDays ?? 0) < deletionStatus()!.minimumAgeDays;
+  const days = (count: number) => new Intl.NumberFormat(profile()?.preferredLanguage || undefined, { style: "unit", unit: "day", unitDisplay: "long" }).format(count);
   const deletionDate = () => {
     const value = deletionStatus()?.scheduledFor || deletionStatus()?.eligibleAt;
     return value ? new Date(value).toLocaleDateString(profile()?.preferredLanguage || undefined, { dateStyle: "long" }) : "";
@@ -6445,8 +6446,8 @@ function AccountSettings(props: {
                   <dl class="acct-figures">
                     <div>
                       <dt>{copy().accountAge}</dt>
-                      <dd>{deletionStatus()!.accountAgeDays ?? 0} days</dd>
-                      <dd>{copy().minimum}: {deletionStatus()!.minimumAgeDays} days</dd>
+                      <dd>{days(deletionStatus()!.accountAgeDays ?? 0)}</dd>
+                      <dd>{copy().minimum}: {days(deletionStatus()!.minimumAgeDays)}</dd>
                     </div>
                     <div>
                       <dt>{copy().earliestDeletion}</dt>
@@ -6504,7 +6505,7 @@ function AccountSettings(props: {
       </Tabs>
       <ComposedModal open={showDeletionModal()} onClose={() => !deletingAccount() && setShowDeletionModal(false)} size="sm">
         <ModalHeader title={copy().deletePermanently} label={copy().deleteModalLabel} closeModal={() => !deletingAccount() && setShowDeletionModal(false)} />
-        <ModalBody>
+        <ModalBody class="acct-delete">
           {deletionWaits()
             ? <InlineNotification kind="warning" lowContrast hideCloseButton title={tr("Your account will be deleted on {v0}", { v0: deletionDate() })} subtitle={`${tr("Until then it works as usual, and you can cancel the request.")} ${tr("If a service is still active that day, nothing is deleted.")}`} />
             : <InlineNotification kind="error" lowContrast hideCloseButton title={copy().cannotUndo} subtitle={copy().unavailableImmediately} />}

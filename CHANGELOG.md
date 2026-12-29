@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.127.1](https://github.com/KmerHosting/dash/compare/v2.127.0...v2.127.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* correct outdated reseller, SDK and language facts ([#211](https://github.com/KmerHosting/dash/issues/211)) ([1daa818](https://github.com/KmerHosting/dash/commit/1daa8187e59e23df887ae8e39b69482ccd9fcce7))
+
 ## [2.127.0](https://github.com/KmerHosting/dash/compare/v2.126.1...v2.127.0) (2026-12-29)
 
 

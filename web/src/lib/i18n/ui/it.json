@@ -2585,5 +2585,11 @@
 "No service in particular": "Nessun servizio in particolare",
 "Low": "Bassa",
 "Medium": "Media",
-"High": "Alta"
+"High": "Alta",
+"Your account will be deleted on {v0}": "Il tuo account verrà eliminato il {v0}",
+"Until then it works as usual, and you can cancel the request.": "Fino ad allora funziona normalmente e puoi annullare la richiesta.",
+"If a service is still active that day, nothing is deleted.": "Se quel giorno un servizio è ancora attivo, non viene eliminato nulla.",
+"Cancel the request": "Annulla la richiesta",
+"Request deletion": "Richiedi l'eliminazione",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Puoi richiedere l'eliminazione in qualsiasi momento. L'account viene eliminato non prima di 60 giorni dalla sua creazione, e solo se nessun servizio è ancora attivo."
 }

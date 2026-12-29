@@ -2377,5 +2377,11 @@
 "No service in particular": "Aucun service en particulier",
 "Low": "Basse",
 "Medium": "Moyenne",
-"High": "Haute"
+"High": "Haute",
+"Your account will be deleted on {v0}": "Votre compte sera supprimé le {v0}",
+"Until then it works as usual, and you can cancel the request.": "D'ici là, il fonctionne normalement et vous pouvez annuler la demande.",
+"If a service is still active that day, nothing is deleted.": "Si un service est encore actif ce jour-là, rien n'est supprimé.",
+"Cancel the request": "Annuler la demande",
+"Request deletion": "Demander la suppression",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Vous pouvez demander la suppression à tout moment. Le compte est supprimé au plus tôt 60 jours après sa création, et seulement si aucun service n'est encore actif."
 }

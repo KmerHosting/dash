@@ -2589,5 +2589,11 @@
 "No service in particular": "કોઈ ચોક્કસ સેવા નથી",
 "Low": "ઓછી",
 "Medium": "મધ્યમ",
-"High": "ઉચ્ચ"
+"High": "ઉચ્ચ",
+"Your account will be deleted on {v0}": "તમારું ખાતું {v0} ના રોજ કાઢી નાખવામાં આવશે",
+"Until then it works as usual, and you can cancel the request.": "ત્યાં સુધી તે હંમેશની જેમ કામ કરે છે અને તમે વિનંતી રદ કરી શકો છો.",
+"If a service is still active that day, nothing is deleted.": "જો તે દિવસે કોઈ સેવા હજુ સક્રિય હોય, તો કંઈ કાઢી નાખવામાં આવતું નથી.",
+"Cancel the request": "વિનંતી રદ કરો",
+"Request deletion": "કાઢી નાખવાની વિનંતી કરો",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "તમે ગમે ત્યારે કાઢી નાખવાની વિનંતી કરી શકો છો. ખાતું બન્યાના ઓછામાં ઓછા 60 દિવસ પછી અને કોઈ સેવા સક્રિય ન હોય તો જ કાઢી નાખવામાં આવે છે."
 }

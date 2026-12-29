@@ -2589,5 +2589,11 @@
 "No service in particular": "कोई विशेष सेवा नहीं",
 "Low": "कम",
 "Medium": "मध्यम",
-"High": "उच्च"
+"High": "उच्च",
+"Your account will be deleted on {v0}": "आपका खाता {v0} को हटा दिया जाएगा",
+"Until then it works as usual, and you can cancel the request.": "तब तक यह हमेशा की तरह काम करता है और आप अनुरोध रद्द कर सकते हैं।",
+"If a service is still active that day, nothing is deleted.": "अगर उस दिन कोई सेवा अभी भी सक्रिय है, तो कुछ भी नहीं हटाया जाता।",
+"Cancel the request": "अनुरोध रद्द करें",
+"Request deletion": "हटाने का अनुरोध करें",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "आप कभी भी हटाने का अनुरोध कर सकते हैं। खाता बनने के कम से कम 60 दिन बाद ही हटाया जाता है, और केवल तब जब कोई सेवा सक्रिय न हो।"
 }

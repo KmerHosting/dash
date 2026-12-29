@@ -2589,5 +2589,11 @@
 "No service in particular": "নির্দিষ্ট কোনো পরিষেবা নয়",
 "Low": "কম",
 "Medium": "মাঝারি",
-"High": "উচ্চ"
+"High": "উচ্চ",
+"Your account will be deleted on {v0}": "আপনার অ্যাকাউন্ট {v0} তারিখে মুছে ফেলা হবে",
+"Until then it works as usual, and you can cancel the request.": "ততদিন এটি আগের মতোই কাজ করবে এবং আপনি অনুরোধ বাতিল করতে পারবেন।",
+"If a service is still active that day, nothing is deleted.": "সেদিন কোনো পরিষেবা সক্রিয় থাকলে কিছুই মুছে ফেলা হয় না।",
+"Cancel the request": "অনুরোধ বাতিল করুন",
+"Request deletion": "মুছে ফেলার অনুরোধ করুন",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "আপনি যেকোনো সময় মুছে ফেলার অনুরোধ করতে পারেন। অ্যাকাউন্ট তৈরির কমপক্ষে 60 দিন পরে এবং কোনো পরিষেবা সক্রিয় না থাকলেই তা মুছে ফেলা হয়।"
 }

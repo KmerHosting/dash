@@ -2589,5 +2589,11 @@
 "No service in particular": "Belirli bir hizmet yok",
 "Low": "Düşük",
 "Medium": "Orta",
-"High": "Yüksek"
+"High": "Yüksek",
+"Your account will be deleted on {v0}": "Hesabınızın silineceği tarih: {v0}",
+"Until then it works as usual, and you can cancel the request.": "O güne kadar her zamanki gibi çalışır ve talebi iptal edebilirsiniz.",
+"If a service is still active that day, nothing is deleted.": "O gün hâlâ etkin bir hizmet varsa hiçbir şey silinmez.",
+"Cancel the request": "Talebi iptal et",
+"Request deletion": "Silme talebinde bulun",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Silme talebinde istediğiniz zaman bulunabilirsiniz. Hesap, oluşturulmasından en erken 60 gün sonra ve yalnızca etkin hizmet kalmadıysa silinir."
 }

@@ -2582,5 +2582,11 @@
 "No service in particular": "Geen specifieke dienst",
 "Low": "Laag",
 "Medium": "Gemiddeld",
-"High": "Hoog"
+"High": "Hoog",
+"Your account will be deleted on {v0}": "Uw account wordt verwijderd op {v0}",
+"Until then it works as usual, and you can cancel the request.": "Tot dan werkt het zoals gewoonlijk en kunt u het verzoek annuleren.",
+"If a service is still active that day, nothing is deleted.": "Als er die dag nog een dienst actief is, wordt er niets verwijderd.",
+"Cancel the request": "Verzoek annuleren",
+"Request deletion": "Verwijdering aanvragen",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "U kunt de verwijdering op elk moment aanvragen. Het account wordt op zijn vroegst 60 dagen na het aanmaken verwijderd, en alleen als er geen dienst meer actief is."
 }

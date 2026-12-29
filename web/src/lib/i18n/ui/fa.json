@@ -2552,5 +2552,11 @@
 "No service in particular": "بدون سرویس مشخص",
 "Low": "کم",
 "Medium": "متوسط",
-"High": "زیاد"
+"High": "زیاد",
+"Your account will be deleted on {v0}": "حساب شما در {v0} حذف می‌شود",
+"Until then it works as usual, and you can cancel the request.": "تا آن زمان مانند همیشه کار می‌کند و می‌توانید درخواست را لغو کنید.",
+"If a service is still active that day, nothing is deleted.": "اگر در آن روز هنوز سرویسی فعال باشد، چیزی حذف نمی‌شود.",
+"Cancel the request": "لغو درخواست",
+"Request deletion": "درخواست حذف",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "هر زمان می‌توانید درخواست حذف بدهید. حساب زودتر از ۶۰ روز پس از ایجاد حذف نمی‌شود و فقط اگر هیچ سرویسی فعال نباشد."
 }

@@ -2591,5 +2591,11 @@
 "No service in particular": "无特定服务",
 "Low": "低",
 "Medium": "中",
-"High": "高"
+"High": "高",
+"Your account will be deleted on {v0}": "您的账户将于{v0}删除",
+"Until then it works as usual, and you can cancel the request.": "在此之前账户可照常使用，您也可以取消请求。",
+"If a service is still active that day, nothing is deleted.": "如果当天仍有服务处于活动状态，则不会删除任何内容。",
+"Cancel the request": "取消请求",
+"Request deletion": "请求删除",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "您可以随时请求删除。账户最早在创建满 60 天后删除，且仅在没有任何活动服务时删除。"
 }

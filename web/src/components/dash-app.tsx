@@ -5650,6 +5650,8 @@ type AccountDeletionStatus = {
   outstandingDebtMicros?: number;
   activeServiceCount?: number;
   blockers?: Array<{ source: string; service_type: string; id: string; name: string; status: string }>;
+  /** The deletion was requested before the account was old enough, and happens at this moment. */
+  scheduledFor?: string;
 };
 
 type AccountDataExport = { filename: string; mimeType: string; content: string };
@@ -6040,6 +6042,13 @@ function AccountSettings(props: {
   const [deletionConfirmation, setDeletionConfirmation] = createSignal("");
   const [deletionPhrase, setDeletionPhrase] = createSignal((accountDeletionPhrase(profile()?.timezone || "UTC")));
   const [deletingAccount, setDeletingAccount] = createSignal(false);
+  // Too young to be deleted now: the request waits for the day it is old enough.
+  const deletionWaits = () => Boolean(deletionStatus()?.exists) && (deletionStatus()!.accountAgeDays ?? 0) < deletionStatus()!.minimumAgeDays;
+  const deletionDate = () => {
+    const value = deletionStatus()?.scheduledFor || deletionStatus()?.eligibleAt;
+    return value ? new Date(value).toLocaleDateString(profile()?.preferredLanguage || undefined, { dateStyle: "long" }) : "";
+  };
+  const canDelete = () => Boolean(deletionStatus()?.eligible) || deletionWaits();
   const [removingPhoto, setRemovingPhoto] = createSignal(false);
 
   createEffect(on([() => profile()], () => {
@@ -6194,11 +6203,16 @@ function AccountSettings(props: {
   };
 
   const deleteAccount = async () => {
-    if (!deletionStatus()?.eligible || deletionConfirmation() !== deletionPhrase()) return;
+    if (!canDelete() || deletionConfirmation() !== deletionPhrase()) return;
     setDeletingAccount(true);
     setDeletionError(null);
     try {
-      await dashAuth<{ deleted: boolean; emailSent: boolean }>("/account/delete", { confirmation: deletionConfirmation() });
+      const result = await dashAuth<{ deleted: boolean; emailSent: boolean }>("/account/delete", { confirmation: deletionConfirmation(), schedule: true });
+      if (!result.deleted) {
+        setShowDeletionModal(false);
+        await loadDeletionStatus();
+        return;
+      }
       await clearDashSession();
       window.location.assign("/login?account_deleted=1");
     } catch (reason) {
@@ -6206,6 +6220,19 @@ function AccountSettings(props: {
       setShowDeletionModal(false);
       await loadDeletionStatus();
     } finally {
+      setDeletingAccount(false);
+    }
+  };
+
+  const cancelDeletion = async () => {
+    setDeletingAccount(true);
+    setDeletionError(null);
+    try {
+      await dashAuth("/account/deletion/cancel", {});
+    } catch (reason) {
+      setDeletionError(reason instanceof Error ? reason.message : tr("Try again in a moment."));
+    } finally {
+      await loadDeletionStatus();
       setDeletingAccount(false);
     }
   };
@@ -6412,7 +6439,7 @@ function AccountSettings(props: {
           </TabPanel>
           <TabPanel>
             <section class="acct-panel" id="account-deletion">
-              <AccountGroup title={tr("Eligibility")} text={copy().deletionAvailability}>
+              <AccountGroup title={tr("Eligibility")} text={tr("You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.")}>
                 {deletionStatusLoading() && !deletionStatus() ? <SectionSkeleton lines={3} /> : null}
                 {deletionStatus() ? (
                   <dl class="acct-figures">
@@ -6455,9 +6482,20 @@ function AccountSettings(props: {
                 {copy().deletionRecords.split("\n").map((paragraph) => <p>{paragraph}</p>)}
                 {deletionStatus() ? <p>{copy().deletionWait.replace("{{days}}", String(deletionStatus()!.reRegistrationWaitDays))}</p> : null}
               </AccountGroup>
-              <AccountGroup title={copy().deletePermanently} text={<span class="acct-danger">{copy().cannotUndo}</span>}>
+              <AccountGroup title={copy().deletePermanently} text={deletionStatus()?.scheduledFor ? undefined : <span class="acct-danger">{copy().cannotUndo}</span>}>
+                {deletionStatus()?.scheduledFor ? (
+                  <InlineNotification
+                    kind="info"
+                    lowContrast
+                    hideCloseButton
+                    title={tr("Your account will be deleted on {v0}", { v0: deletionDate() })}
+                    subtitle={`${tr("Until then it works as usual, and you can cancel the request.")} ${tr("If a service is still active that day, nothing is deleted.")}`}
+                  />
+                ) : null}
                 <div class="acct-actions">
-                  <Button size="sm" kind="danger" renderIcon={TrashCan} disabled={!deletionStatus()?.eligible || deletionStatusLoading()} onClick={() => void openDeletion()}>{copy().deleteAccount}</Button>
+                  {deletionStatus()?.scheduledFor
+                    ? <Button size="sm" kind="tertiary" disabled={deletingAccount() || deletionStatusLoading()} onClick={() => void cancelDeletion()}>{tr("Cancel the request")}</Button>
+                    : <Button size="sm" kind="danger" renderIcon={TrashCan} disabled={!canDelete() || deletionStatusLoading()} onClick={() => void openDeletion()}>{deletionWaits() ? tr("Request deletion") : copy().deleteAccount}</Button>}
                 </div>
               </AccountGroup>
             </section>
@@ -6467,7 +6505,9 @@ function AccountSettings(props: {
       <ComposedModal open={showDeletionModal()} onClose={() => !deletingAccount() && setShowDeletionModal(false)} size="sm">
         <ModalHeader title={copy().deletePermanently} label={copy().deleteModalLabel} closeModal={() => !deletingAccount() && setShowDeletionModal(false)} />
         <ModalBody>
-          <InlineNotification kind="error" lowContrast hideCloseButton title={copy().cannotUndo} subtitle={copy().unavailableImmediately} />
+          {deletionWaits()
+            ? <InlineNotification kind="warning" lowContrast hideCloseButton title={tr("Your account will be deleted on {v0}", { v0: deletionDate() })} subtitle={`${tr("Until then it works as usual, and you can cancel the request.")} ${tr("If a service is still active that day, nothing is deleted.")}`} />
+            : <InlineNotification kind="error" lowContrast hideCloseButton title={copy().cannotUndo} subtitle={copy().unavailableImmediately} />}
           <ul>
             <li>{ui().deletionRuleProfile}</li>
             <li>{ui().deletionRuleKeys}</li>
@@ -6482,7 +6522,7 @@ function AccountSettings(props: {
         </ModalBody>
         <ModalFooter>
           <Button kind="secondary" disabled={deletingAccount()} onClick={() => setShowDeletionModal(false)}>{copy().cancel}</Button>
-          <Button kind="danger" disabled={deletingAccount() || !deletionStatus()?.eligible || deletionConfirmation() !== deletionPhrase()} onClick={() => void deleteAccount()}>{deletingAccount() ? copy().deleting : copy().deletePermanently}</Button>
+          <Button kind="danger" disabled={deletingAccount() || !canDelete() || deletionConfirmation() !== deletionPhrase()} onClick={() => void deleteAccount()}>{deletionWaits() ? tr("Request deletion") : deletingAccount() ? copy().deleting : copy().deletePermanently}</Button>
         </ModalFooter>
       </ComposedModal>
     </Layer>

@@ -2589,5 +2589,11 @@
 "No service in particular": "Без привязки к сервису",
 "Low": "Низкий",
 "Medium": "Средний",
-"High": "Высокий"
+"High": "Высокий",
+"Your account will be deleted on {v0}": "Ваш аккаунт будет удалён: {v0}",
+"Until then it works as usual, and you can cancel the request.": "До этого дня он работает как обычно, и вы можете отменить запрос.",
+"If a service is still active that day, nothing is deleted.": "Если в этот день какая-либо услуга ещё активна, ничего не удаляется.",
+"Cancel the request": "Отменить запрос",
+"Request deletion": "Запросить удаление",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Запросить удаление можно в любой момент. Аккаунт удаляется не ранее чем через 60 дней после создания и только если нет активных услуг."
 }

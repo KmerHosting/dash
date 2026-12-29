@@ -2553,5 +2553,11 @@
 "No service in particular": "کوئی خاص سروس نہیں",
 "Low": "کم",
 "Medium": "درمیانی",
-"High": "زیادہ"
+"High": "زیادہ",
+"Your account will be deleted on {v0}": "آپ کا اکاؤنٹ {v0} کو حذف کر دیا جائے گا",
+"Until then it works as usual, and you can cancel the request.": "اس وقت تک یہ معمول کے مطابق کام کرتا ہے اور آپ درخواست منسوخ کر سکتے ہیں۔",
+"If a service is still active that day, nothing is deleted.": "اگر اس دن کوئی سروس اب بھی فعال ہو تو کچھ حذف نہیں ہوتا۔",
+"Cancel the request": "درخواست منسوخ کریں",
+"Request deletion": "حذف کرنے کی درخواست کریں",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "آپ کسی بھی وقت حذف کرنے کی درخواست کر سکتے ہیں۔ اکاؤنٹ بننے کے کم از کم 60 دن بعد حذف ہوتا ہے، اور صرف اس صورت میں جب کوئی سروس فعال نہ ہو۔"
 }

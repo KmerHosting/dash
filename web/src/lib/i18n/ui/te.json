@@ -2589,5 +2589,11 @@
 "No service in particular": "నిర్దిష్ట సేవ లేదు",
 "Low": "తక్కువ",
 "Medium": "మధ్యస్థం",
-"High": "ఎక్కువ"
+"High": "ఎక్కువ",
+"Your account will be deleted on {v0}": "మీ ఖాతా {v0}న తొలగించబడుతుంది",
+"Until then it works as usual, and you can cancel the request.": "అప్పటి వరకు ఇది ఎప్పటిలాగే పనిచేస్తుంది, మీరు అభ్యర్థనను రద్దు చేయవచ్చు.",
+"If a service is still active that day, nothing is deleted.": "ఆ రోజు ఏదైనా సేవ ఇంకా సక్రియంగా ఉంటే, ఏదీ తొలగించబడదు.",
+"Cancel the request": "అభ్యర్థనను రద్దు చేయండి",
+"Request deletion": "తొలగింపును అభ్యర్థించండి",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "మీరు ఎప్పుడైనా తొలగింపును అభ్యర్థించవచ్చు. ఖాతా సృష్టించిన కనీసం 60 రోజుల తర్వాత, ఏ సేవా సక్రియంగా లేకపోతే మాత్రమే తొలగించబడుతుంది."
 }

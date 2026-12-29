@@ -2589,5 +2589,11 @@
 "No service in particular": "குறிப்பிட்ட சேவை இல்லை",
 "Low": "குறைவு",
 "Medium": "நடுத்தரம்",
-"High": "அதிகம்"
+"High": "அதிகம்",
+"Your account will be deleted on {v0}": "உங்கள் கணக்கு {v0} அன்று நீக்கப்படும்",
+"Until then it works as usual, and you can cancel the request.": "அதுவரை அது வழக்கம்போல் செயல்படும், கோரிக்கையை நீங்கள் ரத்து செய்யலாம்.",
+"If a service is still active that day, nothing is deleted.": "அன்று ஏதேனும் சேவை செயலில் இருந்தால், எதுவும் நீக்கப்படாது.",
+"Cancel the request": "கோரிக்கையை ரத்து செய்",
+"Request deletion": "நீக்கக் கோரு",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "நீங்கள் எப்போது வேண்டுமானாலும் நீக்கக் கோரலாம். கணக்கு உருவாக்கப்பட்ட குறைந்தது 60 நாட்களுக்குப் பிறகு, எந்தச் சேவையும் செயலில் இல்லாவிட்டால் மட்டுமே நீக்கப்படும்."
 }

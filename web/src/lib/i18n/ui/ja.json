@@ -2592,5 +2592,11 @@
 "No service in particular": "特定のサービスなし",
 "Low": "低",
 "Medium": "中",
-"High": "高"
+"High": "高",
+"Your account will be deleted on {v0}": "アカウントは{v0}に削除されます",
+"Until then it works as usual, and you can cancel the request.": "それまでは通常どおり使用でき、リクエストを取り消すこともできます。",
+"If a service is still active that day, nothing is deleted.": "その日に有効なサービスが残っている場合、何も削除されません。",
+"Cancel the request": "リクエストを取り消す",
+"Request deletion": "削除をリクエスト",
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "削除はいつでもリクエストできます。アカウントは作成から60日後以降に、有効なサービスがない場合にのみ削除されます。"
 }

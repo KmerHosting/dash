@@ -33,6 +33,10 @@
 .acct-group__body > .acct-note, .acct-panel > .acct-note, .acct-narrow > p { margin: 0; color: var(--cds-text-secondary); font-size: 0.8125rem; line-height: 1.45; }
 .acct-panel > .acct-note { padding-block-end: 1.5rem; }
 .acct-danger { color: var(--cds-text-error); }
+.acct-delete { display: grid; gap: 1rem; }
+.acct-delete > * { margin: 0; max-inline-size: 100%; }
+.acct-delete ul { display: grid; gap: 0.5rem; padding-inline-start: 1.125rem; list-style: disc; }
+.acct-delete li { list-style: disc; }
 .acct-narrow { display: grid; gap: 1rem; max-inline-size: 26rem; }
 .acct-narrow img { border-radius: var(--kh-radius); }
 .acct-narrow code { overflow-wrap: anywhere; }

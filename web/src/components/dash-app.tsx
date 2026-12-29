@@ -5612,11 +5612,8 @@ function ApiKeys(props: {
 type AccountDeletionStatus = {
   exists: boolean;
   eligible: boolean;
-  minimumAgeDays: number;
   reRegistrationWaitDays: number;
   createdAt?: string;
-  eligibleAt?: string;
-  accountAgeDays?: number;
   creditMicros?: number;
   outstandingDebtMicros?: number;
   activeServiceCount?: number;
@@ -6387,16 +6384,6 @@ function AccountSettings(props: {
                 {deletionStatusLoading() && !deletionStatus() ? <SectionSkeleton lines={3} /> : null}
                 {deletionStatus() ? (
                   <dl class="acct-figures">
-                    <div>
-                      <dt>{copy().accountAge}</dt>
-                      <dd>{deletionStatus()!.accountAgeDays ?? 0} days</dd>
-                      <dd>{copy().minimum}: {deletionStatus()!.minimumAgeDays} days</dd>
-                    </div>
-                    <div>
-                      <dt>{copy().earliestDeletion}</dt>
-                      <dd>{deletionStatus()!.eligibleAt ? new Date(deletionStatus()!.eligibleAt!).toLocaleDateString() : copy().unavailable}</dd>
-                      <dd>{deletionStatus()!.eligibleAt ? new Date(deletionStatus()!.eligibleAt!).toLocaleTimeString() : copy().deletionUnavailable}</dd>
-                    </div>
                     <div>
                       <dt>{copy().remainingCredit}</dt>
                       <dd>{currencyFromMicros(Number(deletionStatus()!.creditMicros || 0))}</dd>

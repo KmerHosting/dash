@@ -518,7 +518,6 @@ $kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
 // ---- Joined strips and stand-alone panels keep the rounded shape -----------------------------
 // Strips of cells separated by a 1px line sit inside a rounded clip, so no square corners or
 // square backdrop show behind or beyond the rounded card around them.
-.account-session-details,
 .product-workspace-header__metrics,
 .hosting-order-card__layout,
 .hosting-order-card__resources,
@@ -530,9 +529,6 @@ $kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
 
 // Plain panels that are not Carbon Tiles still get the same corner as the cards beside them.
 .profile-picture,
-.account-security-mfa-setup,
-.account-danger-zone,
-.account-connected-provider,
 .developer-ecosystem__item,
 .portal-item-modal__developer-summary,
 .hosting-order-card__temporary,
@@ -545,7 +541,7 @@ $kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
 // Live cards and headers are marked with a blue line along their top edge. While a view is
 // loading, the same boxes only outline where content will appear, so the line is hidden. Its
 // width is kept, which means nothing shifts when the real content arrives.
-$accent-boxes: '.account-service-card, .analytics-chart, .carbon-viz-card, .developer-tool-card, .portal-item-modal__developer-summary, .domain-purchase__summary, .product-workspace-header, .hosting-order-card__heading, .free-hosting-plan, .home-hero, .affiliate-hero, .domain-detail__header, .account-security-card, .account-sessions-card, .getting-started-card';
+$accent-boxes: '.account-service-card, .analytics-chart, .carbon-viz-card, .developer-tool-card, .portal-item-modal__developer-summary, .domain-purchase__summary, .product-workspace-header, .hosting-order-card__heading, .free-hosting-plan, .home-hero, .affiliate-hero, .domain-detail__header, .getting-started-card';
 
 [aria-busy='true'] :is(#{$accent-boxes}),
 [aria-busy='true']:is(#{$accent-boxes}),
@@ -564,42 +560,6 @@ $accent-boxes: '.account-service-card, .analytics-chart, .carbon-viz-card, .deve
 .portal-shell .product-workspace .email-order-card__plan-note {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
-}
-
-// ---- Account page in the same layout as the LXC instance view -------------------------------
-// A header panel, plain line tabs and one panel per tab, all on the page background with an even
-// gap, instead of one big grey box with contained tabs.
-.portal-shell .account-settings.dash-section {
-  display: grid;
-  gap: 1.5rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.portal-shell .account-settings .account-hero {
-  padding: 1.5rem;
-  border: 0;
-  border-radius: var(--kh-radius-lg);
-  background: var(--cds-layer-01);
-}
-
-.portal-shell .account-settings > .cds--tabs { margin: 0; }
-
-.portal-shell .account-settings .cds--tab-content {
-  display: grid;
-  gap: 1.5rem;
-  padding: 1.5rem 0 0;
-}
-
-.portal-shell .account-settings .cds--tab-content[hidden] { display: none; }
-
-.portal-shell .account-settings .account-form-layer {
-  padding: 1.5rem;
-  border: 0;
-  border-radius: var(--kh-radius-lg);
-  background: var(--cds-layer-01);
 }
 
 // ---- Saved cards (credit view) ----------------------------------------------------------------

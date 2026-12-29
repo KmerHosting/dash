@@ -1,6 +1,6 @@
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
-import { Button, InlineNotification, Tag, Tile } from "@/carbon";
-import { Renew } from "@/carbon/icons";
+import { Button, InlineNotification } from "@/carbon";
+import { AccountListHead, dateAndTime } from "@/components/account-panels";
 import { dashAuth } from "@/lib/dash-auth-api";
 import { tr } from "@/lib/ui-i18n";
 import { SectionSkeleton } from "@/components/loading-skeletons";
@@ -104,44 +104,30 @@ export function AccountActivity(props: { active: boolean }) {
   }));
 
   return (
-    <Tile class="account-sessions-card account-activity-card">
-      <div class="account-sessions-card__heading">
-        <div>
-          <h4>{tr("Account activity")}</h4>
-          <p>{tr("Recent sign-ins, security changes and service events on your account. Only your own activity is shown.")}</p>
-        </div>
-        <div class="account-sessions-card__heading-actions">
-          <Button kind="ghost" size="sm" renderIcon={Renew} disabled={loading()} onClick={() => void load(0)}>{tr("Refresh")}</Button>
-        </div>
-      </div>
+    <section class="acct-panel">
+      <AccountListHead title={tr("Account activity")} text={tr("Recent sign-ins, security changes and service events on your account. Only your own activity is shown.")} busy={loading()} onRefresh={() => void load(0)} />
       {(loading() || (props.active && !error())) && !loaded() ? <SectionSkeleton table={{ columns: 4, rows: 5 }} /> : null}
       {error() ? <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load account activity")} subtitle={error()} /> : null}
-      {loaded() && !items().length ? <p class="table-secondary">{tr("No account activity yet.")}</p> : null}
-      <div class="account-session-list">
-        {items().map((item) => {
-          const device = deviceLabel(item.userAgent);
-          return (
-            <div class="account-session">
-              <div class="account-session__head">
-                <div>
-                  <div class="account-session__title">
-                    <strong>{item.source === "security" ? securityTitle(item.type) : item.title}</strong>
-                    <Tag size="sm" type={item.source === "security" ? "blue" : "gray"}>{item.source === "security" ? tr("Security event") : tr("Service event")}</Tag>
-                  </div>
-                  <span>{[new Date(item.createdAt).toLocaleString(), item.ipAddress, device].filter(Boolean).join(" · ")}</span>
-                  {item.detail ? <p class="table-secondary">{item.detail}</p> : null}
-                </div>
-              </div>
+      {loaded() && !items().length ? <p class="acct-note">{tr("No account activity yet.")}</p> : null}
+      <ul class="acct-list">
+        {items().map((item) => (
+          <li class="acct-event">
+            <div>
+              <strong>{item.source === "security" ? securityTitle(item.type) : item.title}</strong>
+              {item.detail ? <span>{item.detail}</span> : null}
             </div>
-          );
-        })}
-      </div>
+            <span>{item.source === "security" ? tr("Security event") : tr("Service event")}</span>
+            <span>{[item.ipAddress, deviceLabel(item.userAgent)].filter(Boolean).join(" · ")}</span>
+            <time datetime={item.createdAt}>{dateAndTime(item.createdAt)}</time>
+          </li>
+        ))}
+      </ul>
       {items().length < total() ? (
-        <div class="form-action">
+        <div class="acct-actions">
           <Button kind="tertiary" size="sm" disabled={loading()} onClick={() => void load(items().length)}>{tr("Load more")}</Button>
           {loading() && loaded() ? <SectionSkeleton lines={2} /> : null}
         </div>
       ) : null}
-    </Tile>
+    </section>
   );
 }

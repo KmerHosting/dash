@@ -331,7 +331,6 @@ html { scroll-padding-block-start: 4rem; }
 // it pushes every card after the first one down, stacked it doubles the space. A new card grid
 // goes in this list.
 .portal-shell .portal-view :is(
-  .account-deletion-layout, .account-deletion-metrics, .account-security-grid, .account-security-layout,
   .affiliate-activity, .affiliate-kpis, .affiliate-page, .affiliate-payouts,
   .analytics-charts, .analytics-kpis, .availability-grid, .credit-page__how, .credit-page__side,
   .database-hosting__grid, .domain-bulk-results, .domain-panel-grid, .domain-purchase__prices,
@@ -1042,11 +1041,3 @@ a.cds--side-nav__link:focus:not(:focus-visible),
 }
 
 .team-access legend { margin-block-end: 0.5rem; color: var(--cds-text-secondary); font-size: 0.75rem; }
-
-// Sessions, connected apps and activity keep their layout; same text sizes, and one left edge with the
-// sentences and messages under their heading.
-.portal-shell .portal-view .account-sessions-card__heading h4 { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
-.portal-shell .portal-view .account-sessions-card__heading p { font-size: 0.875rem; line-height: 1.5; }
-.portal-shell .portal-view .account-sessions-card__heading { padding: 0.25rem 0 1rem; }
-.portal-shell .portal-view .account-session { padding: 1rem 0; }
-.account-sessions-card > :is(.table-secondary, .cds--inline-notification) { margin: 1rem 0 0.25rem; }

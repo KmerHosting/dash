@@ -1,6 +1,6 @@
 import { createSignal, createEffect, on } from "solid-js";
-import { Button, InlineNotification, Modal, Tag, Tile } from "@/carbon";
-import { Renew } from "@/carbon/icons";
+import { Button, InlineNotification, Modal, Tag } from "@/carbon";
+import { AccountListHead, dateAndTime } from "@/components/account-panels";
 import { dashAuth } from "@/lib/dash-auth-api";
 import { createToastWhen } from "@/lib/notifications";
 import { tr } from "@/lib/ui-i18n";
@@ -64,39 +64,32 @@ export function ConnectedApps(props: { active: boolean }) {
   };
 
   return (
-    <Tile class="account-sessions-card connected-apps-card">
-      <div class="account-sessions-card__heading">
-        <div>
-          <h4>{tr("Connected apps")}</h4>
-          <p>{tr("AI assistants and tools you allowed to use your KmerHosting account. Disconnect any app you no longer use or do not recognize.")}</p>
-        </div>
-        <div class="account-sessions-card__heading-actions">
-          <Button kind="ghost" size="sm" renderIcon={Renew} disabled={loading()} onClick={() => void load()}>{tr("Refresh")}</Button>
-        </div>
-      </div>
+    <section class="acct-panel">
+      <AccountListHead title={tr("Connected apps")} text={tr("AI assistants and tools you allowed to use your KmerHosting account. Disconnect any app you no longer use or do not recognize.")} busy={loading()} onRefresh={() => void load()} />
       {loading() && !loaded() ? <SectionSkeleton table={{ columns: 4 }} /> : null}
       {error() ? <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load connected apps")} subtitle={error()} /> : null}
-      {loaded() && !connections().length ? <p class="table-secondary">{tr("No app is connected to your account.")}</p> : null}
-      <div class="account-session-list">
+      {loaded() && !connections().length ? <p class="acct-note">{tr("No app is connected to your account.")}</p> : null}
+      <ul class="acct-list">
         {connections().map((item) => (
-          <div class="account-session">
-            <div class="account-session__head">
-              <div>
-                <div class="account-session__title">
-                  <strong>{item.clientName}</strong>
-                  {item.dangerousScopes.length ? <Tag size="sm" type="red">{tr("Can change services")}</Tag> : <Tag size="sm" type="gray">{tr("Read access")}</Tag>}
-                </div>
-                <span>{[
-                  tr("Connected {date}", { date: new Date(item.connectedAt).toLocaleDateString() }),
-                  item.lastUsedAt ? tr("Last used {date}", { date: new Date(item.lastUsedAt).toLocaleString() }) : tr("Never used"),
-                ].join(" · ")}</span>
-                {item.scopes.length ? <p class="table-secondary">{item.scopes.join(", ")}</p> : null}
+          <li class="acct-row">
+            <span class="team-mark" aria-hidden="true">{item.clientName.trim().charAt(0).toUpperCase()}</span>
+            <div class="acct-row__text">
+              <div class="acct-row__title">
+                <strong>{item.clientName}</strong>
+                {item.dangerousScopes.length ? <Tag class="kh-dot" size="sm" type="red">{tr("Can change services")}</Tag> : <Tag class="kh-dot" size="sm" type="gray">{tr("Read access")}</Tag>}
               </div>
-              <Button kind="danger--tertiary" size="sm" onClick={() => setRemoving(item)}>{tr("Disconnect")}</Button>
+              <span>{[
+                tr("Connected {date}", { date: new Date(item.connectedAt).toLocaleDateString() }),
+                item.lastUsedAt ? tr("Last used {date}", { date: dateAndTime(item.lastUsedAt) }) : tr("Never used"),
+              ].join(" · ")}</span>
+              {item.scopes.length ? <span>{item.scopes.join(", ")}</span> : null}
             </div>
-          </div>
+            <div class="acct-row__actions">
+              <Button kind="danger--ghost" size="sm" onClick={() => setRemoving(item)}>{tr("Disconnect")}</Button>
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
       <Modal
         open={Boolean(removing())}
         danger
@@ -110,6 +103,6 @@ export function ConnectedApps(props: { active: boolean }) {
       >
         <p>{tr("{name} will lose access to your account immediately. You can connect it again later from the app.", { name: removing()?.clientName || "" })}</p>
       </Modal>
-    </Tile>
+    </section>
   );
 }

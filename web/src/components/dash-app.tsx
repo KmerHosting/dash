@@ -139,7 +139,11 @@ import {
   ThumbsUpFilled,
   ThumbsDown,
   ThumbsDownFilled,
+  ChevronDown,
   ChevronRight,
+  Laptop,
+  Locked,
+  Mobile,
   Attachment,
   Send,
 } from "@/carbon/icons";
@@ -216,6 +220,7 @@ import { RefundRequests } from "@/components/refund-requests";
 import { createNoticeToast, useNotifications, createToastWhen, type NoticeKind } from "@/lib/notifications";
 import { currentSupabaseSession, supabaseBrowser } from "@/lib/supabase-browser";
 import { AccountActivity } from "@/components/account-activity";
+import { AccountGroup, AccountListHead, dateAndTime } from "@/components/account-panels";
 import { passwordRule } from "@/lib/password-copy";
 import { assertSafePassword, isWeakPassword } from "@/lib/password-security";
 import { syncDashAuthHintFromSession } from "@/lib/dash-auth-hint";
@@ -985,7 +990,8 @@ function hostingStackForView(view: View) {
 }
 
 // Settings entries in the menu open the account page on their tab.
-const accountTabViews: Partial<Record<View, number>> = { account: 0, "account-billing": 1, "account-connected": 2, "account-security": 4 };
+const ACCOUNT_TAB = { profile: 0, billing: 1, connected: 2, notifications: 3, security: 4, data: 5, deletion: 6 } as const;
+const accountTabViews: Partial<Record<View, number>> = { account: ACCOUNT_TAB.profile, "account-billing": ACCOUNT_TAB.billing, "account-connected": ACCOUNT_TAB.connected, "account-security": ACCOUNT_TAB.security };
 function accountTabForView(view: View) {
   return accountTabViews[view];
 }
@@ -5739,31 +5745,37 @@ function ConnectedAccountsPanel() {
   };
 
   return (
-    <Layer class="account-form-layer">
-      <p class="body-copy">{copy().connectedAccountsIntro}</p>
-      {loading() ? <SectionSkeleton table={{ columns: 3 }} /> : (
-        <>
-          {identities().length < 2 ? <p class="body-copy">{copy().unlinkLastIdentity}</p> : null}
-          <div class="account-connected-providers">
-            {(["google", "github"] as const).map((provider) => {
-              const linked = identities().some((identity) => identity.provider === provider);
-              const unlinking = linking() === `unlink:${provider}`;
-              return (
-                <div class="account-connected-provider">
-                  <div><strong>{provider === "google" ? "Google" : "GitHub"}</strong>{linked ? <Tag type="green">{copy().linked}</Tag> : null}</div>
-                {linked ? (
-                    <Button kind="ghost" size="sm" disabled={Boolean(linking()) || identities().length < 2} onClick={() => requestUnlinkProvider(provider)}>
-                      {unlinking ? tr("Unlinking…") : provider === "google" ? copy().unlinkGoogle : copy().unlinkGithub}
-                    </Button>
-                  ) : (
-                    <Button kind="tertiary" size="sm" disabled={Boolean(linking())} onClick={() => void linkProvider(provider)}>{linking() === provider ? tr("Opening…") : provider === "google" ? copy().linkGoogle : copy().linkGithub}</Button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+    <section class="acct-panel">
+      <AccountGroup title={tr("Sign-in methods")} text={copy().connectedAccountsIntro}>
+        {loading() ? <SectionSkeleton lines={2} /> : (
+          <>
+            <ul class="acct-list">
+              {(["google", "github"] as const).map((provider) => {
+                const linked = identities().some((identity) => identity.provider === provider);
+                const unlinking = linking() === `unlink:${provider}`;
+                return (
+                  <li class="acct-row">
+                    <div class="acct-row__text">
+                      <strong>{provider === "google" ? "Google" : "GitHub"}</strong>
+                      {linked ? <Tag class="kh-dot" size="sm" type="green">{copy().linked}</Tag> : <span>{tr("Not linked")}</span>}
+                    </div>
+                    <div class="acct-row__actions">
+                      {linked ? (
+                        <Button kind="ghost" size="sm" disabled={Boolean(linking()) || identities().length < 2} onClick={() => requestUnlinkProvider(provider)}>
+                          {unlinking ? tr("Unlinking…") : provider === "google" ? copy().unlinkGoogle : copy().unlinkGithub}
+                        </Button>
+                      ) : (
+                        <Button kind="tertiary" size="sm" disabled={Boolean(linking())} onClick={() => void linkProvider(provider)}>{linking() === provider ? tr("Opening…") : provider === "google" ? copy().linkGoogle : copy().linkGithub}</Button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {identities().length < 2 ? <p class="acct-note">{copy().unlinkLastIdentity}</p> : null}
+          </>
+        )}
+      </AccountGroup>
       <ComposedModal open={Boolean(unlinkTarget())} onClose={() => !linking() && setUnlinkTarget(null)} size="sm">
         <ModalHeader
           title={copy().unlinkConfirmTitle}
@@ -5781,7 +5793,7 @@ function ConnectedAccountsPanel() {
           </Button>
         </ModalFooter>
       </ComposedModal>
-    </Layer>
+    </section>
   );
 }
 
@@ -5804,7 +5816,7 @@ function sessionClientLabel(userAgent: string | null) {
 function sessionDate(value: string | null) {
   if (!value) return tr("Not reported");
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? tr("Not reported") : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? tr("Not reported") : dateAndTime(value);
 }
 
 function SessionManagement(props: { active: boolean }) {
@@ -5815,6 +5827,7 @@ function SessionManagement(props: { active: boolean }) {
   const [error, setError] = createSignal<string | null>(null);
   createToastWhen(error, (value) => ({ kind: "error", title: copy().sessionsUnavailable, subtitle: value }), () => setError(null));
   const [revoking, setRevoking] = createSignal<string | null>(null);
+  const [opened, setOpened] = createSignal<string | null>(null);
 
   const refreshSessions = async () => {
     setLoading(true);
@@ -5884,66 +5897,59 @@ function SessionManagement(props: { active: boolean }) {
   const otherSessions = () => sessions().filter((session) => !session.current).length;
 
   return (
-    <Tile class="account-sessions-card">
-      <div class="account-sessions-card__heading">
-        <div>
-          <h4>{copy().sessions}</h4>
-          <p>{copy().sessionsIntro}</p>
-        </div>
-        <div class="account-sessions-card__heading-actions">
-          <Button kind="ghost" size="sm" renderIcon={Renew} disabled={loading() || Boolean(revoking())} onClick={() => void refreshSessions()}>{copy().refreshSessions}</Button>
-          {otherSessions() > 0 ? (
-            <Button kind="tertiary" size="sm" renderIcon={Logout} disabled={Boolean(revoking())} onClick={() => void revokeOtherSessions()}>
-              {revoking() === "others" ? copy().loggingOut : copy().logoutOtherSessions}
-            </Button>
-          ) : null}
-        </div>
-      </div>
+    <section class="acct-panel">
+      <AccountListHead title={copy().sessions} text={copy().sessionsIntro} busy={loading() || Boolean(revoking())} onRefresh={() => void refreshSessions()}>
+        {otherSessions() > 0 ? (
+          <Button kind="tertiary" size="sm" renderIcon={Logout} disabled={Boolean(revoking())} onClick={() => void revokeOtherSessions()}>
+            {revoking() === "others" ? copy().loggingOut : copy().logoutOtherSessions}
+          </Button>
+        ) : null}
+      </AccountListHead>
 
       {loading() && !loaded() ? <SectionSkeleton table={{ columns: 4 }} /> : null}
       {!loading() && loaded() && sessions().length === 0 ? <InlineNotification kind="info" lowContrast hideCloseButton title={copy().noActiveSessions} /> : null}
 
-      <div class="account-session-list">
+      <ul class="acct-list">
         {sessions().map((session) => (
-          <div class="account-session">
-            <div class="account-session__head">
-              <div>
-                <div class="account-session__title">
-                  <strong>{sessionClientLabel(session.userAgent)}</strong>
-                  {session.current ? <Tag class="kh-dot" size="sm" type="green">{copy().currentSession}</Tag> : null}
-                </div>
-                <span>{session.ipAddress || copy().notReported}</span>
+          <li class="acct-row">
+            <span class="team-mark team-mark--quiet" aria-hidden="true">{/Android|iPhone|iPad|Mobile/i.test(session.userAgent || "") ? <Mobile size={16} /> : <Laptop size={16} />}</span>
+            <div class="acct-row__text">
+              <div class="acct-row__title">
+                <strong>{sessionClientLabel(session.userAgent)}</strong>
+                {session.current ? <Tag class="kh-dot" size="sm" type="green">{copy().currentSession}</Tag> : null}
               </div>
+              <span>{[session.ipAddress || copy().notReported, `${copy().lastActive} ${sessionDate(session.lastSeenAt)}`].join(" · ")}</span>
+            </div>
+            <div class="acct-row__actions">
               <Button
                 kind="ghost"
                 size="sm"
-                renderIcon={Logout}
-                disabled={Boolean(revoking())}
-                onClick={() => void revokeSession(session)}
+                class={opened() === session.id ? "acct-toggle acct-toggle--open" : "acct-toggle"}
+                renderIcon={ChevronDown}
+                aria-expanded={opened() === session.id}
+                aria-controls={`session-${session.id}`}
+                onClick={() => setOpened((current) => current === session.id ? null : session.id)}
               >
+                {tr("Details")}
+              </Button>
+              <Button kind="ghost" size="sm" disabled={Boolean(revoking())} onClick={() => void revokeSession(session)}>
                 {revoking() === session.id ? copy().loggingOut : copy().logOutSession}
               </Button>
             </div>
-
-            <div class="account-session-details">
-              <div><span>{copy().lastActive}</span><strong>{sessionDate(session.lastSeenAt)}</strong></div>
-              <div><span>{copy().signedIn}</span><strong>{sessionDate(session.createdAt)}</strong></div>
-              <div><span>{copy().tokenRefreshed}</span><strong>{sessionDate(session.refreshedAt)}</strong></div>
-              <div><span>{copy().sessionUpdated}</span><strong>{sessionDate(session.updatedAt)}</strong></div>
-              <div><span>{copy().sessionExpires}</span><strong>{sessionDate(session.expiresAt)}</strong></div>
-              <div><span>{copy().inactivityExpires}</span><strong>{sessionDate(session.inactivityExpiresAt)}</strong></div>
-              <div><span>{copy().assuranceLevel}</span><strong>{session.aal.toUpperCase()}</strong></div>
-              <div><span>{copy().sessionId}</span><strong class="account-session__id">{session.id}</strong></div>
-            </div>
-
-            <details class="account-session__user-agent">
-              <summary>{copy().userAgent}</summary>
-              <p>{session.userAgent || copy().notReported}</p>
-            </details>
-          </div>
+            <dl class="acct-session" id={`session-${session.id}`} hidden={opened() !== session.id}>
+              <div><dt>{copy().signedIn}</dt><dd>{sessionDate(session.createdAt)}</dd></div>
+              <div><dt>{copy().tokenRefreshed}</dt><dd>{sessionDate(session.refreshedAt)}</dd></div>
+              <div><dt>{copy().sessionUpdated}</dt><dd>{sessionDate(session.updatedAt)}</dd></div>
+              <div><dt>{copy().sessionExpires}</dt><dd>{sessionDate(session.expiresAt)}</dd></div>
+              <div><dt>{copy().inactivityExpires}</dt><dd>{sessionDate(session.inactivityExpiresAt)}</dd></div>
+              <div><dt>{copy().assuranceLevel}</dt><dd>{session.aal.toUpperCase()}</dd></div>
+              <div class="acct-session__wide"><dt>{copy().sessionId}</dt><dd><code>{session.id}</code></dd></div>
+              <div class="acct-session__wide"><dt>{copy().userAgent}</dt><dd><code>{session.userAgent || copy().notReported}</code></dd></div>
+            </dl>
+          </li>
         ))}
-      </div>
-    </Tile>
+      </ul>
+    </section>
   );
 }
 
@@ -5988,11 +5994,12 @@ function AccountSettings(props: {
     newsletter: profile()?.notificationPreferences.newsletter ?? false,
     marketingOffers: profile()?.notificationPreferences.marketingOffers ?? true,
   });
+  const wrongCallingCode = () => !callingCodeMatchesCountry(personal().country_code, profile()?.country);
   const [saving, setSaving] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   createToastWhen(error, (value) => ({ kind: "error", title: copy().unableSave, subtitle: value }), () => setError(null));
   const [contactWarning, setContactWarning] = createSignal<string | null>(null);
-  const [accountTab, setAccountTab] = createSignal((typeof window !== "undefined" && new URLSearchParams(window.location.search).has("linked") ? 2 : (props.initialTab ?? 0)));
+  const [accountTab, setAccountTab] = createSignal((typeof window !== "undefined" && new URLSearchParams(window.location.search).has("linked") ? ACCOUNT_TAB.connected : (props.initialTab ?? ACCOUNT_TAB.profile)));
   const [exportingFormat, setExportingFormat] = createSignal<"json" | "csv" | null>(null);
   const [dataError, setDataError] = createSignal<string | null>(null);
   createToastWhen(dataError, (value) => ({ kind: "error", title: copy().dataExportFailed, subtitle: value }), () => setDataError(null));
@@ -6209,20 +6216,20 @@ function AccountSettings(props: {
   };
 
   return <>{(props.loading) ? (<AccountSkeleton />) : ((
-    <Layer class="dash-section account-settings">
-      <div class="account-hero">
-        <ProfileAvatar src={props.profilePhoto || profile()?.profilePhotoUrl || null} name={profile()?.fullName} email={profile()?.email} size={72} />
-        <div class="account-hero__text">
+    <Layer class="account-settings">
+      <div class="acct-head">
+        <ProfileAvatar src={props.profilePhoto || profile()?.profilePhotoUrl || null} name={profile()?.fullName} email={profile()?.email} size={64} />
+        <div class="acct-head__text">
           <h2>{profile()?.fullName || props.account?.user.fullName || copy().centralAccount}</h2>
-          <p>{profile()?.email}</p>
-          <div class="account-hero__tags">
-            {props.account?.user.createdAt ? <Tag type="cool-gray" size="sm">{ui().accountMemberSince.replace("{{date}}", new Date(props.account.user.createdAt).toLocaleDateString())}</Tag> : null}
-          </div>
+          <p>
+            <span>{profile()?.email}</span>
+            {props.account?.user.createdAt ? <span>{ui().accountMemberSince.replace("{{date}}", new Date(props.account.user.createdAt).toLocaleDateString())}</span> : null}
+          </p>
         </div>
-        <div class="account-hero__photo">
-          <div class="account-hero__photo-actions">
-            <FileUploaderButton id="account-profile-picture" accept={["image/png", "image/jpeg", "image/webp"]} buttonKind="tertiary" size="md" labelText={copy().changePicture} disableLabelChanges onChange={choosePhoto} />
-            {props.profilePhoto || profile()?.profilePhotoUrl ? <Button kind="ghost" size="md" renderIcon={TrashCan} disabled={removingPhoto()} onClick={() => void removePhoto()}>{removingPhoto() ? tr("Removing…") : copy().removePicture}</Button> : null}
+        <div class="acct-head__photo">
+          <div>
+            {props.profilePhoto || profile()?.profilePhotoUrl ? <Button kind="ghost" size="sm" renderIcon={TrashCan} disabled={removingPhoto()} onClick={() => void removePhoto()}>{removingPhoto() ? tr("Removing…") : copy().removePicture}</Button> : null}
+            <FileUploaderButton id="account-profile-picture" accept={["image/png", "image/jpeg", "image/webp"]} buttonKind="tertiary" size="sm" labelText={copy().changePicture} disableLabelChanges onChange={choosePhoto} />
           </div>
           <span>{copy().imageFormats}</span>
         </div>
@@ -6239,194 +6246,192 @@ function AccountSettings(props: {
         <p>{contactWarning()}</p>
       </Modal>
       <Tabs selectedIndex={accountTab()} onChange={({ selectedIndex }) => setAccountTab(selectedIndex)}>
-        <TabList aria-label={copy().accountSettings} contained={false} class="account-tabs">
-          <Tab>{copy().profile}</Tab><Tab>{copy().billing}</Tab><Tab>{copy().connectedAccounts}</Tab><Tab>{copy().notifications}</Tab><Tab>{copy().security}</Tab><Tab>{copy().accountDeletion}</Tab>
+        <TabList aria-label={copy().accountSettings} contained={false}>
+          <Tab>{copy().profile}</Tab><Tab>{copy().billing}</Tab><Tab>{copy().connectedAccounts}</Tab><Tab>{copy().notifications}</Tab><Tab>{copy().security}</Tab><Tab>{copy().myData}</Tab><Tab>{copy().accountDeletion}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel>
-            <Layer class="account-form-layer">
-              <Form class="account-form">
-                <Grid fullWidth>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-full-name" labelText={copy().fullName} value={personal().full_name} onChange={(event) => setPersonal({ ...personal(), full_name: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-username" labelText={copy().username} value={personal().username} onChange={(event) => setPersonal({ ...personal(), username: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-email" labelText={copy().emailAddress} value={profile()?.email || ""} readOnly helperText={<>{copy().emailSupportReview.split("{{support}}")[0]}<Link href="#" inline class="account-support-link" onClick={(event: MouseEvent) => { event.preventDefault(); props.onContactSupport(); }}>{copy().emailSupportWord}</Link>{copy().emailSupportReview.split("{{support}}")[1]}</>} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-calling-code" labelText={tr("Phone calling code")} placeholder="+237" inputMode="numeric" value={personal().country_code ? `+${personal().country_code}` : ""} invalid={!callingCodeMatchesCountry(personal().country_code, profile()?.country)} invalidText={tr("This calling code does not match your country.")} helperText={profile()?.country && !personal().country_code ? tr("Suggested: +{{code}}").replace("{{code}}", callingCodeForCountry(profile()?.country)) : undefined} onChange={(event) => setPersonal({ ...personal(), country_code: normalizeCallingCode(event.target.value) })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-phone" labelText={copy().phone} value={personal().phone} onChange={(event) => setPersonal({ ...personal(), phone: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-whatsapp" labelText={copy().whatsapp} value={personal().whatsapp} onChange={(event) => setPersonal({ ...personal(), whatsapp: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-company" labelText={copy().company} value={personal().company_name} onChange={(event) => setPersonal({ ...personal(), company_name: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><Select id="as-contact" labelText={copy().preferredContact} value={personal().preferred_contact_method} onChange={(event) => setPersonal({ ...personal(), preferred_contact_method: event.target.value })}><SelectItem value="email" text={copy().email} /><SelectItem value="phone" text={copy().phone} /><SelectItem value="whatsapp" text={copy().whatsapp} /></Select></Column>
-                  <Column sm={4} md={4} lg={8}>
-                    <ComboBox
-                      id="as-language"
-                      titleText={copy().preferredLanguage}
-                      helperText={copy().languageHelp}
-                      placeholder={copy().searchLanguages}
-                      items={LANGUAGE_OPTIONS}
-                      selectedItem={LANGUAGE_OPTIONS.find((item) => item.id === personal().preferred_language) ?? LANGUAGE_OPTIONS.find((item) => item.id === "en") ?? null}
-                      itemToString={(item) => item?.label ?? ""}
-                      itemToElement={(item) => <span class="kh-language-combo-item"><LanguageFlag emoji={item.flag} />{item.label}</span>}
-                      shouldFilterItem={({ item, inputValue }) => !inputValue || `${item.label} ${item.nativeLabel} ${item.id}`.toLowerCase().includes(inputValue.toLowerCase())}
-                      onChange={({ selectedItem }) => { if (selectedItem) void changeLanguage(selectedItem.id); }}
-                    />
-                  </Column>
-                </Grid>
+            <Form class="acct-panel">
+              <AccountGroup title={tr("Identity")} text={<>{copy().emailSupportReview.split("{{support}}")[0]}<Link href="#" inline class="account-support-link" onClick={(event: MouseEvent) => { event.preventDefault(); props.onContactSupport(); }}>{copy().emailSupportWord}</Link>{copy().emailSupportReview.split("{{support}}")[1]}</>}>
+                <div class="acct-fields">
+                  <TextInput id="as-full-name" labelText={copy().fullName} value={personal().full_name} onChange={(event) => setPersonal({ ...personal(), full_name: event.target.value })} />
+                  <TextInput id="as-username" labelText={copy().username} value={personal().username} onChange={(event) => setPersonal({ ...personal(), username: event.target.value })} />
+                  <div class="acct-locked">
+                    <TextInput id="as-email" labelText={copy().emailAddress} value={profile()?.email || ""} readOnly />
+                    <Locked size={16} aria-hidden="true" />
+                  </div>
+                  <TextInput id="as-company" labelText={copy().company} value={personal().company_name} onChange={(event) => setPersonal({ ...personal(), company_name: event.target.value })} />
+                </div>
+              </AccountGroup>
+              <AccountGroup title={tr("Contact")} text={tr("The calling code must match your country.")}>
+                <div class="acct-fields">
+                  <div class="acct-phone">
+                    <span class="cds--label" aria-hidden="true">{copy().phone}</span>
+                    <div>
+                      <TextInput id="as-calling-code" labelText={tr("Phone calling code")} hideLabel placeholder="+237" inputMode="numeric" value={personal().country_code ? `+${personal().country_code}` : ""} invalid={wrongCallingCode()} invalidText={tr("This calling code does not match your country.")} onChange={(event) => setPersonal({ ...personal(), country_code: normalizeCallingCode(event.target.value) })} />
+                      <TextInput id="as-phone" labelText={copy().phone} hideLabel inputMode="tel" value={personal().phone} onChange={(event) => setPersonal({ ...personal(), phone: event.target.value })} />
+                    </div>
+                    {wrongCallingCode()
+                      ? <p class="acct-danger" aria-hidden="true">{tr("This calling code does not match your country.")}</p>
+                      : profile()?.country && !personal().country_code ? <p>{tr("Suggested: +{{code}}").replace("{{code}}", callingCodeForCountry(profile()?.country))}</p> : null}
+                  </div>
+                  <TextInput id="as-whatsapp" labelText={copy().whatsapp} value={personal().whatsapp} onChange={(event) => setPersonal({ ...personal(), whatsapp: event.target.value })} />
+                </div>
+              </AccountGroup>
+              <AccountGroup title={tr("Preferences")}>
+                <div class="acct-fields">
+                  <Select id="as-contact" labelText={copy().preferredContact} value={personal().preferred_contact_method} onChange={(event) => setPersonal({ ...personal(), preferred_contact_method: event.target.value })}><SelectItem value="email" text={copy().email} /><SelectItem value="phone" text={copy().phone} /><SelectItem value="whatsapp" text={copy().whatsapp} /></Select>
+                  <ComboBox
+                    id="as-language"
+                    titleText={copy().preferredLanguage}
+                    placeholder={copy().searchLanguages}
+                    items={LANGUAGE_OPTIONS}
+                    selectedItem={LANGUAGE_OPTIONS.find((item) => item.id === personal().preferred_language) ?? LANGUAGE_OPTIONS.find((item) => item.id === "en") ?? null}
+                    itemToString={(item) => item?.label ?? ""}
+                    itemToElement={(item) => <span class="kh-language-combo-item"><LanguageFlag emoji={item.flag} />{item.label}</span>}
+                    shouldFilterItem={({ item, inputValue }) => !inputValue || `${item.label} ${item.nativeLabel} ${item.id}`.toLowerCase().includes(inputValue.toLowerCase())}
+                    onChange={({ selectedItem }) => { if (selectedItem) void changeLanguage(selectedItem.id); }}
+                  />
+                </div>
                 <FormAction saving={saving()} label={copy().saveProfile} onClick={() => void saveProfileDetails()} />
-              </Form>
-            </Layer>
-            <Layer class="account-form-layer account-data" id="my-data">
-              <div class="account-panel-heading">
-                <h3>{copy().myData}</h3>
-                <p>{copy().myDataIntro}</p>
-              </div>
-              <div class="account-data__row">
-                <div>
-                  <h4>{tr("Copy of your data")}</h4>
-                  <p>{copy().dataExportIntro}</p>
-                </div>
-                <div class="account-data__actions">
-                  <Button size="md" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("json")}>{copy().downloadJson}</Button>
-                  <Button size="md" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("csv")}>{copy().downloadCsv}</Button>
-                  {exportingFormat() ? <InlineLoading description={ui().preparingExport.replace("{{format}}", exportingFormat()!.toUpperCase())} /> : null}
-                </div>
-              </div>
-              <div class="account-data__row">
-                <div>
-                  <h4>{copy().accountDeletion}</h4>
-                  <p>{copy().accountDeletionNote}</p>
-                </div>
-                <div class="account-data__actions">
-                  <Button size="md" kind="ghost" onClick={() => setAccountTab(5)}>{copy().goToDeletion}</Button>
-                </div>
-              </div>
-            </Layer>
+              </AccountGroup>
+            </Form>
           </TabPanel>
           <TabPanel>
-            <Layer class="account-form-layer">
-              <Form class="account-form">
-                <Grid fullWidth>
-                  <Column sm={4} md={8} lg={16}><TextInput id="as-address" labelText={copy().address} value={billing().address} onChange={(event) => setBilling({ ...billing(), address: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-city" labelText={copy().city} value={billing().city} onChange={(event) => setBilling({ ...billing(), city: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-state" labelText={copy().stateRegion} value={billing().state_region} onChange={(event) => setBilling({ ...billing(), state_region: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}><TextInput id="as-postal" labelText={copy().postalCode} value={billing().postal_code} onChange={(event) => setBilling({ ...billing(), postal_code: event.target.value })} /></Column>
-                  <Column sm={4} md={4} lg={8}>
-  <ComboBox
-    id="as-country"
-    titleText={copy().country}
-    helperText={copy().billingCountryHelp}
-    placeholder={copy().searchCountries}
-    items={COUNTRY_OPTIONS}
-    selectedItem={countryOptionForValue(billing().country)}
-    itemToString={flaggedOptionText}
-    shouldFilterItem={flaggedOptionFilter((item) => item.search)}
-    onChange={({ selectedItem }) => setBilling({ ...billing(), country: selectedItem?.id || "" })}
-  />
-</Column>
-                  <Column sm={4} md={4} lg={8}><Select id="as-timezone" labelText={copy().timezone} value={billing().timezone} onChange={(event) => setBilling({ ...billing(), timezone: event.target.value })}>{TIME_ZONES.map((timeZone) => <SelectItem value={timeZone} text={timeZone} />)}</Select></Column>
-                  <Column sm={4} md={8} lg={16}><TextArea id="as-bio" labelText={copy().bio} rows={4} value={billing().bio} onChange={(event) => setBilling({ ...billing(), bio: event.target.value })} /></Column>
-                  <Column sm={4} md={8} lg={16}><TextInput id="as-website" labelText={copy().website} value={billing().website} onChange={(event) => setBilling({ ...billing(), website: event.target.value })} /></Column>
-                </Grid>
+            <Form class="acct-panel">
+              <AccountGroup title={tr("Billing address")}>
+                <div class="acct-fields">
+                  <div class="acct-fields__wide"><TextInput id="as-address" labelText={copy().address} value={billing().address} onChange={(event) => setBilling({ ...billing(), address: event.target.value })} /></div>
+                  <TextInput id="as-city" labelText={copy().city} value={billing().city} onChange={(event) => setBilling({ ...billing(), city: event.target.value })} />
+                  <TextInput id="as-state" labelText={copy().stateRegion} value={billing().state_region} onChange={(event) => setBilling({ ...billing(), state_region: event.target.value })} />
+                  <TextInput id="as-postal" labelText={copy().postalCode} value={billing().postal_code} onChange={(event) => setBilling({ ...billing(), postal_code: event.target.value })} />
+                  <ComboBox
+                    id="as-country"
+                    titleText={copy().country}
+                    placeholder={copy().searchCountries}
+                    items={COUNTRY_OPTIONS}
+                    selectedItem={countryOptionForValue(billing().country)}
+                    itemToString={flaggedOptionText}
+                    shouldFilterItem={flaggedOptionFilter((item) => item.search)}
+                    onChange={({ selectedItem }) => setBilling({ ...billing(), country: selectedItem?.id || "" })}
+                  />
+                </div>
+              </AccountGroup>
+              <AccountGroup title={tr("Other information")}>
+                <div class="acct-fields">
+                  <Select id="as-timezone" labelText={copy().timezone} value={billing().timezone} onChange={(event) => setBilling({ ...billing(), timezone: event.target.value })}>{TIME_ZONES.map((timeZone) => <SelectItem value={timeZone} text={timeZone} />)}</Select>
+                  <TextInput id="as-website" labelText={copy().website} value={billing().website} onChange={(event) => setBilling({ ...billing(), website: event.target.value })} />
+                  <div class="acct-fields__wide"><TextArea id="as-bio" labelText={copy().bio} rows={3} value={billing().bio} onChange={(event) => setBilling({ ...billing(), bio: event.target.value })} /></div>
+                </div>
                 <FormAction saving={saving()} label={copy().saveBilling} onClick={() => void saveBillingDetails()} />
-              </Form>
-            </Layer>
+              </AccountGroup>
+            </Form>
           </TabPanel>
           <TabPanel>
             <ConnectedAccountsPanel />
           </TabPanel>
           <TabPanel>
-            <Layer class="account-form-layer">
-              <p class="body-copy">{copy().notificationIntro}</p>
-              <div class="account-toggles">
-                <div><Toggle id="as-security-alerts" labelText={copy().securityAlerts} labelA={copy().off} labelB={copy().on} toggled disabled /><p class="table-secondary">{copy().alwaysOn}</p></div>
-                <Toggle id="as-newsletter" labelText={copy().newsletter} labelA={copy().off} labelB={copy().on} toggled={preferences().newsletter} onToggle={(newsletter) => setPreferences((current) => ({ ...current, newsletter }))} />
-                <div><Toggle id="as-marketing-offers" labelText={copy().marketingOffers} labelA={copy().off} labelB={copy().on} toggled={preferences().marketingOffers} onToggle={(marketingOffers) => setPreferences((current) => ({ ...current, marketingOffers }))} /><p class="table-secondary">{copy().marketingOffersHelp}</p></div>
-              </div>
-              <FormAction saving={saving()} label={copy().savePreferences} onClick={() => void save({ notification_preferences: preferences() })} />
-            </Layer>
+            <section class="acct-panel">
+              <AccountGroup title={tr("What you receive")} text={copy().notificationIntro}>
+                <ul class="acct-list">
+                  <li class="acct-row">
+                    <div class="acct-row__text"><strong>{copy().securityAlerts}</strong><span>{copy().alwaysOn}</span></div>
+                    <Toggle id="as-security-alerts" labelText={copy().securityAlerts} hideLabel labelA={copy().off} labelB={copy().on} toggled disabled />
+                  </li>
+                  <li class="acct-row">
+                    <div class="acct-row__text"><strong>{copy().marketingOffers}</strong><span>{copy().marketingOffersHelp}</span></div>
+                    <Toggle id="as-marketing-offers" labelText={copy().marketingOffers} hideLabel labelA={copy().off} labelB={copy().on} toggled={preferences().marketingOffers} onToggle={(marketingOffers) => setPreferences((current) => ({ ...current, marketingOffers }))} />
+                  </li>
+                  <li class="acct-row">
+                    <div class="acct-row__text"><strong>{copy().newsletter}</strong></div>
+                    <Toggle id="as-newsletter" labelText={copy().newsletter} hideLabel labelA={copy().off} labelB={copy().on} toggled={preferences().newsletter} onToggle={(newsletter) => setPreferences((current) => ({ ...current, newsletter }))} />
+                  </li>
+                </ul>
+                <FormAction saving={saving()} label={copy().savePreferences} onClick={() => void save({ notification_preferences: preferences() })} />
+              </AccountGroup>
+            </section>
           </TabPanel>
           <TabPanel>
-            <Layer class="account-form-layer account-security-layout">
-              <div class="account-panel-heading">
-                <p class="account-panel-heading__eyebrow">{copy().accountSettings}</p>
-                <h3>{copy().security}</h3>
-              </div>
-              <div class="account-security-grid">
-                <Tile class="account-security-card">
-                  <h4>{copy().changePassword}</h4>
-                  <PasswordSettings onRequestPasswordOtp={props.onRequestPasswordOtp} onChangePassword={props.onChangePassword} />
-                </Tile>
-                <Tile class="account-security-card">
-                  <MfaSettings />
-                </Tile>
-              </div>
-              <SessionManagement active={accountTab() === 4} />
-              <ConnectedApps active={accountTab() === 4} />
-              <AccountActivity active={accountTab() === 4} />
-            </Layer>
+            <section class="acct-panel">
+              <PasswordSettings onRequestPasswordOtp={props.onRequestPasswordOtp} onChangePassword={props.onChangePassword} />
+              <MfaSettings />
+            </section>
+            <SessionManagement active={accountTab() === ACCOUNT_TAB.security} />
+            <ConnectedApps active={accountTab() === ACCOUNT_TAB.security} />
+            <AccountActivity active={accountTab() === ACCOUNT_TAB.security} />
           </TabPanel>
           <TabPanel>
-            <Layer class="account-form-layer account-deletion-layout" id="account-deletion">
-              <div class="account-panel-heading account-panel-heading--danger">
-                <p class="account-panel-heading__eyebrow">{copy().permanentAction}</p>
-                <h3>{copy().accountDeletion}</h3>
-                <p>{copy().deletionAvailability}</p>
-              </div>
-              {deletionStatusLoading() ? <SectionSkeleton lines={3} /> : null}
-              {deletionStatus() ? (
-                <>
-                  <div class="account-deletion-metrics">
-                    <Tile class="account-deletion-metric">
-                      <span>{copy().accountAge}</span>
-                      <strong>{deletionStatus()!.accountAgeDays ?? 0} days</strong>
-                      <small>{copy().minimum}: {deletionStatus()!.minimumAgeDays} days</small>
-                    </Tile>
-                    <Tile class="account-deletion-metric">
-                      <span>{copy().earliestDeletion}</span>
-                      <strong>{deletionStatus()!.eligibleAt ? new Date(deletionStatus()!.eligibleAt!).toLocaleDateString() : copy().unavailable}</strong>
-                      <small>{deletionStatus()!.eligibleAt ? new Date(deletionStatus()!.eligibleAt!).toLocaleTimeString() : copy().deletionUnavailable}</small>
-                    </Tile>
-                    <Tile class="account-deletion-metric">
-                      <span>{copy().servicesBlocking}</span>
-                      <strong>{deletionStatus()!.activeServiceCount ?? 0}</strong>
-                    </Tile>
-                    <Tile class="account-deletion-metric">
-                      <span>{copy().remainingCredit}</span>
-                      <strong>{currencyFromMicros(Number(deletionStatus()!.creditMicros || 0))}</strong>
-                      <small>{copy().outstandingAmount}: {currencyFromMicros(Number(deletionStatus()!.outstandingDebtMicros || 0))}</small>
-                    </Tile>
-                  </div>
-                  {(deletionStatus()!.blockers || []).length ? (
-                    <Tile class="account-deletion-blockers">
-                      <strong>{copy().servicesBlocking}</strong>
-                      <ul>{(deletionStatus()!.blockers || []).map((blocker) => <li>{blocker.name} ({blocker.status})</li>)}</ul>
-                    </Tile>
-                  ) : null}
-                  {Number(deletionStatus()!.outstandingDebtMicros || 0) > 0 ? (
-                    <InlineNotification
-                      kind="warning"
-                      lowContrast
-                      hideCloseButton
-                      title={copy().outstandingAmount}
-                      subtitle={tr("{v0}. Deletion does not extinguish amounts legally due.", { v0: currencyFromMicros(Number(deletionStatus()!.outstandingDebtMicros || 0)) })}
-                    />
-                  ) : null}
-                  <Tile class="account-deletion-policy">
-                    <p>{copy().deletionWait.replace("{{days}}", String(deletionStatus()!.reRegistrationWaitDays))}</p>
-                    <p>{copy().deletionRecords}</p>
-                  </Tile>
-                </>
-              ) : null}
-              <div class="account-danger-zone">
-                <div>
-                  <p class="account-panel-heading__eyebrow">{copy().permanentAction}</p>
-                  <strong>{copy().deletePermanently}</strong>
-                  <p>{copy().cannotUndo}</p>
+            <section class="acct-panel" id="my-data">
+              <AccountGroup title={tr("Storage and rights")}>
+                <p>{copy().myDataIntro}</p>
+              </AccountGroup>
+              <AccountGroup title={tr("Copy of your data")}>
+                <p>{copy().dataExportIntro}</p>
+                <div class="acct-actions">
+                  <Button size="sm" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("json")}>{copy().downloadJson}</Button>
+                  <Button size="sm" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("csv")}>{copy().downloadCsv}</Button>
+                  {exportingFormat() ? <InlineLoading description={ui().preparingExport.replace("{{format}}", exportingFormat()!.toUpperCase())} /> : null}
                 </div>
-                <div class="account-danger-zone__actions">
-                  <Button kind="ghost" disabled={deletionStatusLoading()} onClick={() => void loadDeletionStatus()}>{copy().refreshEligibility}</Button>
-                  <Button kind="danger" renderIcon={TrashCan} disabled={!deletionStatus()?.eligible || deletionStatusLoading()} onClick={() => void openDeletion()}>{copy().deleteAccount}</Button>
+              </AccountGroup>
+              <AccountGroup title={copy().accountDeletion}>
+                <p>{copy().accountDeletionNote}</p>
+                <div class="acct-actions">
+                  <Button size="sm" kind="ghost" class="acct-link" onClick={() => setAccountTab(ACCOUNT_TAB.deletion)}>{copy().goToDeletion}</Button>
                 </div>
-              </div>
-            </Layer>
+              </AccountGroup>
+            </section>
+          </TabPanel>
+          <TabPanel>
+            <section class="acct-panel" id="account-deletion">
+              <AccountGroup title={tr("Eligibility")} text={copy().deletionAvailability}>
+                {deletionStatusLoading() && !deletionStatus() ? <SectionSkeleton lines={3} /> : null}
+                {deletionStatus() ? (
+                  <dl class="acct-figures">
+                    <div>
+                      <dt>{copy().accountAge}</dt>
+                      <dd>{deletionStatus()!.accountAgeDays ?? 0} days</dd>
+                      <dd>{copy().minimum}: {deletionStatus()!.minimumAgeDays} days</dd>
+                    </div>
+                    <div>
+                      <dt>{copy().earliestDeletion}</dt>
+                      <dd>{deletionStatus()!.eligibleAt ? new Date(deletionStatus()!.eligibleAt!).toLocaleDateString() : copy().unavailable}</dd>
+                      <dd>{deletionStatus()!.eligibleAt ? new Date(deletionStatus()!.eligibleAt!).toLocaleTimeString() : copy().deletionUnavailable}</dd>
+                    </div>
+                    <div>
+                      <dt>{copy().remainingCredit}</dt>
+                      <dd>{currencyFromMicros(Number(deletionStatus()!.creditMicros || 0))}</dd>
+                      <dd>{copy().outstandingAmount}: {currencyFromMicros(Number(deletionStatus()!.outstandingDebtMicros || 0))}</dd>
+                    </div>
+                    <div>
+                      <dt>{copy().servicesBlocking}</dt>
+                      <dd>{deletionStatus()!.activeServiceCount ?? 0}</dd>
+                      {(deletionStatus()!.blockers || []).map((blocker) => <dd>{blocker.name} ({blocker.status})</dd>)}
+                    </div>
+                  </dl>
+                ) : null}
+                {Number(deletionStatus()?.outstandingDebtMicros || 0) > 0 ? (
+                  <InlineNotification
+                    kind="warning"
+                    lowContrast
+                    hideCloseButton
+                    title={copy().outstandingAmount}
+                    subtitle={tr("{v0}. Deletion does not extinguish amounts legally due.", { v0: currencyFromMicros(Number(deletionStatus()!.outstandingDebtMicros || 0)) })}
+                  />
+                ) : null}
+                <div class="acct-actions">
+                  <Button size="sm" kind="tertiary" renderIcon={Renew} disabled={deletionStatusLoading()} onClick={() => void loadDeletionStatus()}>{copy().refreshEligibility}</Button>
+                </div>
+              </AccountGroup>
+              <AccountGroup title={tr("What is erased and kept")}>
+                {copy().deletionRecords.split("\n").map((paragraph) => <p>{paragraph}</p>)}
+                {deletionStatus() ? <p>{copy().deletionWait.replace("{{days}}", String(deletionStatus()!.reRegistrationWaitDays))}</p> : null}
+              </AccountGroup>
+              <AccountGroup title={copy().deletePermanently} text={<span class="acct-danger">{copy().cannotUndo}</span>}>
+                <div class="acct-actions">
+                  <Button size="sm" kind="danger" renderIcon={TrashCan} disabled={!deletionStatus()?.eligible || deletionStatusLoading()} onClick={() => void openDeletion()}>{copy().deleteAccount}</Button>
+                </div>
+              </AccountGroup>
+            </section>
           </TabPanel>
         </TabPanels>
       </Tabs>
@@ -6458,13 +6463,20 @@ function AccountSettings(props: {
 function AccountSkeleton() {
   const copy = currentAccountCopy;
   return (
-    <Layer withBackground class="dash-section" aria-label={copy().loadingAccount} aria-busy="true">
-      <SkeletonText heading width="30%" />
-      <SkeletonText width="60%" />
-      <Grid fullWidth class="skeleton-form-grid">
-        {[0, 1, 2, 3, 4, 5].map((item) => <Column sm={4} md={4} lg={8}><SkeletonText width="100%" /></Column>)}
-      </Grid>
-    </Layer>
+    <div class="account-settings" aria-label={copy().loadingAccount} aria-busy="true">
+      <div class="acct-head">
+        <SkeletonPlaceholder class="acct-head__wait" />
+        <div class="acct-head__text"><SkeletonText heading width="12rem" /><SkeletonText width="18rem" /></div>
+      </div>
+      <div class="kh-skel-tabs">{[0, 1, 2, 3, 4, 5, 6].map(() => <SkeletonText width="5rem" />)}</div>
+      <div class="acct-panel">
+        {[4, 2, 2].map((fields) => (
+          <AccountGroup title={<SkeletonText width="6rem" />}>
+            <div class="acct-fields">{Array.from({ length: fields }, () => <SkeletonPlaceholder class="acct-field-wait" />)}</div>
+          </AccountGroup>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -6535,32 +6547,32 @@ function PasswordSettings(props: {
   };
 
   return (
-    <Form class="security-form">
-      <p class="body-copy">
-        {signInProviders() === null
-          ? copy().passwordMethodLoading
-          : passwordConfigured()
-            ? copy().passwordIntro
-            : copy().passwordSetupIntro}
-      </p>
+    <AccountGroup
+      title={tr("Password")}
+      text={signInProviders() === null
+        ? copy().passwordMethodLoading
+        : passwordConfigured()
+          ? copy().passwordIntro
+          : copy().passwordSetupIntro}
+    >
       {!requested() ? (
-        <div class="form-action">
-          <Button disabled={requesting() || signInProviders() === null} onClick={() => void requestCode()}>{passwordConfigured() ? copy().changePassword : copy().setPassword}</Button>
+        <div class="acct-actions">
+          <Button size="sm" kind="tertiary" disabled={requesting() || signInProviders() === null} onClick={() => void requestCode()}>{passwordConfigured() ? copy().changePassword : copy().setPassword}</Button>
           {requesting() ? <InlineLoading description={copy().sending} /> : null}
         </div>
       ) : (
-        <>
+        <Form class="acct-narrow">
           <TextInput id="as-otp" labelText={copy().sixDigitOtp} hideLabel placeholder={copy().sixDigitOtp} leadingIcon={<Email size={16} />} inputMode="numeric" autocomplete="one-time-code" maxLength={6} value={code()} onChange={(event) => setCode(event.target.value)} />
           <PasswordInput id="as-new-password" labelText={copy().newPassword} hideLabel helperText={passwordRule(currentDashCopy().locale)} placeholder={copy().newPassword} leadingIcon={<Password size={16} />} value={password()} onChange={(event) => setPassword(event.target.value)} autocomplete="new-password" />
           <PasswordInput id="as-confirm-password" labelText={copy().confirmPassword} hideLabel placeholder={copy().confirmPassword} leadingIcon={<Password size={16} />} value={confirm()} onChange={(event) => setConfirm(event.target.value)} autocomplete="new-password" />
           <PasswordGenerateButton onGenerate={(value) => { setPassword(value); setConfirm(value); }} />
-          <div class="form-action">
-            <Button disabled={saving() || code().length !== 6 || !password() || !confirm()} onClick={() => void savePassword()}>{copy().savePassword}</Button>
+          <div class="acct-actions">
+            <Button size="sm" disabled={saving() || code().length !== 6 || !password() || !confirm()} onClick={() => void savePassword()}>{copy().savePassword}</Button>
             {saving() ? <InlineLoading description={copy().changing} /> : null}
           </div>
-        </>
+        </Form>
       )}
-    </Form>
+    </AccountGroup>
   );
 }
 
@@ -6712,28 +6724,38 @@ function MfaSettings() {
   };
 
   return (
-    <div class="account-security-mfa">
-      <h3>{tr("Two-factor authentication")}</h3>
-      <p class="body-copy">{tr("Protect your KmerHosting account with an authenticator app. You can register up to two authenticators so one can be kept as a backup.")}</p>
-      {loading() ? <SectionSkeleton table={{ columns: 3 }} /> : null}
-      {!loading() && verifiedFactors().length < 2 && !factorId() ? (
-        <Button kind="tertiary" disabled={enrolling()} onClick={() => void enroll()}>
-          {enrolling() ? tr("Preparing…") : verifiedFactors().length === 0 ? tr("Set up authenticator app") : tr("Add backup authenticator")}
-        </Button>
+    <AccountGroup
+      title={tr("Two-factor authentication")}
+      text={tr("Protect your KmerHosting account with an authenticator app. You can register up to two authenticators so one can be kept as a backup.")}
+    >
+      {loading() ? <SectionSkeleton lines={2} /> : null}
+      {verifiedFactors().length ? (
+        <ul class="acct-list">
+          {verifiedFactors().map((factor, index) => (
+            <li class="acct-row">
+              <span class="team-mark" aria-hidden="true"><Password size={16} /></span>
+              <div class="acct-row__text">
+                <strong>{factor.friendly_name || (index === 0 ? tr("Primary authenticator") : tr("Backup authenticator"))}</strong>
+                <Tag class="kh-dot" size="sm" type={index === 0 ? "green" : "blue"}>{index === 0 ? tr("Primary") : tr("Backup")}</Tag>
+              </div>
+              <div class="acct-row__actions">
+                <Button kind="danger--ghost" size="sm" disabled={enrolling()} onClick={() => void remove(factor.id)}>{tr("Remove")}</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : null}
-      {!loading() && verifiedFactors().length === 2 ? <p class="table-secondary">{tr("Two authenticator apps are configured. Keep the backup on a separate device or app.")}</p> : null}
-      {verifiedFactors().map((factor, index) => (
-        <div class="account-security-factor">
-          <span>
-            <strong>{factor.friendly_name || (index === 0 ? tr("Primary authenticator") : tr("Backup authenticator"))}</strong>{" "}
-            <Tag type={index === 0 ? "green" : "blue"}>{index === 0 ? tr("Primary") : tr("Backup")}</Tag>
-          </span>
-          <Button kind="ghost" size="sm" disabled={enrolling()} onClick={() => void remove(factor.id)}>{tr("Remove")}</Button>
+      {!loading() && verifiedFactors().length === 2 ? <p class="acct-note">{tr("Two authenticator apps are configured. Keep the backup on a separate device or app.")}</p> : null}
+      {!loading() && verifiedFactors().length < 2 && !factorId() ? (
+        <div class="acct-actions">
+          <Button size="sm" kind="tertiary" disabled={enrolling()} onClick={() => void enroll()}>
+            {enrolling() ? tr("Preparing…") : verifiedFactors().length === 0 ? tr("Set up authenticator app") : tr("Add backup authenticator")}
+          </Button>
         </div>
-      ))}
+      ) : null}
       {removeFactorId() && removeChallengeId() ? (
-        <div class="account-security-mfa-setup">
-          <p class="body-copy">{tr("Enter the six-digit code from this authenticator to confirm removal.")}</p>
+        <div class="acct-narrow">
+          <p>{tr("Enter the six-digit code from this authenticator to confirm removal.")}</p>
           <TextInput
             id="mfa-remove-verification-code"
             labelText={tr("Verification code")}
@@ -6742,11 +6764,11 @@ function MfaSettings() {
             inputMode="numeric"
             autocomplete="one-time-code"
           />
-          <div class="account-security-mfa-actions">
-            <Button kind="danger" disabled={enrolling() || !/^\d{6}$/.test(removeCode())} onClick={() => void verifyAndRemove()}>
+          <div class="acct-actions">
+            <Button size="sm" kind="danger" disabled={enrolling() || !/^\d{6}$/.test(removeCode())} onClick={() => void verifyAndRemove()}>
               {enrolling() ? tr("Verifying…") : tr("Verify and remove")}
             </Button>
-            <Button kind="ghost" disabled={enrolling()} onClick={() => {
+            <Button size="sm" kind="ghost" disabled={enrolling()} onClick={() => {
               setRemoveFactorId(null);
               setRemoveChallengeId(null);
               setRemoveCode("");
@@ -6756,14 +6778,14 @@ function MfaSettings() {
         </div>
       ) : null}
       {factorId() && qrCode() ? (
-        <div class="account-security-mfa-setup">
-          <p class="body-copy">{tr("Scan this QR code with your authenticator app, then enter the six-digit code.")}</p>
+        <div class="acct-narrow">
+          <p>{tr("Scan this QR code with your authenticator app, then enter the six-digit code.")}</p>
           <img src={qrCode()!} alt={tr("Authenticator setup QR code")} width={180} height={180} />
-          <p class="table-secondary">{tr("Manual setup key:")} <code>{secret()}</code></p>
+          <p class="acct-note">{tr("Manual setup key:")} <code>{secret()}</code></p>
           <TextInput id="mfa-verification-code" labelText={tr("Verification code")} value={code()} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autocomplete="one-time-code" />
-          <Button disabled={enrolling() || !/^\d{6}$/.test(code())} onClick={() => void verify()}>{enrolling() ? tr("Verifying…") : tr("Verify and enable")}</Button>
+          <div class="acct-actions"><Button size="sm" disabled={enrolling() || !/^\d{6}$/.test(code())} onClick={() => void verify()}>{enrolling() ? tr("Verifying…") : tr("Verify and enable")}</Button></div>
         </div>
       ) : null}
-    </div>
+    </AccountGroup>
   );
 }

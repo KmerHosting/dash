@@ -33,7 +33,7 @@ for (const legacyPath of ['/auth/register/request', '/auth/register/verify', '/a
   v.forbidText(authScreen, legacyPath, `frontend must not call retired auth endpoint ${legacyPath}`);
 }
 v.requireText(sessionApi, 'supabaseBrowser.auth.getClaims()', 'browser session checks must verify JWT claims');
-v.requireText(dashApp, '<SessionManagement active={accountTab() === 4} />', 'Security tab must expose active-session controls');
+v.requireText(dashApp, '<SessionManagement active={accountTab() === ACCOUNT_TAB.security} />', 'Security tab must expose active-session controls');
 v.requireText(mfaAuth, 'nextLevel === "aal2"', 'browser MFA gate must enforce AAL2');
 v.requireText(protectedDash, 'needsMfaChallenge()', 'protected dash must gate opted-in MFA');
 v.requireText(challenge, 'supabaseBrowser.auth.mfa.verify(', 'MFA challenge must use Supabase verification');

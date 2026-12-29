@@ -104,7 +104,7 @@ it("sends the chosen priority, then starts again from medium", async () => {
 
 it("shows the priority in the list and in the request", async () => {
   open("/?view=support-requests", services, { priority: "high" });
-  await vi.waitFor(() => expect(document.querySelector("tbody tr td:nth-child(3)")?.textContent).toBe("High"), { timeout: 10_000 });
+  await vi.waitFor(() => expect(document.querySelector("tbody tr td:nth-child(4)")?.textContent).toBe("High"), { timeout: 10_000 });
   document.querySelector<HTMLButtonElement>("tbody tr td:last-child button")!.click();
   await vi.waitFor(() => expect(details()).toEqual(["Priority High"]));
 });

@@ -3796,14 +3796,14 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
       ) : tickets().length ? (
         <TableContainer>
           <Table aria-label={ui().supportRequestsTitle}>
-            <TableHead><TableRow><TableHeader>{ui().subject}</TableHeader><TableHeader>{ui().department}</TableHeader><TableHeader>{tr("Priority")}</TableHeader><TableHeader>{ui().status}</TableHeader><TableHeader>{ui().supportLastUpdate}</TableHeader><TableHeader>{ui().actions}</TableHeader></TableRow></TableHead>
+            <TableHead><TableRow><TableHeader>{ui().subject}</TableHeader><TableHeader>{ui().department}</TableHeader><TableHeader>{ui().status}</TableHeader><TableHeader>{tr("Priority")}</TableHeader><TableHeader>{ui().supportLastUpdate}</TableHeader><TableHeader>{ui().actions}</TableHeader></TableRow></TableHead>
             <TableBody>
               {shown().map((ticket) => (
                 <TableRow>
                   <TableCell><strong>{ticket.subject}</strong><SupportReference reference={ticket.reference} /></TableCell>
                   <TableCell>{supportDepartment(ticket.department)}</TableCell>
-                  <TableCell><Tag class="kh-dot" type={supportPriorityTag[supportPriority(ticket)]} size="sm">{supportPriorityLabel(supportPriority(ticket))}</Tag></TableCell>
                   <TableCell><Tag class="kh-dot" type={supportStatusTag[ticket.status]} size="sm">{supportStatusLabel(ui(), ticket.status)}</Tag></TableCell>
+                  <TableCell><Tag class="kh-dot" type={supportPriorityTag[supportPriority(ticket)]} size="sm">{supportPriorityLabel(supportPriority(ticket))}</Tag></TableCell>
                   <TableCell>{date(ticket.lastReplyAt || ticket.updatedAt)}</TableCell>
                   <TableCell><Button kind="ghost" size="sm" onClick={() => open(ticket.id)}>{ui().supportView}</Button></TableCell>
                 </TableRow>

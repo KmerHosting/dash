@@ -573,6 +573,14 @@ export function TabList(props: DivProps & { contained?: boolean; fullWidth?: boo
     });
   });
   const tabElements = () => (list ? Array.from(list.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]')) : []);
+  // On a narrow screen the row scrolls: keep the selected tab in view, also when a link opened it.
+  createEffect(on([tabs.selected, tabs.version, scrollable], ([index]) => {
+    const tab = tabElements()[index];
+    if (!list || !tab) return;
+    const row = list.getBoundingClientRect(), box = tab.getBoundingClientRect();
+    if (box.left < row.left) list.scrollLeft += box.left - row.left;
+    else if (box.right > row.right) list.scrollLeft += box.right - row.right;
+  }));
   const onKeyDown = (event: KeyboardEvent) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();

@@ -60,7 +60,7 @@ v.requireText(serviceWorkspaces, 'export function FreeHostingQuickStart', 'Free 
 v.requireText(serviceWorkspaces, 'Usage, login activity, reactivation and all real service controls remain in Shared Hosting.', 'Free Hosting quick start must keep real management in Shared Hosting.');
 v.requireText(serviceWorkspaces, '<DomainActivity />', 'Domains workspace must show orders, invoices and notifications.');
 v.requireText(domainActivity, 'tr("Orders and invoices")', 'Domain activity must offer the Orders and invoices view.');
-v.requireText(dash, '<AccountActivity active={accountTab() === 4} />', 'The account security area must show Account activity.');
+v.requireText(dash, '<AccountActivity active={accountTab() === ACCOUNT_TAB.security} />', 'The account security area must show Account activity.');
 v.requireText(accountActivity, '"/account/activity"', 'Account activity must read the customer-only /account/activity route.');
 v.requireText(pricing, '/service-logos/directadmin.svg', 'DirectAdmin pricing must use the DirectAdmin logo.');
 v.requireText(pricing, '/service-logos/cpanel.svg', 'cPanel pricing must use the cPanel logo.');

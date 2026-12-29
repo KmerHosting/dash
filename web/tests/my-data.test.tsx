@@ -45,7 +45,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('shows My Data under the profile, with its downloads and the way to the deletion', { timeout: 60_000 }, async () => {
+it('shows My Data in its own tab, with its downloads and the way to the deletion', { timeout: 60_000 }, async () => {
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
   window.history.replaceState(null, '', '/?view=account');
   const root = document.createElement('div');
@@ -53,8 +53,12 @@ it('shows My Data under the profile, with its downloads and the way to the delet
   dispose = render(() => <App />, root);
   const data = await vi.waitFor(() => { const box = document.querySelector<HTMLElement>('#my-data'); expect(box).not.toBeNull(); return box!; }, { timeout: 40_000 });
   const tabs = [...document.querySelectorAll<HTMLElement>('.account-settings [role="tab"]')];
-  expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Profile', 'Billing', 'Connected accounts', 'Notifications', 'Security', 'Account deletion']);
-  expect(data.closest('[role="tabpanel"]')?.querySelector('#as-full-name')).not.toBeNull();
+  expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Profile', 'Billing', 'Connected accounts', 'Notifications', 'Security', 'My Data', 'Account deletion']);
+  const panel = data.closest<HTMLElement>('[role="tabpanel"]')!;
+  expect(panel.querySelector('#as-full-name')).toBeNull();
+  expect(panel.hidden).toBe(true);
+  tabs[5].click();
+  await vi.waitFor(() => expect(panel.hidden).toBe(false));
   expect(data.textContent).toContain('EU region');
   const press = (label: string) => [...data.querySelectorAll('button')].find((button) => button.textContent?.trim() === label)!.click();
   press('Download JSON');
@@ -64,5 +68,20 @@ it('shows My Data under the profile, with its downloads and the way to the delet
   await vi.waitFor(() => expect(exports).toHaveLength(2));
   expect(exports[1]).toEqual({ format: 'csv' });
   press('Go to Account deletion');
-  await vi.waitFor(() => expect(tabs[5].getAttribute('aria-selected')).toBe('true'));
+  await vi.waitFor(() => expect(tabs[6].getAttribute('aria-selected')).toBe('true'));
+  expect(document.querySelector('#account-deletion')!.closest<HTMLElement>('[role="tabpanel"]')!.hidden).toBe(false);
+});
+
+it.each([
+  ['account', 0], ['account-billing', 1], ['account-connected', 2], ['account-security', 4], ['account&linked=google', 2],
+] as const)('opens /?view=%s on its tab', { timeout: 60_000 }, async (view, index) => {
+  window.history.replaceState(null, '', `/?view=${view}`);
+  const root = document.createElement('div');
+  document.body.append(root);
+  dispose = render(() => <App />, root);
+  await vi.waitFor(() => {
+    const tabs = [...document.querySelectorAll<HTMLElement>('.account-settings [role="tab"]')];
+    expect(tabs).toHaveLength(7);
+    expect(tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')).toBe(index);
+  }, { timeout: 40_000 });
 });

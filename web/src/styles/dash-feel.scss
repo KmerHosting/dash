@@ -178,7 +178,7 @@
 }
 
 // No coloured line along the top of any card or header.
-.portal-shell :is(.analytics-chart, .carbon-viz-card, .developer-tool-card, .domain-purchase__summary, .hosting-order-card__heading, .free-hosting-plan, .affiliate-hero, .domain-detail__header, .account-security-card, .account-sessions-card, .getting-started-card) {
+.portal-shell :is(.analytics-chart, .carbon-viz-card, .developer-tool-card, .domain-purchase__summary, .hosting-order-card__heading, .free-hosting-plan, .affiliate-hero, .domain-detail__header, .getting-started-card) {
   border-block-start: 0;
 }
 

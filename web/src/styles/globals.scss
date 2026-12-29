@@ -504,18 +504,8 @@ textarea {
   font-weight: 600;
 }
 
-.account-settings {
-  padding: 0;
-}
-
-.account-settings > .section-heading,
-.account-settings > .page-notification,
 .profile-picture {
   margin-inline: spacing.$spacing-06;
-}
-
-.account-settings > .section-heading {
-  padding-block-start: spacing.$spacing-06;
 }
 
 .profile-picture {
@@ -544,38 +534,12 @@ textarea {
   @include type.type-style('body-compact-01');
 }
 
-.account-form-layer {
-  min-inline-size: 0;
-  min-block-size: 24rem;
-  padding: spacing.$spacing-06;
-}
-
-.account-form .cds--grid,
-.account-form .cds--css-grid,
-.skeleton-form-grid {
-  padding-inline: 0;
-  row-gap: spacing.$spacing-06;
-}
-
-.account-toggles {
-  display: grid;
-  gap: spacing.$spacing-05;
-  margin-block: spacing.$spacing-06;
-}
-
 .form-action {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: spacing.$spacing-04;
   margin-block-start: spacing.$spacing-07;
-}
-
-.security-form {
-  display: grid;
-  max-inline-size: 32rem;
-  gap: spacing.$spacing-05;
-  margin-block-start: spacing.$spacing-06;
 }
 
 .modal-field {
@@ -2673,46 +2637,6 @@ textarea {
   span { @include type.type-style('body-compact-01'); color: var(--cds-text-secondary); }
   strong { @include type.type-style('heading-compact-01'); margin-inline-start: auto; }
 }
-
-// ---- Account settings header ------------------------------------------------
-.account-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: spacing.$spacing-06;
-  padding: spacing.$spacing-07 spacing.$spacing-06;
-  border-block-end: 1px solid var(--cds-border-subtle-01);
-}
-
-.account-hero__text {
-  display: grid;
-  flex: 1 1 18rem;
-  gap: spacing.$spacing-02;
-  min-inline-size: 0;
-
-  h2 { @include type.type-style('heading-04'); margin: 0; overflow-wrap: anywhere; }
-  p { @include type.type-style('body-compact-01'); margin: 0; color: var(--cds-text-secondary); overflow-wrap: anywhere; }
-}
-
-.account-hero__tags { display: flex; flex-wrap: wrap; gap: spacing.$spacing-02; margin-block-start: spacing.$spacing-03; }
-.account-hero__tags .cds--tag { margin: 0; }
-
-.account-hero__photo {
-  display: grid;
-  justify-items: end;
-  gap: spacing.$spacing-03;
-
-  > span { @include type.type-style('helper-text-01'); color: var(--cds-text-helper); }
-}
-
-.account-hero__photo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: spacing.$spacing-03; }
-
-@include breakpoint.breakpoint-down('md') {
-  .account-hero__photo { justify-items: start; }
-  .account-hero__photo-actions { justify-content: flex-start; }
-}
-
-.account-settings .cds--tabs { margin-block-start: spacing.$spacing-05; }
 
 // ---- Product workspaces (Domains, Email, Shared, Reseller, Free hosting) ------
 // Sections are spaced evenly, side-by-side panels line up with tables, and the

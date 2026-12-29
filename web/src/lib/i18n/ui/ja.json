@@ -2586,5 +2586,7 @@
 "Details": "詳細",
 "Not linked": "未連携",
 "The calling code must match your country.": "国番号はお住まいの国と一致する必要があります。",
-"Storage and rights": "保管場所と権利"
+"Storage and rights": "保管場所と権利",
+"About": "対象サービス",
+"No service in particular": "特定のサービスなし"
 }

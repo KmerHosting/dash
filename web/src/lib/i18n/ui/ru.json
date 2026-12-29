@@ -2583,5 +2583,7 @@
 "Details": "Подробности",
 "Not linked": "Не привязан",
 "The calling code must match your country.": "Телефонный код должен соответствовать вашей стране.",
-"Storage and rights": "Хранение и права"
+"Storage and rights": "Хранение и права",
+"About": "О чём обращение",
+"No service in particular": "Без привязки к сервису"
 }

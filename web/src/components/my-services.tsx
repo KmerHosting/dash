@@ -59,12 +59,17 @@ export function serviceKind(item: Pick<ServiceItem, "id" | "category">): Kind {
 /** The part of a name that identifies the service: its domain, host name or server. */
 export const serviceTitle = (item: Pick<ServiceItem, "name">) => item.name.split(/\s+·\s+/).filter(Boolean).pop() || item.name;
 
-const hasEnded = (item: ServiceItem) => {
+export const hasEnded = (item: Pick<ServiceItem, "id" | "category" | "status">) => {
   const status = item.status.toLowerCase();
   return ENDED.includes(status) || (status === "expired" && serviceKind(item) === "vps");
 };
+/** What a service is called where one is chosen. Its category tells two of the same name apart, such as a domain and its email. */
+export function serviceNames(items: Pick<ServiceItem, "id" | "name" | "category">[]) {
+  const titles = items.map(serviceTitle);
+  return new Map(items.map((item, index) => [rowId(item), titles.filter((title) => title === titles[index]).length > 1 ? `${titles[index]} (${item.category})` : titles[index]]));
+}
 const isFree = (item: ServiceItem) => /\bfree\b/i.test(item.plan || "");
-const rowId = (item: ServiceItem) => item.id.replace(/^service:/, "");
+const rowId = (item: Pick<ServiceItem, "id">) => item.id.replace(/^service:/, "");
 
 function serviceState(item: ServiceItem): TagState {
   if (serviceKind(item) === "vps") return serverState(item);

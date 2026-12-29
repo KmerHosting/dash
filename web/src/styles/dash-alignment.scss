@@ -592,6 +592,16 @@
   font-size: 0.8125rem;
 }
 
+.support-thread__service {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.support-thread__service strong {
+  color: var(--cds-text-primary);
+  font-weight: 500;
+}
+
 .support-thread__messages {
   display: grid;
   gap: spacing.$spacing-05;

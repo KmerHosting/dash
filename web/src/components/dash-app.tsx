@@ -387,7 +387,8 @@ function apiKeyExpiryPreview(expiration: string, customMinutes: string, createdA
 
 type DashEvent = DashAccount["events"][number];
 
-// Every view a notification may open in place (sidebar pages plus the services list).
+// Every view a notification or an address (?view=) may open: the sidebar pages, also those still hidden
+// while the account loads, plus the services list.
 // Built on first use: navigationGroups is declared further down this file.
 let notificationViewSet: ReadonlySet<string> | null = null;
 function notificationViews(): ReadonlySet<string> {
@@ -1447,7 +1448,7 @@ export function DashApp(props: { initialView?: View }) {
   createEffect(on([() => (props.initialView ?? "overview")], () => {
     if ((props.initialView ?? "overview") !== "overview") return;
     const requested = new URLSearchParams(window.location.search).get("view");
-    if (navigationGroups().flatMap((group) => group.items).some((item) => item.id === requested)) setView(requested as View);
+    if (requested && notificationViews().has(requested) && mayView(requested)) setView(requested as View);
   }));
 
   onMount(() => {
@@ -1628,7 +1629,7 @@ export function DashApp(props: { initialView?: View }) {
   onMount(() => {
     const onBackOrForward = () => {
       const requested = new URLSearchParams(window.location.search).get("view");
-      if (navigationGroups().flatMap((group) => group.items).some((item) => item.id === requested)) setView(requested as View);
+      if (requested && notificationViews().has(requested) && mayView(requested)) setView(requested as View);
       else setView("overview");
     };
     window.addEventListener("popstate", onBackOrForward);
@@ -4893,7 +4894,7 @@ function RechargeStatusModal(props: { open: boolean; invoiceId: string | null; r
   }));
 
   const notification = () => status() === "completed"
-    ? { kind: "success" as const, title: ui().rechargeStatusSuccess, subtitle: ui().rechargeStatusSuccessDescription }
+    ? { kind: "success" as const, title: ui().rechargeStatusSuccess, subtitle: continueUrl() ? tr("The payment was confirmed and added to your balance.") : ui().rechargeStatusSuccessDescription }
     : status() === "pending" || status() === "processing"
       ? { kind: "warning" as const, title: ui().rechargeStatusPending, subtitle: ui().rechargeStatusPendingDescription }
       : status() === "failed"
@@ -4908,7 +4909,7 @@ function RechargeStatusModal(props: { open: boolean; invoiceId: string | null; r
 
   return (
     <ComposedModal open={props.open} onClose={props.onClose} size="sm">
-      <ModalHeader title={ui().rechargeStatusTitle} label={ui().accountCredit} closeModal={props.onClose} />
+      <ModalHeader title={ui().rechargeStatusTitle} label={continueUrl() ? tr("KmerHosting balance") : ui().accountCredit} closeModal={props.onClose} />
       <ModalBody>
         {status() === "loading" ? <SectionSkeleton lines={2} /> : <InlineNotification kind={notification().kind} lowContrast hideCloseButton title={notification().title} subtitle={notification().subtitle} />}
       </ModalBody>
@@ -4988,7 +4989,7 @@ function RechargeModal(props: {
 
   return (
     <ComposedModal open={props.open} onClose={reset} size="md" class="recharge-dialog">
-      <ModalHeader title={ui().rechargeTitle} label={ui().accountCredit} closeModal={reset} />
+      <ModalHeader title={props.continueUrl ? tr("Top up your balance") : ui().rechargeTitle} label={props.continueUrl ? tr("KmerHosting balance") : ui().accountCredit} closeModal={reset} />
       <ModalBody class="recharge-modal">
         {payUrl() ? (
           <>

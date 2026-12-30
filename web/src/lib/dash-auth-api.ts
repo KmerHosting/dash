@@ -6,6 +6,7 @@ import { tr } from "@/lib/ui-i18n";
 import { retryOnce, type Failure } from "@/lib/retry-once";
 import { actionName, repeatOf } from "@/lib/request-safety";
 import { forgetMemberAccount, may, memberAccessEnded, memberHeaders } from "@/lib/member-account";
+import { clearSignInReturn, validReturnPath } from "@/lib/sign-in-return";
 
 export type DashAuthResponse = {
   user: { id: string; email: string; fullName: string; role: string; emailVerifiedAt: string | null; createdAt: string };
@@ -27,7 +28,6 @@ const productGatewayFunction = "dashboard-product-gateway";
 const pricingFunction = "dashboard-pricing";
 const ordersFunction = "dashboard-orders";
 const teamFunction = "dashboard-team";
-const productReturnPathKey = "kmerhosting_dash_sso_return_to";
 const impersonationSessionKey = "kmerhosting_dash_impersonation";
 
 // Added only when the server could not be reached or failed without a specific reason.
@@ -116,26 +116,6 @@ export class DashAuthError extends Error {
     const promoMessage = promoErrorMessage(code) || teamErrorMessages[code];
     super(promoMessage ? tr(promoMessage) : needsSupportGuidance(code, status) ? withDashSupportGuidance(message) : message);
   }
-}
-
-function validProductReturnPath(value: string) {
-  return value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && value.length <= 500;
-}
-
-export function captureRequestedReturnPath() {
-  if (typeof window === "undefined") return;
-  const value = new URLSearchParams(window.location.search).get("return_to") || "";
-  if (validProductReturnPath(value)) window.sessionStorage.setItem(productReturnPathKey, value);
-}
-
-function pendingProductReturnPath() {
-  if (typeof window === "undefined") return "";
-  const value = window.sessionStorage.getItem(productReturnPathKey) || "";
-  return validProductReturnPath(value) ? value : "";
-}
-
-function clearProductReturnPath() {
-  if (typeof window !== "undefined") window.sessionStorage.removeItem(productReturnPathKey);
 }
 
 export function hasDashImpersonationSession() {
@@ -249,8 +229,6 @@ export function reportSignupFailure(email: string, error: { code?: string; messa
 }
 
 export async function dashAuth<T>(path: string, body: Record<string, unknown>): Promise<T> {
-  captureRequestedReturnPath();
-
   if (path.startsWith("/oauth/")) {
     // The dash exposes OAuth below /oauth/*, while the Edge Function
     // routes are mounted directly at /authorize, /token, and /revoke.
@@ -263,21 +241,16 @@ export async function dashAuth<T>(path: string, body: Record<string, unknown>): 
 
   if (path === "/sso/launch") {
     const product = String(body.product || "").trim().toLowerCase();
-    const requestedReturnPath = typeof body.returnPath === "string" && validProductReturnPath(body.returnPath) ? body.returnPath : "";
-    const returnPath = requestedReturnPath || pendingProductReturnPath();
+    const returnPath = typeof body.returnPath === "string" && validReturnPath(body.returnPath) ? body.returnPath : "";
     // Shared Hosting, Domains and Email Hosting live in the dash: no separate portal to open.
     const dashView: Record<string, string> = { hosting: "shared-hosting", domain: "domains", emails: "email-hosting" };
-    if (dashView[product]) {
-      clearProductReturnPath();
-      return { authorizeUrl: `/?view=${dashView[product]}` } as T;
-    }
+    if (dashView[product]) return { authorizeUrl: `/?view=${dashView[product]}` } as T;
 
     const result = await dashFunction<T>(authFunction, path, {
       ...body,
       ...(returnPath ? { returnPath } : {}),
     });
 
-    clearProductReturnPath();
     const launch = result as { authorizeUrl?: unknown };
     return (typeof launch?.authorizeUrl === "string" ? { ...launch, authorizeUrl: appUrl(launch.authorizeUrl) } : result) as T;
   }
@@ -454,7 +427,7 @@ export async function orderPublic<T>(functionName: "dashboard-orders" | "dashboa
       forgetMemberAccount();
       return orderPublic<T>(functionName, path, body);
     }
-    throw new DashAuthError(error?.message || "Unable to complete this request.", error?.code, null, response.status);
+    throw new DashAuthError(error?.message || "Unable to complete this request.", error?.code, error?.details ?? null, response.status);
   }
   return payload as T;
 }
@@ -463,19 +436,9 @@ export async function dashPricing<T>(): Promise<T> {
   return dashFunction<T>(pricingFunction, "", {});
 }
 
-
-export function pendingReturnPath() {
-  if (typeof window === "undefined") return "";
-  const value = window.sessionStorage.getItem(productReturnPathKey) || "";
-  return validProductReturnPath(value) ? value : "";
-}
-
-export function clearPendingReturnPath() {
-  if (typeof window !== "undefined") window.sessionStorage.removeItem(productReturnPathKey);
-}
-
 /** Supabase Auth owns persistence and refresh tokens; custom session storage is retired. */
 export async function clearDashSession() {
+  clearSignInReturn();
   forgetMemberAccount();
   clearImpersonationSession();
   syncDashAuthHint(null);
@@ -510,7 +473,7 @@ export function pendingEmail() {
 
 /** Error of a public partner-program call: the backend message as is (it already says what to do). */
 export class PartnerRequestError extends Error {
-  constructor(message: string, public code: string, public status?: number) {
+  constructor(message: string, public code: string, public status?: number, public details: Record<string, unknown> | null = null) {
     super(message);
   }
 }
@@ -525,7 +488,7 @@ export async function partnerProgramPublic<T>(body: Record<string, unknown>): Pr
   }).catch(() => null);
   if (!response) throw new PartnerRequestError("You appear to be offline. Check your connection and try again.", "network_error");
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new PartnerRequestError(payload?.error?.message || "Unable to complete this request.", payload?.error?.code || "request_failed", response.status);
+  if (!response.ok) throw new PartnerRequestError(payload?.error?.message || "Unable to complete this request.", payload?.error?.code || "request_failed", response.status, payload?.error?.details ?? null);
   return payload as T;
 }
 
@@ -545,7 +508,7 @@ export async function partnerProgramAccount<T>(body: Record<string, unknown>): P
   if (!response) throw new PartnerRequestError("You appear to be offline. Check your connection and try again.", "network_error");
   if (response.status === 401) return null;
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new PartnerRequestError(payload?.error?.message || "Unable to complete this request.", payload?.error?.code || "request_failed", response.status);
+  if (!response.ok) throw new PartnerRequestError(payload?.error?.message || "Unable to complete this request.", payload?.error?.code || "request_failed", response.status, payload?.error?.details ?? null);
   return payload as T;
 }
 

@@ -7,7 +7,7 @@ import { DashAuthError, clearDashSession, dashAuth } from "@/lib/dash-auth-api";
 import { chargeApprovalCopy } from "@/lib/charge-approval-i18n";
 import { currentDashCopy } from "@/lib/dash-i18n";
 
-// /pay/?request=<id>: another application asks the signed-in customer to pay from account credit.
+// /pay/?request=<id>: another application asks the signed-in customer to pay from the balance.
 // Everything shown comes from the server; the address only names the request.
 
 type Charge = {

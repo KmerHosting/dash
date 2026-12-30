@@ -94,20 +94,6 @@
   font-size: 0.8125rem;
 }
 
-.order-pay__credit {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--kh-radius-md, 0.5rem);
-  background: var(--cds-layer-02);
-  font-size: 0.875rem;
-}
-
-.order-pay__credit strong { display: block; font-weight: 600; }
-.order-pay__credit span { color: var(--cds-text-secondary); font-size: 0.8125rem; }
-
 // Failed top-ups reminder (components/billing-tabs.tsx): one sentence and the latest attempts.
 .topup-reminder__list {
   margin: 0.75rem 0 0;

@@ -1,8 +1,9 @@
 import { createSignal, createEffect, on, onCleanup } from "solid-js";
 import { Button, Select, SelectItem, TextInput, Tile, Toggle, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, Checkbox } from "@/carbon";
 import { Add, TrashCan } from "@/carbon/icons";
-import { dashProduct, DashAuthError, isInsufficientCreditError } from "@/lib/dash-auth-api";
+import { dashProduct } from "@/lib/dash-auth-api";
 import { useConfirm } from "@/lib/confirm";
+import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
 import { tr } from "@/lib/ui-i18n";
 import { SectionSkeleton } from "@/components/loading-skeletons";
 
@@ -230,17 +231,33 @@ export type EmailLifecycleService = {
   cancel_at?: string | null;
 };
 
+/** Renewal of an Email Hosting service. The Email Hosting page builds it again after a top-up. */
+export function emailRenewal(service: EmailLifecycleService, renewalPrice: number): PaidAction {
+  return {
+    kind: "email-renew",
+    target: service.id,
+    state: () => service.renews_at ?? "",
+    amountMicros: Math.round(renewalPrice * 1_000_000),
+    returnPath: `/?view=email-hosting&service=${encodeURIComponent(service.domain_name)}`,
+    // This call has no request key: the renewal date is what stops a second one.
+    send: () => emailApi({ action: "renew_service", serviceId: service.id }),
+    busy: "renew",
+    success: { title: tr("Email Hosting renewed") },
+    failure: tr("Unable to renew Email Hosting"),
+  };
+}
+
 // Renewal and cancellation of an Email Hosting service. `renewalPrice` is the amount the renewal debits.
 export function EmailLifecycleCard(props: {
   service: EmailLifecycleService;
   renewalPrice: number;
-  walletBalance: number;
   onNotice: OnNotice;
   onChanged: () => Promise<void> | void;
 }) {
   
   const confirm = useConfirm();
   const [busy, setBusy] = createSignal("");
+  const paid = createPaidActions({ setBusy, setNotice: (notice) => { if (notice) props.onNotice(notice); }, reload: async () => { await props.onChanged(); } });
   const cancelling = () => Boolean(props.service.cancellation_requested_at) && props.service.status === "active";
   const renewsAt = () => props.service.renews_at ? Date.parse(props.service.renews_at) : NaN;
   const renewable = () => ["active", "past_due", "suspended"].includes(props.service.status)
@@ -255,9 +272,7 @@ export function EmailLifecycleCard(props: {
       props.onNotice({ kind: "success", title: success });
       await props.onChanged();
     } catch (error) {
-      props.onNotice(isInsufficientCreditError(error)
-        ? { kind: "warning", title: tr("Account credit required"), subtitle: tr("Not enough credit. Add credit to continue.") }
-        : { kind: error instanceof DashAuthError && error.code === "insufficient_credit" ? "warning" : "error", title: failure, subtitle: message(error) });
+      props.onNotice({ kind: "error", title: failure, subtitle: message(error) });
     } finally {
       setBusy("");
     }
@@ -268,11 +283,10 @@ export function EmailLifecycleCard(props: {
       title: tr("Renew {v0}?", { v0: props.service.domain_name }),
       amount: usd(props.renewalPrice),
       body: <p>{tr("The service is renewed for its current billing period.")}</p>,
-      warning: tr("{v0} will be charged from your KmerHosting account credit immediately.", { v0: usd(props.renewalPrice) }),
-      acknowledge: tr("I understand that this charge is taken from my account credit now and cannot be undone."),
-      confirmLabel: tr("Renew for {v0}", { v0: usd(props.renewalPrice) }),
+      acknowledge: tr("I understand that this charge is taken from my balance now and cannot be undone."),
+      confirmLabel: payLabel(usd(props.renewalPrice)),
     });
-    if (confirmed) await run("renew", { action: "renew_service", serviceId: props.service.id }, tr("Email Hosting renewed"), tr("Unable to renew Email Hosting"));
+    if (confirmed) await paid.pay(emailRenewal(props.service, props.renewalPrice));
   };
 
   const cancel = async () => {
@@ -324,9 +338,6 @@ export function EmailLifecycleCard(props: {
           </Button>
         )) : null}
       </div>
-      {renewable() && props.walletBalance < props.renewalPrice ? (
-        <p class="table-secondary">{tr("Your account credit is {v0}. Add credit in Billing > Account credit before renewing.", { v0: usd(props.walletBalance) })}</p>
-      ) : null}
     </Tile>
   );
 }

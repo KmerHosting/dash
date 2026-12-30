@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.130.0](https://github.com/KmerHosting/dash/compare/v2.129.0...v2.130.0) (2026-12-30)
+
+
+### Features
+
+* one balance button for every purchase, sign in only at the last step ([#218](https://github.com/KmerHosting/dash/issues/218)) ([75f1c03](https://github.com/KmerHosting/dash/commit/75f1c03e134dd9a0b343a3cedc88160294264cc3))
+
 ## [2.129.0](https://github.com/KmerHosting/dash/compare/v2.128.0...v2.129.0) (2026-12-29)
 
 

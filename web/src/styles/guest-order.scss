@@ -13,6 +13,11 @@
   margin-inline: 0.5rem 1rem;
   min-block-size: 2rem;
   padding-block: 0;
+  padding-inline: 1rem;
+}
+
+.portal-shell--guest .portal-content {
+  margin-inline-start: 0;
 }
 
 .portal-shell--guest .portal-view {
@@ -22,4 +27,12 @@
 
 .order-finishing.cds--tile {
   margin-block-end: 1rem;
+}
+
+// Registrant contact typed in an order form.
+.registrant-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-block: 0.75rem;
 }

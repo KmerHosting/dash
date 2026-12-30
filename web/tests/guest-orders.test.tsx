@@ -12,7 +12,8 @@ vi.mock('@/lib/supabase-browser', () => ({
   currentSupabaseAccessToken: async () => (user ? session.access_token : null),
   supabaseBrowser: {
     auth: {
-      getClaims: async () => ({ data: user ? { claims: { sub: user } } : null, error: null }),
+      // As slow as a real one: prices are already on screen when a kept order is restored.
+      getClaims: async () => (await new Promise((resolve) => setTimeout(resolve, 60)), { data: user ? { claims: { sub: user } } : null, error: null }),
       getSession: async () => ({ data: { session: null }, error: null }),
       getUserIdentities: async () => ({ data: { identities: [] }, error: null }),
       signOut: async () => ({ error: null }),

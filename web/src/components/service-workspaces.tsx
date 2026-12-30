@@ -1847,7 +1847,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
         <WorkspaceFigures
           items={[
             [tr("Domains"), data()!.domains.length],
-            [readable(data()!.balanceSource), moneyUsd(data()!.balanceUsd)],
+            [tr("Balance"), moneyUsd(data()!.balanceUsd)],
           ]}
         />
       ) : null}
@@ -4947,14 +4947,13 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
     capture: () => ({ plan: planCode(), months: billingMonths(), domain: primaryDomain(), promoCode: resellerPromo(), consent: resellerConsent() }),
     restore: async (kept: { plan: string; months: string; domain: string; promoCode: string | null; consent: boolean }) => {
       batch(() => {
-        setQuote(null);
         setPlanCode(kept.plan);
         setBillingMonths(kept.months);
         setPrimaryDomain(kept.domain);
         setResellerPromo(kept.promoCode);
         setResellerConsent(kept.consent);
       });
-      if (selectedPlan()?.active === false || !await until(() => Boolean(currentQuote()), 15_000)) {
+      if (selectedPlan()?.active === false || !await until(() => Boolean(currentQuote()?.promo || (currentQuote() && (flow.guest || !resellerPromo()))), 15_000)) {
         setNotice({ kind: "warning", title: tr("Price unavailable") });
         return false;
       }

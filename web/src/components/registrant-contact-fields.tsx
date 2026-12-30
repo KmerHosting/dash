@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { Column, Grid, TextInput } from "@/carbon";
+import { TextInput } from "@/carbon";
 import { tr } from "@/lib/ui-i18n";
 
 const FIELDS = [
@@ -18,14 +18,12 @@ export function contactComplete(contact: Record<ContactField, string>) {
 /** The registrant contact typed in an order form before signing in; it is saved with the order. */
 export function RegistrantContactFields(props: { idPrefix: string; value: Record<ContactField, string>; onChange: (key: ContactField, value: string) => void }) {
   return (
-    <Grid condensed>
+    <div class="registrant-fields">
       <For each={FIELDS}>
         {([key, label]) => (
-          <Column sm={4} md={4} lg={8}>
-            <TextInput id={`${props.idPrefix}-${key}`} labelText={label()} value={props.value[key]} onChange={(event) => props.onChange(key, event.target.value)} />
-          </Column>
+          <TextInput id={`${props.idPrefix}-${key}`} labelText={label()} value={props.value[key]} onChange={(event) => props.onChange(key, event.target.value)} />
         )}
       </For>
-    </Grid>
+    </div>
   );
 }

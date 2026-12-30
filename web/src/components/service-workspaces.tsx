@@ -37,8 +37,8 @@ import {
 } from "@/carbon";
 import { Checkmark, Download, Email as EmailIcon, Launch, Renew, Send, TrashCan } from "@/carbon/icons";
 import { HostingPanelLogin } from "@/components/hosting-panel-login";
-import { HostingInvoicesCard, HostingPlanChangeCard } from "@/components/hosting-plan-change";
-import { EmailAliasesCard, EmailForwardersCard, EmailLifecycleCard } from "@/components/email-hosting-extras";
+import { HostingInvoicesCard, HostingPlanChangeCard, hostingUpgrade } from "@/components/hosting-plan-change";
+import { EmailAliasesCard, EmailForwardersCard, EmailLifecycleCard, emailRenewal } from "@/components/email-hosting-extras";
 import { DomainActivity } from "@/components/domain-activity";
 import { loadSpaceshipDomains, SpaceshipDomainDetail, spaceshipRowId, type SpaceshipDomain } from "@/components/spaceship-domain-detail";
 import Image from "@/components/next-image";
@@ -46,6 +46,7 @@ import { Portal } from "solid-js/web";
 import { dashAuth, dashProduct, DashAuthError, isInsufficientCreditError, pendingOrderPayPath } from "@/lib/dash-auth-api";
 import { createNoticeToast } from "@/lib/notifications";
 import { useConfirm } from "@/lib/confirm";
+import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
 import { PromoCodeField } from "@/components/promo-code-field";
 import { MetaLine } from "@/components/meta-line";
 import { useSessionLink } from "@/components/session-link";
@@ -174,8 +175,9 @@ function statusTag(status: unknown) {
 }
 
 // Workspace feedback shows as a floating toast, like the rest of the Dashboard.
-function WorkspaceNotice({ notice, onClose }: { notice: Notice; onClose: () => void }) {
-  createNoticeToast(() => notice, onClose);
+// Props are read inside the effect: destructured, they would keep their first value (no message).
+function WorkspaceNotice(props: { notice: Notice; onClose: () => void }) {
+  createNoticeToast(() => props.notice, () => props.onClose());
   return null;
 }
 
@@ -865,6 +867,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
       setIncludedDomainId((current) => current || entitlementData.entitlements?.find((item) => item.status === "available")?.id || "");
       setSelectedId((current) => current || next.domains.find((domain) => domain.domain_name === requestedService())?.id || next.domains[0]?.id || (shipDomains[0] ? spaceshipRowId(shipDomains[0]) : ""));
       setContactId((current) => current || contactData.contacts?.find((contact) => contact.is_default)?.id || contactData.contacts?.[0]?.id || "");
+      void paid.resume({ "domain-renew": (id) => domainRenewal(next.domains.find((domain) => domain.id === id)) });
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load domains"), subtitle: errorMessage(error) });
     } finally {
@@ -927,11 +930,11 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
   const selected = createMemo(() => data()?.domains.find((domain) => domain.id === selectedId()) || null);
   const selectedSpaceship = createMemo(() => spaceshipDomains().find((domain) => spaceshipRowId(domain) === selectedId()) || null);
   const hasDomains = () => Boolean(data()?.domains.length || spaceshipDomains().length);
-  const selectedCatalog = createMemo(() => {
-    if (!selected()) return null;
-    const tld = selected()!.tld || `.${selected()!.domain_name.split(".").at(-1)}`;
+  const catalogPrice = (domain: DomainRow) => {
+    const tld = domain.tld || `.${domain.domain_name.split(".").at(-1)}`;
     return catalog().find((price) => price.tld === tld) || null;
-  });
+  };
+  const selectedCatalog = createMemo(() => selected() ? catalogPrice(selected()!) : null);
   const searchPrice = () => searchResult()?.price || null;
   const domainAvailable = () => Boolean(searchResult()?.registrar?.available || searchResult()?.registrar?.isAvailable);
   const registrationPrice = () => Number(searchResult()?.registrar?.customerPriceUsd ?? searchPrice()?.registration_price_usd ?? 0);
@@ -1258,19 +1261,27 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
     }
   };
 
-  const renewDomain = async () => {
-    if (!selected() || !selectedCatalog()?.renewal_price_usd) return;
-    const years = 1;
-    await mutate(
-      "domain-renew",
-      () => dashProduct("domain", "order", "/renewal", {
-        domainId: selected()!.id,
-        years,
-        expectedPriceUsd: Number(selectedCatalog()!.renewal_price_usd) * years,
-        idempotencyKey: crypto.randomUUID(),
-      }),
-      "Domain renewal submitted",
-    );
+  const paid = createPaidActions({ setBusy, setNotice, reload: load });
+  const domainRenewal = (domain: DomainRow | null | undefined): PaidAction | null => {
+    const priceUsd = Number((domain && catalogPrice(domain)?.renewal_price_usd) || 0);
+    if (!domain || !(priceUsd > 0)) return null;
+    return {
+      kind: "domain-renew",
+      target: domain.id,
+      // The registrar moves the date later, so the last renewal order counts too. A refused order is also
+      // listed there: read the list again each time.
+      state: async () => {
+        const now = await dashProduct<DomainDashResponse>("domain", "api", "/dash", {}, { method: "GET" });
+        const order = now.orders.find((item) => item.type === "renewal" && item.domain_name === domain.domain_name);
+        return [now.domains.find((item) => item.id === domain.id)?.expires_at, order?.id, order?.status].join("|");
+      },
+      amountMicros: Math.round(priceUsd * 1_000_000),
+      returnPath: `/?view=domains&service=${encodeURIComponent(domain.domain_name)}`,
+      send: (idempotencyKey) => dashProduct("domain", "order", "/renewal", { domainId: domain.id, years: 1, expectedPriceUsd: priceUsd, idempotencyKey }),
+      busy: "domain-renew",
+      success: { title: tr("Domain renewal submitted") },
+      failure: tr("Domain operation failed"),
+    };
   };
 
   const saveRecord = async () => {
@@ -1833,11 +1844,11 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                     title: `Renew ${selected()!.domain_name}?`,
                                     amount: charge,
                                     body: <p>{selected()!.domain_name} will be renewed for 1 year.</p>,
-                                    warning: tr("{v0} will be charged from your KmerHosting account credit immediately.", { v0: charge }),
-                                    acknowledge: tr("I understand that this charge is taken from my account credit now and cannot be undone."),
-                                    confirmLabel: tr("Renew for {v0}", { v0: charge }),
+                                    acknowledge: tr("I understand that this charge is taken from my balance now and cannot be undone."),
+                                    confirmLabel: payLabel(charge),
                                   });
-                                  if (confirmed) void renewDomain();
+                                  const renewal = confirmed ? domainRenewal(selected()) : null;
+                                  if (renewal) void paid.pay(renewal);
                                 }}
                               >
                                 {selectedCatalog()?.renewal_price_usd ? tr("Renew 1 year for {v0}", { v0: moneyUsd(selectedCatalog()!.renewal_price_usd) }) : tr("Renew")}
@@ -2435,6 +2446,13 @@ export function EmailHostingWorkspace() {
       setOrderPlanId((current) => current || catalogData.plans[0]?.id || "");
       setOrderTerm((current) => current || String(catalogData.terms[0]?.months || 1));
       setTransactions(transactionData.transactions || []);
+      void paid.resume({
+        "email-renew": (id) => {
+          const service = next.services.find((item) => item.id === id);
+          return service && emailRenewal(service, emailRenewalPriceOf(service));
+        },
+        "mailbox-storage": (id) => mailboxStorageAction(next.mailboxes.find((mailbox) => mailbox.id === id)),
+      });
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load Email Hosting"), subtitle: errorMessage(error) });
     } finally {
@@ -2489,13 +2507,14 @@ export function EmailHostingWorkspace() {
   const orderTotal = () => emailPromo() ? emailPromo()!.totalMicros / 1_000_000 : orderFullTotal();
 
   // Same formula as the renewal itself: plan price for the billing period, term discount, storage add-ons.
-  const emailRenewalPrice = createMemo(() => {
-    if (!selected()?.eh_plans) return 0;
-    const months = Number(selected()!.term_months || 1);
+  const emailRenewalPriceOf = (service: EmailService) => {
+    if (!service.eh_plans) return 0;
+    const months = Number(service.term_months || 1);
     const discount = Number(catalog().terms.find((term) => term.months === months)?.discount_percent || 0);
-    const addonBlocks = mailboxes().reduce((sum, mailbox) => sum + Number(mailbox.storage_addon_blocks || 0), 0);
-    return Math.round((Number(selected()!.eh_plans!.monthly_price) * months * (1 - discount / 100) + addonBlocks * months) * 100) / 100;
-  });
+    const addonBlocks = (data()?.mailboxes || []).filter((mailbox) => mailbox.service_id === service.id).reduce((sum, mailbox) => sum + Number(mailbox.storage_addon_blocks || 0), 0);
+    return Math.round((Number(service.eh_plans.monthly_price) * months * (1 - discount / 100) + addonBlocks * months) * 100) / 100;
+  };
+  const emailRenewalPrice = createMemo(() => selected() ? emailRenewalPriceOf(selected()!) : 0);
 
   const mutate = async (key: string, action: () => Promise<unknown>, success: string, refreshDns = false) => {
     setBusy(key);
@@ -2636,36 +2655,28 @@ export function EmailHostingWorkspace() {
     }
   };
 
+  const paid = createPaidActions({ setBusy, setNotice, reload: async () => { setMailboxStorage(null); await load(); } });
+  const mailboxStorageAction = (mailbox: Mailbox | null | undefined, quote?: EmailStorageQuote): PaidAction | null => {
+    const service = data()?.services.find((item) => item.id === mailbox?.service_id);
+    if (!mailbox || !service) return null;
+    return {
+      kind: "mailbox-storage",
+      target: mailbox.id,
+      state: () => String(mailbox.storage_addon_blocks || 0),
+      amountMicros: Math.round(Number(quote?.charge || 0) * 1_000_000),
+      price: async () => Number((await dashProduct<EmailStorageQuote>("emails", "storage", "/quote", { mailboxId: mailbox.id, blocks: 1 })).charge) * 1_000_000,
+      returnPath: `/?view=email-hosting&service=${encodeURIComponent(service.domain_name)}`,
+      send: (idempotencyKey) => dashProduct("emails", "storage", "/add", { mailboxId: mailbox.id, blocks: 1, idempotencyKey }),
+      busy: `storage-add:${mailbox.id}`,
+      success: { title: tr("Storage added"), subtitle: mailbox.email },
+      failure: tr("Unable to add mailbox storage"),
+    };
+  };
+
   const addMailboxStorage = async () => {
     if (!mailboxStorage()) return;
-    const { mailboxId, quote } = mailboxStorage()!;
-    setBusy(`storage-add:${mailboxId}`);
-    setNotice(null);
-    try {
-      await dashProduct("emails", "storage", "/add", {
-        mailboxId,
-        blocks: 1,
-        idempotencyKey: crypto.randomUUID(),
-      });
-      setMailboxStorage(null);
-      setNotice({ kind: "success", title: tr("{v0} GB added to {v1}", { v0: quote.gbPerBlock, v1: quote.email }) });
-      await load();
-    } catch (error) {
-      if (isInsufficientCreditError(error)) {
-        const missing = missingCreditUsd(error);
-        setNotice({
-          kind: "warning",
-          title: tr("Account credit required"),
-          subtitle: missing > 0
-            ? tr("Not enough credit. Add {v0} to continue.", { v0: moneyUsd(missing) })
-            : tr("Not enough credit. Add credit to continue."),
-        });
-      } else {
-        setNotice({ kind: "error", title: tr("Unable to add mailbox storage"), subtitle: errorMessage(error) });
-      }
-    } finally {
-      setBusy("");
-    }
+    const action = mailboxStorageAction(data()?.mailboxes.find((mailbox) => mailbox.id === mailboxStorage()!.mailboxId), mailboxStorage()!.quote);
+    if (action) await paid.pay(action);
   };
 
   const createMailbox = async () => {
@@ -2928,7 +2939,7 @@ export function EmailHostingWorkspace() {
                                               disabled={busy() === `storage-add:${mailboxStorage()!.mailboxId}`}
                                               onClick={() => void addMailboxStorage()}
                                             >
-                                              {busy() === `storage-add:${mailboxStorage()!.mailboxId}` ? tr("Adding…") : tr("Add {v0} GB for {v1} now", { v0: mailboxStorage()!.quote.gbPerBlock, v1: moneyUsd(mailboxStorage()!.quote.charge) })}
+                                              {busy() === `storage-add:${mailboxStorage()!.mailboxId}` ? tr("Adding…") : payLabel(moneyUsd(mailboxStorage()!.quote.charge))}
                                             </Button>
                                             <Button kind="ghost" size="sm" onClick={() => setMailboxStorage(null)}>{tr("Cancel")}</Button>
                                           </div>
@@ -3034,7 +3045,6 @@ export function EmailHostingWorkspace() {
                                           <EmailLifecycleCard
                                             service={selected()!}
                                             renewalPrice={emailRenewalPrice()}
-                                            walletBalance={Number(data()!.wallet?.balance || 0)}
                                             onNotice={setNotice}
                                             onChanged={load}
                                           />
@@ -3497,6 +3507,12 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       setCancellations(cancellation);
       setSelectedId((current) => current || bootstrap.services.find((service) => service.id === requestedService())?.id || bootstrap.services[0]?.id || "");
       setOrderPlan((current) => current || bootstrap.plans.find((plan) => plan.published && plan.active !== false && planMatchesStack(plan.code, props.stack))?.code || "");
+      const service = (id: string) => bootstrap.services.find((item) => item.id === id);
+      void paid.resume({
+        "hosting-renew": (id, { months }) => hostingRenewal(service(id), Number(months)),
+        "hosting-storage": (id) => hostingStorage(service(id)),
+        "hosting-upgrade": (id, { planCode, support }) => service(id) && hostingUpgrade({ view: "shared-hosting", service: service(id)!, planCode: String(planCode), support: String(support) }),
+      });
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load Shared Hosting"), subtitle: errorMessage(error) });
     } finally {
@@ -3920,35 +3936,35 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
     }
   };
 
+  const paid = createPaidActions({ setBusy, setNotice, reload: async () => { setStorageQuote(null); setUpgradeQuote(null); await load(); } });
+  const hostingRenewal = (service: HostingService | null | undefined, months: number): PaidAction | null => service ? {
+    kind: "hosting-renew",
+    target: service.id,
+    params: { months },
+    state: () => service.renews_at ?? "",
+    amountMicros: Number(data()?.renewalQuotesByService[service.id]?.[String(months)] || 0),
+    returnPath: `/?view=shared-hosting&service=${service.id}`,
+    send: (idempotencyKey) => dashProduct("hosting", "management", "/renew", { serviceId: service.id, billingMonths: months, idempotencyKey }),
+    busy: "renew",
+    success: { title: tr("Hosting renewed") },
+    failure: tr("Shared Hosting operation failed"),
+  } : null;
+  const hostingStorage = (service: HostingService | null | undefined, quote?: HostingStorageQuote): PaidAction | null => service ? {
+    kind: "hosting-storage",
+    target: service.id,
+    state: () => String(service.storage_addon_blocks || 0),
+    amountMicros: quote?.chargeMicros ?? 0,
+    price: async () => (await dashProduct<HostingStorageQuote>("hosting", "management", "/storage/quote", { serviceId: service.id, blocks: 1 })).chargeMicros,
+    returnPath: `/?view=shared-hosting&service=${service.id}`,
+    send: (idempotencyKey) => dashProduct("hosting", "management", "/storage", { serviceId: service.id, blocks: 1, idempotencyKey }),
+    busy: "storage-add",
+    success: { title: tr("Storage added") },
+    failure: tr("Unable to add storage"),
+  } : null;
+
   const addStorage = async () => {
-    if (!selected() || !storageQuote()) return;
-    setBusy("storage-add");
-    setNotice(null);
-    try {
-      await dashProduct("hosting", "management", "/storage", {
-        serviceId: selected()!.id,
-        blocks: 1,
-        idempotencyKey: crypto.randomUUID(),
-      });
-      setStorageQuote(null);
-      setNotice({ kind: "success", title: "30 GB storage added" });
-      await load();
-    } catch (error) {
-      if (isInsufficientCreditError(error)) {
-        const missing = missingCreditUsd(error);
-        setNotice({
-          kind: "warning",
-          title: tr("Account credit required"),
-          subtitle: missing > 0
-            ? tr("Not enough credit. Add {v0} to continue.", { v0: moneyUsd(missing) })
-            : tr("Not enough credit. Add credit to continue."),
-        });
-      } else {
-        setNotice({ kind: "error", title: tr("Unable to add storage"), subtitle: errorMessage(error) });
-      }
-    } finally {
-      setBusy("");
-    }
+    const action = storageQuote() ? hostingStorage(selected(), storageQuote()!) : null;
+    if (action) await paid.pay(action);
   };
 
   const quoteUpgrade = async () => {
@@ -3971,17 +3987,13 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
 
   const upgrade = async () => {
     if (!selected() || !targetPlan() || !upgradeQuote()) return;
-    await mutate(
-      "upgrade",
-      () => dashProduct("hosting", "management", "/upgrade", {
-        serviceId: selected()!.id,
-        targetPlanCode: targetPlan(),
-        targetSupportLevel: targetSupport(),
-        idempotencyKey: crypto.randomUUID(),
-      }),
-      "Hosting plan upgraded",
-    );
-    setUpgradeQuote(null);
+    await paid.pay(hostingUpgrade({
+      view: "shared-hosting",
+      service: selected()!,
+      planCode: targetPlan(),
+      support: targetSupport(),
+      amountMicros: upgradeQuote()!.estimatedChargeMicros,
+    }));
   };
 
   // The order form: alone when the customer has no service yet, last tab otherwise.
@@ -4426,16 +4438,11 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                       title: `Renew ${selected()!.primary_domain}?`,
                                       amount: charge,
                                       body: <p>{selected()!.plan_name} will be renewed for {period}.</p>,
-                                      warning: tr("{v0} will be charged from your KmerHosting account credit immediately.", { v0: charge }),
-                                      acknowledge: tr("I understand that this charge is taken from my account credit now and cannot be undone."),
-                                      confirmLabel: tr("Renew for {v0}", { v0: charge }),
+                                      acknowledge: tr("I understand that this charge is taken from my balance now and cannot be undone."),
+                                      confirmLabel: payLabel(charge),
                                     });
-                                    if (!confirmed) return;
-                                    void mutate(
-                                      "renew",
-                                      () => dashProduct("hosting", "management", "/renew", { serviceId: selected()!.id, billingMonths: Number(renewMonths()), idempotencyKey: crypto.randomUUID() }),
-                                      "Hosting renewed",
-                                    );
+                                    const renewal = confirmed ? hostingRenewal(selected(), Number(renewMonths())) : null;
+                                    if (renewal) void paid.pay(renewal);
                                   }}
                                 >
                                   {tr("Renew now")}
@@ -4511,7 +4518,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                   </div>
                                   <div class="button-row">
                                     <Button size="sm" disabled={busy() === "storage-add"} onClick={() => void addStorage()}>
-                                      {busy() === "storage-add" ? tr("Adding…") : tr("Add {v0} GB for {v1} now", { v0: storageQuote()!.gbPerBlock, v1: moneyMicros(storageQuote()!.chargeMicros) })}
+                                      {busy() === "storage-add" ? tr("Adding…") : payLabel(moneyMicros(storageQuote()!.chargeMicros))}
                                     </Button>
                                     <Button kind="ghost" size="sm" onClick={() => setStorageQuote(null)}>{tr("Cancel")}</Button>
                                   </div>
@@ -4588,7 +4595,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                     <p><strong>{tr("Next renewal:")}</strong> {moneyMicros(upgradeQuote()!.nextPeriodAmountMicros)} / {upgradeQuote()!.billingMonths} month{upgradeQuote()!.billingMonths === 1 ? "" : "s"}</p>
                                   </div>
                                   <Button size="sm" disabled={busy() === "upgrade"} onClick={() => void upgrade()}>
-                                    {busy() === "upgrade" ? tr("Upgrading…") : tr("Upgrade now")}
+                                    {busy() === "upgrade" ? tr("Upgrading…") : Number(upgradeQuote()!.estimatedChargeMicros) > 0 ? payLabel(moneyMicros(upgradeQuote()!.estimatedChargeMicros)) : tr("Upgrade now")}
                                   </Button>
                                 </>
                               ) : null}
@@ -4660,6 +4667,11 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
       setSelectedId((current) => current || requestedService());
       const requestedPlanCode = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("plan") || "";
       setPlanCode((current) => current || next.plans.find((plan) => plan.published && plan.code === requestedPlanCode)?.code || next.plans.find((plan) => plan.published)?.code || "");
+      const service = (id: string) => next.services.find((item) => item.id === id);
+      void paid.resume({
+        "reseller-renew": (id, { months }) => resellerRenewal(service(id), Number(months)),
+        "hosting-upgrade": (id, { planCode }) => service(id) && hostingUpgrade({ view: "reseller-hosting", service: { id, current_plan_code: service(id)!.current_plan_code }, planCode: String(planCode) }),
+      });
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load Reseller Hosting"), subtitle: errorMessage(error) });
     } finally {
@@ -4728,23 +4740,19 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
     }
   };
 
-  const renew = async (service: ResellerService) => {
-    setBusy(`renew:${service.id}`);
-    setNotice(null);
-    try {
-      await dashProduct("hosting", "management", "/reseller/renew", {
-        serviceId: service.id,
-        billingMonths: Number(renewalMonths()),
-        idempotencyKey: crypto.randomUUID(),
-      });
-      setNotice({ kind: "success", title: tr("Reseller Hosting renewed"), subtitle: tr("The selected period has been added. Any previously scheduled cancellation for this service was removed.") });
-      await load();
-    } catch (error) {
-      setNotice({ kind: isInsufficientCreditError(error) ? "warning" : "error", title: tr("Unable to renew reseller hosting"), subtitle: errorMessage(error) });
-    } finally {
-      setBusy("");
-    }
-  };
+  const paid = createPaidActions({ setBusy, setNotice, reload: load });
+  const resellerRenewal = (service: ResellerService | null | undefined, months: number): PaidAction | null => service ? {
+    kind: "reseller-renew",
+    target: service.id,
+    params: { months },
+    state: () => service.renews_at ?? "",
+    amountMicros: Number(data()?.renewalQuotesByService?.[service.id]?.[months] ?? 0),
+    returnPath: `/?view=reseller-hosting&service=${service.id}`,
+    send: (idempotencyKey) => dashProduct("hosting", "management", "/reseller/renew", { serviceId: service.id, billingMonths: months, idempotencyKey }),
+    busy: `renew:${service.id}`,
+    success: { title: tr("Reseller Hosting renewed"), subtitle: tr("The selected period has been added. Any previously scheduled cancellation for this service was removed.") },
+    failure: tr("Unable to renew reseller hosting"),
+  } : null;
 
   const openPanel = async (service: ResellerService, target: "panel" | "filemanager" = "panel") => {
     setBusy(`${target}:${service.id}`);
@@ -4785,11 +4793,11 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
       title: `Renew ${service.primary_domain || service.plan_name}?`,
       amount: moneyMicros(renewalCharge),
       body: <><p>{service.plan_name} will be renewed for {period}.</p>{service.cancellation_requested_at ? <p>{tr("This renewal also removes the scheduled cancellation.")}</p> : null}</>,
-      warning: tr("{v0} will be charged from your KmerHosting account credit immediately.", { v0: moneyMicros(renewalCharge) }),
-      acknowledge: tr("I understand that this charge is taken from my account credit now and cannot be undone."),
-      confirmLabel: tr("Renew for {v0}", { v0: moneyMicros(renewalCharge) }),
+      acknowledge: tr("I understand that this charge is taken from my balance now and cannot be undone."),
+      confirmLabel: payLabel(moneyMicros(renewalCharge)),
     });
-    if (confirmed) void renew(service);
+    const renewal = confirmed ? resellerRenewal(service, Number(renewalMonths())) : null;
+    if (renewal) void paid.pay(renewal);
   };
 
   // The order form: alone when the customer has no service yet, last tab otherwise.

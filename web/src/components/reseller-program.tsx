@@ -35,6 +35,7 @@ import type { KmerLocale } from "@/lib/locales";
 import { OrderConsent } from "@/components/order-consent";
 import { tr } from "@/lib/ui-i18n";
 import { partnerProgramAccount, PartnerRequestError } from "@/lib/dash-auth-api";
+import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
 import { resellerCopy, resellerPoolDomainsCopy, resellerPoolsCopy, type ResellerCopy, type ResellerPoolDomainsCopy, type ResellerPoolsCopy } from "@/lib/dash-i18n";
 
 // Reseller partner program (?view=reseller), edge function `partner-program`, account_* actions.
@@ -182,13 +183,66 @@ function ResellerPortal(props: { copy: ResellerCopy; locale: KmerLocale; status:
     if (nextStatus) props.onStatus(nextStatus);
   };
 
+  const [paying, setPaying] = createSignal("");
+  const paid = createPaidActions({
+    setBusy: setPaying,
+    setNotice: (notice) => {
+      setMessage(notice?.kind === "success" ? notice.title : "");
+      setError(notice && notice.kind !== "success" ? notice.subtitle || notice.title : "");
+    },
+    reload: refresh,
+  });
+  // partnerProgramAccount answers null when the session has ended.
+  const send = async (request: Record<string, unknown>) => {
+    if (!await partnerProgramAccount(request)) throw new Error(props.copy.loadError);
+  };
+  const orderAction = (product: Product, planCode: string, months: number, netUsd: number): PaidAction => ({
+    kind: "reseller-order",
+    target: `${product}:${planCode}:${months}`,
+    params: { product, planCode, months },
+    // An order placed in the meantime: this one may be the same.
+    state: () => orders()?.orders[0]?.id ?? "",
+    amountMicros: Math.round(netUsd * 1_000_000),
+    price: () => resellerPrice(product, planCode, months),
+    returnPath: "/?view=reseller",
+    // A fresh key per confirmed order; the backend returns the same order if this request is replayed.
+    send: (idempotencyKey) => send({ action: "account_reseller_order", product, planCode, billingMonths: months, idempotencyKey }),
+    busy: "order",
+    success: { title: props.copy.orderPlaced },
+    failure: props.copy.loadError,
+  });
+  const renewAction = (order: ResellerOrder, netUsd: number): PaidAction => ({
+    kind: "reseller-order-renew",
+    target: order.id,
+    state: () => order.renewsAt ?? "",
+    amountMicros: Math.round(netUsd * 1_000_000),
+    price: () => resellerPrice(order.product, order.planCode, order.billingMonths),
+    returnPath: "/?view=reseller",
+    // A fresh key per confirmed renewal; the backend charges a replayed request only once.
+    send: (idempotencyKey) => send({ action: "account_reseller_order_renew", orderId: order.id, idempotencyKey }),
+    busy: order.id,
+    success: { title: props.copy.renewed },
+    failure: props.copy.loadError,
+  });
+
   createEffect(on([() => props.copy.loadError], () => {
     let active = true;
     Promise.all([
       partnerProgramAccount<Catalog>({ action: "account_reseller_catalog" }),
       partnerProgramAccount<OrdersResult>({ action: "account_reseller_orders" }),
     ])
-      .then(([nextCatalog, nextOrders]) => { if (!active) return; setCatalog(nextCatalog); setOrders(nextOrders); })
+      .then(([nextCatalog, nextOrders]) => {
+        if (!active) return;
+        setCatalog(nextCatalog);
+        setOrders(nextOrders);
+        if (nextOrders) void paid.resume({
+          "reseller-order": (_target, { product, planCode, months }) => orderAction(product as Product, String(planCode), Number(months), 0),
+          "reseller-order-renew": (id) => {
+            const order = nextOrders.orders.find((item) => item.id === id && (item.status === "active" || item.status === "suspended"));
+            return order && renewAction(order, 0);
+          },
+        });
+      })
       .catch((failure) => { if (active) setError(errorText(failure, props.copy.loadError)); });
     onCleanup(() => { active = false; });
   }));
@@ -238,19 +292,24 @@ function ResellerPortal(props: { copy: ResellerCopy; locale: KmerLocale; status:
     {error() && <InlineNotification kind="error" lowContrast title={props.copy.title} subtitle={error()} onCloseButtonClick={() => setError("")} />}
     {message() && <InlineNotification kind="success" lowContrast title={message()} onCloseButtonClick={() => setMessage("")} />}
     {catalog()
-      ? <OrderSection copy={props.copy} catalog={catalog()!} available={props.status.availableBalanceUsd} onOrdered={async () => { setMessage(props.copy.orderPlaced); await refresh(); }} onAddFunds={props.onAddFunds} />
+      ? <OrderSection copy={props.copy} catalog={catalog()!} busy={paying() === "order"} onOrder={(product, planCode, months, netUsd) => paid.pay(orderAction(product, planCode, months, netUsd))} />
       : !error() && <Layer withBackground class="dash-section"><SkeletonText heading width="30%" /><SkeletonText paragraph lineCount={3} /></Layer>}
     <OrdersTable copy={props.copy} locale={props.locale} orders={orders()?.orders ?? null} onCancel={(id) => void cancel(id)}
       onAutoRenew={(id, autoRenew) => run({ action: "account_reseller_order_auto_renew", orderId: id, autoRenew }, props.copy.autoRenewUpdated)}
-      // A fresh key per confirmed renewal; the backend charges a replayed request only once.
-      onRenew={(id) => run({ action: "account_reseller_order_renew", orderId: id, idempotencyKey: crypto.randomUUID() }, props.copy.renewed)} />
+      onRenew={async (order, netUsd) => { await paid.pay(renewAction(order, netUsd)); }} />
     {(orders()?.orders.some((order) => order.product === "vps" && (order.status === "active" || order.status === "suspended")) ?? false) && <VpsPools locale={props.locale} />}
     <TierTable copy={props.copy} tiers={props.status.tiers} current={partner().tier?.code} />
     <p class="reseller-program__note">{`${props.copy.tierRule} ${props.copy.domains}`}</p>
   </div>;
 }
 
-function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; available: number; onOrdered: () => Promise<void>; onAddFunds: () => void }) {
+/** What an order or a renewal costs now, in millionths of a dollar: both use the same partner price. */
+async function resellerPrice(product: Product, planCode: string, billingMonths: number) {
+  const quote = await partnerProgramAccount<Quote>({ action: "account_reseller_quote", product, planCode, billingMonths });
+  return Math.round(Number(quote?.netUsd || 0) * 1_000_000);
+}
+
+function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; busy: boolean; onOrder: (product: Product, planCode: string, months: number, netUsd: number) => Promise<boolean> }) {
   const [product, setProduct] = createSignal<Product>("da");
   const [planCode, setPlanCode] = createSignal("");
   const [months, setMonths] = createSignal(props.catalog.billingMonths[0] ?? 1);
@@ -258,7 +317,6 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; available: 
   const [quoted, setQuoted] = createSignal<{ key: string; quote: Quote } | null>(null);
   const quoteKey = () => `${product()}:${planCode()}:${months()}`;
   const quote = () => planCode() && quoted()?.key === quoteKey() ? quoted()!.quote : null;
-  const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal("");
 
   createEffect(on([product, planCode, months, () => props.copy.loadError], () => {
@@ -271,25 +329,12 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; available: 
     onCleanup(() => { active = false; });
   }));
 
-  const missing = () => quote() ? Math.max(0, Math.round((quote()!.netUsd - props.available) * 100) / 100) : 0;
   const [consent, setConsent] = createSignal(false);
   const order = async () => {
     if (!consent() || !quote()) return;
-    setBusy(true);
-    setError("");
-    try {
-      // A fresh key per attempt; the backend returns the same order if this request is replayed.
-      await partnerProgramAccount({ action: "account_reseller_order", product: product(), planCode: planCode(), billingMonths: months(), idempotencyKey: crypto.randomUUID() });
-      setPlanCode("");
-      setConsent(false);
-      await props.onOrdered();
-    } catch (failure) {
-      setError(failure instanceof PartnerRequestError && failure.code === "insufficient_balance" && missing() > 0
-        ? fill(props.copy.insufficient, { amount: usd(missing()) })
-        : errorText(failure, props.copy.loadError));
-    } finally {
-      setBusy(false);
-    }
+    if (!await props.onOrder(product(), planCode(), months(), quote()!.netUsd)) return;
+    setPlanCode("");
+    setConsent(false);
   };
 
   const partnerMonthly = (monthlyUsd: number) => monthlyUsd * (1 - props.catalog.partnerPercent / 100);
@@ -343,11 +388,7 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; available: 
     {error() && <InlineNotification kind="error" lowContrast title={props.copy.orderTitle} subtitle={error()} onCloseButtonClick={() => setError("")} />}
     <OrderConsent id="partner-order-consent" checked={consent()} onChange={setConsent} />
     <div class="reseller-program__actions">
-      <Button disabled={busy() || !consent() || !quote() || missing() > 0} onClick={() => void order()}>{quote() ? fill(props.copy.order, { amount: usd(quote()!.netUsd) }) : props.copy.selectPlan}</Button>
-      {missing() > 0 && <>
-        <span class="reseller-program__note">{fill(props.copy.insufficient, { amount: usd(missing()) })}</span>
-        <Button kind="ghost" onClick={props.onAddFunds}>{props.copy.addFunds}</Button>
-      </>}
+      <Button disabled={props.busy || !consent() || !quote()} onClick={() => void order()}>{quote() ? payLabel(usd(quote()!.netUsd)) : props.copy.selectPlan}</Button>
     </div>
     <p class="reseller-program__note">{props.copy.holdNote}</p>
   </Layer>;
@@ -355,7 +396,7 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; available: 
 
 type OrdersTableProps = {
   copy: ResellerCopy; locale: KmerLocale; orders: ResellerOrder[] | null; onCancel: (id: string) => void;
-  onAutoRenew: (id: string, autoRenew: boolean) => Promise<void>; onRenew: (id: string) => Promise<void>;
+  onAutoRenew: (id: string, autoRenew: boolean) => Promise<void>; onRenew: (order: ResellerOrder, netUsd: number) => Promise<void>;
 };
 
 const DAY_MS = 86_400_000;
@@ -363,6 +404,16 @@ const DAY_MS = 86_400_000;
 function OrdersTable(props: OrdersTableProps) {
   const [busy, setBusy] = createSignal("");
   const [renewing, setRenewing] = createSignal<ResellerOrder | null>(null);
+  // Renewal price at today's partner discount; 0 until it is known.
+  const [renewalUsd, setRenewalUsd] = createSignal(0);
+  createEffect(on([renewing], () => {
+    setRenewalUsd(0);
+    const order = renewing();
+    if (!order) return;
+    let active = true;
+    resellerPrice(order.product, order.planCode, order.billingMonths).then((micros) => { if (active) setRenewalUsd(micros / 1_000_000); }).catch(() => undefined);
+    onCleanup(() => { active = false; });
+  }));
   const statusLabel = (value: ResellerOrder["status"]) => ({
     pending: props.copy.statusPending, active: props.copy.statusActive, suspended: props.copy.statusSuspended, ended: props.copy.statusEnded, cancelled: props.copy.statusCancelled,
   })[value];
@@ -418,13 +469,15 @@ function OrdersTable(props: OrdersTableProps) {
         </TableBody>
       </Table>
     </TableContainer>
-    <Modal open={renewing() !== null} modalHeading={props.copy.renewTitle} primaryButtonText={props.copy.renewConfirm} secondaryButtonText={props.copy.cancel}
+    <Modal open={renewing() !== null} modalHeading={props.copy.renewTitle} primaryButtonText={renewalUsd() > 0 ? payLabel(usd(renewalUsd())) : props.copy.renewConfirm} secondaryButtonText={props.copy.cancel}
       primaryButtonDisabled={renewing() !== null && busy() === renewing()!.id} size="sm"
       onRequestClose={() => setRenewing(null)}
       onRequestSubmit={() => {
         const order = renewing();
         if (!order) return;
-        void act(order.id, () => props.onRenew(order.id)).then(() => setRenewing(null));
+        const price = renewalUsd();
+        setRenewing(null);
+        void act(order.id, () => props.onRenew(order, price));
       }}>
       {renewing() && <p>{`${renewing()!.product === "da" ? props.copy.tabDa : props.copy.tabVps}: ${renewing()!.planName}. ${fill(props.copy.renewBody, { period: monthsLabel(props.copy, renewing()!.billingMonths) })}`}</p>}
     </Modal>

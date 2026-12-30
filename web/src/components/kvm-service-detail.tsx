@@ -2,6 +2,7 @@ import { createSignal, createEffect, on, onCleanup, type JSX } from "solid-js";
 import { MetaLine } from "@/components/meta-line";
 import { PasswordGenerateButton } from "@/components/password-generator";
 import { useConfirm } from "@/lib/confirm";
+import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
 import { createNoticeToast } from "@/lib/notifications";
 import {
   Button,
@@ -186,12 +187,26 @@ export function KvmServiceDetail(props: { serviceId: string }) {
     try {
       const result = await dashKvm<KvmDetails>("/details", { serviceId: props.serviceId });
       setDetails(result);
+      void paid.resume({ "kvm-renew": (id) => id === props.serviceId && result.actions.renew ? renewal(result) : null });
     } catch (error) {
       setNotice(errorNotice(error, kvm().unableLoad));
     } finally {
       setLoading(false);
     }
   };
+
+  const paid = createPaidActions({ setBusy: (key) => setBusy(key || null), setNotice, reload: async () => { window.setTimeout(() => void load(), 1_000); } });
+  const renewal = (current: KvmDetails): PaidAction => ({
+    kind: "kvm-renew",
+    target: props.serviceId,
+    state: () => current.service.renewsAt ?? "",
+    amountMicros: Math.round(Number(current.service.renewalPriceUsd || 0) * 1_000_000),
+    returnPath: `/?view=custom-services&service=${encodeURIComponent(props.serviceId)}`,
+    send: (idempotencyKey) => dashKvm("/renew", { serviceId: props.serviceId, idempotencyKey }),
+    busy: "renew",
+    success: { title: kvm().renewalAccepted },
+    failure: kvm().unableAction,
+  });
 
   const loadSnapshots = async () => {
     setSnapshotsLoading(true);
@@ -222,7 +237,7 @@ export function KvmServiceDetail(props: { serviceId: string }) {
     setNotice(null);
     try {
       await dashKvm(path, { serviceId: props.serviceId, ...body });
-      const title = key === "renew" ? kvm().renewalAccepted : key === "cancel" ? kvm().cancellationQueued : kvm().requestAccepted;
+      const title = key === "cancel" ? kvm().cancellationQueued : kvm().requestAccepted;
       setNotice({ kind: "success", title });
       if (reload) window.setTimeout(() => void load(), 1_000);
       return true;
@@ -366,11 +381,10 @@ export function KvmServiceDetail(props: { serviceId: string }) {
                 const confirmed = await confirm({
                   title: tr("Renew this KVM VPS?"),
                   amount: charge,
-                  warning: `${charge} will be charged from your KmerHosting account credit immediately.`,
-                  acknowledge: tr("I understand that this charge is taken from my account credit now and cannot be undone."),
-                  confirmLabel: `Renew for ${charge}`,
+                  acknowledge: tr("I understand that this charge is taken from my balance now and cannot be undone."),
+                  confirmLabel: payLabel(charge),
                 });
-                if (confirmed) void run("renew", "/renew", { idempotencyKey: `kvm-ui:${props.serviceId}:${Date.now()}` });
+                if (confirmed) void paid.pay(renewal(details()!));
               }}>{__dashCopy().copy.renewNow}</Button>
               {!service().cancellationScheduled ? <Button size="sm" kind="danger--tertiary" disabled={!actions().cancel || busy() !== null} onClick={requestCancellation}>{kvm().scheduleCancellation}</Button> : null}
             </div>

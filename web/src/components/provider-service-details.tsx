@@ -1,6 +1,7 @@
 import { createSignal, createEffect, on, onCleanup, type JSX } from "solid-js";
 import { MetaLine } from "@/components/meta-line";
 import { useConfirm } from "@/lib/confirm";
+import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
 import { createNoticeToast } from "@/lib/notifications";
 import {
   Accordion,
@@ -297,6 +298,7 @@ export function DomainServiceDetail(props: { domainId: string }) {
   
   const p = currentProviderCopy;
   const __dashCopy = currentDashCopy;
+  const confirm = useConfirm();
   const [details, setDetails] = createSignal<DomainDetails | null>(null);
   const [loading, setLoading] = createSignal(true);
   const [busy, setBusy] = createSignal<string | null>(null);
@@ -340,6 +342,10 @@ export function DomainServiceDetail(props: { domainId: string }) {
         ? ((result.registration?.nameservers as { hosts?: unknown[] }).hosts || []).map(String).join("\n")
         : "";
       if (hosts) setNsHosts(hosts);
+      void paid.resume({
+        "provider-domain-renew": (id, { years: kept, phrase }) => id === props.domainId && result.actions.renew ? renewal(Number(kept), String(phrase)) : null,
+        "domain-restore": (id) => id === props.domainId && canRestore() ? restoration() : null,
+      });
     } catch (error) {
       setNotice(errorNotice(error, p().unableVps));
     } finally {
@@ -378,20 +384,57 @@ export function DomainServiceDetail(props: { domainId: string }) {
       setNotice({ kind: "error", title: p().confirm, subtitle: `Type "${requiredPhrase}" exactly to renew this domain.` });
       return;
     }
-    const result = await call(
-      "renew",
-      "/renew",
-      { years: selectedYears, idempotencyKey: `domain-ui:${props.domainId}:${crypto.randomUUID()}`, confirmationPhrase: renewalConfirmation() },
-      false,
-    );
-    if (result) {
-      setRenewalPending(true);
-      setRenewalPendingJobId(String((result as { jobId?: unknown }).jobId || ""));
-      setConfirmRenewal(false);
-      setRenewalConfirmation("");
-      setNotice({ kind: "success", title: p().renewalPending, subtitle: tr("We are confirming the renewal with the registrar. Do not submit another renewal request for this domain.") });
-      window.setTimeout(() => void load(), 1_500);
-    }
+    const action = renewal(selectedYears, renewalConfirmation());
+    setConfirmRenewal(false);
+    setRenewalConfirmation("");
+    await paid.pay(action);
+  };
+
+  const paid = createPaidActions({ setBusy: (key) => setBusy(key || null), setNotice, reload: async () => { window.setTimeout(() => void load(), 1_500); } });
+  const returnPath = () => `/?view=custom-services&service=${encodeURIComponent(props.domainId)}`;
+  const renewal = (forYears: number, phrase: string): PaidAction => {
+    const current = details()!;
+    return {
+      kind: "provider-domain-renew",
+      target: props.domainId,
+      params: { years: forYears, phrase },
+      // The registrar moves the date later, so the last renewal request counts too.
+      state: () => `${current.domain.expiresAt}|${current.renewalJob?.id ?? ""}`,
+      amountMicros: Math.round(Number(current.domain.renewalPriceUsd || 0) * forYears * 1_000_000),
+      returnPath: returnPath(),
+      send: async (idempotencyKey) => {
+        const result = await dashDomainProvider<{ jobId?: unknown } | null>("/renew", { domainId: props.domainId, years: forYears, idempotencyKey, confirmationPhrase: phrase });
+        setRenewalPending(true);
+        setRenewalPendingJobId(String(result?.jobId || ""));
+      },
+      busy: "renew",
+      success: { title: p().renewalPending, subtitle: tr("We are confirming the renewal with the registrar. Do not submit another renewal request for this domain.") },
+      failure: p().vpsActionFailed,
+    };
+  };
+  const restoration = (): PaidAction => {
+    const status = String(lifecycle() || "");
+    return {
+      kind: "domain-restore",
+      target: props.domainId,
+      state: () => status,
+      amountMicros: Math.round(Number(domain().restorePriceUsd || 0) * 1_000_000),
+      returnPath: returnPath(),
+      send: (idempotencyKey) => dashDomainProvider("/restore", { domainId: props.domainId, idempotencyKey }),
+      busy: "restore",
+      success: { title: p().requestAccepted },
+      failure: p().vpsActionFailed,
+    };
+  };
+  const restore = async () => {
+    const amount = domain().restorePriceUsd ? usd(domain().restorePriceUsd) : undefined;
+    const confirmed = await confirm({
+      title: `${p().restore}: ${domain().name}`,
+      amount,
+      acknowledge: tr("I understand that this charge is taken from my balance now and cannot be undone."),
+      confirmLabel: amount ? payLabel(amount) : p().restore,
+    });
+    if (confirmed) await paid.pay(restoration());
   };
 
   const saveContact = async () => {
@@ -450,7 +493,7 @@ export function DomainServiceDetail(props: { domainId: string }) {
                   <p>{p().yearPrice}: <strong>{usd(domain().renewalPriceUsd)}</strong></p>
                   <div class="table-actions">
                     <Button size="sm" disabled={domain().billingHold || domain().cancellationScheduled || renewalPending() || busy() !== null} onClick={() => setConfirmRenewal(true)}>{renewalPending() ? p().renewalPending : p().renew}</Button>
-                    {canRestore() ? <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("restore", "/restore", { idempotencyKey: `domain-restore-ui:${props.domainId}:${Date.now()}` })}>{p().restore} {domain().restorePriceUsd ? `(${usd(domain().restorePriceUsd)})` : ""}</Button> : null}
+                    {canRestore() ? <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void restore()}>{p().restore} {domain().restorePriceUsd ? `(${usd(domain().restorePriceUsd)})` : ""}</Button> : null}
                     {domain().cancellationScheduled ? <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("keep", "/keep-domain")}>{p().keepDomain}</Button> : <Button size="sm" kind="danger--tertiary" disabled={busy() !== null} onClick={() => void call("cancel", "/cancel-renewal")}>{p().cancelRenewal}</Button>}
                   </div>
                   {domain().cancellationScheduled ? <InlineNotification kind="warning" lowContrast hideCloseButton title={tr("Renewal cancelled")} subtitle={`No KmerHosting renewal will be attempted at ${date(domain().cancelAt)} unless you keep the domain.`} /> : null}
@@ -539,7 +582,7 @@ export function DomainServiceDetail(props: { domainId: string }) {
         </ModalBody>
         <ModalFooter>
           <Button kind="secondary" disabled={busy() !== null} onClick={() => { setConfirmRenewal(false); setRenewalConfirmation(""); }}>{p().cancel}</Button>
-          <Button disabled={busy() !== null || renewalConfirmation().trim().toUpperCase() !== requiredRenewalPhrase().toUpperCase()} onClick={() => void submitRenewal()}>{busy() === "renew" ? p().submitting : p().confirm}</Button>
+          <Button disabled={busy() !== null || renewalConfirmation().trim().toUpperCase() !== requiredRenewalPhrase().toUpperCase()} onClick={() => void submitRenewal()}>{busy() === "renew" ? p().submitting : domain().renewalPriceUsd ? payLabel(usd(Number(domain().renewalPriceUsd) * selectedYears())) : p().confirm}</Button>
         </ModalFooter>
       </ComposedModal>
     </div>

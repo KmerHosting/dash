@@ -175,6 +175,7 @@ function statusTag(status: unknown) {
 }
 
 // Workspace feedback shows as a floating toast, like the rest of the Dashboard.
+// Props are read inside the effect: destructured, they would keep their first value (no message).
 function WorkspaceNotice(props: { notice: Notice; onClose: () => void }) {
   createNoticeToast(() => props.notice, () => props.onClose());
   return null;

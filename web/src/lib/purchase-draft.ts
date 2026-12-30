@@ -86,10 +86,7 @@ export function takeDraft<T = Record<string, unknown>>(kind: string): PurchaseDr
   return draft as PurchaseDraft<T> | null;
 }
 
-/**
- * Whether a draft may be charged without another click: same account, back from a top-up, and an amount
- * equal to or lower than the confirmed one (prices for the days left drop with time).
- */
+/** Whether a draft may be charged without another click: same account, the confirmed amount or less, back from a top-up. */
 export function mayFinish(draft: Pick<PurchaseDraft, "resume" | "accountId" | "amountMicros">, now: { accountId: string | null; amountMicros: number }) {
   return draft.resume === "topup" && Boolean(draft.accountId) && draft.accountId === now.accountId
     && now.amountMicros > 0 && Math.round(now.amountMicros) <= Math.round(draft.amountMicros);

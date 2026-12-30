@@ -2571,5 +2571,18 @@
 "Your order is saved. You come back to this step right after.": "تم حفظ طلبك. ستعود إلى هذه الخطوة بعد ذلك مباشرة.",
 "Pay {v0} from balance": "ادفع {v0} من الرصيد",
 "The price has changed. Check the new amount before paying.": "تغيّر السعر. تحقق من المبلغ الجديد قبل الدفع.",
-"Finishing your order…": "جارٍ إكمال طلبك…"
+"Finishing your order…": "جارٍ إكمال طلبك…",
+"City": "المدينة",
+"Company (optional)": "الشركة (اختياري)",
+"Country code (2 letters)": "رمز الدولة (حرفان)",
+"First name": "الاسم الأول",
+"Last name": "اسم العائلة",
+"Nothing was charged. Check your order, then pay again.": "لم يُخصم أي مبلغ. راجع طلبك ثم ادفع مجددًا.",
+"Phone": "الهاتف",
+"Domain renewal submitted": "تم إرسال طلب تجديد النطاق",
+"Hosting renewed": "تم تجديد الاستضافة",
+"Mailbox storage added": "تمت إضافة مساحة لصندوق البريد",
+"Storage added": "تمت إضافة مساحة التخزين",
+"Phone country code": "رمز اتصال الدولة",
+"I understand that this charge is taken from my balance now and cannot be undone.": "أفهم أن هذه الرسوم تُخصم الآن من رصيد حسابي ولا يمكن التراجع عنها."
 }

@@ -2567,5 +2567,18 @@
 "Your order is saved. You come back to this step right after.": "Ihre Bestellung ist gespeichert. Sie kehren direkt danach zu diesem Schritt zurück.",
 "Pay {v0} from balance": "{v0} mit Guthaben bezahlen",
 "The price has changed. Check the new amount before paying.": "Der Preis hat sich geändert. Prüfen Sie den neuen Betrag, bevor Sie bezahlen.",
-"Finishing your order…": "Ihre Bestellung wird abgeschlossen…"
+"Finishing your order…": "Ihre Bestellung wird abgeschlossen…",
+"City": "Stadt",
+"Company (optional)": "Unternehmen (optional)",
+"Country code (2 letters)": "Ländercode (2 Buchstaben)",
+"First name": "Vorname",
+"Last name": "Nachname",
+"Nothing was charged. Check your order, then pay again.": "Es wurde nichts abgebucht. Prüfen Sie Ihre Bestellung und bezahlen Sie dann erneut.",
+"Phone": "Telefon",
+"Domain renewal submitted": "Domainverlängerung übermittelt",
+"Hosting renewed": "Hosting verlängert",
+"Mailbox storage added": "Postfachspeicher hinzugefügt",
+"Storage added": "Speicherplatz hinzugefügt",
+"Phone country code": "Telefon-Landesvorwahl",
+"I understand that this charge is taken from my balance now and cannot be undone.": "Mir ist bewusst, dass dieser Betrag jetzt von meinem Guthaben abgebucht wird und nicht rückgängig gemacht werden kann."
 }

@@ -2608,5 +2608,15 @@
 "Your order is saved. You come back to this step right after.": "మీ ఆర్డర్ సేవ్ అయింది. వెంటనే మీరు ఈ దశకు తిరిగి వస్తారు.",
 "Pay {v0} from balance": "బ్యాలెన్స్ నుండి {v0} చెల్లించండి",
 "The price has changed. Check the new amount before paying.": "ధర మారింది. చెల్లించే ముందు కొత్త మొత్తాన్ని చూసుకోండి.",
-"Finishing your order…": "మీ ఆర్డర్ పూర్తవుతోంది…"
+"Finishing your order…": "మీ ఆర్డర్ పూర్తవుతోంది…",
+"Company (optional)": "కంపెనీ (ఐచ్ఛికం)",
+"Country code (2 letters)": "దేశ కోడ్ (2 అక్షరాలు)",
+"Nothing was charged. Check your order, then pay again.": "ఎలాంటి మొత్తం తీసుకోలేదు. మీ ఆర్డర్‌ను చూసుకుని, మళ్లీ చెల్లించండి.",
+"Phone": "ఫోన్",
+"Domain renewal submitted": "డొమైన్ రెన్యువల్ అభ్యర్థన పంపబడింది",
+"Hosting renewed": "హోస్టింగ్ రెన్యువల్ అయింది",
+"Mailbox storage added": "మెయిల్‌బాక్స్ స్టోరేజ్ జోడించబడింది",
+"Storage added": "స్టోరేజ్ జోడించబడింది",
+"Phone country code": "ఫోన్ దేశ కోడ్",
+"I understand that this charge is taken from my balance now and cannot be undone.": "ఈ రుసుము ఇప్పుడే నా ఖాతా బ్యాలెన్స్ నుంచి తీసుకోబడుతుందని, దాన్ని వెనక్కి తీసుకోలేమని నేను అర్థం చేసుకున్నాను."
 }

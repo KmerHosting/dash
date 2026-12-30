@@ -2608,5 +2608,15 @@
 "Your order is saved. You come back to this step right after.": "आपका ऑर्डर सहेज लिया गया है। इसके तुरंत बाद आप इसी चरण पर लौटेंगे।",
 "Pay {v0} from balance": "बैलेंस से {v0} चुकाएँ",
 "The price has changed. Check the new amount before paying.": "कीमत बदल गई है। भुगतान से पहले नई राशि देख लें।",
-"Finishing your order…": "आपका ऑर्डर पूरा किया जा रहा है…"
+"Finishing your order…": "आपका ऑर्डर पूरा किया जा रहा है…",
+"Company (optional)": "कंपनी (वैकल्पिक)",
+"Country code (2 letters)": "देश कोड (2 अक्षर)",
+"Nothing was charged. Check your order, then pay again.": "कोई शुल्क नहीं लिया गया। अपना ऑर्डर देखें, फिर दोबारा भुगतान करें।",
+"Phone": "फ़ोन",
+"Domain renewal submitted": "डोमेन नवीनीकरण का अनुरोध भेजा गया",
+"Hosting renewed": "होस्टिंग का नवीनीकरण हो गया",
+"Mailbox storage added": "मेलबॉक्स स्टोरेज जोड़ा गया",
+"Storage added": "स्टोरेज जोड़ा गया",
+"Phone country code": "फ़ोन देश कोड",
+"I understand that this charge is taken from my balance now and cannot be undone.": "मैं समझता/समझती हूँ कि यह शुल्क अभी मेरे खाते के बैलेंस से लिया जाएगा और इसे पूर्ववत नहीं किया जा सकता।"
 }

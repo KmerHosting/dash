@@ -2572,5 +2572,18 @@
 "Your order is saved. You come back to this step right after.": "آپ کا آرڈر محفوظ ہے۔ آپ فوراً بعد اسی مرحلے پر واپس آئیں گے۔",
 "Pay {v0} from balance": "بیلنس سے {v0} ادا کریں",
 "The price has changed. Check the new amount before paying.": "قیمت بدل گئی ہے۔ ادائیگی سے پہلے نئی رقم دیکھ لیں۔",
-"Finishing your order…": "آپ کا آرڈر مکمل ہو رہا ہے…"
+"Finishing your order…": "آپ کا آرڈر مکمل ہو رہا ہے…",
+"City": "شہر",
+"Company (optional)": "کمپنی (اختیاری)",
+"Country code (2 letters)": "ملک کا کوڈ (2 حروف)",
+"First name": "پہلا نام",
+"Last name": "آخری نام",
+"Nothing was charged. Check your order, then pay again.": "کوئی رقم نہیں کٹی۔ اپنا آرڈر دیکھ لیں، پھر دوبارہ ادائیگی کریں۔",
+"Phone": "فون",
+"Domain renewal submitted": "ڈومین کی تجدید کی درخواست بھیج دی گئی",
+"Hosting renewed": "ہوسٹنگ کی تجدید ہو گئی",
+"Mailbox storage added": "میل باکس اسٹوریج شامل ہو گئی",
+"Storage added": "اسٹوریج شامل ہو گئی",
+"Phone country code": "فون کا ملکی کوڈ",
+"I understand that this charge is taken from my balance now and cannot be undone.": "میں سمجھتا/سمجھتی ہوں کہ یہ چارج ابھی میرے اکاؤنٹ بیلنس سے کٹے گا اور واپس نہیں ہو سکتا۔"
 }

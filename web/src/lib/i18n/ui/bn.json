@@ -2608,5 +2608,15 @@
 "Your order is saved. You come back to this step right after.": "আপনার অর্ডার সংরক্ষিত আছে। এরপরই আপনি এই ধাপে ফিরে আসবেন।",
 "Pay {v0} from balance": "ব্যালান্স থেকে {v0} পরিশোধ করুন",
 "The price has changed. Check the new amount before paying.": "দাম বদলেছে। পরিশোধের আগে নতুন পরিমাণ দেখে নিন।",
-"Finishing your order…": "আপনার অর্ডার সম্পন্ন হচ্ছে…"
+"Finishing your order…": "আপনার অর্ডার সম্পন্ন হচ্ছে…",
+"Company (optional)": "কোম্পানি (ঐচ্ছিক)",
+"Country code (2 letters)": "দেশের কোড (২ অক্ষর)",
+"Nothing was charged. Check your order, then pay again.": "কোনো টাকা কাটা হয়নি। আপনার অর্ডার দেখে নিয়ে আবার পরিশোধ করুন।",
+"Phone": "ফোন",
+"Domain renewal submitted": "ডোমেইন নবায়নের অনুরোধ পাঠানো হয়েছে",
+"Hosting renewed": "হোস্টিং নবায়ন হয়েছে",
+"Mailbox storage added": "মেইলবক্স স্টোরেজ যোগ হয়েছে",
+"Storage added": "স্টোরেজ যোগ হয়েছে",
+"Phone country code": "ফোনের দেশ কোড",
+"I understand that this charge is taken from my balance now and cannot be undone.": "আমি বুঝেছি যে এই চার্জ এখনই আমার অ্যাকাউন্ট ব্যালান্স থেকে কাটা হবে এবং ফেরানো যাবে না।"
 }

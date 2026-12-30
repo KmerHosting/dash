@@ -2611,5 +2611,15 @@
 "Your order is saved. You come back to this step right after.": "ご注文は保存されています。サインイン後、すぐにこのステップに戻ります。",
 "Pay {v0} from balance": "残高から {v0} を支払う",
 "The price has changed. Check the new amount before paying.": "価格が変わりました。お支払いの前に新しい金額をご確認ください。",
-"Finishing your order…": "ご注文を完了しています…"
+"Finishing your order…": "ご注文を完了しています…",
+"Company (optional)": "会社名（任意）",
+"Country code (2 letters)": "国コード（2 文字）",
+"Nothing was charged. Check your order, then pay again.": "請求は発生していません。ご注文を確認して、もう一度お支払いください。",
+"Phone": "電話番号",
+"Domain renewal submitted": "ドメインの更新を受け付けました",
+"Hosting renewed": "ホスティングを更新しました",
+"Mailbox storage added": "メールボックスの容量を追加しました",
+"Storage added": "ストレージを追加しました",
+"Phone country code": "電話の国番号",
+"I understand that this charge is taken from my balance now and cannot be undone.": "この料金はアカウント残高から今すぐ差し引かれ、取り消せないことを理解しました。"
 }

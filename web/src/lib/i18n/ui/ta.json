@@ -2608,5 +2608,15 @@
 "Your order is saved. You come back to this step right after.": "உங்கள் ஆர்டர் சேமிக்கப்பட்டுள்ளது. உடனே இதே படிக்குத் திரும்புவீர்கள்.",
 "Pay {v0} from balance": "இருப்பிலிருந்து {v0} செலுத்து",
 "The price has changed. Check the new amount before paying.": "விலை மாறியுள்ளது. செலுத்தும் முன் புதிய தொகையைச் சரிபாருங்கள்.",
-"Finishing your order…": "உங்கள் ஆர்டர் முடிக்கப்படுகிறது…"
+"Finishing your order…": "உங்கள் ஆர்டர் முடிக்கப்படுகிறது…",
+"Company (optional)": "நிறுவனம் (விருப்பத்திற்குரியது)",
+"Country code (2 letters)": "நாட்டுக் குறியீடு (2 எழுத்துகள்)",
+"Nothing was charged. Check your order, then pay again.": "எந்தத் தொகையும் எடுக்கப்படவில்லை. உங்கள் ஆர்டரைச் சரிபார்த்து, மீண்டும் செலுத்துங்கள்.",
+"Phone": "தொலைபேசி",
+"Domain renewal submitted": "டொமைன் புதுப்பித்தல் கோரிக்கை அனுப்பப்பட்டது",
+"Hosting renewed": "ஹோஸ்டிங் புதுப்பிக்கப்பட்டது",
+"Mailbox storage added": "அஞ்சல் பெட்டி சேமிப்பிடம் சேர்க்கப்பட்டது",
+"Storage added": "சேமிப்பிடம் சேர்க்கப்பட்டது",
+"Phone country code": "தொலைபேசி நாட்டுக் குறியீடு",
+"I understand that this charge is taken from my balance now and cannot be undone.": "இந்தக் கட்டணம் இப்போதே என் கணக்கு இருப்பிலிருந்து வசூலிக்கப்படும் என்பதையும் அதைத் திரும்பப் பெற முடியாது என்பதையும் புரிந்துகொள்கிறேன்."
 }

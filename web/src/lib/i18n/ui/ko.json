@@ -2611,5 +2611,15 @@
 "Your order is saved. You come back to this step right after.": "주문이 저장되었습니다. 로그인하면 바로 이 단계로 돌아옵니다.",
 "Pay {v0} from balance": "잔액에서 {v0} 결제",
 "The price has changed. Check the new amount before paying.": "가격이 변경되었습니다. 결제하기 전에 새 금액을 확인하세요.",
-"Finishing your order…": "주문을 완료하는 중…"
+"Finishing your order…": "주문을 완료하는 중…",
+"Company (optional)": "회사(선택 사항)",
+"Country code (2 letters)": "국가 코드(영문 2자)",
+"Nothing was charged. Check your order, then pay again.": "청구된 금액이 없습니다. 주문을 확인한 뒤 다시 결제하세요.",
+"Phone": "전화번호",
+"Domain renewal submitted": "도메인 갱신 요청을 보냈습니다",
+"Hosting renewed": "호스팅을 갱신했습니다",
+"Mailbox storage added": "메일함 저장 공간을 추가했습니다",
+"Storage added": "저장 공간을 추가했습니다",
+"Phone country code": "전화 국가 코드",
+"I understand that this charge is taken from my balance now and cannot be undone.": "이 요금이 지금 계정 잔액에서 차감되며 취소할 수 없음을 이해합니다."
 }

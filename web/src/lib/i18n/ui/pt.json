@@ -2606,5 +2606,15 @@
 "Your order is saved. You come back to this step right after.": "A sua encomenda está guardada. Volta a este passo logo a seguir.",
 "Pay {v0} from balance": "Pagar {v0} com o saldo",
 "The price has changed. Check the new amount before paying.": "O preço mudou. Verifique o novo montante antes de pagar.",
-"Finishing your order…": "A concluir a sua encomenda…"
+"Finishing your order…": "A concluir a sua encomenda…",
+"Company (optional)": "Empresa (opcional)",
+"Country code (2 letters)": "Código do país (2 letras)",
+"Nothing was charged. Check your order, then pay again.": "Nada foi cobrado. Verifique a sua encomenda e volte a pagar.",
+"Phone": "Telefone",
+"Domain renewal submitted": "Renovação do domínio enviada",
+"Hosting renewed": "Alojamento renovado",
+"Mailbox storage added": "Armazenamento da caixa de correio adicionado",
+"Storage added": "Armazenamento adicionado",
+"Phone country code": "Indicativo telefónico",
+"I understand that this charge is taken from my balance now and cannot be undone.": "Compreendo que este valor é retirado agora do saldo da minha conta e não pode ser anulado."
 }

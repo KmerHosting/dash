@@ -2605,5 +2605,15 @@
 "Your order is saved. You come back to this step right after.": "Pesanan Anda tersimpan. Anda akan kembali ke langkah ini setelahnya.",
 "Pay {v0} from balance": "Bayar {v0} dari saldo",
 "The price has changed. Check the new amount before paying.": "Harga telah berubah. Periksa jumlah baru sebelum membayar.",
-"Finishing your order…": "Menyelesaikan pesanan Anda…"
+"Finishing your order…": "Menyelesaikan pesanan Anda…",
+"Company (optional)": "Perusahaan (opsional)",
+"Country code (2 letters)": "Kode negara (2 huruf)",
+"Nothing was charged. Check your order, then pay again.": "Tidak ada biaya yang ditagih. Periksa pesanan Anda, lalu bayar lagi.",
+"Phone": "Telepon",
+"Domain renewal submitted": "Perpanjangan domain dikirim",
+"Hosting renewed": "Hosting diperpanjang",
+"Mailbox storage added": "Penyimpanan kotak surat ditambahkan",
+"Storage added": "Penyimpanan ditambahkan",
+"Phone country code": "Kode negara telepon",
+"I understand that this charge is taken from my balance now and cannot be undone.": "Saya memahami bahwa biaya ini langsung diambil dari saldo akun saya dan tidak dapat dibatalkan."
 }

@@ -2610,5 +2610,18 @@
 "Your order is saved. You come back to this step right after.": "您的订单已保存。登录后会立即回到这一步。",
 "Pay {v0} from balance": "用余额支付 {v0}",
 "The price has changed. Check the new amount before paying.": "价格已变动。付款前请核对新的金额。",
-"Finishing your order…": "正在完成您的订单…"
+"Finishing your order…": "正在完成您的订单…",
+"City": "城市",
+"Company (optional)": "公司（可选）",
+"Country code (2 letters)": "国家/地区代码（2 个字母）",
+"First name": "名字",
+"Last name": "姓氏",
+"Nothing was charged. Check your order, then pay again.": "未扣除任何费用。请检查您的订单，然后重新付款。",
+"Phone": "电话",
+"Domain renewal submitted": "域名续费已提交",
+"Hosting renewed": "主机已续费",
+"Mailbox storage added": "邮箱存储空间已添加",
+"Storage added": "存储空间已添加",
+"Phone country code": "电话国家/地区区号",
+"I understand that this charge is taken from my balance now and cannot be undone.": "我了解此费用将立即从我的账户余额中扣除，且无法撤销。"
 }

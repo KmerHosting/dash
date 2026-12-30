@@ -2608,5 +2608,15 @@
 "Your order is saved. You come back to this step right after.": "तुमची ऑर्डर जतन केली आहे. त्यानंतर लगेच तुम्ही याच टप्प्यावर परत याल.",
 "Pay {v0} from balance": "शिलकीतून {v0} भरा",
 "The price has changed. Check the new amount before paying.": "किंमत बदलली आहे. पैसे भरण्यापूर्वी नवीन रक्कम तपासा.",
-"Finishing your order…": "तुमची ऑर्डर पूर्ण होत आहे…"
+"Finishing your order…": "तुमची ऑर्डर पूर्ण होत आहे…",
+"Company (optional)": "कंपनी (ऐच्छिक)",
+"Country code (2 letters)": "देश कोड (2 अक्षरे)",
+"Nothing was charged. Check your order, then pay again.": "कोणतीही रक्कम कापली नाही. तुमची ऑर्डर तपासा, मग पुन्हा पैसे भरा.",
+"Phone": "फोन",
+"Domain renewal submitted": "डोमेन नूतनीकरणाची विनंती पाठवली",
+"Hosting renewed": "होस्टिंगचे नूतनीकरण झाले",
+"Mailbox storage added": "मेलबॉक्स स्टोरेज जोडले",
+"Storage added": "स्टोरेज जोडले",
+"Phone country code": "फोन देश कोड",
+"I understand that this charge is taken from my balance now and cannot be undone.": "मला समजते की हे शुल्क आत्ताच माझ्या खात्यातील शिलकीतून घेतले जाईल आणि ते पूर्ववत करता येणार नाही."
 }

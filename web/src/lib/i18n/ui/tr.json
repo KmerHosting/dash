@@ -2608,5 +2608,15 @@
 "Your order is saved. You come back to this step right after.": "Siparişiniz kaydedildi. Hemen ardından bu adıma dönersiniz.",
 "Pay {v0} from balance": "Bakiyeden {v0} öde",
 "The price has changed. Check the new amount before paying.": "Fiyat değişti. Ödemeden önce yeni tutarı kontrol edin.",
-"Finishing your order…": "Siparişiniz tamamlanıyor…"
+"Finishing your order…": "Siparişiniz tamamlanıyor…",
+"Company (optional)": "Şirket (isteğe bağlı)",
+"Country code (2 letters)": "Ülke kodu (2 harf)",
+"Nothing was charged. Check your order, then pay again.": "Hiçbir ücret alınmadı. Siparişinizi kontrol edin, sonra tekrar ödeyin.",
+"Phone": "Telefon",
+"Domain renewal submitted": "Alan adı yenileme isteği gönderildi",
+"Hosting renewed": "Hosting yenilendi",
+"Mailbox storage added": "Posta kutusu alanı eklendi",
+"Storage added": "Depolama alanı eklendi",
+"Phone country code": "Telefon ülke kodu",
+"I understand that this charge is taken from my balance now and cannot be undone.": "Bu tutarın şimdi hesap bakiyemden alınacağını ve geri alınamayacağını anlıyorum."
 }

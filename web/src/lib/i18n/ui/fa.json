@@ -2571,5 +2571,18 @@
 "Your order is saved. You come back to this step right after.": "سفارش شما ذخیره شده است. بلافاصله پس از آن به همین مرحله برمی‌گردید.",
 "Pay {v0} from balance": "پرداخت {v0} از موجودی",
 "The price has changed. Check the new amount before paying.": "قیمت تغییر کرده است. پیش از پرداخت، مبلغ جدید را بررسی کنید.",
-"Finishing your order…": "در حال تکمیل سفارش شما…"
+"Finishing your order…": "در حال تکمیل سفارش شما…",
+"City": "شهر",
+"Company (optional)": "شرکت (اختیاری)",
+"Country code (2 letters)": "کد کشور (۲ حرف)",
+"First name": "نام",
+"Last name": "نام خانوادگی",
+"Nothing was charged. Check your order, then pay again.": "مبلغی کسر نشد. سفارش خود را بررسی کنید و دوباره پرداخت کنید.",
+"Phone": "تلفن",
+"Domain renewal submitted": "درخواست تمدید دامنه ثبت شد",
+"Hosting renewed": "هاستینگ تمدید شد",
+"Mailbox storage added": "فضای صندوق ایمیل اضافه شد",
+"Storage added": "فضای ذخیره‌سازی اضافه شد",
+"Phone country code": "کد تلفن کشور",
+"I understand that this charge is taken from my balance now and cannot be undone.": "می‌دانم که این هزینه همین حالا از موجودی حساب من کسر می‌شود و قابل بازگشت نیست."
 }

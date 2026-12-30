@@ -2601,5 +2601,15 @@
 "Your order is saved. You come back to this step right after.": "Je bestelling is opgeslagen. Je komt daarna meteen terug bij deze stap.",
 "Pay {v0} from balance": "{v0} betalen met saldo",
 "The price has changed. Check the new amount before paying.": "De prijs is gewijzigd. Controleer het nieuwe bedrag voordat je betaalt.",
-"Finishing your order…": "Je bestelling wordt afgerond…"
+"Finishing your order…": "Je bestelling wordt afgerond…",
+"Company (optional)": "Bedrijf (optioneel)",
+"Country code (2 letters)": "Landcode (2 letters)",
+"Nothing was charged. Check your order, then pay again.": "Er is niets afgeschreven. Controleer je bestelling en betaal opnieuw.",
+"Phone": "Telefoon",
+"Domain renewal submitted": "Domeinverlenging ingediend",
+"Hosting renewed": "Hosting verlengd",
+"Mailbox storage added": "Mailboxopslag toegevoegd",
+"Storage added": "Opslag toegevoegd",
+"Phone country code": "Telefoonlandcode",
+"I understand that this charge is taken from my balance now and cannot be undone.": "Ik begrijp dat dit bedrag nu van mijn accountsaldo wordt afgeschreven en niet ongedaan kan worden gemaakt."
 }

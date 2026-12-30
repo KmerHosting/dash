@@ -2608,5 +2608,15 @@
 "Your order is saved. You come back to this step right after.": "Ваш заказ сохранён. Сразу после входа вы вернётесь к этому шагу.",
 "Pay {v0} from balance": "Оплатить {v0} с баланса",
 "The price has changed. Check the new amount before paying.": "Цена изменилась. Проверьте новую сумму перед оплатой.",
-"Finishing your order…": "Завершаем ваш заказ…"
+"Finishing your order…": "Завершаем ваш заказ…",
+"Company (optional)": "Компания (необязательно)",
+"Country code (2 letters)": "Код страны (2 буквы)",
+"Nothing was charged. Check your order, then pay again.": "Средства не списаны. Проверьте заказ и оплатите снова.",
+"Phone": "Телефон",
+"Domain renewal submitted": "Продление домена отправлено",
+"Hosting renewed": "Хостинг продлён",
+"Mailbox storage added": "Место в почтовом ящике добавлено",
+"Storage added": "Место добавлено",
+"Phone country code": "Телефонный код страны",
+"I understand that this charge is taken from my balance now and cannot be undone.": "Я понимаю, что сумма будет списана с баланса сейчас и это нельзя отменить."
 }

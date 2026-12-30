@@ -1,15 +1,16 @@
 import { SectionSkeleton } from "@/components/loading-skeletons";
 import { createRenderEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { Button, InlineLoading, InlineNotification, Layer, RadioTile } from "@/carbon";
-import { Login, Purchase, Wallet } from "@/carbon/icons";
+import { Button, InlineLoading, InlineNotification, Layer, Link, RadioTile } from "@/carbon";
+import { Purchase, Wallet } from "@/carbon/icons";
 import { DashAuthError, orderPublic } from "@/lib/dash-auth-api";
 import { currentDashCopy } from "@/lib/dash-i18n";
+import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
 import { rechargeMethods, type RechargeGateway } from "@/lib/payment-methods";
 import { setUiLocale, tr } from "@/lib/ui-i18n";
 
 // /order/pay/?t=<token>: pays a pending order. Public on purpose, so anyone with the link can pay
-// for the account owner by card, PayPal or Mobile Money. Paying with account credit needs the
-// owner signed in. The token is random and only shown to the owner; the page reads everything
+// for the account owner by card, PayPal or Mobile Money. The owner, signed in, pays from the
+// KmerHosting balance. The token is random and only shown to the owner; the page reads everything
 // else from the server and never shows who owns the order.
 
 type PublicOrder = {
@@ -27,7 +28,6 @@ type PublicOrder = {
   paidAt: string | null;
 };
 type OrderView = { order: PublicOrder; viewer: { signedIn: boolean; isOwner: boolean; creditUsdMicros: number | null } };
-type Method = "credit" | RechargeGateway;
 
 const MIN_EXTERNAL_MICROS = 5_000_000;
 const usd = (micros: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(micros / 1_000_000);
@@ -42,16 +42,18 @@ export function OrderPay() {
   const returnedInvoice = params.get("topup") || "";
   const [view, setView] = createSignal<OrderView | null>(null);
   const [missing, setMissing] = createSignal(!/^[A-Za-z0-9_-]{43,100}$/.test(token));
-  const [method, setMethod] = createSignal<Method>("camerpay");
+  const [method, setMethod] = createSignal<RechargeGateway>("camerpay");
   const [busy, setBusy] = createSignal(false);
   const [checking, setChecking] = createSignal(Boolean(returnedInvoice));
   const [paymentFailed, setPaymentFailed] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
+  const [notice, setNotice] = createSignal<{ kind: "error" | "info" | "success" | "warning"; title: string; subtitle?: string } | null>(null);
 
   const load = () => orderPublic<OrderView>("dashboard-orders", "/public/view", { token }).then(
     (next) => {
       setView(next);
-      if (next.viewer.isOwner && method() === "camerpay" && (next.viewer.creditUsdMicros ?? 0) >= next.order.amountUsdMicros) setMethod("credit");
+      // Back from a top-up that this browser started for this order.
+      if (next.viewer.isOwner) void paid.resume({ "pending-order": (kept) => (kept === token && payable() ? payment() : null) });
     },
     (reason: unknown) => {
       if (reason instanceof DashAuthError && reason.code === "order_not_found") setMissing(true);
@@ -97,15 +99,14 @@ export function OrderPay() {
   const order = () => view()?.order;
   const viewer = () => view()?.viewer;
   const payable = () => order()?.status === "pending" && Date.parse(order()!.expiresAt) > Date.now();
-  const creditShort = () => (viewer()?.isOwner ? Math.max(0, order()!.amountUsdMicros - (viewer()!.creditUsdMicros ?? 0)) : 0);
   const here = () => `${window.location.pathname}?t=${encodeURIComponent(token)}`;
 
   const payExternal = async () => {
-    if (busy() || method() === "credit") return;
+    if (busy()) return;
     setBusy(true);
     setError(null);
     try {
-      const gateway = method() as RechargeGateway;
+      const gateway = method();
       const result = await orderPublic<{ payUrl: string }>("dashboard-camerpay", "/order/initiate", {
         token,
         gateway,
@@ -120,27 +121,22 @@ export function OrderPay() {
     }
   };
 
-  const payWithCredit = async () => {
-    if (busy()) return;
-    setBusy(true);
-    setError(null);
-    try {
+  const paid = createPaidActions({ setBusy: (key) => setBusy(Boolean(key)), setNotice: (next) => { setError(null); setNotice(next?.kind === "success" ? null : next); }, reload: async () => undefined });
+  const payment = (): PaidAction => ({
+    kind: "pending-order",
+    target: token,
+    state: () => order()!.status,
+    amountMicros: order()!.amountUsdMicros,
+    returnPath: here(),
+    // The server answers a repeat with the paid order.
+    send: async () => {
       const result = await orderPublic<{ order: PublicOrder }>("dashboard-orders", "/pay-with-credit", { token });
       setView((current) => (current ? { ...current, order: result.order } : current));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-    }
-    await load();
-    setBusy(false);
-  };
-
-  const addCredit = () => {
-    const amount = Math.max(5, Math.ceil(creditShort() / 10_000) / 100).toFixed(2);
-    const back = window.location.hostname.endsWith(".kmerhosting.com")
-      ? `&continue_url=${encodeURIComponent(`${window.location.origin}${here()}`)}`
-      : "";
-    window.location.assign(`/?view=credit&checkout_amount=${amount}${back}`);
-  };
+    },
+    busy: "pay",
+    success: { title: tr("Order paid") },
+    failure: tr("The payment did not go through"),
+  });
 
   const closedMessage = () => {
     const current = order()!;
@@ -174,6 +170,10 @@ export function OrderPay() {
           <InlineNotification kind="error" lowContrast hideCloseButton title={tr("The payment did not go through")} subtitle={error()!} />
         </Show>
 
+        <Show when={notice()}>
+          <InlineNotification kind={notice()!.kind} lowContrast hideCloseButton title={notice()!.title} subtitle={notice()!.subtitle} />
+        </Show>
+
         <Show when={order()}>
           <p class="charge-amount">{usd(order()!.amountUsdMicros)}</p>
           <dl class="charge-details">
@@ -193,12 +193,15 @@ export function OrderPay() {
             <div class="charge-actions"><Button kind="secondary" href="/">{tr("Back to the dashboard")}</Button></div>
           </Show>
 
-          <Show when={payable() && !checking()}>
+          <Show when={payable() && !checking() && viewer()?.isOwner}>
+            <div class="charge-actions">
+              <Button renderIcon={Wallet} disabled={busy()} onClick={() => void paid.pay(payment())}>{busy() ? tr("Paying…") : payLabel(usd(order()!.amountUsdMicros))}</Button>
+            </div>
+          </Show>
+
+          <Show when={payable() && !checking() && !viewer()?.isOwner}>
             <fieldset class="order-pay__methods recharge-methods" role="radiogroup">
               <legend>{ui().rechargeMethodsGeneric}</legend>
-              <RadioTile id="order-method-credit" name="order-method" value="credit" checked={method() === "credit"} onChange={() => setMethod("credit")} class="recharge-method">
-                <span class="recharge-method__body"><span class="recharge-method__text"><strong>{tr("KmerHosting credit")}</strong><span>{tr("Sign-in required")}</span></span></span>
-              </RadioTile>
               <For each={methods()}>
                 {(item) => (
                   <RadioTile id={`order-method-${item.id}`} name="order-method" value={item.id} checked={method() === item.id} onChange={() => setMethod(item.id)} class="recharge-method">
@@ -210,40 +213,18 @@ export function OrderPay() {
                 )}
               </For>
             </fieldset>
-
-            <Show when={method() === "credit"} fallback={
-              <>
-                <Show when={externalChargeMicros(order()!.amountUsdMicros) > order()!.amountUsdMicros}>
-                  <p class="charge-note">{tr("{v0} will be charged. The rest stays as credit on the account.", { v0: usd(externalChargeMicros(order()!.amountUsdMicros)) })}</p>
-                </Show>
-                <div class="charge-actions">
-                  <Button renderIcon={Purchase} disabled={busy()} onClick={() => void payExternal()}>
-                    {busy() ? ui().generatingPaymentLink : tr("Pay {v0}", { v0: usd(externalChargeMicros(order()!.amountUsdMicros)) })}
-                  </Button>
-                </div>
-              </>
-            }>
-              <Show when={viewer()?.signedIn} fallback={
-                <div class="order-pay__credit">
-                  <span>{tr("Sign in to pay with your credit.")}</span>
-                  <Button size="sm" renderIcon={Login} href={`/login/?return_to=${encodeURIComponent(here())}`}>{tr("Sign in")}</Button>
-                </div>
-              }>
-                <Show when={viewer()?.isOwner} fallback={
-                  <InlineNotification kind="info" lowContrast hideCloseButton title={tr("This order belongs to another account")} subtitle={tr("Pay it by card, PayPal or Mobile Money.")} />
-                }>
-                  <div class="order-pay__credit">
-                    <div><span>{tr("Your credit")}</span><strong>{usd(viewer()!.creditUsdMicros ?? 0)}</strong></div>
-                    <Show when={creditShort()} fallback={
-                      <Button size="sm" renderIcon={Wallet} disabled={busy()} onClick={() => void payWithCredit()}>{busy() ? tr("Paying…") : tr("Pay {v0}", { v0: usd(order()!.amountUsdMicros) })}</Button>
-                    }>
-                      <Button size="sm" kind="tertiary" renderIcon={Wallet} onClick={addCredit}>{tr("Add {v0}", { v0: usd(Math.max(MIN_EXTERNAL_MICROS, creditShort())) })}</Button>
-                    </Show>
-                  </div>
-                </Show>
-              </Show>
+            <Show when={externalChargeMicros(order()!.amountUsdMicros) > order()!.amountUsdMicros}>
+              <p class="charge-note">{tr("The minimum payment is {v0}. The rest stays on the balance of the account owner.", { v0: usd(MIN_EXTERNAL_MICROS) })}</p>
             </Show>
-            <p class="charge-note">{tr("Anyone with this link can pay this order.")}</p>
+            <div class="charge-actions">
+              <Button renderIcon={Purchase} disabled={busy()} onClick={() => void payExternal()}>
+                {busy() ? ui().generatingPaymentLink : tr("Pay {v0}", { v0: usd(externalChargeMicros(order()!.amountUsdMicros)) })}
+              </Button>
+            </div>
+            <p class="charge-note">
+              {tr("Anyone with this link can pay this order.")}
+              <Show when={!viewer()?.signedIn}>{" "}{tr("Is this your order?")} <Link inline href={`/login/?return_to=${encodeURIComponent(here())}`}>{tr("Sign in")}</Link></Show>
+            </p>
           </Show>
         </Show>
       </Layer>

@@ -55,6 +55,9 @@ function managementLabel(item: ManagedItem, copy: ManagedHostingCopy) {
   return hasLiveProviderControls(item) ? copy.providerControls : copy.supportManaged;
 }
 
+/** Id the pages of a managed service work with, also used as ?service= in the address. */
+const serviceKey = (item: ManagedItem) => item.category === "Domain" ? item.managementId : (item.managementId || item.id).replace(/^service:/, "");
+
 export function ManagedHosting() {
   const clientNav = createClientNav();
   const copy = currentManagedHostingCopy;
@@ -70,6 +73,10 @@ export function ManagedHosting() {
         if (!active) return;
         setItems((result.services || []).filter((item) => (item.category === "KVM VPS" && !item.id.startsWith("lxc:") && !/^LXC VPS\s·/.test(item.name)) || item.category === "Domain"));
         setError(null);
+        // ?service= opens one of them at once (back from a top-up).
+        const requested = new URLSearchParams(window.location.search).get("service");
+        const item = requested ? items().find((entry) => hasLiveProviderControls(entry) && serviceKey(entry) === requested) : null;
+        if (item) setSelection({ type: item.category === "Domain" ? "domain" : "kvm", id: requested!, name: item.name });
       })
       .catch((requestError) => {
         if (!active) return;

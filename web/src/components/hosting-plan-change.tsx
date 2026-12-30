@@ -1,7 +1,8 @@
 import { createSignal, createEffect, on } from "solid-js";
 import { Button, Column, Grid, InlineNotification, Select, SelectItem, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, Tile } from "@/carbon";
-import { dashProduct, DashAuthError, isInsufficientCreditError } from "@/lib/dash-auth-api";
+import { dashProduct, DashAuthError } from "@/lib/dash-auth-api";
 import { useConfirm } from "@/lib/confirm";
+import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
 import { tr } from "@/lib/ui-i18n";
 import { SectionSkeleton } from "@/components/loading-skeletons";
 
@@ -42,6 +43,31 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : tr("Try again in a moment.");
 }
 
+/** Upgrade of a hosting service. The Shared and Reseller pages build it again after a top-up. */
+export function hostingUpgrade(input: {
+  view: "shared-hosting" | "reseller-hosting";
+  service: { id: string; current_plan_code: string; support_level?: string };
+  planCode: string;
+  /** Shared Hosting only. */
+  support?: string;
+  amountMicros?: number;
+}): PaidAction {
+  const body = { serviceId: input.service.id, targetPlanCode: input.planCode, ...(input.support ? { targetSupportLevel: input.support } : {}) };
+  return {
+    kind: "hosting-upgrade",
+    target: input.service.id,
+    params: { planCode: input.planCode, support: input.support ?? "" },
+    state: () => `${input.service.current_plan_code}:${input.service.support_level ?? ""}`,
+    amountMicros: input.amountMicros ?? 0,
+    price: async () => (await dashProduct<UpgradeQuote>("hosting", "management", "/upgrade/quote", body)).estimatedChargeMicros,
+    returnPath: `/?view=${input.view}&service=${input.service.id}`,
+    send: (idempotencyKey) => dashProduct("hosting", "management", "/upgrade", { ...body, idempotencyKey }),
+    busy: "upgrade",
+    success: { title: tr("Hosting plan upgraded") },
+    failure: tr("Unable to upgrade"),
+  };
+}
+
 // Plan change card for a hosting service. Shared Hosting keeps its own Upgrade card; this one adds
 // Downgrade for Shared and Reseller services and Upgrade for Reseller services.
 export function HostingPlanChangeCard(props: {
@@ -72,6 +98,7 @@ export function HostingPlanChangeCard(props: {
   const [busy, setBusy] = createSignal("");
   const [downQuote, setDownQuote] = createSignal<DowngradeQuote | null>(null);
   const [upQuote, setUpQuote] = createSignal<UpgradeQuote | null>(null);
+  const paid = createPaidActions({ setBusy: (key) => setBusy(key && "apply"), setNotice: (notice) => { if (notice) props.onNotice(notice); }, reload: async () => { reset(); await props.onChanged(); } });
   const [blockers, setBlockers] = createSignal<Blocker[]>([]);
   const [blockedUsage, setBlockedUsage] = createSignal<Usage | null>(null);
 
@@ -114,21 +141,28 @@ export function HostingPlanChangeCard(props: {
       : {
           title: tr("Upgrade to {v0}?", { v0: target?.name || targetCode() }),
           amount: usd(upQuote()?.estimatedChargeMicros),
-          warning: tr("{v0} will be charged from your KmerHosting account credit immediately.", { v0: usd(upQuote()?.estimatedChargeMicros) }),
-          acknowledge: tr("I understand that this charge is taken from my account credit now and cannot be undone."),
-          confirmLabel: tr("Upgrade for {v0}", { v0: usd(upQuote()?.estimatedChargeMicros) }),
+          acknowledge: tr("I understand that this charge is taken from my balance now and cannot be undone."),
+          confirmLabel: payLabel(usd(upQuote()?.estimatedChargeMicros)),
         });
     if (!confirmed) return;
+    if (props.mode === "upgrade") {
+      await paid.pay(hostingUpgrade({
+        view: props.supportLevels ? "shared-hosting" : "reseller-hosting",
+        service: { id: props.serviceId, current_plan_code: props.currentPlanCode, support_level: props.currentSupport },
+        planCode: targetCode(),
+        support: props.supportLevels ? support() : undefined,
+        amountMicros: upQuote()?.estimatedChargeMicros,
+      }));
+      return;
+    }
     setBusy("apply");
     try {
-      await dashProduct("hosting", "management", props.mode === "downgrade" ? "/downgrade" : "/upgrade", { ...body(), idempotencyKey: crypto.randomUUID() });
+      await dashProduct("hosting", "management", "/downgrade", { ...body(), idempotencyKey: crypto.randomUUID() });
       reset();
-      props.onNotice({ kind: "success", title: props.mode === "downgrade" ? tr("Hosting plan downgraded") : tr("Hosting plan upgraded") });
+      props.onNotice({ kind: "success", title: tr("Hosting plan downgraded") });
       await props.onChanged();
     } catch (error) {
-      props.onNotice(isInsufficientCreditError(error)
-        ? { kind: "warning", title: tr("Account credit required"), subtitle: tr("Not enough credit. Add credit to continue.") }
-        : { kind: "error", title: props.mode === "downgrade" ? tr("Unable to downgrade") : tr("Unable to upgrade"), subtitle: errorText(error) });
+      props.onNotice({ kind: "error", title: tr("Unable to downgrade"), subtitle: errorText(error) });
     } finally {
       setBusy("");
     }

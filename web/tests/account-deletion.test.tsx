@@ -4,6 +4,7 @@ import { App } from '@/app/app';
 import { accountSummary } from './fixtures';
 
 vi.mock('@/lib/supabase-browser', () => ({
+  storedSession: () => 'current',
   currentSupabaseSession: async () => null,
   currentSupabaseAccessToken: async () => 'customer-session',
   supabaseBrowser: {

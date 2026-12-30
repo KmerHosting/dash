@@ -12,6 +12,8 @@ export function PromoCodeField(props: {
   applied: string | null;
   discountLabel?: string | null;
   disabled?: boolean;
+  /** Signed out: the code is only kept, it is checked after signing in. */
+  unchecked?: boolean;
   onApply: (code: string) => Promise<void>;
   onRemove: () => void;
 }) {
@@ -44,7 +46,7 @@ export function PromoCodeField(props: {
           <DismissibleTag type="green" size="md" text={props.applied} dismissTooltipLabel={tr("Remove code")} disabled={props.disabled} onClose={props.onRemove} />
           {props.discountLabel ? <span class="promo-code-field__saving">{props.discountLabel}</span> : null}
         </div>
-        <span class="promo-code-field__help">{tr("The discount applies to this order. Renewals are at the normal price.")}</span>
+        <span class="promo-code-field__help">{props.unchecked ? tr("Your code is checked after you sign in.") : tr("The discount applies to this order. Renewals are at the normal price.")}</span>
       </div>
     )) : ((
     <div class="promo-code-field">

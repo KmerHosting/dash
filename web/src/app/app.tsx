@@ -10,6 +10,7 @@ import { ReferralCapture } from "@/components/referral-capture";
 import { SessionLinkProvider } from "@/components/session-link";
 import { SwitcherThumbs } from "@/components/switcher-thumbs";
 import { ConfirmProvider } from "@/lib/confirm";
+import { PurchaseProvider } from "@/lib/purchase";
 import { NotificationProvider } from "@/lib/notifications";
 import { takeNavigation } from "@/lib/router";
 import { PageLoading } from "./loading";
@@ -93,14 +94,16 @@ function Layout(props: { children?: JSX.Element }) {
       <CarbonThemeProvider>
         <NotificationProvider>
           <ConfirmProvider>
-            <SessionLinkProvider>
-              <PlatformGate>
-                <PageError>{props.children}</PageError>
-                <ApiKeyCopyAction />
-                <CreditDebtSummary />
-                <ReferralCapture />
-              </PlatformGate>
-            </SessionLinkProvider>
+            <PurchaseProvider>
+              <SessionLinkProvider>
+                <PlatformGate>
+                  <PageError>{props.children}</PageError>
+                  <ApiKeyCopyAction />
+                  <CreditDebtSummary />
+                  <ReferralCapture />
+                </PlatformGate>
+              </SessionLinkProvider>
+            </PurchaseProvider>
           </ConfirmProvider>
         </NotificationProvider>
       </CarbonThemeProvider>

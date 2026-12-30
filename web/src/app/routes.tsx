@@ -1,7 +1,9 @@
 import { lazy, type JSX } from "solid-js";
+import { OrderGate } from "@/components/order-gate";
 import { ProtectedDash } from "@/components/protected-dash";
 import { DashStatusScreen } from "@/components/platform-gate";
 import type { View } from "@/components/dash-app";
+import type { GuestOrderView } from "@/lib/guest-views";
 import { developerTools, services } from "@/lib/portal-data";
 import { AuthStateBridge, DirectAdminLogin, Impersonation, LegacyRedirect } from "./pages";
 
@@ -41,20 +43,26 @@ const dash = (id: string, initialView?: View): Page => ({
   ),
 });
 
+// An order page: signed out, the order form alone. "/" is one only with ?view= of an order page.
+const order = (id: string, view?: GuestOrderView): Page => {
+  const signedIn = dash(id, view);
+  return { ...signedIn, render: () => <OrderGate view={view}>{signedIn.render()}</OrderGate> };
+};
+
 const page = (id: string, render: () => JSX.Element, title?: string): Page => ({ id, dash: false, title, render });
 
 const STATIC: Record<string, Page> = {
-  "/": dash("/"),
-  "/domains": dash("/domains", "domains"),
-  "/email-hosting": dash("/email-hosting", "email-hosting"),
+  "/": order("/"),
+  "/domains": order("/domains", "domains"),
+  "/email-hosting": order("/email-hosting", "email-hosting"),
   "/notifications": dash("/notifications", "notifications"),
   "/pricing": dash("/pricing", "pricing"),
   "/pricing/domains": dash("/pricing/domains", "pricing-domains"),
   "/pricing/email-hosting": dash("/pricing/email-hosting", "pricing-email"),
   "/pricing/lxc": dash("/pricing/lxc", "pricing-lxc"),
   "/pricing/shared-hosting": dash("/pricing/shared-hosting", "pricing-shared"),
-  "/reseller-hosting": dash("/reseller-hosting", "reseller-hosting"),
-  "/shared-hosting": dash("/shared-hosting", "shared-hosting"),
+  "/reseller-hosting": order("/reseller-hosting", "reseller-hosting"),
+  "/shared-hosting": order("/shared-hosting", "shared-hosting"),
   "/login": page("/login", () => <AuthScreen mode="login" />),
   "/register": page("/register", () => <AuthScreen mode="register" />),
   "/forgot-password": page("/forgot-password", () => <AuthScreen mode="forgot-password" />),

@@ -23,6 +23,24 @@ supabaseBrowser.auth.onAuthStateChange((_event, session) => {
   syncDashAuthHintFromSession(session);
 });
 
+/**
+ * What this browser keeps of a session, read at once and without the network: "none" when nobody is
+ * signed in, "expired" when the access token still has to be renewed. It only chooses what to draw
+ * first; every request is still checked by the server.
+ */
+export function storedSession(): "none" | "current" | "expired" {
+  try {
+    // Default storage key of supabase-js.
+    const kept = window.localStorage.getItem(`sb-${new URL(String(url)).hostname.split(".")[0]}-auth-token`);
+    if (!kept) return "none";
+    const session = JSON.parse(kept) as { access_token?: unknown; expires_at?: unknown } | null;
+    if (!session?.access_token) return "none";
+    return Number(session.expires_at || 0) * 1000 > Date.now() + 30_000 ? "current" : "expired";
+  } catch {
+    return "none";
+  }
+}
+
 // Supabase serializes access to the persisted auth session with a browser
 // lock. Share an in-flight read so dash requests and auth-state updates
 // do not compete for that lock during page initialization or payment actions.

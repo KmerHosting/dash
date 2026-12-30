@@ -2,15 +2,13 @@ import { createSignal, createEffect, createRenderEffect, on, Show } from "solid-
 import { Button } from "@/carbon";
 import { UserAvatar } from "@/carbon/icons";
 import { StepHead, StepPage } from "@/components/step-card";
-import { useSessionLink } from "@/components/session-link";
 import { useRouter } from "@/lib/router";
 import {
   dashAuth,
   reportLoginAttempt,
-  clearPendingReturnPath,
   DashAuthError,
-  pendingReturnPath,
 } from "@/lib/dash-auth-api";
+import { clearSignInReturn, pendingSignInReturn, signInHref } from "@/lib/sign-in-return";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { signupEmailErrorFromServer } from "@/lib/signup-email-guard";
 import { setUiLocale, tr } from "@/lib/ui-i18n";
@@ -21,7 +19,6 @@ import { saveLastAuthHint } from "@/lib/last-auth-hint";
 import { HandoffScreen } from "@/components/handoff-screen";
 import { pendingReferralSubKey } from "@/components/referral-capture";
 
-const productContextKey = "kmerhosting_dash_sso_product";
 const pendingLinkProviderKey = "kmerhosting_dash_pending_link_provider";
 const pendingProviderRecoveryKey = "kmerhosting_dash_pending_provider_recovery";
 const pendingOAuthProviderKey = "kmerhosting_dash_pending_oauth_provider";
@@ -79,13 +76,7 @@ function isLostVerifier(error: unknown) {
     || value.code === "flow_state_expired";
 }
 
-function pendingProduct() {
-  const product = window.sessionStorage.getItem(productContextKey);
-  return product === "domain" || product === "emails" || product === "lxc" || product === "hosting" ? product : null;
-}
-
 export function OAuthCallback() {
-  const openLink = useSessionLink();
   const router = useRouter();
   const __dashCopy = currentDashCopy;
   const ui = () => __dashCopy().copy.strings;
@@ -138,21 +129,16 @@ export function OAuthCallback() {
           return;
         }
 
-        const product = pendingProduct();
+        const { path, product } = pendingSignInReturn();
         if (product) {
-          const launch = await dashAuth<{ authorizeUrl: string }>("/sso/launch", { product });
-          window.sessionStorage.removeItem(productContextKey);
-          openLink({ url: launch.authorizeUrl });
+          const launch = await dashAuth<{ authorizeUrl: string }>("/sso/launch", { product, returnPath: path || undefined });
+          clearSignInReturn();
+          // Same tab: a new one would be blocked here, or leave this page behind.
+          window.location.assign(launch.authorizeUrl);
           return;
         }
-
-        const returnPath = pendingReturnPath();
-        if (returnPath) {
-          clearPendingReturnPath();
-          router.replace(returnPath);
-          return;
-        }
-        router.replace("/?view=getting-started");
+        clearSignInReturn();
+        router.replace(path || "/?view=getting-started");
       };
 
       try {
@@ -267,7 +253,7 @@ export function OAuthCallback() {
       <StepPage>
         <StepHead mark={<UserAvatar size={24} />} title={tr("Sign-in unavailable")} text={message() || tr("We could not complete the provider sign-in request.")}>
           <div class="step-card__actions">
-            <Button href="/login/">{ui().backToSignIn}</Button>
+            <Button href={signInHref()}>{ui().backToSignIn}</Button>
             <Button kind="tertiary" href="/register/">{ui().createAccount}</Button>
           </div>
         </StepHead>

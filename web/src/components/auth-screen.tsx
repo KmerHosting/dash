@@ -1,5 +1,4 @@
 import { createSignal, createEffect, on, onMount, onCleanup } from "solid-js";
-import { useSessionLink } from "@/components/session-link";
 import { AuthShowcase } from "@/components/auth-showcase";
 import { authSocialCopy } from "@/lib/auth-social-i18n";
 import { createToastOnChange } from "@/lib/notifications";
@@ -28,12 +27,10 @@ import {
   dashAuth,
   reportLoginAttempt,
   reportSignupFailure,
-  captureRequestedReturnPath,
   DashAuthError,
-  pendingReturnPath,
-  clearPendingReturnPath,
   hasDashSession,
 } from "@/lib/dash-auth-api";
+import { clearSignInReturn, mayContinueAtOnce, openSignInPage, pendingSignInReturn, rememberSignInReturn, signInHref } from "@/lib/sign-in-return";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { signupEmailErrorFromServer, signupEmailProblem } from "@/lib/signup-email-guard";
 import { tr } from "@/lib/ui-i18n";
@@ -60,7 +57,6 @@ type AuthMode = "login" | "register" | "forgot-password" | "reset-password";
 type Notice = { kind: "error" | "info" | "success"; text: string } | null;
 type Product = "domain" | "emails" | "lxc" | "hosting";
 
-const productContextKey = "kmerhosting_dash_sso_product";
 const pendingProviderRecoveryKey = "kmerhosting_dash_pending_provider_recovery";
 const pendingOAuthProviderKey = "kmerhosting_dash_pending_oauth_provider";
 const pendingReferralKey = "kmerhosting_dash_referral_code";
@@ -102,24 +98,6 @@ function formatCountdown(seconds: number) {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 const pendingNewsletterConsentKey = "kmerhosting_dash_pending_newsletter_opt_in";
-
-function requestedProduct(): Product | null {
-  if (typeof window === "undefined") return null;
-  const service = new URLSearchParams(window.location.search).get("service");
-  return service === "domain" || service === "emails" || service === "lxc" || service === "hosting" ? service : null;
-}
-
-function rememberRequestedProduct() {
-  captureRequestedReturnPath();
-  const product = requestedProduct();
-  if (product) window.sessionStorage.setItem(productContextKey, product);
-}
-
-function pendingProduct(): Product | null {
-  if (typeof window === "undefined") return null;
-  const product = window.sessionStorage.getItem(productContextKey);
-  return product === "domain" || product === "emails" || product === "lxc" || product === "hosting" ? product : null;
-}
 
 // Set when a password reset succeeds in this tab, so coming back to /reset-password/ (Back,
 // a reload, a second tab state) shows that the password changed instead of an expired link.
@@ -197,7 +175,6 @@ function authMethodLabel(method: LastAuthHint["method"], emailLabel: string) {
 }
 
 export function AuthScreen(props: { mode: AuthMode }) {
-  const openLink = useSessionLink();
   onMount(() => {
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref")?.trim().toUpperCase();
@@ -295,11 +272,17 @@ export function AuthScreen(props: { mode: AuthMode }) {
 }));
 
   const [activeSessionPrompt, setActiveSessionPrompt] = createSignal(false);
-  // Someone who already has a session is offered the Dashboard, but may stay to use another account.
+  // Someone who already has a session goes on to the page asked for. Without one they are offered the
+  // Dashboard, but may stay to use another account.
   createEffect(on([() => props.mode], () => {
     if (props.mode !== "login" && props.mode !== "register") return;
     let active = true;
-    void hasDashSession().then((signedIn) => { if (active && signedIn) setActiveSessionPrompt(true); }).catch(() => undefined);
+    const asked = openSignInPage();
+    void hasDashSession().then(async (signedIn) => {
+      if (!active || !signedIn) return;
+      if (asked && mayContinueAtOnce()) await completeSignIn("/", { replace: true });
+      else setActiveSessionPrompt(true);
+    }).catch((error) => { if (active && asked) setNotice({ kind: "error", text: failure(error) }); });
     onCleanup(() => { active = false; });
   }));
 
@@ -399,7 +382,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
     }
     setSocialSubmitting(provider);
     try {
-      rememberRequestedProduct();
+      rememberSignInReturn();
       window.sessionStorage.setItem(pendingOAuthProviderKey, provider);
       if (props.mode === "register") window.sessionStorage.setItem(pendingNewsletterConsentKey, newsletterOptIn() ? "1" : "0");
       else window.sessionStorage.removeItem(pendingNewsletterConsentKey);
@@ -433,27 +416,23 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
   const completeSignIn = async (fallback: string, options: { replace?: boolean } = {}) => {
     const go = (path: string) => (options.replace ? router.replace(path) : router.push(path));
-    rememberRequestedProduct();
+    rememberSignInReturn();
     if (await needsMfaChallenge()) {
       saveMfaContinuation({ kind: "password", fallback });
       go("/mfa/");
       return;
     }
-    const product = pendingProduct();
     if (await continueProviderRecovery()) return;
-    const returnPath = pendingReturnPath();
+    const { path, product } = pendingSignInReturn();
     if (!product) {
-      if (returnPath) {
-        clearPendingReturnPath();
-        go(returnPath);
-      } else {
-        go(fallback);
-      }
+      clearSignInReturn();
+      go(path || fallback);
       return;
     }
-    const launch = await dashAuth<{ authorizeUrl: string }>("/sso/launch", { product });
-    window.sessionStorage.removeItem(productContextKey);
-    openLink({ url: launch.authorizeUrl });
+    const launch = await dashAuth<{ authorizeUrl: string }>("/sso/launch", { product, returnPath: path || undefined });
+    clearSignInReturn();
+    // Same tab: a new one would be blocked here, or leave this page behind.
+    window.location.assign(launch.authorizeUrl);
   };
 
   createEffect(on([() => completeSignIn, () => props.mode], () => {
@@ -478,7 +457,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
     setNotice(null);
     setSubmitting(true);
     try {
-      rememberRequestedProduct();
+      rememberSignInReturn();
       const confirmationNotice = "Check your email and use the confirmation link to finish creating your KmerHosting account.";
       if (props.mode === "register" && confirmationSentTo() && confirmationSentTo() === email) {
         setNotice({ kind: "success", text: confirmationNotice });
@@ -734,7 +713,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
         modalHeading={authSessionCopy(__dashCopy().locale).title}
         primaryButtonText={authSessionCopy(__dashCopy().locale).go}
         secondaryButtonText={authSessionCopy(__dashCopy().locale).stay}
-        onRequestSubmit={() => router.push("/")}
+        onRequestSubmit={() => void completeSignIn("/").catch((error) => { setActiveSessionPrompt(false); setNotice({ kind: "error", text: failure(error) }); })}
         onRequestClose={() => setActiveSessionPrompt(false)}
         onSecondarySubmit={() => setActiveSessionPrompt(false)}
       >
@@ -1086,7 +1065,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
                 <div class="account-auth-links">
                   {props.mode !== "login" && props.mode !== "register" ? (
-                    <Link href="/login/">{ui().backToSignIn}</Link>
+                    <Link href={signInHref()}>{ui().backToSignIn}</Link>
                   ) : null}
                 </div>
                 <div class="account-auth-support">

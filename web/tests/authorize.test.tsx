@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 
 const session = { access_token: 'token', user: { id: 'me', email: 'me@example.com' } };
 vi.mock('@/lib/supabase-browser', () => ({
+  storedSession: () => 'current',
   currentSupabaseSession: async () => session,
   currentSupabaseAccessToken: async () => session.access_token,
   supabaseBrowser: {
@@ -142,10 +143,10 @@ describe('authorization screens', { timeout: 60_000 }, () => {
   it('does not offer to pay without enough credit', async () => {
     answers['/account/charge-requests/view'] = () => reply({ merchantName: 'Forge', balanceMicros: 2_500_000, charge });
     open('/pay/?request=r1');
-    await shown('Not enough credit');
-    expect(text()).toContain('$9.50');
+    await shown('$9.50');
+    expect(text()).toContain('Not enough balance');
     expect(button('Pay $12.00')).toBeUndefined();
-    expect(button('Add credit')).toBeTruthy();
+    expect(button('Top up')).toBeTruthy();
     expect(button('Cancel payment')).toBeTruthy();
   });
 });

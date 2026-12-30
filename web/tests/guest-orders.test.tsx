@@ -26,6 +26,7 @@ vi.mock('@/lib/supabase-browser', () => ({
 import { App } from '@/app/app';
 import { forgetCatalog, guestProduct } from '@/lib/guest-catalog';
 import { guestOrderView } from '@/lib/guest-views';
+import { mayFinish } from '@/lib/purchase-draft';
 import { setUiLocale } from '@/lib/ui-i18n';
 
 const plan = (code: string, kind: string, price: number, open = true) => ({
@@ -37,6 +38,7 @@ const emailHosting = {
   plans: [{ id: 'mail-1', name: 'Mail Basic', monthly_price: 2, mailbox_limit: 5, domain_limit: 1, storage_bytes_per_mailbox: 1e9, features: [] }],
   terms: [{ months: 1, label: '1 month', discount_percent: 0 }, { months: 12, label: '12 months', discount_percent: 10 }],
 };
+const contact = { firstName: 'Awa', lastName: 'Ngo', email: 'awa@example.com', phoneCountryCode: '237', phone: '600000000', address: 'Rue 1', city: 'Douala', state: 'LT', postalCode: '00237', country: 'CM' };
 const token = 'T'.repeat(64);
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const refusal = (requiredMicros: number, balanceMicros: number, order = false) => reply({ error: {
@@ -97,6 +99,7 @@ describe('orders without an account', { timeout: 90_000 }, () => {
   const close = () => { dispose?.(); dispose = undefined; document.body.innerHTML = ''; };
   const text = () => document.body.textContent || '';
   const shown = (value: string) => vi.waitFor(() => expect(text()).toContain(value), { timeout: 40_000 });
+  const popup = (title: string) => vi.waitFor(() => expect(document.querySelector('.cds--modal.is-visible')?.textContent ?? '').toContain(title), { timeout: 40_000 });
   const pause = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
   const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find((element) => element.textContent?.trim() === label);
   const press = async (label: string) => { await vi.waitFor(() => { const found = button(label); expect(found, label).toBeTruthy(); expect(found!.disabled, label).toBe(false); }, { timeout: 40_000 }); button(label)!.click(); };
@@ -135,6 +138,7 @@ describe('orders without an account', { timeout: 90_000 }, () => {
       }
       if (url.includes('api.kmerhosting.com/domain-search')) return reply(search(params.get('domain')!));
       if (url.includes('/pay-with-credit')) return payAnswer();
+      if (url.includes('promo%2Fquote') || url.includes('/promo/quote')) return reply({ error: { code: 'promo_invalid', message: 'This promo code has expired.' } }, 400);
       if (url.endsWith('?path=%2Faccount%2Fsummary')) return reply({ ...accountSummary, impersonation: null, credit: { balanceMicros: balance, balanceCents: balance / 10_000, updatedAt: null } });
       if (body.product) return product(body);
       if (url.includes('platform-status')) return reply({ maintenance: false });
@@ -173,7 +177,7 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     expect(text()).not.toContain('Balance');
     expect(document.querySelector('.dash-carbon-sidenav')).toBeNull();
     expect(calls.filter((call) => call.auth || call.body.product || call.url.includes('dashboard-auth'))).toEqual([]);
-    expect(document.querySelector('.cds--toast-notification')).toBeNull();
+    expect(document.querySelector('.dash-toast-region > *')).toBeNull();
   });
 
   it('never answers an account call and never sends one', async () => {
@@ -198,7 +202,7 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     await tick('hosting-dns-ack');
     await tick('hosting-order-consent');
     await press('Pay $9.00 from balance');
-    await shown('Sign in to pay');
+    await popup('Sign in to pay');
     const [draft] = drafts();
     expect(draft).toMatchObject({ kind: 'hosting', resume: 'signin', accountId: null, amountMicros: 9_000_000 });
     expect(calls.some((call) => call.auth)).toBe(false);
@@ -208,12 +212,12 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     balance = 1_000_000;
     open(`/shared-hosting/?order=1&draft=${draft.id}`);
     // A low balance opens the pop-up at once; nothing is sent.
-    await shown('Not enough balance');
+    await popup('Not enough balance');
     expect(input('hosting-order-domain').value).toBe('shop.com');
     expect(input('hosting-dns-ack').checked).toBe(true);
     expect(input('hosting-order-consent').checked).toBe(true);
     expect(sent('/purchase')).toHaveLength(0);
-    await press('Cancel');
+    [...document.querySelectorAll<HTMLButtonElement>('.cds--modal.is-visible button')].find((element) => element.textContent?.trim() === 'Cancel')!.click();
     await press('Pay $9.00 from balance');
     await vi.waitFor(() => expect(sent('/purchase')).toHaveLength(1));
     await vi.waitFor(() => expect(drafts().at(-1)?.data.payToken).toBe(token));
@@ -243,7 +247,7 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     await type('hosting-order-domain', 'shop.com');
     await tick('hosting-order-consent');
     await press('Pay $3.00 from balance');
-    await shown('Not enough balance');
+    await popup('Not enough balance');
     await vi.waitFor(() => expect(drafts()).toHaveLength(1));
     const [draft] = drafts();
     close();
@@ -293,13 +297,73 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     expect(sent('/purchase')).toHaveLength(1);
   });
 
+  it('finishes at a lower price, never at a higher one or for another account', () => {
+    const draft = { resume: 'topup' as const, accountId: 'me', amountMicros: 9_000_000 };
+    expect(mayFinish(draft, { accountId: 'me', amountMicros: 9_000_000 })).toBe(true);
+    expect(mayFinish(draft, { accountId: 'me', amountMicros: 8_000_000 })).toBe(true);
+    expect(mayFinish(draft, { accountId: 'me', amountMicros: 9_010_000 })).toBe(false);
+    expect(mayFinish(draft, { accountId: 'me', amountMicros: 0 })).toBe(false);
+    expect(mayFinish(draft, { accountId: 'other', amountMicros: 9_000_000 })).toBe(false);
+    expect(mayFinish({ ...draft, accountId: null }, { accountId: null, amountMicros: 9_000_000 })).toBe(false);
+    expect(mayFinish({ ...draft, resume: 'signin' }, { accountId: 'me', amountMicros: 9_000_000 })).toBe(false);
+  });
+
+  it.each([['submitted', 'Shared Hosting and included domain submitted'], ['to_claim', 'Hosting created; included domain still claimable']])('included domain: the server registers it with the pending order (%s)', async (includedDomain, message) => {
+    open('/shared-hosting/?plan=da-starter&months=12&domain=mine.com&domain_mode=included');
+    for (const [key, value] of Object.entries(contact)) await type(`hosting-registrant-${key}`, value);
+    await tick('hosting-order-consent');
+    await press('Pay $36.00 from balance');
+    await popup('Sign in to pay');
+    const [guest] = drafts();
+    close();
+
+    signIn();
+    balance = 1_000_000;
+    open(`/shared-hosting/?order=1&draft=${guest.id}`);
+    await popup('Not enough balance');
+    [...document.querySelectorAll<HTMLButtonElement>('.cds--modal.is-visible button')].find((element) => element.textContent?.trim() === 'Cancel')!.click();
+    await press('Pay $36.00 from balance');
+    await vi.waitFor(() => expect(sent('/purchase')).toHaveLength(1));
+    expect(sent('/purchase')[0].body.payload).toMatchObject({ domainMode: 'included', includedDomainName: 'mine.com', includedDomainContactId: 'c1' });
+    await vi.waitFor(() => expect(drafts().at(-1)?.data.payToken).toBe(token));
+    const [topup] = drafts();
+    close();
+
+    balance = 90_000_000;
+    payAnswer = () => reply({ order: { status: 'paid', includedDomain } });
+    open(`/shared-hosting/?order=1&draft=${topup.id}`);
+    await shown(message);
+    expect(paidWithCredit()).toHaveLength(1);
+    expect(sent('/purchase')).toHaveLength(1);
+    expect(sent('/included-domains/claim')).toHaveLength(0);
+  });
+
+  it('keeps a promo code signed out and checks it after signing in', async () => {
+    open('/email-hosting/');
+    await type('email-order-domain', 'shop.com');
+    await type('email-order-promo', 'HELLO');
+    await press('Apply');
+    await shown('Your code is checked after you sign in.');
+    await tick('email-order-consent');
+    await press('Pay $2.00 from balance');
+    await popup('Sign in to pay');
+    const [draft] = drafts();
+    close();
+    signIn();
+    balance = 50_000_000;
+    open(`/email-hosting/?order=1&draft=${draft.id}`);
+    await shown('This promo code has expired.');
+    await pause();
+    expect(calls.filter((call) => call.body.payload?.action === 'purchase_service')).toHaveLength(0);
+  });
+
   it('domain transfer: the code stays out of the draft, the contact is created once signed in', async () => {
     open('/domains/?domain=taken.com&mode=transfer');
     await type('domain-transfer-code', 'SECRET-EPP');
-    for (const [key, value] of Object.entries({ firstName: 'Awa', lastName: 'Ngo', email: 'awa@example.com', phoneCountryCode: '237', phone: '600000000', address: 'Rue 1', city: 'Douala', state: 'LT', postalCode: '00237', country: 'CM' })) await type(`domain-registrant-${key}`, value);
+    for (const [key, value] of Object.entries(contact)) await type(`domain-registrant-${key}`, value);
     await tick('domain-order-consent');
     await press('Pay $12.00 from balance');
-    await shown('Sign in to pay');
+    await popup('Sign in to pay');
     const [draft] = drafts();
     expect(JSON.stringify(draft)).not.toContain('SECRET-EPP');
     expect(draft.data.form.contact.firstName).toBe('Awa');
@@ -337,7 +401,7 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     await type(domainId, 'shop.com');
     await tick(consentId);
     await press(pay);
-    await shown('Not enough balance');
+    await popup('Not enough balance');
     await vi.waitFor(() => expect(drafts()).toHaveLength(1));
     const [draft] = drafts();
     expect(draft).toMatchObject({ kind, resume: 'topup', accountId: 'me' });

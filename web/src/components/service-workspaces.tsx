@@ -175,8 +175,8 @@ function statusTag(status: unknown) {
 }
 
 // Workspace feedback shows as a floating toast, like the rest of the Dashboard.
-function WorkspaceNotice({ notice, onClose }: { notice: Notice; onClose: () => void }) {
-  createNoticeToast(() => notice, onClose);
+function WorkspaceNotice(props: { notice: Notice; onClose: () => void }) {
+  createNoticeToast(() => props.notice, () => props.onClose());
   return null;
 }
 

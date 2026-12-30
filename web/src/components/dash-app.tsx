@@ -388,11 +388,11 @@ function apiKeyExpiryPreview(expiration: string, customMinutes: string, createdA
 type DashEvent = DashAccount["events"][number];
 
 // Every view a notification or an address (?view=) may open: the sidebar pages, also those still hidden
-// while the account loads, plus the services list.
+// while the account loads, plus the services list and all the shared hosting plans together.
 // Built on first use: navigationGroups is declared further down this file.
 let notificationViewSet: ReadonlySet<string> | null = null;
 function notificationViews(): ReadonlySet<string> {
-  notificationViewSet ??= new Set([...navigationGroups.flatMap((group) => group.items.map((item) => item.id)), "custom-services"]);
+  notificationViewSet ??= new Set([...navigationGroups.flatMap((group) => group.items.map((item) => item.id)), "custom-services", "shared-hosting"]);
   return notificationViewSet;
 }
 

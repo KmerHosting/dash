@@ -191,4 +191,17 @@ describe('sign-in page of somebody already signed in', { timeout: 60_000 }, () =
     expect(window.location.pathname).toBe('/login/');
     expect(pendingSignInReturn()).toEqual(none);
   });
+
+  it('opens every page a payment comes back to by its address', async () => {
+    for (const view of ['domains', 'email-hosting', 'shared-hosting', 'reseller-hosting', 'custom-services', 'reseller']) {
+      open(`/?view=${view}`);
+      await vi.waitFor(() => expect(document.querySelector('.portal-shell:not([aria-busy="true"]) main, .portal-shell:not([aria-busy="true"])'), view).not.toBeNull(), { timeout: 40_000 });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(document.body.textContent, view).not.toContain('Hello, Test');
+      dispose?.();
+      document.body.innerHTML = '';
+    }
+    open('/');
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Hello, Test'), { timeout: 40_000 });
+  });
 });

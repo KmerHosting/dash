@@ -23,6 +23,8 @@ import './promo-banner.scss';
 import './language-suggestion.scss';
 // Rounded hovers, outlined fields, themed sidebar, Google fonts, litePanel skeletons.
 import './dash-refine.scss';
+// Order pages without an account.
+import './guest-order.scss';
 // Account page: settings, sessions, personal data, deletion.
 import './account.scss';
 // No focus outline after a mouse click (keyboard focus keeps its ring). Only the density layer, which

@@ -1,0 +1,25 @@
+// Order page of somebody who is not signed in (components/guest-order.tsx): the dashboard shell
+// without its sidebar.
+.portal-shell--guest .cds--header__global {
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.portal-shell--guest .account-auth-language.cds--overflow-menu {
+  position: static;
+}
+
+.portal-shell--guest .guest-sign-in.cds--btn {
+  margin-inline: 0.5rem 1rem;
+  min-block-size: 2rem;
+  padding-block: 0;
+}
+
+.portal-shell--guest .portal-view {
+  max-inline-size: 84rem;
+  margin-inline: auto;
+}
+
+.order-finishing.cds--tile {
+  margin-block-end: 1rem;
+}

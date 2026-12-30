@@ -2588,5 +2588,18 @@
 "If a service is still active that day, nothing is deleted.": "Als er die dag nog een dienst actief is, wordt er niets verwijderd.",
 "Cancel the request": "Verzoek annuleren",
 "Request deletion": "Verwijdering aanvragen",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "U kunt de verwijdering op elk moment aanvragen. Het account wordt op zijn vroegst 60 dagen na het aanmaken verwijderd, en alleen als er geen dienst meer actief is."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "U kunt de verwijdering op elk moment aanvragen. Het account wordt op zijn vroegst 60 dagen na het aanmaken verwijderd, en alleen als er geen dienst meer actief is.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Je KmerHosting-saldo is te laag voor deze aankoop. Waardeer het eerst op, daarna wordt je bestelling vanzelf afgerond.",
+"Your balance": "Je saldo",
+"Amount to pay": "Te betalen bedrag",
+"Missing amount": "Ontbrekend bedrag",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "Je kunt minimaal {v0} opwaarderen. De resterende {v1} blijft op je saldo staan.",
+"Not enough balance": "Onvoldoende saldo",
+"Top up {v0}": "{v0} opwaarderen",
+"Ask the owner of this account to top up.": "Vraag de eigenaar van dit account om het saldo op te waarderen.",
+"Sign in to pay": "Log in om te betalen",
+"Your order is saved. You come back to this step right after.": "Je bestelling is opgeslagen. Je komt daarna meteen terug bij deze stap.",
+"Pay {v0} from balance": "{v0} betalen met saldo",
+"The price has changed. Check the new amount before paying.": "De prijs is gewijzigd. Controleer het nieuwe bedrag voordat je betaalt.",
+"Finishing your order…": "Je bestelling wordt afgerond…"
 }

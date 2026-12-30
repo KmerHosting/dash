@@ -2554,5 +2554,18 @@
 "If a service is still active that day, nothing is deleted.": "Ist an diesem Tag noch ein Dienst aktiv, wird nichts gelöscht.",
 "Cancel the request": "Anfrage zurückziehen",
 "Request deletion": "Löschung anfordern",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Sie können die Löschung jederzeit anfordern. Das Konto wird frühestens 60 Tage nach seiner Erstellung gelöscht, und nur, wenn kein Dienst mehr aktiv ist."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Sie können die Löschung jederzeit anfordern. Das Konto wird frühestens 60 Tage nach seiner Erstellung gelöscht, und nur, wenn kein Dienst mehr aktiv ist.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Ihr KmerHosting-Guthaben reicht für diesen Kauf nicht aus. Laden Sie es zuerst auf, danach wird Ihre Bestellung automatisch abgeschlossen.",
+"Your balance": "Ihr Guthaben",
+"Amount to pay": "Zu zahlender Betrag",
+"Missing amount": "Fehlender Betrag",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "Die Mindestaufladung beträgt {v0}. Die übrigen {v1} bleiben auf Ihrem Guthaben.",
+"Not enough balance": "Guthaben reicht nicht aus",
+"Top up {v0}": "{v0} aufladen",
+"Ask the owner of this account to top up.": "Bitten Sie den Inhaber dieses Kontos, das Guthaben aufzuladen.",
+"Sign in to pay": "Zum Bezahlen anmelden",
+"Your order is saved. You come back to this step right after.": "Ihre Bestellung ist gespeichert. Sie kehren direkt danach zu diesem Schritt zurück.",
+"Pay {v0} from balance": "{v0} mit Guthaben bezahlen",
+"The price has changed. Check the new amount before paying.": "Der Preis hat sich geändert. Prüfen Sie den neuen Betrag, bevor Sie bezahlen.",
+"Finishing your order…": "Ihre Bestellung wird abgeschlossen…"
 }

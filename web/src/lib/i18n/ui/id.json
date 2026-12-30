@@ -2592,5 +2592,18 @@
 "If a service is still active that day, nothing is deleted.": "Jika masih ada layanan aktif pada hari itu, tidak ada yang dihapus.",
 "Cancel the request": "Batalkan permintaan",
 "Request deletion": "Minta penghapusan",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Anda dapat meminta penghapusan kapan saja. Akun dihapus paling cepat 60 hari setelah dibuat, dan hanya jika tidak ada layanan yang masih aktif."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Anda dapat meminta penghapusan kapan saja. Akun dihapus paling cepat 60 hari setelah dibuat, dan hanya jika tidak ada layanan yang masih aktif.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Saldo KmerHosting Anda tidak cukup untuk pembelian ini. Isi saldo dulu, lalu pesanan Anda akan selesai dengan sendirinya.",
+"Your balance": "Saldo Anda",
+"Amount to pay": "Jumlah yang harus dibayar",
+"Missing amount": "Kekurangan",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "Isi ulang minimum adalah {v0}. Sisa {v1} tetap ada di saldo Anda.",
+"Not enough balance": "Saldo tidak cukup",
+"Top up {v0}": "Isi saldo {v0}",
+"Ask the owner of this account to top up.": "Minta pemilik akun ini untuk mengisi saldo.",
+"Sign in to pay": "Masuk untuk membayar",
+"Your order is saved. You come back to this step right after.": "Pesanan Anda tersimpan. Anda akan kembali ke langkah ini setelahnya.",
+"Pay {v0} from balance": "Bayar {v0} dari saldo",
+"The price has changed. Check the new amount before paying.": "Harga telah berubah. Periksa jumlah baru sebelum membayar.",
+"Finishing your order…": "Menyelesaikan pesanan Anda…"
 }

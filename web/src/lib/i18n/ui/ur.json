@@ -2559,5 +2559,18 @@
 "If a service is still active that day, nothing is deleted.": "اگر اس دن کوئی سروس اب بھی فعال ہو تو کچھ حذف نہیں ہوتا۔",
 "Cancel the request": "درخواست منسوخ کریں",
 "Request deletion": "حذف کرنے کی درخواست کریں",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "آپ کسی بھی وقت حذف کرنے کی درخواست کر سکتے ہیں۔ اکاؤنٹ بننے کے کم از کم 60 دن بعد حذف ہوتا ہے، اور صرف اس صورت میں جب کوئی سروس فعال نہ ہو۔"
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "آپ کسی بھی وقت حذف کرنے کی درخواست کر سکتے ہیں۔ اکاؤنٹ بننے کے کم از کم 60 دن بعد حذف ہوتا ہے، اور صرف اس صورت میں جب کوئی سروس فعال نہ ہو۔",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "اس خریداری کے لیے آپ کا KmerHosting بیلنس کم ہے۔ پہلے ٹاپ اپ کریں، پھر آپ کا آرڈر خود مکمل ہو جائے گا۔",
+"Your balance": "آپ کا بیلنس",
+"Amount to pay": "قابلِ ادائیگی رقم",
+"Missing amount": "کم پڑنے والی رقم",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "کم از کم ٹاپ اپ {v0} ہے۔ باقی {v1} آپ کے بیلنس میں رہتے ہیں۔",
+"Not enough balance": "بیلنس ناکافی ہے",
+"Top up {v0}": "{v0} کا ٹاپ اپ کریں",
+"Ask the owner of this account to top up.": "اس اکاؤنٹ کے مالک سے ٹاپ اپ کرنے کو کہیں۔",
+"Sign in to pay": "ادائیگی کے لیے سائن اِن کریں",
+"Your order is saved. You come back to this step right after.": "آپ کا آرڈر محفوظ ہے۔ آپ فوراً بعد اسی مرحلے پر واپس آئیں گے۔",
+"Pay {v0} from balance": "بیلنس سے {v0} ادا کریں",
+"The price has changed. Check the new amount before paying.": "قیمت بدل گئی ہے۔ ادائیگی سے پہلے نئی رقم دیکھ لیں۔",
+"Finishing your order…": "آپ کا آرڈر مکمل ہو رہا ہے…"
 }

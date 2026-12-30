@@ -2558,5 +2558,18 @@
 "If a service is still active that day, nothing is deleted.": "إذا كانت هناك خدمة لا تزال نشطة في ذلك اليوم، فلن يُحذف أي شيء.",
 "Cancel the request": "إلغاء الطلب",
 "Request deletion": "طلب الحذف",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "يمكنك طلب الحذف في أي وقت. يُحذف الحساب بعد 60 يومًا على الأقل من إنشائه، وفقط إذا لم تعد هناك أي خدمة نشطة."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "يمكنك طلب الحذف في أي وقت. يُحذف الحساب بعد 60 يومًا على الأقل من إنشائه، وفقط إذا لم تعد هناك أي خدمة نشطة.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "رصيدك في KmerHosting لا يكفي لهذا الشراء. اشحن رصيدك أولًا، ثم يكتمل طلبك تلقائيًا.",
+"Your balance": "رصيدك",
+"Amount to pay": "المبلغ المطلوب دفعه",
+"Missing amount": "المبلغ الناقص",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "الحد الأدنى للشحن هو {v0}. يبقى المبلغ المتبقي {v1} في رصيدك.",
+"Not enough balance": "الرصيد غير كافٍ",
+"Top up {v0}": "اشحن {v0}",
+"Ask the owner of this account to top up.": "اطلب من مالك هذا الحساب شحن الرصيد.",
+"Sign in to pay": "سجّل الدخول للدفع",
+"Your order is saved. You come back to this step right after.": "تم حفظ طلبك. ستعود إلى هذه الخطوة بعد ذلك مباشرة.",
+"Pay {v0} from balance": "ادفع {v0} من الرصيد",
+"The price has changed. Check the new amount before paying.": "تغيّر السعر. تحقق من المبلغ الجديد قبل الدفع.",
+"Finishing your order…": "جارٍ إكمال طلبك…"
 }

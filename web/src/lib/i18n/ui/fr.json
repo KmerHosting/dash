@@ -2383,5 +2383,18 @@
 "If a service is still active that day, nothing is deleted.": "Si un service est encore actif ce jour-là, rien n’est supprimé.",
 "Cancel the request": "Annuler la demande",
 "Request deletion": "Demander la suppression",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Vous pouvez demander la suppression à tout moment. Le compte est supprimé au plus tôt 60 jours après sa création, et seulement si aucun service n’est encore actif."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Vous pouvez demander la suppression à tout moment. Le compte est supprimé au plus tôt 60 jours après sa création, et seulement si aucun service n’est encore actif.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Votre solde KmerHosting est insuffisant pour cet achat. Rechargez-le d’abord, puis votre commande se terminera toute seule.",
+"Your balance": "Votre solde",
+"Amount to pay": "Montant à payer",
+"Missing amount": "Montant manquant",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "La recharge minimum est de {v0}. Les {v1} restants sont conservés sur votre solde.",
+"Not enough balance": "Solde insuffisant",
+"Top up {v0}": "Recharger {v0}",
+"Ask the owner of this account to top up.": "Demandez au propriétaire de ce compte de recharger le solde.",
+"Sign in to pay": "Connectez-vous pour payer",
+"Your order is saved. You come back to this step right after.": "Votre commande est enregistrée. Vous reviendrez à cette étape juste après.",
+"Pay {v0} from balance": "Payer {v0} avec le solde",
+"The price has changed. Check the new amount before paying.": "Le prix a changé. Vérifiez le nouveau montant avant de payer.",
+"Finishing your order…": "Finalisation de votre commande…"
 }

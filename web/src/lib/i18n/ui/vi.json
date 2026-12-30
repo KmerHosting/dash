@@ -2594,5 +2594,18 @@
 "If a service is still active that day, nothing is deleted.": "Nếu hôm đó vẫn còn dịch vụ đang hoạt động, sẽ không có gì bị xóa.",
 "Cancel the request": "Hủy yêu cầu",
 "Request deletion": "Yêu cầu xóa",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Bạn có thể yêu cầu xóa bất cứ lúc nào. Tài khoản bị xóa sớm nhất 60 ngày sau khi tạo, và chỉ khi không còn dịch vụ nào hoạt động."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Bạn có thể yêu cầu xóa bất cứ lúc nào. Tài khoản bị xóa sớm nhất 60 ngày sau khi tạo, và chỉ khi không còn dịch vụ nào hoạt động.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Số dư KmerHosting của bạn không đủ cho giao dịch này. Hãy nạp tiền trước, sau đó đơn hàng sẽ tự hoàn tất.",
+"Your balance": "Số dư của bạn",
+"Amount to pay": "Số tiền cần thanh toán",
+"Missing amount": "Số tiền còn thiếu",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "Mức nạp tối thiểu là {v0}. {v1} còn lại vẫn nằm trong số dư của bạn.",
+"Not enough balance": "Số dư không đủ",
+"Top up {v0}": "Nạp {v0}",
+"Ask the owner of this account to top up.": "Hãy nhờ chủ tài khoản này nạp tiền.",
+"Sign in to pay": "Đăng nhập để thanh toán",
+"Your order is saved. You come back to this step right after.": "Đơn hàng của bạn đã được lưu. Bạn sẽ quay lại bước này ngay sau đó.",
+"Pay {v0} from balance": "Thanh toán {v0} từ số dư",
+"The price has changed. Check the new amount before paying.": "Giá đã thay đổi. Hãy kiểm tra số tiền mới trước khi thanh toán.",
+"Finishing your order…": "Đang hoàn tất đơn hàng của bạn…"
 }

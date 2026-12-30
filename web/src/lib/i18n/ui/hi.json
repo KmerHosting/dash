@@ -2595,5 +2595,18 @@
 "If a service is still active that day, nothing is deleted.": "अगर उस दिन कोई सेवा अभी भी सक्रिय है, तो कुछ भी नहीं हटाया जाता।",
 "Cancel the request": "अनुरोध रद्द करें",
 "Request deletion": "हटाने का अनुरोध करें",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "आप कभी भी हटाने का अनुरोध कर सकते हैं। खाता बनने के कम से कम 60 दिन बाद ही हटाया जाता है, और केवल तब जब कोई सेवा सक्रिय न हो।"
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "आप कभी भी हटाने का अनुरोध कर सकते हैं। खाता बनने के कम से कम 60 दिन बाद ही हटाया जाता है, और केवल तब जब कोई सेवा सक्रिय न हो।",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "इस खरीदारी के लिए आपका KmerHosting बैलेंस कम है। पहले टॉप-अप करें, फिर आपका ऑर्डर अपने-आप पूरा हो जाएगा।",
+"Your balance": "आपका बैलेंस",
+"Amount to pay": "भुगतान की राशि",
+"Missing amount": "कम पड़ रही राशि",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "न्यूनतम टॉप-अप {v0} है। बचे हुए {v1} आपके बैलेंस में रहेंगे।",
+"Not enough balance": "बैलेंस कम है",
+"Top up {v0}": "{v0} का टॉप-अप करें",
+"Ask the owner of this account to top up.": "इस खाते के मालिक से टॉप-अप करने को कहें।",
+"Sign in to pay": "भुगतान के लिए साइन इन करें",
+"Your order is saved. You come back to this step right after.": "आपका ऑर्डर सहेज लिया गया है। इसके तुरंत बाद आप इसी चरण पर लौटेंगे।",
+"Pay {v0} from balance": "बैलेंस से {v0} चुकाएँ",
+"The price has changed. Check the new amount before paying.": "कीमत बदल गई है। भुगतान से पहले नई राशि देख लें।",
+"Finishing your order…": "आपका ऑर्डर पूरा किया जा रहा है…"
 }

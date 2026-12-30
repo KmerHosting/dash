@@ -2595,5 +2595,18 @@
 "If a service is still active that day, nothing is deleted.": "ఆ రోజు ఏదైనా సేవ ఇంకా సక్రియంగా ఉంటే, ఏదీ తొలగించబడదు.",
 "Cancel the request": "అభ్యర్థనను రద్దు చేయండి",
 "Request deletion": "తొలగింపును అభ్యర్థించండి",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "మీరు ఎప్పుడైనా తొలగింపును అభ్యర్థించవచ్చు. ఖాతా సృష్టించిన కనీసం 60 రోజుల తర్వాత, ఏ సేవా సక్రియంగా లేకపోతే మాత్రమే తొలగించబడుతుంది."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "మీరు ఎప్పుడైనా తొలగింపును అభ్యర్థించవచ్చు. ఖాతా సృష్టించిన కనీసం 60 రోజుల తర్వాత, ఏ సేవా సక్రియంగా లేకపోతే మాత్రమే తొలగించబడుతుంది.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "ఈ కొనుగోలుకు మీ KmerHosting బ్యాలెన్స్ సరిపోదు. ముందుగా టాప్-అప్ చేయండి, తర్వాత మీ ఆర్డర్ దానంతట అదే పూర్తవుతుంది.",
+"Your balance": "మీ బ్యాలెన్స్",
+"Amount to pay": "చెల్లించాల్సిన మొత్తం",
+"Missing amount": "తక్కువైన మొత్తం",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "కనీస టాప్-అప్ {v0}. మిగిలిన {v1} మీ బ్యాలెన్స్‌లోనే ఉంటుంది.",
+"Not enough balance": "బ్యాలెన్స్ సరిపోదు",
+"Top up {v0}": "{v0} టాప్-అప్ చేయండి",
+"Ask the owner of this account to top up.": "టాప్-అప్ చేయమని ఈ ఖాతా యజమానిని అడగండి.",
+"Sign in to pay": "చెల్లించడానికి సైన్ ఇన్ చేయండి",
+"Your order is saved. You come back to this step right after.": "మీ ఆర్డర్ సేవ్ అయింది. వెంటనే మీరు ఈ దశకు తిరిగి వస్తారు.",
+"Pay {v0} from balance": "బ్యాలెన్స్ నుండి {v0} చెల్లించండి",
+"The price has changed. Check the new amount before paying.": "ధర మారింది. చెల్లించే ముందు కొత్త మొత్తాన్ని చూసుకోండి.",
+"Finishing your order…": "మీ ఆర్డర్ పూర్తవుతోంది…"
 }

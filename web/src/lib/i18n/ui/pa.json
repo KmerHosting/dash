@@ -2595,5 +2595,18 @@
 "If a service is still active that day, nothing is deleted.": "ਜੇ ਉਸ ਦਿਨ ਕੋਈ ਸੇਵਾ ਅਜੇ ਵੀ ਸਰਗਰਮ ਹੈ, ਤਾਂ ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ ਜਾਂਦਾ।",
 "Cancel the request": "ਬੇਨਤੀ ਰੱਦ ਕਰੋ",
 "Request deletion": "ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਕਰੋ",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਕਰ ਸਕਦੇ ਹੋ। ਖਾਤਾ ਬਣਨ ਤੋਂ ਘੱਟੋ-ਘੱਟ 60 ਦਿਨ ਬਾਅਦ ਅਤੇ ਸਿਰਫ਼ ਤਾਂ ਮਿਟਾਇਆ ਜਾਂਦਾ ਹੈ ਜੇ ਕੋਈ ਸੇਵਾ ਸਰਗਰਮ ਨਾ ਹੋਵੇ।"
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਕਰ ਸਕਦੇ ਹੋ। ਖਾਤਾ ਬਣਨ ਤੋਂ ਘੱਟੋ-ਘੱਟ 60 ਦਿਨ ਬਾਅਦ ਅਤੇ ਸਿਰਫ਼ ਤਾਂ ਮਿਟਾਇਆ ਜਾਂਦਾ ਹੈ ਜੇ ਕੋਈ ਸੇਵਾ ਸਰਗਰਮ ਨਾ ਹੋਵੇ।",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "ਇਸ ਖਰੀਦ ਲਈ ਤੁਹਾਡਾ KmerHosting ਬੈਲੰਸ ਘੱਟ ਹੈ। ਪਹਿਲਾਂ ਟੌਪ-ਅੱਪ ਕਰੋ, ਫਿਰ ਤੁਹਾਡਾ ਆਰਡਰ ਆਪਣੇ ਆਪ ਪੂਰਾ ਹੋ ਜਾਵੇਗਾ।",
+"Your balance": "ਤੁਹਾਡਾ ਬੈਲੰਸ",
+"Amount to pay": "ਭੁਗਤਾਨ ਦੀ ਰਕਮ",
+"Missing amount": "ਘੱਟ ਪੈਂਦੀ ਰਕਮ",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "ਘੱਟੋ-ਘੱਟ ਟੌਪ-ਅੱਪ {v0} ਹੈ। ਬਾਕੀ {v1} ਤੁਹਾਡੇ ਬੈਲੰਸ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ।",
+"Not enough balance": "ਬੈਲੰਸ ਕਾਫ਼ੀ ਨਹੀਂ ਹੈ",
+"Top up {v0}": "{v0} ਦਾ ਟੌਪ-ਅੱਪ ਕਰੋ",
+"Ask the owner of this account to top up.": "ਇਸ ਖਾਤੇ ਦੇ ਮਾਲਕ ਨੂੰ ਟੌਪ-ਅੱਪ ਕਰਨ ਲਈ ਕਹੋ।",
+"Sign in to pay": "ਭੁਗਤਾਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ",
+"Your order is saved. You come back to this step right after.": "ਤੁਹਾਡਾ ਆਰਡਰ ਸੰਭਾਲਿਆ ਹੋਇਆ ਹੈ। ਉਸ ਤੋਂ ਤੁਰੰਤ ਬਾਅਦ ਤੁਸੀਂ ਇਸੇ ਪੜਾਅ 'ਤੇ ਵਾਪਸ ਆਓਗੇ।",
+"Pay {v0} from balance": "ਬੈਲੰਸ ਤੋਂ {v0} ਦਾ ਭੁਗਤਾਨ ਕਰੋ",
+"The price has changed. Check the new amount before paying.": "ਕੀਮਤ ਬਦਲ ਗਈ ਹੈ। ਭੁਗਤਾਨ ਤੋਂ ਪਹਿਲਾਂ ਨਵੀਂ ਰਕਮ ਵੇਖ ਲਓ।",
+"Finishing your order…": "ਤੁਹਾਡਾ ਆਰਡਰ ਪੂਰਾ ਹੋ ਰਿਹਾ ਹੈ…"
 }

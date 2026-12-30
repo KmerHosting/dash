@@ -2598,5 +2598,18 @@
 "If a service is still active that day, nothing is deleted.": "그날 활성 상태인 서비스가 있으면 아무것도 삭제되지 않습니다.",
 "Cancel the request": "요청 취소",
 "Request deletion": "삭제 요청",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "언제든지 삭제를 요청할 수 있습니다. 계정은 생성 후 최소 60일이 지나고 활성 서비스가 없을 때만 삭제됩니다."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "언제든지 삭제를 요청할 수 있습니다. 계정은 생성 후 최소 60일이 지나고 활성 서비스가 없을 때만 삭제됩니다.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "KmerHosting 잔액이 부족하여 구매할 수 없습니다. 먼저 충전하면 주문이 자동으로 완료됩니다.",
+"Your balance": "내 잔액",
+"Amount to pay": "결제 금액",
+"Missing amount": "부족한 금액",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "최소 충전 금액은 {v0}입니다. 남은 금액 {v1}은 잔액에 그대로 남습니다.",
+"Not enough balance": "잔액이 부족합니다",
+"Top up {v0}": "{v0} 충전",
+"Ask the owner of this account to top up.": "이 계정의 소유자에게 충전을 요청하세요.",
+"Sign in to pay": "로그인하고 결제하기",
+"Your order is saved. You come back to this step right after.": "주문이 저장되었습니다. 로그인하면 바로 이 단계로 돌아옵니다.",
+"Pay {v0} from balance": "잔액에서 {v0} 결제",
+"The price has changed. Check the new amount before paying.": "가격이 변경되었습니다. 결제하기 전에 새 금액을 확인하세요.",
+"Finishing your order…": "주문을 완료하는 중…"
 }

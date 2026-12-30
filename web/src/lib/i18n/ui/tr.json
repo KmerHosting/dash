@@ -2595,5 +2595,18 @@
 "If a service is still active that day, nothing is deleted.": "O gün hâlâ etkin bir hizmet varsa hiçbir şey silinmez.",
 "Cancel the request": "Talebi iptal et",
 "Request deletion": "Silme talebinde bulun",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Silme talebinde istediğiniz zaman bulunabilirsiniz. Hesap, oluşturulmasından en erken 60 gün sonra ve yalnızca etkin hizmet kalmadıysa silinir."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "Silme talebinde istediğiniz zaman bulunabilirsiniz. Hesap, oluşturulmasından en erken 60 gün sonra ve yalnızca etkin hizmet kalmadıysa silinir.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "KmerHosting bakiyeniz bu satın alma için yetersiz. Önce bakiye yükleyin, ardından siparişiniz kendiliğinden tamamlanır.",
+"Your balance": "Bakiyeniz",
+"Amount to pay": "Ödenecek tutar",
+"Missing amount": "Eksik tutar",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "En az {v0} yükleyebilirsiniz. Artan {v1} bakiyenizde kalır.",
+"Not enough balance": "Yetersiz bakiye",
+"Top up {v0}": "{v0} yükle",
+"Ask the owner of this account to top up.": "Bu hesabın sahibinden bakiye yüklemesini isteyin.",
+"Sign in to pay": "Ödemek için giriş yapın",
+"Your order is saved. You come back to this step right after.": "Siparişiniz kaydedildi. Hemen ardından bu adıma dönersiniz.",
+"Pay {v0} from balance": "Bakiyeden {v0} öde",
+"The price has changed. Check the new amount before paying.": "Fiyat değişti. Ödemeden önce yeni tutarı kontrol edin.",
+"Finishing your order…": "Siparişiniz tamamlanıyor…"
 }

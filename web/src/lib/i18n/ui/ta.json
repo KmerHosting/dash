@@ -2595,5 +2595,18 @@
 "If a service is still active that day, nothing is deleted.": "அன்று ஏதேனும் சேவை செயலில் இருந்தால், எதுவும் நீக்கப்படாது.",
 "Cancel the request": "கோரிக்கையை ரத்து செய்",
 "Request deletion": "நீக்கக் கோரு",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "நீங்கள் எப்போது வேண்டுமானாலும் நீக்கக் கோரலாம். கணக்கு உருவாக்கப்பட்ட குறைந்தது 60 நாட்களுக்குப் பிறகு, எந்தச் சேவையும் செயலில் இல்லாவிட்டால் மட்டுமே நீக்கப்படும்."
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "நீங்கள் எப்போது வேண்டுமானாலும் நீக்கக் கோரலாம். கணக்கு உருவாக்கப்பட்ட குறைந்தது 60 நாட்களுக்குப் பிறகு, எந்தச் சேவையும் செயலில் இல்லாவிட்டால் மட்டுமே நீக்கப்படும்.",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "இந்த வாங்குதலுக்கு உங்கள் KmerHosting இருப்பு போதவில்லை. முதலில் டாப்-அப் செய்யுங்கள், பிறகு உங்கள் ஆர்டர் தானாகவே முடிவடையும்.",
+"Your balance": "உங்கள் இருப்பு",
+"Amount to pay": "செலுத்த வேண்டிய தொகை",
+"Missing amount": "குறையும் தொகை",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "குறைந்தபட்ச டாப்-அப் {v0}. மீதமுள்ள {v1} உங்கள் இருப்பில் இருக்கும்.",
+"Not enough balance": "இருப்பு போதவில்லை",
+"Top up {v0}": "{v0} டாப்-அப் செய்",
+"Ask the owner of this account to top up.": "இந்தக் கணக்கின் உரிமையாளரை டாப்-அப் செய்யச் சொல்லுங்கள்.",
+"Sign in to pay": "செலுத்த உள்நுழையுங்கள்",
+"Your order is saved. You come back to this step right after.": "உங்கள் ஆர்டர் சேமிக்கப்பட்டுள்ளது. உடனே இதே படிக்குத் திரும்புவீர்கள்.",
+"Pay {v0} from balance": "இருப்பிலிருந்து {v0} செலுத்து",
+"The price has changed. Check the new amount before paying.": "விலை மாறியுள்ளது. செலுத்தும் முன் புதிய தொகையைச் சரிபாருங்கள்.",
+"Finishing your order…": "உங்கள் ஆர்டர் முடிக்கப்படுகிறது…"
 }

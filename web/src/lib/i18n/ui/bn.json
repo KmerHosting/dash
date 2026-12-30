@@ -2595,5 +2595,18 @@
 "If a service is still active that day, nothing is deleted.": "সেদিন কোনো পরিষেবা সক্রিয় থাকলে কিছুই মুছে ফেলা হয় না।",
 "Cancel the request": "অনুরোধ বাতিল করুন",
 "Request deletion": "মুছে ফেলার অনুরোধ করুন",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "আপনি যেকোনো সময় মুছে ফেলার অনুরোধ করতে পারেন। অ্যাকাউন্ট তৈরির কমপক্ষে 60 দিন পরে এবং কোনো পরিষেবা সক্রিয় না থাকলেই তা মুছে ফেলা হয়।"
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "আপনি যেকোনো সময় মুছে ফেলার অনুরোধ করতে পারেন। অ্যাকাউন্ট তৈরির কমপক্ষে 60 দিন পরে এবং কোনো পরিষেবা সক্রিয় না থাকলেই তা মুছে ফেলা হয়।",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "এই কেনাকাটার জন্য আপনার KmerHosting ব্যালান্স যথেষ্ট নয়। আগে টপ-আপ করুন, তারপর আপনার অর্ডার নিজে থেকেই সম্পন্ন হবে।",
+"Your balance": "আপনার ব্যালান্স",
+"Amount to pay": "পরিশোধের পরিমাণ",
+"Missing amount": "ঘাটতির পরিমাণ",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "সর্বনিম্ন টপ-আপ {v0}। বাকি {v1} আপনার ব্যালান্সে থেকে যাবে।",
+"Not enough balance": "পর্যাপ্ত ব্যালান্স নেই",
+"Top up {v0}": "{v0} টপ-আপ করুন",
+"Ask the owner of this account to top up.": "এই অ্যাকাউন্টের মালিককে টপ-আপ করতে বলুন।",
+"Sign in to pay": "পরিশোধ করতে সাইন ইন করুন",
+"Your order is saved. You come back to this step right after.": "আপনার অর্ডার সংরক্ষিত আছে। এরপরই আপনি এই ধাপে ফিরে আসবেন।",
+"Pay {v0} from balance": "ব্যালান্স থেকে {v0} পরিশোধ করুন",
+"The price has changed. Check the new amount before paying.": "দাম বদলেছে। পরিশোধের আগে নতুন পরিমাণ দেখে নিন।",
+"Finishing your order…": "আপনার অর্ডার সম্পন্ন হচ্ছে…"
 }

@@ -2597,5 +2597,18 @@
 "If a service is still active that day, nothing is deleted.": "如果当天仍有服务处于活动状态，则不会删除任何内容。",
 "Cancel the request": "取消请求",
 "Request deletion": "请求删除",
-"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "您可以随时请求删除。账户最早在创建满 60 天后删除，且仅在没有任何活动服务时删除。"
+"You can request the deletion at any time. The account is deleted 60 days after it was created at the earliest, and only if no service is still active.": "您可以随时请求删除。账户最早在创建满 60 天后删除，且仅在没有任何活动服务时删除。",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "您的 KmerHosting 余额不足以支付此次购买。请先充值，之后订单会自动完成。",
+"Your balance": "您的余额",
+"Amount to pay": "应付金额",
+"Missing amount": "还差金额",
+"The minimum top-up is {v0}. The {v1} left over stays on your balance.": "最低充值金额为 {v0}。剩余的 {v1} 会保留在您的余额中。",
+"Not enough balance": "余额不足",
+"Top up {v0}": "充值 {v0}",
+"Ask the owner of this account to top up.": "请让此账户的所有者充值。",
+"Sign in to pay": "登录后付款",
+"Your order is saved. You come back to this step right after.": "您的订单已保存。登录后会立即回到这一步。",
+"Pay {v0} from balance": "用余额支付 {v0}",
+"The price has changed. Check the new amount before paying.": "价格已变动。付款前请核对新的金额。",
+"Finishing your order…": "正在完成您的订单…"
 }

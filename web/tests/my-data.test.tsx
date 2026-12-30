@@ -5,6 +5,7 @@ import { accountSummary } from './fixtures';
 
 const session = { access_token: 'customer-session', user: { id: 'me' } };
 vi.mock('@/lib/supabase-browser', () => ({
+  storedSession: () => 'current',
   currentSupabaseSession: async () => null,
   currentSupabaseAccessToken: async () => session.access_token,
   supabaseBrowser: {

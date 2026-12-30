@@ -4044,11 +4044,12 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         domainEntitlement?: { id: string; benefitType?: string; nameservers?: string[]; allowed_tlds?: string[] };
       }>("hosting", "management", "/purchase", { ...hostingForm.request(), idempotencyKey }));
       if (outcome.status === "asked") return;
+      // Paid: another order needs its own agreement, whatever happens to the included domain below.
+      setConsentGiven(null);
 
       if (usingIncluded && outcome.status === "paid" && outcome.order.includedDomain !== "submitted") {
         // Paid, but the server could not register the domain with it.
         setNotice({ kind: "warning", title: tr("Hosting created; included domain still claimable"), subtitle: tr("Could not load your included domain. You can claim it later in Domains.") });
-        setConsentGiven(null);
         await load();
         return;
       }
@@ -4092,7 +4093,6 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         title: usingIncluded ? tr("Shared Hosting and included domain submitted") : tr("Shared Hosting order created"),
         subtitle: usingIncluded ? tr("The domain registration is included for the first year. Normal domain renewal pricing applies afterward.") : undefined,
       });
-      setConsentGiven(null);
       setOrderDomain("");
       setIncludedHostingDomain("");
       setIncludedHostingResult(null);

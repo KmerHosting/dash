@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 
 const session = { access_token: 'token', user: { id: 'me', email: 'me@example.com' } };
 vi.mock('@/lib/supabase-browser', () => ({
+  storedSession: () => 'current',
   currentSupabaseSession: async () => session,
   currentSupabaseAccessToken: async () => session.access_token,
   supabaseBrowser: {

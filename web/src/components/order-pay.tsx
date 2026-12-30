@@ -121,7 +121,7 @@ export function OrderPay() {
     }
   };
 
-  const paid = createPaidActions({ setBusy: (key) => setBusy(Boolean(key)), setNotice: (next) => { setError(null); setNotice(next?.kind === "success" ? null : next); }, reload: load });
+  const paid = createPaidActions({ setBusy: (key) => setBusy(Boolean(key)), setNotice: (next) => { setError(null); setNotice(next?.kind === "success" ? null : next); }, reload: async () => undefined });
   const payment = (): PaidAction => ({
     kind: "pending-order",
     target: token,

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.131.0](https://github.com/KmerHosting/dash/compare/v2.130.0...v2.131.0) (2026-12-30)
+
+
+### Features
+
+* show the free first-year domain in the order forms and the current storage price ([#221](https://github.com/KmerHosting/dash/issues/221)) ([7854cbc](https://github.com/KmerHosting/dash/commit/7854cbc51fd27b1eef933d30c608f078ea3ee765))
+
 ## [2.130.0](https://github.com/KmerHosting/dash/compare/v2.129.0...v2.130.0) (2026-12-30)
 
 

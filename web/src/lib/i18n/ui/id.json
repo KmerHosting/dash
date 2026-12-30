@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Subdomain KmerHosting gratis tidak lagi tersedia. Gunakan domain Anda sendiri.",
+"Free .com domain for the first year with a 1-year plan": "Domain .com gratis di tahun pertama dengan paket 1 tahun",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Paket berbayar tahunan menyertakan satu domain .com, .org, .pro, atau .net tahun pertama.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "Aktivasi sedang berlangsung. Akses DirectAdmin akan muncul di sini saat siap.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} gratis selama {v1} bulan, pada domain yang sudah Anda miliki. Tidak ada biaya dan perpanjangan otomatis tetap nonaktif.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "Tambah {v0} GB seharga {v1} sekarang",
 "Not enough credit. Add {v0} to continue.": "Kredit tidak cukup. Tambahkan {v0} untuk melanjutkan.",
 "Adding…": "Menambahkan…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "Penyimpanan tambahan berharga $0,005/GB/bulan dan saat ini ditangani oleh Dukungan KmerHosting.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "Penyimpanan tambahan: $0,005 per GB per bulan. Hubungi Dukungan KmerHosting",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "Penyimpanan tambahan berharga $0,033/GB/bulan dan saat ini ditangani oleh Dukungan KmerHosting.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "Penyimpanan tambahan: $0,033 per GB per bulan. Hubungi Dukungan KmerHosting",
 "Address": "Alamat",
 "Administrator impersonation is active": "Peniruan administrator aktif",
 "Administrator view": "Tampilan administrator",

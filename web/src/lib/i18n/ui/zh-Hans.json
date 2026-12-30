@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "不再提供免费的 KmerHosting 子域名。请使用您自己的域名。",
+"Free .com domain for the first year with a 1-year plan": "购买 1 年方案，首年免费赠送 .com 域名",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "按年付费套餐包含一个首年 .com、.org、.pro 或 .net 域名。",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "正在激活。DirectAdmin 访问权限就绪后将显示在此处。",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} 在您已拥有的域名上免费 {v1} 个月。不收取任何费用，自动续订保持关闭。",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "立即以 {v1} 增加 {v0} GB",
 "Not enough credit. Add {v0} to continue.": "余额不足。请充值 {v0} 后继续。",
 "Adding…": "正在添加…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "额外存储按 $0.005/GB/月计价，目前由 KmerHosting 支持团队办理。",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "额外存储：每 GB 每月 $0.005。请联系 KmerHosting 支持",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "额外存储按 $0.033/GB/月计价，目前由 KmerHosting 支持团队办理。",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "额外存储：每 GB 每月 $0.033。请联系 KmerHosting 支持",
 "Address": "地址",
 "Administrator impersonation is active": "管理员模拟登录已启用",
 "Administrator view": "管理员视图",

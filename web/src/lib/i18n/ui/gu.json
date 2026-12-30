@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "મફત KmerHosting સબડોમેન હવે ઉપલબ્ધ નથી. તમારું પોતાનું ડોમેન વાપરો.",
+"Free .com domain for the first year with a 1-year plan": "1 વર્ષના પ્લાન સાથે પહેલા વર્ષે .com ડોમેન મફત",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "વાર્ષિક પેઇડ પ્લાનમાં પહેલા વર્ષનું એક .com, .org, .pro અથવા .net ડોમેન શામેલ છે.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "સક્રિયકરણ ચાલુ છે. DirectAdmin એક્સેસ તૈયાર થશે ત્યારે અહીં દેખાશે.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} {v1} મહિના માટે મફત છે, તમારી પાસે પહેલેથી હોય તે ડોમેન પર. કંઈ લેવામાં આવતું નથી અને સ્વચાલિત નવીકરણ બંધ રહે છે.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "હમણાં {v1} માં {v0} GB ઉમેરો",
 "Not enough credit. Add {v0} to continue.": "પૂરતું ક્રેડિટ નથી. ચાલુ રાખવા માટે {v0} ઉમેરો.",
 "Adding…": "ઉમેરી રહ્યા છીએ…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "વધારાના સ્ટોરેજની કિંમત $0.005/GB/મહિનો છે અને તેને હાલમાં KmerHosting સપોર્ટ સંભાળે છે.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "વધારાનું સ્ટોરેજ: દર GB દીઠ દર મહિને $0.005. KmerHosting સપોર્ટનો સંપર્ક કરો",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "વધારાના સ્ટોરેજની કિંમત $0.033/GB/મહિનો છે અને તેને હાલમાં KmerHosting સપોર્ટ સંભાળે છે.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "વધારાનું સ્ટોરેજ: દર GB દીઠ દર મહિને $0.033. KmerHosting સપોર્ટનો સંપર્ક કરો",
 "Address": "સરનામું",
 "Administrator impersonation is active": "એડમિનિસ્ટ્રેટર દ્વારા વપરાશકર્તા તરીકે જોવાનું સક્રિય છે",
 "Administrator view": "એડમિનિસ્ટ્રેટર દૃશ્ય",

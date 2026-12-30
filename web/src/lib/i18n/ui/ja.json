@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "無料の KmerHosting サブドメインの提供は終了しました。ご自身のドメインをご利用ください。",
+"Free .com domain for the first year with a 1-year plan": "1 年プランなら初年度の .com ドメインが無料",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "年払いの有料プランには、初年度の .com、.org、.pro、.net ドメインが 1 つ含まれます。",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "アクティベーション中です。準備ができると DirectAdmin のアクセス情報がここに表示されます。",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} は、すでにお持ちのドメインで {v1} か月間無料です。料金は発生せず、自動更新はオフのままです。",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "今すぐ {v1} で {v0} GB を追加",
 "Not enough credit. Add {v0} to continue.": "クレジットが不足しています。続行するには {v0} を追加してください。",
 "Adding…": "追加中…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "追加ストレージは $0.005/GB/月で、現在は KmerHosting サポートが対応しています。",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "追加ストレージ: 1 GB あたり月額 $0.005。KmerHosting サポートにお問い合わせください",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "追加ストレージは $0.033/GB/月で、現在は KmerHosting サポートが対応しています。",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "追加ストレージ: 1 GB あたり月額 $0.033。KmerHosting サポートにお問い合わせください",
 "Address": "アドレス",
 "Administrator impersonation is active": "管理者による代理表示が有効です",
 "Administrator view": "管理者ビュー",

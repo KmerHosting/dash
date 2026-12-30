@@ -4265,7 +4265,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                 <SelectItem value={plan.code} disabled={plan.active === false} text={tr(plan.active === false ? "{v0} ({v1}/mo), out of stock" : "{v0} ({v1}/mo)", { v0: planWithPanel(plan.name, plan.panel), v1: moneyMicros(plan.monthly_price_micros) })} />
               ))}
             </Select>
-            <Select id="hosting-order-period" labelText={tr("Billing period")} value={orderPlanIsFree() ? "1" : orderPeriod()} disabled={orderPlanIsFree() || freeOrder()} onChange={(event) => setOrderMonths(event.target.value)}>
+            <Select id="hosting-order-period" labelText={tr("Billing period")} value={orderPlanIsFree() ? "1" : orderPeriod()} disabled={orderPlanIsFree() || freeOrder()} onChange={(event) => setOrderMonths(event.target.value)} helperText={orderPlanIsFree() || freeOrder() ? undefined : tr("Free .com domain for the first year with a 1-year plan")}>
               {(orderPlanIsFree() ? [1] : data()!.billingPeriods).map((months) => <SelectItem value={String(months)} text={`${months} month${months === 1 ? "" : "s"}`} />)}
             </Select>
             <Select
@@ -5080,7 +5080,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
             <Select id="reseller-plan" labelText={tr("Plan")} value={planCode()} onChange={(event) => setPlanCode(event.target.value)}>
               {data()!.plans.map((plan) => <SelectItem value={plan.code} text={`${plan.name} (${moneyMicros(plan.monthly_price_micros)}/month)`} />)}
             </Select>
-            <Select id="reseller-term" labelText={tr("Billing period")} value={billingMonths()} onChange={(event) => setBillingMonths(event.target.value)}>
+            <Select id="reseller-term" labelText={tr("Billing period")} value={billingMonths()} onChange={(event) => setBillingMonths(event.target.value)} helperText={tr("Free .com domain for the first year with a 1-year plan")}>
               {[1, 3, 6, 12].map((months) => <SelectItem value={String(months)} text={months === 1 ? tr("Monthly") : tr("{v0} months ({v1}% off)", { v0: months, v1: months === 3 ? 5 : months === 6 ? 10 : 15 })} />)}
             </Select>
           </div>
@@ -5332,7 +5332,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                           <Button kind="secondary" size="sm" href="/domains/" onClick={(event: MouseEvent) => clientNav(event, "/domains/")}>{tr("Open Domains")}</Button>
                           <Button kind="ghost" size="sm" onClick={props.onSupport}>{tr("Contact support")}</Button>
                         </div>
-                        <p class="table-secondary">{tr("Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.")}</p>
+                        <p class="table-secondary">{tr("Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.")}</p>
                       </Tile>
                     </TabPanel>
                     <TabPanel class="hosting-manage__panel">

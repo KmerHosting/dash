@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "இலவச KmerHosting துணை டொமைன்கள் இனி கிடைக்காது. உங்கள் சொந்த டொமைனைப் பயன்படுத்துங்கள்.",
+"Free .com domain for the first year with a 1-year plan": "1 ஆண்டு திட்டத்துடன் முதல் ஆண்டு .com டொமைன் இலவசம்",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "ஆண்டுக் கட்டணத் திட்டங்களில் முதல் ஆண்டுக்கு ஒரு .com, .org, .pro அல்லது .net டொமைன் அடங்கும்.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "செயல்படுத்தல் நடைபெறுகிறது. தயாரானதும் DirectAdmin அணுகல் இங்கே தோன்றும்.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} {v1} மாதங்களுக்கு இலவசம், உங்களிடம் ஏற்கனவே உள்ள டொமைனில். எதுவும் வசூலிக்கப்படாது; தானியங்கிப் புதுப்பித்தல் நிறுத்தத்தில் இருக்கும்.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "இப்போது {v1}-க்கு {v0} GB சேர்",
 "Not enough credit. Add {v0} to continue.": "போதுமான கிரெடிட் இல்லை. தொடர {v0} சேர்க்கவும்.",
 "Adding…": "சேர்க்கப்படுகிறது…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "கூடுதல் சேமிப்பகத்தின் விலை $0.005/GB/மாதம்; தற்போது KmerHosting ஆதரவு அதைக் கையாள்கிறது.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "கூடுதல் சேமிப்பகம்: ஒரு GB-க்கு மாதத்துக்கு $0.005. KmerHosting ஆதரவைத் தொடர்பு கொள்ளுங்கள்",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "கூடுதல் சேமிப்பகத்தின் விலை $0.033/GB/மாதம்; தற்போது KmerHosting ஆதரவு அதைக் கையாள்கிறது.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "கூடுதல் சேமிப்பகம்: ஒரு GB-க்கு மாதத்துக்கு $0.033. KmerHosting ஆதரவைத் தொடர்பு கொள்ளுங்கள்",
 "Address": "முகவரி",
 "Administrator impersonation is active": "நிர்வாகி பயனராகப் பார்க்கும் முறை செயலில் உள்ளது",
 "Administrator view": "நிர்வாகிக் காட்சி",

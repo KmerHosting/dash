@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "무료 KmerHosting 하위 도메인은 더 이상 제공되지 않습니다. 내 도메인을 사용하세요.",
+"Free .com domain for the first year with a 1-year plan": "1년 요금제 이용 시 첫해 .com 도메인 무료",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "연간 유료 플랜에는 첫해 .com, .org, .pro 또는 .net 도메인 1개가 포함됩니다.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "활성화가 진행 중입니다. DirectAdmin 접근 정보는 준비되면 여기에 표시됩니다.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0}은(는) 이미 소유한 도메인에서 {v1}개월간 무료입니다. 요금이 청구되지 않으며 자동 갱신은 꺼진 상태로 유지됩니다.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "지금 {v1}에 {v0} GB 추가",
 "Not enough credit. Add {v0} to continue.": "크레딧이 부족합니다. 계속하려면 {v0}을(를) 추가하세요.",
 "Adding…": "추가 중…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "추가 스토리지는 $0.005/GB/월이며 현재 KmerHosting 지원팀에서 처리합니다.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "추가 스토리지: GB당 월 $0.005. KmerHosting 지원팀에 문의하세요",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "추가 스토리지는 $0.033/GB/월이며 현재 KmerHosting 지원팀에서 처리합니다.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "추가 스토리지: GB당 월 $0.033. KmerHosting 지원팀에 문의하세요",
 "Address": "주소",
 "Administrator impersonation is active": "관리자 대리 접속이 활성화되었습니다",
 "Administrator view": "관리자 보기",

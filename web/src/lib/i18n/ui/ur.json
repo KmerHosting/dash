@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "مفت KmerHosting سب ڈومین اب دستیاب نہیں ہیں۔ اپنا ڈومین استعمال کریں۔",
+"Free .com domain for the first year with a 1-year plan": "ایک سالہ پلان کے ساتھ پہلے سال ‎.com ڈومین مفت",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "سالانہ ادا شدہ پلانز میں پہلے سال کے لیے ایک .com، .org، .pro یا .net ڈومین شامل ہے۔",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "فعال کاری جاری ہے۔ تیار ہونے پر DirectAdmin رسائی یہاں ظاہر ہوگی۔",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} {v1} ماہ کے لیے مفت ہے، آپ کے پہلے سے موجود ڈومین پر۔ کچھ چارج نہیں ہوتا اور خودکار تجدید بند رہتی ہے۔",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "{v1} میں ابھی {v0} GB شامل کریں",
 "Not enough credit. Add {v0} to continue.": "کریڈٹ کافی نہیں۔ جاری رکھنے کے لیے {v0} شامل کریں۔",
 "Adding…": "شامل ہو رہا ہے…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "اضافی اسٹوریج کی قیمت $0.005/GB/ماہ ہے اور فی الحال KmerHosting سپورٹ اسے سنبھالتی ہے۔",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "اضافی اسٹوریج: $0.005 فی GB ماہانہ۔ KmerHosting سپورٹ سے رابطہ کریں",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "اضافی اسٹوریج کی قیمت $0.033/GB/ماہ ہے اور فی الحال KmerHosting سپورٹ اسے سنبھالتی ہے۔",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "اضافی اسٹوریج: $0.033 فی GB ماہانہ۔ KmerHosting سپورٹ سے رابطہ کریں",
 "Address": "ایڈریس",
 "Administrator impersonation is active": "ایڈمنسٹریٹر کی نقالی فعال ہے",
 "Administrator view": "ایڈمنسٹریٹر ویو",

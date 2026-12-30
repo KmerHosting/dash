@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Kostenlose KmerHosting-Subdomains sind nicht mehr verfügbar. Verwenden Sie Ihre eigene Domain.",
+"Free .com domain for the first year with a 1-year plan": "Kostenlose .com-Domain im ersten Jahr mit einem 1-Jahres-Tarif",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Bezahlte Jahrestarife enthalten eine .com-, .org-, .pro- oder .net-Domain für das erste Jahr.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "Die Aktivierung läuft. Der DirectAdmin-Zugang erscheint hier, sobald er bereit ist.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} ist {v1} Monate kostenlos, auf einer Domain, die Ihnen bereits gehört. Es wird nichts berechnet und die automatische Verlängerung bleibt aus.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "Jetzt {v0} GB für {v1} hinzufügen",
 "Not enough credit. Add {v0} to continue.": "Nicht genug Guthaben. Fügen Sie {v0} hinzu, um fortzufahren.",
 "Adding…": "Wird hinzugefügt…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "Zusätzlicher Speicher kostet 0,005 $/GB/Monat und wird derzeit vom KmerHosting-Support bearbeitet.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "Zusätzlicher Speicher: 0,005 $ pro GB und Monat. Wenden Sie sich an den KmerHosting-Support",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "Zusätzlicher Speicher kostet 0,033 $/GB/Monat und wird derzeit vom KmerHosting-Support bearbeitet.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "Zusätzlicher Speicher: 0,033 $ pro GB und Monat. Wenden Sie sich an den KmerHosting-Support",
 "Address": "Adresse",
 "Administrator impersonation is active": "Administrator-Ansicht als Kunde aktiv",
 "Administrator view": "Administratoransicht",

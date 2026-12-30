@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "ఉచిత KmerHosting సబ్‌డొమైన్‌లు ఇకపై అందుబాటులో లేవు. మీ సొంత డొమైన్ ఉపయోగించండి.",
+"Free .com domain for the first year with a 1-year plan": "1 సంవత్సరం ప్లాన్‌తో మొదటి సంవత్సరం .com డొమైన్ ఉచితం",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "వార్షిక చెల్లింపు ప్లాన్‌లలో మొదటి సంవత్సరానికి ఒక .com, .org, .pro లేదా .net డొమైన్ ఉంటుంది.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "యాక్టివేషన్ జరుగుతోంది. DirectAdmin యాక్సెస్ సిద్ధమైనప్పుడు ఇక్కడ కనిపిస్తుంది.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} {v1} నెలల పాటు ఉచితం, మీకు ఇప్పటికే ఉన్న డొమైన్‌పై. ఏదీ వసూలు చేయబడదు, ఆటోమేటిక్ రెన్యువల్ ఆఫ్‌లో ఉంటుంది.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "ఇప్పుడు {v1}లో {v0} GB జోడించండి",
 "Not enough credit. Add {v0} to continue.": "క్రెడిట్ సరిపోదు. కొనసాగడానికి {v0} జోడించండి.",
 "Adding…": "జోడిస్తోంది…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "అదనపు స్టోరేజ్ ధర $0.005/GB/నెల, దీన్ని ప్రస్తుతం KmerHosting సహాయ బృందం నిర్వహిస్తుంది.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "అదనపు స్టోరేజ్: ప్రతి GBకి నెలకు $0.005. KmerHosting సహాయ బృందాన్ని సంప్రదించండి",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "అదనపు స్టోరేజ్ ధర $0.033/GB/నెల, దీన్ని ప్రస్తుతం KmerHosting సహాయ బృందం నిర్వహిస్తుంది.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "అదనపు స్టోరేజ్: ప్రతి GBకి నెలకు $0.033. KmerHosting సహాయ బృందాన్ని సంప్రదించండి",
 "Address": "చిరునామా",
 "Administrator impersonation is active": "అడ్మినిస్ట్రేటర్ వినియోగదారుగా చూడటం యాక్టివ్‌గా ఉంది",
 "Administrator view": "అడ్మినిస్ట్రేటర్ వీక్షణ",

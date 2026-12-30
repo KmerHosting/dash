@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "বিনামূল্যের KmerHosting সাবডোমেইন আর পাওয়া যায় না। আপনার নিজের ডোমেইন ব্যবহার করুন।",
+"Free .com domain for the first year with a 1-year plan": "১ বছরের প্ল্যানে প্রথম বছর .com ডোমেইন ফ্রি",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "বার্ষিক পেইড প্ল্যানে প্রথম বছরের জন্য একটি .com, .org, .pro বা .net ডোমেন অন্তর্ভুক্ত।",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "সক্রিয়করণ চলছে। প্রস্তুত হলে DirectAdmin অ্যাক্সেস এখানে দেখা যাবে।",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} {v1} মাসের জন্য বিনামূল্যে, আপনার ইতিমধ্যে থাকা ডোমেনে। কিছু চার্জ করা হয় না এবং স্বয়ংক্রিয় নবায়ন বন্ধ থাকে।",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "{v1}-এ এখনই {v0} GB যোগ করুন",
 "Not enough credit. Add {v0} to continue.": "পর্যাপ্ত ক্রেডিট নেই। চালিয়ে যেতে {v0} যোগ করুন।",
 "Adding…": "যোগ হচ্ছে…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "অতিরিক্ত স্টোরেজের মূল্য $0.005/GB/মাস এবং বর্তমানে তা KmerHosting সাপোর্ট পরিচালনা করে।",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "অতিরিক্ত স্টোরেজ: প্রতি GB-এর জন্য মাসে $0.005। KmerHosting সাপোর্টে যোগাযোগ করুন",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "অতিরিক্ত স্টোরেজের মূল্য $0.033/GB/মাস এবং বর্তমানে তা KmerHosting সাপোর্ট পরিচালনা করে।",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "অতিরিক্ত স্টোরেজ: প্রতি GB-এর জন্য মাসে $0.033। KmerHosting সাপোর্টে যোগাযোগ করুন",
 "Address": "ঠিকানা",
 "Administrator impersonation is active": "অ্যাডমিনিস্ট্রেটরের ছদ্মবেশ সক্রিয়",
 "Administrator view": "অ্যাডমিনিস্ট্রেটর ভিউ",

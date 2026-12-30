@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "لم تعد نطاقات KmerHosting الفرعية المجانية متاحة. استخدم نطاقك الخاص.",
+"Free .com domain for the first year with a 1-year plan": "نطاق ‎.com مجاني للسنة الأولى مع خطة لمدة سنة",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "تتضمن الباقات المدفوعة سنويًا نطاقًا واحدًا بامتداد .com أو .org أو .pro أو .net للسنة الأولى.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "التفعيل قيد التنفيذ. سيظهر الوصول إلى DirectAdmin هنا عند الجاهزية.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} مجاني لمدة {v1} أشهر، على نطاق تملكه بالفعل. لا يُخصم أي مبلغ ويبقى التجديد التلقائي متوقفًا.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "إضافة {v0} غيغابايت بـ {v1} الآن",
 "Not enough credit. Add {v0} to continue.": "الرصيد غير كافٍ. أضف {v0} للمتابعة.",
 "Adding…": "جارٍ الإضافة…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "يُسعَّر التخزين الإضافي بـ $0.005 لكل غيغابايت شهريًا ويتولاه دعم KmerHosting حاليًا.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "التخزين الإضافي: $0.005 لكل غيغابايت شهريًا. تواصل مع دعم KmerHosting",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "يُسعَّر التخزين الإضافي بـ $0.033 لكل غيغابايت شهريًا ويتولاه دعم KmerHosting حاليًا.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "التخزين الإضافي: $0.033 لكل غيغابايت شهريًا. تواصل مع دعم KmerHosting",
 "Address": "العنوان",
 "Administrator impersonation is active": "انتحال المسؤول مفعّل",
 "Administrator view": "عرض المسؤول",

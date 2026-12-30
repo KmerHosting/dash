@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "زیردامنه‌های رایگان KmerHosting دیگر در دسترس نیستند. از دامنه خودتان استفاده کنید.",
+"Free .com domain for the first year with a 1-year plan": "دامنهٔ ‎.com رایگان در سال اول با طرح یک‌ساله",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "بسته‌های پولی سالانه یک دامنه .com، .org، .pro یا .net برای سال اول شامل می‌شوند.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "فعال‌سازی در حال انجام است. دسترسی DirectAdmin هنگام آماده شدن اینجا نمایش داده می‌شود.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} به مدت {v1} ماه رایگان است، روی دامنه‌ای که از قبل دارید. هزینه‌ای دریافت نمی‌شود و تمدید خودکار خاموش می‌ماند.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "افزودن {v0} گیگابایت با {v1} همین حالا",
 "Not enough credit. Add {v0} to continue.": "اعتبار کافی نیست. برای ادامه {v0} اضافه کنید.",
 "Adding…": "در حال افزودن…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "فضای اضافی با قیمت ۰٫۰۰۵ دلار برای هر گیگابایت در ماه ارائه می‌شود و در حال حاضر توسط پشتیبانی KmerHosting انجام می‌شود.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "فضای اضافی: ۰٫۰۰۵ دلار برای هر گیگابایت در ماه. با پشتیبانی KmerHosting تماس بگیرید",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "فضای اضافی با قیمت ۰٫۰۳۳ دلار برای هر گیگابایت در ماه ارائه می‌شود و در حال حاضر توسط پشتیبانی KmerHosting انجام می‌شود.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "فضای اضافی: ۰٫۰۳۳ دلار برای هر گیگابایت در ماه. با پشتیبانی KmerHosting تماس بگیرید",
 "Address": "نشانی",
 "Administrator impersonation is active": "جعل هویت مدیر فعال است",
 "Administrator view": "نمای مدیر",

@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Ücretsiz KmerHosting alt alan adları artık sunulmuyor. Kendi alan adınızı kullanın.",
+"Free .com domain for the first year with a 1-year plan": "1 yıllık planla ilk yıl ücretsiz .com alan adı",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Yıllık ücretli paketler ilk yıl için bir .com, .org, .pro veya .net alan adı içerir.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "Etkinleştirme sürüyor. DirectAdmin erişimi hazır olduğunda burada görünecek.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0}, zaten sahip olduğunuz bir alan adında {v1} ay ücretsizdir. Hiçbir ücret alınmaz ve otomatik yenileme kapalı kalır.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "Şimdi {v1} karşılığında {v0} GB ekle",
 "Not enough credit. Add {v0} to continue.": "Yetersiz kredi. Devam etmek için {v0} ekleyin.",
 "Adding…": "Ekleniyor…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "Ek depolama ayda GB başına 0,005 $ olarak fiyatlandırılır ve şu anda KmerHosting Destek tarafından yönetilir.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "Ek depolama: ayda GB başına 0,005 $. KmerHosting Destek ile iletişime geçin",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "Ek depolama ayda GB başına 0,033 $ olarak fiyatlandırılır ve şu anda KmerHosting Destek tarafından yönetilir.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "Ek depolama: ayda GB başına 0,033 $. KmerHosting Destek ile iletişime geçin",
 "Address": "Adres",
 "Administrator impersonation is active": "Yönetici kimliğe bürünme etkin",
 "Administrator view": "Yönetici görünümü",

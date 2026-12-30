@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Les sous-domaines KmerHosting gratuits ne sont plus disponibles. Utilisez votre propre domaine.",
+"Free .com domain for the first year with a 1-year plan": "Domaine .com offert la première année avec un plan d’un an",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Les offres annuelles payantes incluent un domaine .com, .org, .pro ou .net pour la première année.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "L’activation est en cours. L’accès DirectAdmin apparaîtra ici dès qu’il sera prêt.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} est gratuit pendant {v1} mois, sur un domaine que vous possédez déjà. Rien n’est prélevé et le renouvellement automatique reste désactivé.",
@@ -213,8 +214,8 @@
 "Add {v0} GB for {v1} now": "Ajouter {v0} Go pour {v1} maintenant",
 "Not enough credit. Add {v0} to continue.": "Crédit insuffisant. Ajoutez {v0} pour continuer.",
 "Adding…": "Ajout…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "Le stockage supplémentaire coûte 0,005 $/Go/mois et est actuellement géré par le support KmerHosting.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "Stockage supplémentaire : 0,005 $ par Go et par mois. Contactez le support KmerHosting",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "Le stockage supplémentaire coûte 0,033 $/Go/mois et est actuellement géré par le support KmerHosting.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "Stockage supplémentaire : 0,033 $ par Go et par mois. Contactez le support KmerHosting",
 "Address": "Adresse",
 "Administrator view": "Vue administrateur",
 "Advanced registrar tools are temporarily unavailable": "Les outils avancés du registraire sont temporairement indisponibles",

@@ -1,5 +1,6 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Tên miền phụ KmerHosting miễn phí không còn được cung cấp. Hãy dùng tên miền của bạn.",
+"Free .com domain for the first year with a 1-year plan": "Miễn phí tên miền .com năm đầu tiên với gói 1 năm",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Các gói trả phí theo năm bao gồm một tên miền .com, .org, .pro hoặc .net năm đầu.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "Đang kích hoạt. Quyền truy cập DirectAdmin sẽ xuất hiện ở đây khi sẵn sàng.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} miễn phí trong {v1} tháng, trên tên miền bạn đã sở hữu. Không bị tính phí và tự động gia hạn vẫn tắt.",
@@ -67,8 +68,8 @@
 "Add {v0} GB for {v1} now": "Thêm {v0} GB với giá {v1} ngay",
 "Not enough credit. Add {v0} to continue.": "Không đủ số dư. Hãy nạp {v0} để tiếp tục.",
 "Adding…": "Đang thêm…",
-"Additional storage is priced at $0.005/GB/month and is currently handled by KmerHosting Support.": "Dung lượng bổ sung có giá $0,005/GB/tháng và hiện do bộ phận hỗ trợ KmerHosting xử lý.",
-"Additional storage: $0.005 per GB per month. Contact KmerHosting Support": "Dung lượng bổ sung: $0,005 mỗi GB mỗi tháng. Liên hệ bộ phận hỗ trợ KmerHosting",
+"Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.": "Dung lượng bổ sung có giá $0,033/GB/tháng và hiện do bộ phận hỗ trợ KmerHosting xử lý.",
+"Additional storage: $0.033 per GB per month. Contact KmerHosting Support": "Dung lượng bổ sung: $0,033 mỗi GB mỗi tháng. Liên hệ bộ phận hỗ trợ KmerHosting",
 "Address": "Địa chỉ",
 "Administrator impersonation is active": "Đang bật chế độ quản trị viên đóng vai khách hàng",
 "Administrator view": "Chế độ quản trị viên",

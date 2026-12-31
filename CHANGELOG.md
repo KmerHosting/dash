@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.133.0](https://github.com/KmerHosting/dash/compare/v2.132.0...v2.133.0) (2026-12-31)
+
+
+### Features
+
+* **orders:** show the discount of a promo link from the start ([#227](https://github.com/KmerHosting/dash/issues/227)) ([79463a1](https://github.com/KmerHosting/dash/commit/79463a182e53acdedf958f85d4fa3895b2c77772))
+
 ## [2.132.0](https://github.com/KmerHosting/dash/compare/v2.131.0...v2.132.0) (2026-12-31)
 
 

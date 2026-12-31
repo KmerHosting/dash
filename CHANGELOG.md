@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.134.0](https://github.com/KmerHosting/dash/compare/v2.133.0...v2.134.0) (2026-12-31)
+
+
+### Features
+
+* **banner:** countdown during the last 24 hours of an offer ([#230](https://github.com/KmerHosting/dash/issues/230)) ([bf0391d](https://github.com/KmerHosting/dash/commit/bf0391dc05c62317a969e43642fcc61484a030ae))
+
 ## [2.133.0](https://github.com/KmerHosting/dash/compare/v2.132.0...v2.133.0) (2026-12-31)
 
 

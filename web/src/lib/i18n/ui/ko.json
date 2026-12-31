@@ -2648,5 +2648,8 @@
 "Reseller plans have no managed option.": "리셀러 요금제에는 관리형 옵션이 없습니다.",
 "This domain period is not currently available.": "이 도메인 기간은 현재 이용할 수 없습니다.",
 "Unable to get this price.": "이 가격을 가져올 수 없습니다.",
-"Your code is checked after you sign in.": "코드는 로그인한 뒤 확인됩니다."
+"Your code is checked after you sign in.": "코드는 로그인한 뒤 확인됩니다.",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "코드 {code}은(는) 이 기간에 적용되지 않습니다. 할인을 받으려면 더 긴 기간을 선택하세요.",
+"Code {code} is not valid or has ended.": "코드 {code}은(는) 유효하지 않거나 종료되었습니다.",
+"Subtotal": "소계"
 }

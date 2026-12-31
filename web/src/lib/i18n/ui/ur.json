@@ -2612,5 +2612,8 @@
 "Reseller plans have no managed option.": "ری سیلر پلانز میں مینیجڈ کا اختیار نہیں ہے۔",
 "This domain period is not currently available.": "ڈومین کی یہ مدت فی الحال دستیاب نہیں۔",
 "Unable to get this price.": "یہ قیمت حاصل نہیں ہو سکی۔",
-"Your code is checked after you sign in.": "سائن اِن کرنے کے بعد آپ کا کوڈ چیک کیا جاتا ہے۔"
+"Your code is checked after you sign in.": "سائن اِن کرنے کے بعد آپ کا کوڈ چیک کیا جاتا ہے۔",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "کوڈ {code} اس مدت پر لاگو نہیں ہوتا۔ رعایت حاصل کرنے کے لیے طویل مدت منتخب کریں۔",
+"Code {code} is not valid or has ended.": "کوڈ {code} درست نہیں ہے یا ختم ہو چکا ہے۔",
+"Subtotal": "ذیلی کل"
 }

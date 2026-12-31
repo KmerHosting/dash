@@ -2641,5 +2641,8 @@
 "Reseller plans have no managed option.": "I piani reseller non hanno l’opzione gestita.",
 "This domain period is not currently available.": "Questo periodo non è al momento disponibile per il dominio.",
 "Unable to get this price.": "Impossibile ottenere questo prezzo.",
-"Your code is checked after you sign in.": "Il codice viene verificato dopo l’accesso."
+"Your code is checked after you sign in.": "Il codice viene verificato dopo l’accesso.",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "Il codice {code} non si applica a questo periodo. Scelga un periodo più lungo per ottenere lo sconto.",
+"Code {code} is not valid or has ended.": "Il codice {code} non è valido o è scaduto.",
+"Subtotal": "Subtotale"
 }

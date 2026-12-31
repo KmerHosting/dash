@@ -1,5 +1,6 @@
 import { createContext, useContext } from "solid-js";
 import { dashProduct, DashAuthError } from "@/lib/dash-auth-api";
+import type { PromoRequest, PromoResult } from "@/lib/order-promo";
 import { tr } from "@/lib/ui-i18n";
 
 // The order forms of the dashboard work without an account up to the pay button. Signed out, the
@@ -44,6 +45,11 @@ async function hostingPlans(kind: "shared" | "reseller") {
 
 const hostingQuote = (payload: Record<string, unknown>, support: string) => publicGet<HostingQuote>(catalogUrl, {
   quote: "hosting", plan: String(payload.planCode), months: String(payload.billingMonths), support,
+});
+
+/** The price of an order with a promo code. It is an estimate: the order needs an account and checks the code. */
+export const guestPromo = ({ code, product, months, amountMicros }: PromoRequest) => publicGet<PromoResult>(catalogUrl, {
+  quote: "promo", code, product, amount: String(amountMicros), ...(months ? { months: String(months) } : {}),
 });
 
 type Answer = (payload: Record<string, unknown>) => unknown;

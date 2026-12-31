@@ -22,7 +22,7 @@ type Kept<T> = {
   payToken: string | null;
   /** Account of somebody else the person was working on. */
   member: string | null;
-  /** Price before the promo code, which is only checked once signed in. */
+  /** Price before the promo code. */
   fullMicros: number;
 };
 
@@ -203,11 +203,10 @@ export function createOrderFlow<T extends object>(kind: string, form: OrderForm<
       if (data.payToken && data.request) setPending({ token: data.payToken, request: data.request });
       if (!complete || !await until(() => form.amountMicros() !== null) || !mounted) return;
       const amountMicros = form.amountMicros()!;
-      // Before signing in the price has no promo code yet: the full prices are compared. After a
-      // top-up a lower price is fine, the customer confirmed more.
-      const changed = draft.resume === "signin"
-        ? Math.round(form.fullMicros() ?? amountMicros) !== Math.round(data.fullMicros)
-        : Math.round(amountMicros) > Math.round(draft.amountMicros);
+      // Before signing in the promo code may not be checked yet: the full prices are compared too. A
+      // lower price is fine, the customer confirmed more.
+      const changed = Math.round(amountMicros) > Math.round(draft.amountMicros)
+        || (draft.resume === "signin" && Math.round(form.fullMicros() ?? amountMicros) !== Math.round(data.fullMicros));
       if (changed) return form.notify({ kind: "warning", title: tr("The price has changed. Check the new amount before paying.") });
       if (!form.ready()) return;
       if (draft.resume === "topup") {

@@ -2645,5 +2645,8 @@
 "Reseller plans have no managed option.": "रीसेलर प्लान में मैनेज्ड विकल्प नहीं है।",
 "This domain period is not currently available.": "डोमेन की यह अवधि अभी उपलब्ध नहीं है।",
 "Unable to get this price.": "यह कीमत नहीं मिल सकी।",
-"Your code is checked after you sign in.": "साइन इन करने के बाद आपका कोड जाँचा जाता है।"
+"Your code is checked after you sign in.": "साइन इन करने के बाद आपका कोड जाँचा जाता है।",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "कोड {code} इस अवधि पर लागू नहीं होता। छूट पाने के लिए लंबी अवधि चुनें।",
+"Code {code} is not valid or has ended.": "कोड {code} मान्य नहीं है या समाप्त हो चुका है।",
+"Subtotal": "उप-योग"
 }

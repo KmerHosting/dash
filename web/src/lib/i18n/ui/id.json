@@ -2642,5 +2642,8 @@
 "Reseller plans have no managed option.": "Paket reseller tidak memiliki opsi terkelola.",
 "This domain period is not currently available.": "Periode domain ini saat ini tidak tersedia.",
 "Unable to get this price.": "Tidak dapat mengambil harga ini.",
-"Your code is checked after you sign in.": "Kode Anda diperiksa setelah Anda masuk."
+"Your code is checked after you sign in.": "Kode Anda diperiksa setelah Anda masuk.",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "Kode {code} tidak berlaku untuk periode ini. Pilih periode yang lebih lama untuk mendapatkan diskon.",
+"Code {code} is not valid or has ended.": "Kode {code} tidak valid atau sudah berakhir.",
+"Subtotal": "Subtotal"
 }

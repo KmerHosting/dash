@@ -1,5 +1,6 @@
-import { createSignal } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { Button, DismissibleTag, TextInput } from "@/carbon";
+import type { PromoPreview } from "@/lib/order-promo";
 import { tr } from "@/lib/ui-i18n";
 
 /**
@@ -12,8 +13,8 @@ export function PromoCodeField(props: {
   applied: string | null;
   discountLabel?: string | null;
   disabled?: boolean;
-  /** Signed out: the code is only kept, it is checked after signing in. */
-  unchecked?: boolean;
+  /** Replaces the help under the code: not checked yet, or no discount for this order. */
+  note?: string | null;
   onApply: (code: string) => Promise<void>;
   onRemove: () => void;
 }) {
@@ -46,7 +47,7 @@ export function PromoCodeField(props: {
           <DismissibleTag type="green" size="md" text={props.applied} dismissTooltipLabel={tr("Remove code")} disabled={props.disabled} onClose={props.onRemove} />
           {props.discountLabel ? <span class="promo-code-field__saving">{props.discountLabel}</span> : null}
         </div>
-        <span class="promo-code-field__help">{props.unchecked ? tr("Your code is checked after you sign in.") : tr("The discount applies to this order. Renewals are at the normal price.")}</span>
+        <span class="promo-code-field__help" aria-live="polite">{props.note ?? tr("The discount applies to this order. Renewals are at the normal price.")}</span>
       </div>
     )) : ((
     <div class="promo-code-field">
@@ -78,4 +79,19 @@ export function PromoCodeField(props: {
       </div>
     </div>
   ))}</>;
+}
+
+const money = (micros: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(micros / 1_000_000);
+
+/** Lines of the order summary: the price before the code, then the discount. */
+export function PromoLines(props: { quote: PromoPreview | null }) {
+  return <Show when={props.quote}>{(quote) => <>
+    <div><dt>{tr("Subtotal")}</dt><dd>{money(quote().fullAmountMicros)}</dd></div>
+    <div><dt>{tr("Discount")} ({quote().code})</dt><dd>−{money(quote().discountMicros)}</dd></div>
+  </>}</Show>;
+}
+
+/** The price to pay, with the full price struck through when a code lowers it. */
+export function PromoTotal(props: { quote: PromoPreview | null; micros: number }) {
+  return <>{money(props.quote?.totalMicros ?? props.micros)}<Show when={props.quote}>{(quote) => <>{" "}<s class="promo-total-before">{money(quote().fullAmountMicros)}</s></>}</Show></>;
 }

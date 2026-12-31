@@ -2611,5 +2611,8 @@
 "Reseller plans have no managed option.": "پلن‌های نمایندگی گزینه مدیریت‌شده ندارند.",
 "This domain period is not currently available.": "این مدت برای دامنه در حال حاضر در دسترس نیست.",
 "Unable to get this price.": "دریافت این قیمت ممکن نشد.",
-"Your code is checked after you sign in.": "کد شما پس از ورود بررسی می‌شود."
+"Your code is checked after you sign in.": "کد شما پس از ورود بررسی می‌شود.",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "کد {code} برای این دوره اعمال نمی‌شود. برای دریافت تخفیف دورهٔ طولانی‌تری انتخاب کنید.",
+"Code {code} is not valid or has ended.": "کد {code} معتبر نیست یا به پایان رسیده است.",
+"Subtotal": "جمع جزء"
 }

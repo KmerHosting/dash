@@ -2645,5 +2645,8 @@
 "Reseller plans have no managed option.": "రీసెల్లర్ ప్లాన్‌లకు మేనేజ్డ్ ఎంపిక లేదు.",
 "This domain period is not currently available.": "ఈ డొమైన్ వ్యవధి ప్రస్తుతం అందుబాటులో లేదు.",
 "Unable to get this price.": "ఈ ధరను పొందలేకపోయాం.",
-"Your code is checked after you sign in.": "మీరు సైన్ ఇన్ చేసిన తర్వాత మీ కోడ్ తనిఖీ చేయబడుతుంది."
+"Your code is checked after you sign in.": "మీరు సైన్ ఇన్ చేసిన తర్వాత మీ కోడ్ తనిఖీ చేయబడుతుంది.",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "{code} కోడ్ ఈ వ్యవధికి వర్తించదు. తగ్గింపు పొందడానికి ఎక్కువ వ్యవధిని ఎంచుకోండి.",
+"Code {code} is not valid or has ended.": "{code} కోడ్ చెల్లదు లేదా ముగిసింది.",
+"Subtotal": "ఉపమొత్తం"
 }

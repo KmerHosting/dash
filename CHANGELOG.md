@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.132.0](https://github.com/KmerHosting/dash/compare/v2.131.0...v2.132.0) (2026-12-31)
+
+
+### Features
+
+* Free VPS is stopped after 7 days without use ([#224](https://github.com/KmerHosting/dash/issues/224)) ([a6dc551](https://github.com/KmerHosting/dash/commit/a6dc5514db3bfeb2ca1759635c1b16c8e4c8b789)), closes [#223](https://github.com/KmerHosting/dash/issues/223)
+
 ## [2.131.0](https://github.com/KmerHosting/dash/compare/v2.130.0...v2.131.0) (2026-12-30)
 
 

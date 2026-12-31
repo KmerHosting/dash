@@ -532,6 +532,7 @@ type AccountService = {
   sourceSystem?: string;
   // LXC servers: their id in the VPS portal.
   instanceId?: string;
+  suspensionSource?: string | null;
 };
 
 type DashAccount = {
@@ -1046,7 +1047,7 @@ export function FreeVpsView(props: { onOpen: (returnPath: string, sameTab?: bool
   // request: here it would read as if the VPS itself ended.
   const invited = () => !mine() && Date.parse(props.invitedUntil || "") > Date.now();
   const waiting = () => Boolean(props.waitlisted) && !mine() && !invited();
-  const note = () => <p class="fvps__note">{tr("It becomes inactive after 30 days without use. You can reactivate it with one click.")} {tr("If it stays inactive for 30 more days, it is deleted with its data.")}</p>;
+  const note = () => <p class="fvps__note">{tr("After 7 days without use, your VPS is stopped. Its data is kept, and you can start it again at any time, free of charge.")} {tr("If it stays unused for 30 more days, it is deleted with its data. You can then request a new Free VPS.")}</p>;
   return <>{props.loading ? (
     <div class="vps-boxes" aria-busy="true"><SkeletonPlaceholder class="vps-box-skeleton" /></div>
   ) : mine() ? (

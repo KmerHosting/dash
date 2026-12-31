@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'solid-js/web';
 import { FreeVpsView } from '@/components/dash-app';
+import { serverState } from '@/components/lxc-services';
 import { NotificationProvider } from '@/lib/notifications';
 import { notificationTarget } from '@/lib/notification-target';
 
@@ -43,6 +44,25 @@ describe('Free VPS button', () => {
     [...root.querySelectorAll<HTMLButtonElement>('.vps-box button')].at(-1)!.click();
     await settle();
     expect(onOpen).toHaveBeenCalledWith('/dashboard/instances/abc');
+  });
+
+  it('states the rule and shows an unused server as stopped, not suspended', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const service = { id: 'lxc:abc', name: 'Free VPS · free-1a2b3c', plan: 'Free VPS', status: 'suspended', suspensionSource: 'inactivity', category: 'VPS (LXC)', renewsAt: null };
+    dispose = render(() => <NotificationProvider><FreeVpsView onOpen={async () => {}} services={[service as never]} loading={false} /></NotificationProvider>, root);
+    expect(root.querySelector('.fvps__note')!.textContent).toBe('After 7 days without use, your VPS is stopped. Its data is kept, and you can start it again at any time, free of charge. If it stays unused for 30 more days, it is deleted with its data. You can then request a new Free VPS.');
+    expect(serverState(service)).toEqual({ type: 'gray', label: 'Stopped' });
+    expect(serverState({ ...service, suspensionSource: 'billing' })).toEqual({ type: 'red', label: 'Suspended' });
+  });
+
+  it('has the rule in every language', () => {
+    const files = import.meta.glob<Record<string, string>>('../src/lib/i18n/ui/*.json', { eager: true, import: 'default' });
+    expect(Object.keys(files)).toHaveLength(25);
+    for (const [file, texts] of Object.entries(files)) {
+      expect(texts['After 7 days without use, your VPS is stopped. Its data is kept, and you can start it again at any time, free of charge.'], file).toBeTruthy();
+      expect(texts['If it stays unused for 30 more days, it is deleted with its data. You can then request a new Free VPS.'], file).toBeTruthy();
+    }
   });
 
   it('shows the waitlist place instead of the request button', () => {

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.135.1](https://github.com/KmerHosting/dash/compare/v2.135.0...v2.135.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* show the end time and time zone in the offer banner ([#236](https://github.com/KmerHosting/dash/issues/236)) ([a5ed3bd](https://github.com/KmerHosting/dash/commit/a5ed3bdf3abddc1a1dffc580887c0b509442cdf1)), closes [#235](https://github.com/KmerHosting/dash/issues/235)
+
 ## [2.135.0](https://github.com/KmerHosting/dash/compare/v2.134.0...v2.135.0) (2026-12-31)
 
 

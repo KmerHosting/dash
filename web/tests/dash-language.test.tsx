@@ -15,8 +15,8 @@ describe("language of the dashboard", () => {
     for (const { code } of LOCALES) expect(dashCopy(code).locale).toBe(code);
   });
   it("shows the banner in the visitor's language, else in English", () => {
-    expect(campaignText(campaign, "es")).toBe("50 % hasta el 31 de diciembre.");
-    expect(campaignText(campaign, "fr")).toBe("50 % jusqu’au 31 décembre.");
-    expect(campaignText(campaign, "ta")).toBe("50% off until Dec 31.");
+    expect(campaignText(campaign, "es")).toBe("50 % hasta el 31 de diciembre, 10:59 PM UTC.");
+    expect(campaignText(campaign, "fr")).toBe("50 % jusqu’au 31 décembre, 10:59 PM UTC.");
+    expect(campaignText(campaign, "ta")).toBe("50% off until Dec 31, 10:59 PM UTC.");
   });
 });

@@ -18,6 +18,8 @@ export type LxcService = {
   category: string;
   renewsAt: string | null;
   instanceId?: string;
+  // Why it is suspended: "inactivity" for a Free VPS nobody used.
+  suspensionSource?: string | null;
 };
 
 type Usage = {
@@ -55,6 +57,8 @@ export function serverState(item: LxcService, live?: string | null): TagState {
   const billing = item.status.toLowerCase();
   if (billing === "expired") return { type: "red", label: tr("Expired") };
   if (hasEnded(item)) return { type: "red", label: tr("Cancelled") };
+  // A Free VPS not used for 7 days is stopped; its owner can start it again.
+  if (billing === "suspended" && item.suspensionSource === "inactivity") return { type: "gray", label: tr("Stopped") };
   if (billing === "suspended" || live === "suspended") return { type: "red", label: tr("Suspended") };
   if (billing === "past_due") return { type: "warm-gray", label: tr("Payment due") };
   if (live === "running") return { type: "green", label: tr("Running") };

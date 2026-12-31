@@ -7,6 +7,7 @@ import { createRef } from "@/lib/solid-ref";
 import { createClientNav } from "@/lib/client-nav";
 import { Button, IconButton } from "@/carbon"
 import { Checkmark, ChevronRight, Close, Copy } from "@/carbon/icons"
+import { CampaignCountdown } from '@/components/campaign-countdown'
 import { bannerWords, campaignAction, campaignText } from '@/lib/campaign-text'
 
 type Surface = 'dash' | 'website' | 'lxc'
@@ -114,6 +115,8 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
     // ResizeObserver also runs once right after observe(), which sets the first values.
     const observer = new ResizeObserver(update)
     observer.observe(node)
+    // The countdown takes room from the text when it appears.
+    if (viewportRef.current) observer.observe(viewportRef.current)
     onCleanup(() => {
       observer.disconnect()
       root.style.removeProperty('--kh-promo-offset')
@@ -146,6 +149,7 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
           {scrolling() ? <span class="promo-banner__text" aria-hidden="true">{label()}</span> : null}
         </div>
       </div>
+      <CampaignCountdown campaign={campaign()!} locale={locale()} onEnd={() => setCampaign(null)} />
       {code() ? (
         <Button size="sm" kind="ghost" class="promo-banner__action" renderIcon={copied() ? Checkmark : Copy} aria-label={`${words().copy}: ${code()!}`} onClick={() => void copyCode()}>
           {copied() ? words().copied : words().copy}

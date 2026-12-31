@@ -2649,5 +2649,8 @@
 "Reseller plans have no managed option.": "分销套餐没有托管选项。",
 "This domain period is not currently available.": "该域名年限目前不可用。",
 "Unable to get this price.": "无法获取此价格。",
-"Your code is checked after you sign in.": "登录后会验证您的优惠码。"
+"Your code is checked after you sign in.": "登录后会验证您的优惠码。",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "优惠码 {code} 不适用于此周期。请选择更长的周期以享受折扣。",
+"Code {code} is not valid or has ended.": "优惠码 {code} 无效或已结束。",
+"Subtotal": "小计"
 }

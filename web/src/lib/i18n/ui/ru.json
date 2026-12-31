@@ -2644,5 +2644,8 @@
 "Reseller plans have no managed option.": "Для тарифов реселлера нет варианта с управлением.",
 "This domain period is not currently available.": "Этот срок для домена сейчас недоступен.",
 "Unable to get this price.": "Не удалось получить цену.",
-"Your code is checked after you sign in.": "Ваш код будет проверен после входа."
+"Your code is checked after you sign in.": "Ваш код будет проверен после входа.",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "Код {code} не действует для этого периода. Выберите более длительный период, чтобы получить скидку.",
+"Code {code} is not valid or has ended.": "Код {code} недействителен или его срок истёк.",
+"Subtotal": "Промежуточный итог"
 }

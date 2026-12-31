@@ -52,7 +52,8 @@ import { shortageOfEmailOrder } from "@/lib/purchase";
 import { contactComplete, RegistrantContactFields } from "@/components/registrant-contact-fields";
 import { useConfirm } from "@/lib/confirm";
 import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
-import { PromoCodeField } from "@/components/promo-code-field";
+import { PromoCodeField, PromoLines, PromoTotal } from "@/components/promo-code-field";
+import { createOrderPromo, periodOfLink, promoOfLink } from "@/lib/order-promo";
 import { MetaLine } from "@/components/meta-line";
 import { useSessionLink } from "@/components/session-link";
 import { tr } from "@/lib/ui-i18n";
@@ -818,7 +819,7 @@ const domainBackgroundSyncAt = new Map<string, number>();
 const domainBackgroundSyncEveryMs = 10 * 60 * 1000;
 
 // The header "Create" menu opens a service page with ?order=1 and fires this event: the page
-// then starts on its order tab. The value changes on every request so the tabs reset each time.
+// then starts on its order tab, as a link with a promo code does. The value changes on every request so the tabs reset each time.
 let orderIntentCount = 0;
 function subscribeOrderIntent(onChange: () => void) {
   const handle = () => { orderIntentCount += 1; onChange(); };
@@ -830,7 +831,7 @@ function subscribeOrderIntent(onChange: () => void) {
   };
 }
 function orderIntentSnapshot() {
-  return new URLSearchParams(window.location.search).get("order") === "1" ? `order-${orderIntentCount}` : "";
+  return new URLSearchParams(window.location.search).get("order") === "1" || promoOfLink() ? `order-${orderIntentCount}` : "";
 }
 /** The current order intent ("" or "order-N"), updated when the header asks to order again. */
 export function createOrderIntent(): Accessor<string> {
@@ -870,9 +871,6 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
   const [bulkResults, setBulkResults] = createSignal<DomainSearchResult[]>([]);
   const [searchResult, setSearchResult] = createSignal<DomainSearchResult | null>(null);
   const [orderMode, setOrderMode] = createSignal<"registration" | "transfer">("registration");
-  const [domainPromo, setDomainPromo] = createSignal<PromoPreview | null>(null);
-  // Signed out: the code is only kept, it is checked after signing in.
-  const [keptDomainPromo, setKeptDomainPromo] = createSignal<string | null>(null);
   // The contact was typed in the order form before signing in; it is saved when the order is sent.
   const [typedContact, setTypedContact] = createSignal(useGuest());
   const [orderYears, setOrderYears] = createSignal("1");
@@ -981,12 +979,11 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
   const renewalPrice = () => Number(searchPrice()?.renewal_price_usd || 0);
   const transferPrice = () => Number(searchPrice()?.transfer_price_usd || 0);
   const displayedOrderPrice = () => Number(exactOrderPrice() || 0);
-  // A previewed code belongs to one domain, mode and price.
-  createEffect(on([() => displayedOrderPrice(), orderMode, () => searchResult()?.domainName], () => {
-    setDomainPromo((current) => current && current.fullAmountMicros === Math.round(displayedOrderPrice() * 1_000_000) ? current : null);
-  }));
-  const domainDueUsd = () => domainPromo() ? domainPromo()!.totalMicros / 1_000_000 : displayedOrderPrice();
+  const domainFullMicros = () => Math.round(displayedOrderPrice() * 1_000_000);
   const orderUnavailable = () => orderMode() === "registration" && !domainAvailable();
+  const domainPromo = createOrderPromo(() => priceLoading() || displayedOrderPrice() <= 0 || orderUnavailable() ? null
+    : { product: "domain", choice: `${searchResult()?.domainName}:${orderMode()}:${orderYears()}`, amountMicros: domainFullMicros() });
+  const domainDueMicros = () => domainPromo.quote()?.totalMicros ?? domainFullMicros();
 
   createEffect(on([orderMode, orderYears, () => registrationPrice(), () => searchPrice(), searchResult], () => {
     if (!searchResult() || !searchPrice()) {
@@ -1221,7 +1218,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
       domainName: searchResult()?.domainName,
       years: Number(orderYears()),
       contactId: contactId(),
-      promoCode: domainPromo()?.code,
+      promoCode: domainPromo.quote()?.code,
       tldAttributes: orderMode() === "registration" ? tldAttributes() : undefined,
       privacyEnabled: true,
       locked: true,
@@ -1237,14 +1234,14 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
         attributes: tldAttributes(),
         contactId: contactId(),
         contact: typedContact() ? contactForm() : null,
-        promoCode: domainPromo()?.code ?? keptDomainPromo(),
+        ...domainPromo.capture(),
         offerDeclinedFor: hostingOfferDeclinedFor(),
         consent: domainConsent(),
       };
     },
     restore: async (kept: {
       domainName: string; mode: "registration" | "transfer"; years: string; attributes: Record<string, string>; contactId: string;
-      contact: typeof emptyContactForm | null; promoCode: string | null; offerDeclinedFor: string; consent: boolean;
+      contact: typeof emptyContactForm | null; promoCode: string | null; promoRefused?: boolean; offerDeclinedFor: string; consent: boolean;
     }) => {
       batch(() => {
         setDomainSearchMode("single");
@@ -1261,22 +1258,13 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
         setAuthCode(kept.mode === "transfer" ? takeTransferCode(kept.domainName) : "");
         setDomainConsent(kept.consent);
       });
-      if (!kept.promoCode) return true;
-      if (flow.guest) {
-        setKeptDomainPromo(kept.promoCode);
-        return true;
-      }
-      await until(() => !priceLoading());
-      try {
-        setDomainPromo(await previewPromo(kept.promoCode, "domain", displayedOrderPrice()));
-        return true;
-      } catch (error) {
-        setNotice({ kind: "warning", title: errorMessage(error) });
-        return false;
-      }
+      if (kept.promoCode) await until(() => !priceLoading());
+      const refused = await domainPromo.restore(kept);
+      if (refused) setNotice({ kind: "warning", title: refused });
+      return !refused;
     },
-    fullMicros: () => (priceLoading() || displayedOrderPrice() <= 0 ? null : Math.round(displayedOrderPrice() * 1_000_000)),
-    amountMicros: () => (priceLoading() || displayedOrderPrice() <= 0 ? null : Math.round(domainDueUsd() * 1_000_000)),
+    fullMicros: () => (priceLoading() || displayedOrderPrice() <= 0 ? null : domainFullMicros()),
+    amountMicros: () => (priceLoading() || displayedOrderPrice() <= 0 || domainPromo.pending() ? null : domainDueMicros()),
     ready: (): boolean => {
       if (transferCodeMissing()) setNotice({ kind: "warning", title: tr("Transfer authorization code required") });
       return domainConsent() && contactReady() && !orderUnavailable() && !transferCodeMissing();
@@ -1762,6 +1750,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                 <dd>{moneyUsd(renewalPrice())}</dd>
                               </div>
                             ) : null}
+                            <PromoLines quote={domainPromo.quote()} />
                           </dl>
 
                           {/* Last step before paying: the same domain is free for a year with annual shared hosting. */}
@@ -1789,12 +1778,12 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                           {displayedOrderPrice() > 0 && !orderUnavailable() ? (
                             <PromoCodeField
                               id="domain-order-promo"
-                              applied={domainPromo()?.code || keptDomainPromo()}
-                              unchecked={flow.guest}
-                              discountLabel={domainPromo() ? `−${moneyMicros(domainPromo()!.discountMicros)}` : null}
+                              applied={domainPromo.code()}
+                              note={domainPromo.note()}
+                              discountLabel={domainPromo.quote() ? `−${moneyMicros(domainPromo.quote()!.discountMicros)}` : null}
                               disabled={priceLoading() || busy() === "domain-order"}
-                              onApply={async (code) => { if (flow.guest) setKeptDomainPromo(code); else setDomainPromo(await previewPromo(code, "domain", displayedOrderPrice())); }}
-                              onRemove={() => { setDomainPromo(null); setKeptDomainPromo(null); }}
+                              onApply={domainPromo.apply}
+                              onRemove={domainPromo.remove}
                             />
                           ) : null}
 
@@ -1803,10 +1792,10 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                             <strong>
                               {orderUnavailable()
                                 ? tr("Unavailable")
-                                : priceLoading()
+                                : priceLoading() || domainPromo.pending()
                                   ? tr("Loading…")
                                   : displayedOrderPrice() > 0
-                                    ? moneyUsd(domainDueUsd())
+                                    ? <PromoTotal quote={domainPromo.quote()} micros={domainFullMicros()} />
                                     : tr("Price unavailable")}
                             </strong>
                           </div>
@@ -1820,6 +1809,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                               !contactReady() ||
                               displayedOrderPrice() <= 0 ||
                               priceLoading() ||
+                              domainPromo.pending() ||
                               busy() === "domain-order" ||
                               flow.finishing() ||
                               orderUnavailable() ||
@@ -1829,11 +1819,11 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                           >
                             {busy() === "domain-order"
                               ? tr("Submitting…")
-                              : priceLoading()
+                              : priceLoading() || domainPromo.pending()
                                 ? tr("Loading exact price…")
                                 : orderUnavailable()
                                   ? tr("Registration unavailable")
-                                  : tr("Pay {v0} from balance", { v0: moneyUsd(domainDueUsd()) })}
+                                  : tr("Pay {v0} from balance", { v0: moneyMicros(domainDueMicros()) })}
                           </Button>
 
                           <p class="domain-purchase__fine-print">
@@ -2596,7 +2586,7 @@ export function EmailHostingWorkspace() {
     if (initialEmailOrderApplied() || !catalog().plans.length || typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const requestedPlan = String(params.get("plan") || "").trim();
-    const requestedTerm = Number(params.get("term") || 1);
+    const requestedTerm = periodOfLink(catalog().terms.map((item) => item.months)) ?? 1;
     const requestedDomain = String(params.get("domain") || "").trim().toLowerCase();
     const plan = catalog().plans.find((item) => item.id === requestedPlan);
     const term = catalog().terms.find((item) => item.months === requestedTerm);
@@ -2613,13 +2603,11 @@ export function EmailHostingWorkspace() {
   const orderFullTotal = () => orderPlan() && orderTermData()
     ? Math.round(Number(orderPlan()!.monthly_price) * orderTermData()!.months * (1 - Number(orderTermData()!.discount_percent || 0) / 100) * 100) / 100
     : 0;
-  const [emailPromo, setEmailPromo] = createSignal<PromoPreview | null>(null);
-  // A previewed code belongs to one plan and term.
-  createEffect(on([() => orderFullTotal()], () => {
-    setEmailPromo((current) => current && current.fullAmountMicros === Math.round(orderFullTotal() * 1_000_000) ? current : null);
-  }));
-  const [keptEmailPromo, setKeptEmailPromo] = createSignal<string | null>(null);
-  const orderTotal = () => emailPromo() ? emailPromo()!.totalMicros / 1_000_000 : orderFullTotal();
+  const orderFullMicros = () => Math.round(orderFullTotal() * 1_000_000);
+  // Not before the plan and period of the link are chosen.
+  const emailPromo = createOrderPromo(() => !initialEmailOrderApplied() || orderFullTotal() <= 0 ? null
+    : { product: "email", choice: orderPlanId(), months: Number(orderTerm()), amountMicros: orderFullMicros() });
+  const orderDueMicros = () => emailPromo.quote()?.totalMicros ?? orderFullMicros();
 
   // Same formula as the renewal itself: plan price for the billing period, term discount, storage add-ons.
   const emailRenewalPriceOf = (service: EmailService) => {
@@ -2716,12 +2704,12 @@ export function EmailHostingWorkspace() {
       planId: orderPlanId(),
       termMonths: Number(orderTerm()),
       domainName: orderDomain().trim().toLowerCase(),
-      promoCode: emailPromo()?.code,
+      promoCode: emailPromo.quote()?.code,
     }),
     capture: () => ({
-      planId: orderPlanId(), term: orderTerm(), domain: orderDomain(), promoCode: emailPromo()?.code ?? keptEmailPromo(), consent: emailConsent(),
+      planId: orderPlanId(), term: orderTerm(), domain: orderDomain(), ...emailPromo.capture(), consent: emailConsent(),
     }),
-    restore: async (kept: { planId: string; term: string; domain: string; promoCode: string | null; consent: boolean }) => {
+    restore: async (kept: { planId: string; term: string; domain: string; promoCode: string | null; promoRefused?: boolean; consent: boolean }) => {
       batch(() => {
         setOrderPlanId(kept.planId);
         setOrderTerm(kept.term);
@@ -2732,21 +2720,12 @@ export function EmailHostingWorkspace() {
         setNotice({ kind: "warning", title: tr("Price unavailable") });
         return false;
       }
-      if (!kept.promoCode) return true;
-      if (flow.guest) {
-        setKeptEmailPromo(kept.promoCode);
-        return true;
-      }
-      try {
-        setEmailPromo(await previewPromo(kept.promoCode, "email", orderFullTotal(), Number(orderTerm())));
-        return true;
-      } catch (error) {
-        setNotice({ kind: "warning", title: errorMessage(error) });
-        return false;
-      }
+      const refused = await emailPromo.restore(kept);
+      if (refused) setNotice({ kind: "warning", title: refused });
+      return !refused;
     },
-    fullMicros: () => orderFullTotal() > 0 ? Math.round(orderFullTotal() * 1_000_000) : null,
-    amountMicros: () => orderFullTotal() > 0 ? Math.round(orderTotal() * 1_000_000) : null,
+    fullMicros: () => orderFullTotal() > 0 ? orderFullMicros() : null,
+    amountMicros: () => orderFullTotal() > 0 && !emailPromo.pending() ? orderDueMicros() : null,
     ready: (): boolean => emailConsent() && Boolean(orderDomain().trim()),
     pay: (): Promise<void> => purchaseEmailHosting(),
     notify: setNotice,
@@ -2905,34 +2884,34 @@ export function EmailHostingWorkspace() {
             <div><dt>{tr("Billing")}</dt><dd>{orderTermData()?.label || `${orderTerm()} month${Number(orderTerm()) === 1 ? "" : "s"}`}</dd></div>
             <div><dt>{tr("Discount")}</dt><dd>{orderTermData()?.discount_percent ? `-${orderTermData()!.discount_percent}%` : tr("None")}</dd></div>
             <div><dt>{tr("Domain")}</dt><dd>{orderDomain().trim().toLowerCase() || tr("Domain not entered")}</dd></div>
-            {emailPromo() ? <div><dt>{tr("Code")} {emailPromo()!.code}</dt><dd>−{moneyMicros(emailPromo()!.discountMicros)}</dd></div> : null}
+            <PromoLines quote={emailPromo.quote()} />
           </dl>
 
           {orderFullTotal() > 0 ? (
             <PromoCodeField
               id="email-order-promo"
-              applied={emailPromo()?.code || keptEmailPromo()}
-              unchecked={flow.guest}
-              discountLabel={emailPromo() ? `−${moneyMicros(emailPromo()!.discountMicros)}` : null}
+              applied={emailPromo.code()}
+              note={emailPromo.note()}
+              discountLabel={emailPromo.quote() ? `−${moneyMicros(emailPromo.quote()!.discountMicros)}` : null}
               disabled={busy() === "email-purchase"}
-              onApply={async (code) => { if (flow.guest) setKeptEmailPromo(code); else setEmailPromo(await previewPromo(code, "email", orderFullTotal(), Number(orderTerm()))); }}
-              onRemove={() => { setEmailPromo(null); setKeptEmailPromo(null); }}
+              onApply={emailPromo.apply}
+              onRemove={emailPromo.remove}
             />
           ) : null}
 
           <div class="hosting-order-card__total">
             <span>{tr("Total")}</span>
-            <strong>{moneyUsd(orderTotal())}</strong>
+            <strong aria-live="polite">{emailPromo.pending() ? tr("Calculating…") : <PromoTotal quote={emailPromo.quote()} micros={orderFullMicros()} />}</strong>
           </div>
 
           <OrderConsent id="email-order-consent" checked={emailConsent()} onChange={setEmailConsent} />
 
           <Button
             size="sm"
-            disabled={!emailConsent() || !orderPlanId() || !orderDomain().trim() || busy() === "email-purchase" || flow.finishing()}
+            disabled={!emailConsent() || !orderPlanId() || !orderDomain().trim() || busy() === "email-purchase" || flow.finishing() || emailPromo.pending()}
             onClick={() => void purchaseEmailHosting()}
           >
-            {busy() === "email-purchase" ? tr("Ordering…") : tr("Pay {v0} from balance", { v0: moneyUsd(orderTotal()) })}
+            {busy() === "email-purchase" ? tr("Ordering…") : tr("Pay {v0} from balance", { v0: moneyMicros(orderDueMicros()) })}
           </Button>
         </aside>
       </div>
@@ -3402,17 +3381,8 @@ function HostingDnsGuide(props: {
   ))}</>;
 }
 
-// Promo code preview on an amount the form already shows; the purchase recomputes it on the server.
-async function previewPromo(code: string, product: "domain" | "email", amountUsd: number, months?: number): Promise<PromoPreview> {
-  const result = await dashAuth<{ code: string; discountMicros: number; amountMicros: number; totalMicros: number }>("/account/promo/quote", {
-    code, product, months, amountMicros: Math.round(amountUsd * 1_000_000),
-  });
-  return { code: result.code, discountMicros: result.discountMicros, fullAmountMicros: result.amountMicros, totalMicros: result.totalMicros };
-}
-
 // A plan given free to this account (free_service_grants, matched on the account email).
 type HostingFreeGrant = { planCode: string; freeMonths: number; claimDeadline: string; campaignTitle: string };
-type PromoPreview = { code: string; discountMicros: number; fullAmountMicros: number; totalMicros: number };
 
 type HostingBootstrap = {
   freeGrants?: HostingFreeGrant[];
@@ -3477,7 +3447,6 @@ type ResellerBootstrap = {
   }>;
 };
 type ResellerQuote = {
-  promo?: PromoPreview;
   planCode: string;
   monthlyRateMicros: number;
   billingMonths: number;
@@ -3529,7 +3498,6 @@ type UpgradeQuote = {
 };
 
 type HostingOrderQuote = {
-  promo?: PromoPreview;
   amountMicros: number;
   monthlyRateMicros: number;
   billingMonths: number;
@@ -3650,7 +3618,6 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   const [orderQuote, setOrderQuote] = createSignal<HostingOrderQuote | null>(null);
   const [orderQuoteLoading, setOrderQuoteLoading] = createSignal(false);
   const [initialOrderApplied, setInitialOrderApplied] = createSignal(false);
-  const [appliedPromo, setAppliedPromo] = createSignal<string | null>(null);
   const [useFreeGrant, setUseFreeGrant] = createSignal(false);
 
   const load = async () => {
@@ -3683,23 +3650,28 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
     if (initialOrderApplied() || !data() || typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const requestedPlan = String(params.get("plan") || "").trim();
-    const requestedMonths = Number(params.get("months") || 1);
+    const requestedMonths = periodOfLink(data()!.billingPeriods) ?? 1;
     const requestedSupport = params.get("support") === "managed" ? "managed" : "unmanaged";
     const plan = data()!.plans.find((item) => item.code === requestedPlan && item.published !== false && item.active !== false);
     if (plan) {
       setOrderPlan(plan.code);
-      setOrderMonths(data()!.billingPeriods.includes(requestedMonths) ? String(requestedMonths) : "1");
+      setOrderMonths(String(requestedMonths));
       setOrderSupport(Number(plan.monthly_price_micros || 0) === 0 ? "unmanaged" : requestedSupport);
       // Arriving from a domain checkout: annual billing with that domain as the included one.
       const requestedDomain = String(params.get("domain") || "").trim().toLowerCase();
       if (requestedDomain && Number(plan.monthly_price_micros || 0) > 0) {
-        if (params.get("domain_mode") === "included" && requestedMonths === 12 && data()!.billingPeriods.includes(12)) {
+        if (params.get("domain_mode") === "included" && requestedMonths === 12) {
           setDomainMode("included");
           setIncludedHostingDomain(requestedDomain);
         } else {
           setOrderDomain(requestedDomain);
         }
       }
+    } else {
+      // A link without a plan, such as the one of a promo code: its period, on a plan that is paid.
+      setOrderMonths(String(requestedMonths));
+      const paid = promoOfLink() && (!orderPlan() || orderPlanIsFree()) && data()!.plans.find((item) => item.published && item.active !== false && Number(item.monthly_price_micros || 0) > 0 && planMatchesStack(item.code, props.stack));
+      if (paid) setOrderPlan(paid.code);
     }
     // free=1 comes from the free-offer pop-up: open the order with the offer applied.
     if (params.get("free") === "1") {
@@ -3780,7 +3752,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
   });
 
-  createEffect(on([data, () => orderPeriod(), orderPlan, () => orderSupportLevel(), appliedPromo, () => freeOrder()], () => {
+  createEffect(on([data, () => orderPeriod(), orderPlan, () => orderSupportLevel()], () => {
     if (!orderPlan() || !data()) {
       setOrderQuote(null);
       setOrderQuoteLoading(false);
@@ -3792,36 +3764,22 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       planCode: orderPlan(),
       billingMonths: Number(orderPeriod()),
       supportLevel: orderSupportLevel(),
-      promoCode: freeOrder() ? undefined : appliedPromo() || undefined,
     }).then((quote) => {
       if (!cancelled) setOrderQuote(quote);
     }).catch(() => {
       if (cancelled) return;
       setOrderQuote(null);
-      // A code that stops applying (e.g. it expired) is dropped instead of blocking the order.
-      if (appliedPromo()) setAppliedPromo(null);
     }).finally(() => {
       if (!cancelled) setOrderQuoteLoading(false);
     });
     onCleanup(() => { cancelled = true; });
   }));
 
-  const applyHostingPromo = async (code: string) => {
-    if (flow.guest) {
-      setAppliedPromo(code);
-      return;
-    }
-    const quote = await dashProduct<HostingOrderQuote>("hosting", "management", "/quote", {
-      planCode: orderPlan(),
-      billingMonths: Number(orderPeriod()),
-      supportLevel: orderSupportLevel(),
-      promoCode: code,
-    });
-    setOrderQuote(quote);
-    setAppliedPromo(code);
-  };
-  // Signed out, the code is only kept: the public price ignores it.
-  const orderTotalMicros = () => freeOrder() ? 0 : orderQuote()?.promo?.totalMicros ?? orderQuote()?.amountMicros ?? 0;
+  // Not before the plan and period of the link are chosen, nor for a free order.
+  const hostingPromo = createOrderPromo(() => !initialOrderApplied() || freeOrder() || orderPlanIsFree() || orderQuoteLoading() || !orderQuote() ? null
+    : { product: "shared", choice: `${orderPlan()}:${orderSupportLevel()}`, months: Number(orderPeriod()), amountMicros: orderQuote()!.amountMicros });
+  const orderTotalMicros = () => freeOrder() ? 0 : hostingPromo.quote()?.totalMicros ?? orderQuote()?.amountMicros ?? 0;
+  const orderPriceLoading = () => orderQuoteLoading() || hostingPromo.pending();
 
   createEffect(on([() => freeOrder(), domainMode], () => {
     if (freeOrder() && domainMode() === "included") setDomainMode("owned");
@@ -3988,7 +3946,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         supportLevel: orderPlanIsFree() || freeOrder() ? "unmanaged" : orderSupport(),
         freeGrant: freeOrder(),
         acceptUse: consentKind() === "free" ? "yes" : undefined,
-        promoCode: freeOrder() ? undefined : appliedPromo() || undefined,
+        promoCode: hostingPromo.quote()?.code,
         primaryDomain: usingOwned ? orderDomain().trim() : "",
         useKmerSubdomain: domainMode() !== "owned",
         domainMode: domainMode(),
@@ -3999,12 +3957,12 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       };
     },
     capture: () => ({
-      plan: orderPlan(), months: orderMonths(), support: orderSupport(), freeGrant: useFreeGrant(), promoCode: appliedPromo(),
+      plan: orderPlan(), months: orderMonths(), support: orderSupport(), freeGrant: useFreeGrant(), ...hostingPromo.capture(),
       domainMode: domainMode(), domain: orderDomain(), dnsAcknowledged: dnsAcknowledged(), includedDomain: includedHostingDomain(),
       contactId: hostingDomainContactId(), contact: typedHostingContact() ? hostingContactForm() : null, consent: consentGiven(),
     }),
     restore: async (kept: {
-      plan: string; months: string; support: string; freeGrant: boolean; promoCode: string | null; domainMode: "owned" | "included"; domain: string;
+      plan: string; months: string; support: string; freeGrant: boolean; promoCode: string | null; promoRefused?: boolean; domainMode: "owned" | "included"; domain: string;
       dnsAcknowledged: boolean; includedDomain: string; contactId: string; contact: typeof emptyContactForm | null; consent: "free" | "paid" | null;
     }) => {
       batch(() => {
@@ -4012,7 +3970,6 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         setOrderMonths(kept.months);
         setOrderSupport(kept.support);
         setUseFreeGrant(kept.freeGrant);
-        setAppliedPromo(kept.promoCode);
         setTypedHostingContact(Boolean(kept.contact));
         setHostingContactForm(kept.contact ?? emptyContactForm);
         setHostingDomainContactId(kept.contactId);
@@ -4027,15 +3984,16 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         setNotice({ kind: "warning", title: tr("Price unavailable") });
         return false;
       }
-      if (kept.promoCode && !appliedPromo()) {
-        setNotice({ kind: "warning", title: tr("This promo code is invalid.") });
+      const refused = await hostingPromo.restore(kept);
+      if (refused) {
+        setNotice({ kind: "warning", title: refused });
         return false;
       }
       if (kept.domainMode === "included") await until(() => Boolean(includedHostingResult()) && !includedHostingChecking(), 15_000);
       return true;
     },
     fullMicros: () => orderQuoteLoading() || !orderQuote() ? null : freeOrder() ? 0 : orderQuote()!.amountMicros,
-    amountMicros: () => orderQuoteLoading() || !orderQuote() ? null : orderTotalMicros(),
+    amountMicros: () => orderPriceLoading() || !orderQuote() ? null : orderTotalMicros(),
     ready: (): boolean => hostingConsent() && (domainMode() === "owned" ? Boolean(orderDomain().trim()) : includedDomainReady() && hostingContactReady()),
     pay: (): Promise<void> => purchase(),
     notify: setNotice,
@@ -4235,7 +4193,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             <strong>{tr("Free offer:")} {data()!.freeGrants![0].campaignTitle}</strong>
             <span>{tr("You can get {v0} free for {v1} months. Use it before {v2}.", { v0: data()!.plans.find((item) => item.code === data()!.freeGrants?.[0]?.planCode)?.name || data()!.freeGrants![0].planCode, v1: data()!.freeGrants![0].freeMonths, v2: new Date(data()!.freeGrants![0].claimDeadline).toLocaleDateString(undefined, { dateStyle: "long" }) })}</span>
           </div>
-          <Button kind="primary" size="sm" onClick={() => { const grant = data()!.freeGrants![0]; setOrderPlan(grant.planCode); setOrderMonths(String(grant.freeMonths)); setOrderSupport("unmanaged"); setDomainMode("owned"); setUseFreeGrant(true); setAppliedPromo(null); }}>
+          <Button kind="primary" size="sm" onClick={() => { const grant = data()!.freeGrants![0]; setOrderPlan(grant.planCode); setOrderMonths(String(grant.freeMonths)); setOrderSupport("unmanaged"); setDomainMode("owned"); setUseFreeGrant(true); hostingPromo.remove(); }}>
             {tr("Use my free offer")}
           </Button>
         </div>
@@ -4251,7 +4209,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                 : tr("You can get {v0} free for {v1} months. Use it before {v2}.", { v0: orderPlanDetails()?.name || tr("this plan"), v1: orderGrant()!.freeMonths, v2: new Date(orderGrant()!.claimDeadline).toLocaleDateString(undefined, { dateStyle: "long" }) })}
             </span>
           </div>
-          <Button kind={freeOrder() ? "ghost" : "primary"} size="sm" onClick={() => { setUseFreeGrant(!freeOrder()); if (!freeOrder()) setAppliedPromo(null); }}>
+          <Button kind={freeOrder() ? "ghost" : "primary"} size="sm" onClick={() => { setUseFreeGrant(!freeOrder()); if (!freeOrder()) hostingPromo.remove(); }}>
             {freeOrder() ? tr("Pay normally instead") : tr("Use my free offer")}
           </Button>
         </div>
@@ -4426,24 +4384,24 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             <div><dt>{tr("Support")}</dt><dd>{orderSupportLevel() === "managed" ? tr("Managed") : tr("Unmanaged")}</dd></div>
             <div><dt>{tr("Domain")}</dt><dd>{orderDomainLabel()}</dd></div>
             {freeOrder() && orderGrant() ? <div><dt>{tr("Free offer")}</dt><dd>−{moneyMicros(orderQuote()?.amountMicros ?? 0)}</dd></div> : null}
-            {!freeOrder() && orderQuote()?.promo ? <div><dt>{tr("Discount")} ({orderQuote()!.promo!.code})</dt><dd>−{moneyMicros(orderQuote()!.promo!.discountMicros)}</dd></div> : null}
+            <PromoLines quote={hostingPromo.quote()} />
           </dl>
 
           {!freeOrder() && !orderPlanIsFree() ? (
             <PromoCodeField
               id="hosting-order-promo"
-              applied={appliedPromo()}
-              unchecked={flow.guest}
-              discountLabel={orderQuote()?.promo ? `−${moneyMicros(orderQuote()!.promo!.discountMicros)}` : null}
+              applied={hostingPromo.code()}
+              note={hostingPromo.note()}
+              discountLabel={hostingPromo.quote() ? `−${moneyMicros(hostingPromo.quote()!.discountMicros)}` : null}
               disabled={!orderPlan() || busy() === "purchase"}
-              onApply={applyHostingPromo}
-              onRemove={() => setAppliedPromo(null)}
+              onApply={hostingPromo.apply}
+              onRemove={hostingPromo.remove}
             />
           ) : null}
 
           <div class="hosting-order-card__total">
             <span>{tr("Total")}</span>
-            <strong>{orderQuoteLoading() ? tr("Calculating…") : moneyMicros(orderTotalMicros())}</strong>
+            <strong aria-live="polite">{orderPriceLoading() ? tr("Calculating…") : <PromoTotal quote={hostingPromo.quote()} micros={orderTotalMicros()} />}</strong>
           </div>
 
           <OrderConsent id="hosting-order-consent" free={consentKind() === "free"} checked={hostingConsent()} onChange={(checked) => setConsentGiven(checked ? consentKind() : null)} />
@@ -4458,11 +4416,11 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
               (domainMode() === "included" && (!includedDomainReady() || !hostingContactReady())) ||
               busy() === "purchase" ||
               flow.finishing() ||
-              orderQuoteLoading()
+              orderPriceLoading()
             }
             onClick={() => void purchase()}
           >
-            {busy() === "purchase" ? tr("Ordering…") : orderQuoteLoading() ? tr("Calculating…") : freeOrder() || orderPlanIsFree() ? tr("Get it free") : tr("Pay {v0} from balance", { v0: moneyMicros(orderTotalMicros()) })}
+            {busy() === "purchase" ? tr("Ordering…") : orderPriceLoading() ? tr("Calculating…") : freeOrder() || orderPlanIsFree() ? tr("Get it free") : tr("Pay {v0} from balance", { v0: moneyMicros(orderTotalMicros()) })}
           </Button>
         </aside>
       </div>
@@ -4879,7 +4837,6 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
   const [billingMonths, setBillingMonths] = createSignal("1");
   const [primaryDomain, setPrimaryDomain] = createSignal("");
   const [quote, setQuote] = createSignal<ResellerQuote | null>(null);
-  const [resellerPromo, setResellerPromo] = createSignal<string | null>(null);
   const [renewalMonths, setRenewalMonths] = createSignal("1");
   // Service shown in the detail cards below the table (null = the first one).
   const [selectedId, setSelectedId] = createSignal<string | null>(null);
@@ -4888,6 +4845,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
     setLoading(true);
     try {
       const next = await dashProduct<ResellerBootstrap>("hosting", "management", "/reseller/bootstrap", {});
+      if (!data()) setBillingMonths(String(periodOfLink([1, 3, 6, 12]) ?? 1));
       setData(next);
       setSelectedId((current) => current || requestedService());
       const requestedPlanCode = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("plan") || "";
@@ -4906,7 +4864,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
 
   createEffect(on([() => load], () => { void load(); }));
 
-  createEffect(on([data, planCode, billingMonths, resellerPromo], () => {
+  createEffect(on([data, planCode, billingMonths], () => {
     if (!planCode() || !data()) {
       setQuote(null);
       return;
@@ -4916,30 +4874,16 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
       planCode: planCode(),
       billingMonths: Number(billingMonths()),
       extraStorageGb: 0,
-      promoCode: resellerPromo() || undefined,
     }).then((next) => {
       if (!cancelled) setQuote(next);
     }).catch((error) => {
       if (!cancelled) {
         setQuote(null);
-        if (resellerPromo()) { setResellerPromo(null); return; }
         setNotice({ kind: "error", title: tr("Unable to calculate reseller hosting price"), subtitle: errorMessage(error) });
       }
     });
     onCleanup(() => { cancelled = true; });
   }));
-
-  const applyResellerPromo = async (code: string) => {
-    if (flow.guest) {
-      setResellerPromo(code);
-      return;
-    }
-    const next = await dashProduct<ResellerQuote>("hosting", "management", "/reseller/quote", {
-      planCode: planCode(), billingMonths: Number(billingMonths()), extraStorageGb: 0, promoCode: code,
-    });
-    setQuote(next);
-    setResellerPromo(code);
-  };
 
   const selectedPlan = () => data()?.plans.find((plan) => plan.code === planCode()) || null;
   const renewalQuoteFor = (service: ResellerService) => data()?.renewalQuotesByService?.[service.id]?.[Number(renewalMonths())] ?? null;
@@ -4947,35 +4891,35 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
   const [resellerConsent, setResellerConsent] = createSignal(false);
   // The price on screen may still be the one of the previous choice.
   const currentQuote = () => quote()?.planCode === planCode() && Number(quote()?.billingMonths) === Number(billingMonths()) ? quote() : null;
+  const resellerPromo = createOrderPromo(() => currentQuote()
+    ? { product: "reseller", choice: planCode(), months: Number(billingMonths()), amountMicros: currentQuote()!.amountMicros } : null);
+  const resellerDueMicros = () => currentQuote() && !resellerPromo.pending() ? resellerPromo.quote()?.totalMicros ?? currentQuote()!.amountMicros : null;
   const resellerForm = {
     request: () => ({
       planCode: planCode(),
       billingMonths: Number(billingMonths()),
       extraStorageGb: 0,
       primaryDomain: primaryDomain().trim(),
-      promoCode: resellerPromo() || undefined,
+      promoCode: resellerPromo.quote()?.code,
     }),
-    capture: () => ({ plan: planCode(), months: billingMonths(), domain: primaryDomain(), promoCode: resellerPromo(), consent: resellerConsent() }),
-    restore: async (kept: { plan: string; months: string; domain: string; promoCode: string | null; consent: boolean }) => {
+    capture: () => ({ plan: planCode(), months: billingMonths(), domain: primaryDomain(), ...resellerPromo.capture(), consent: resellerConsent() }),
+    restore: async (kept: { plan: string; months: string; domain: string; promoCode: string | null; promoRefused?: boolean; consent: boolean }) => {
       batch(() => {
         setPlanCode(kept.plan);
         setBillingMonths(kept.months);
         setPrimaryDomain(kept.domain);
-        setResellerPromo(kept.promoCode);
         setResellerConsent(kept.consent);
       });
-      if (selectedPlan()?.active === false || !await until(() => Boolean(currentQuote()?.promo || (currentQuote() && (flow.guest || !resellerPromo()))), 15_000)) {
+      if (selectedPlan()?.active === false || !await until(() => Boolean(currentQuote()), 15_000)) {
         setNotice({ kind: "warning", title: tr("Price unavailable") });
         return false;
       }
-      if (kept.promoCode && !resellerPromo()) {
-        setNotice({ kind: "warning", title: tr("This promo code is invalid.") });
-        return false;
-      }
-      return true;
+      const refused = await resellerPromo.restore(kept);
+      if (refused) setNotice({ kind: "warning", title: refused });
+      return !refused;
     },
     fullMicros: () => currentQuote()?.amountMicros ?? null,
-    amountMicros: () => currentQuote()?.promo?.totalMicros ?? currentQuote()?.amountMicros ?? null,
+    amountMicros: () => resellerDueMicros(),
     ready: (): boolean => resellerConsent() && Boolean(primaryDomain().trim()),
     pay: (): Promise<void> => purchase(),
     notify: setNotice,
@@ -5108,24 +5052,24 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
               <div><dt>{tr("Billing")}</dt><dd>{Number(billingMonths()) === 1 ? tr("Monthly") : tr("{months} months", { months: billingMonths() })}{quote()?.discountPercent ? ` (-${quote()!.discountPercent}%)` : ""}</dd></div>
               <div><dt>{tr("Annual domain")}</dt><dd>{selectedPlan()!.code.endsWith("-pro") || selectedPlan()!.code.endsWith("-agency") ? ".com, .net, .org" : ".com"}</dd></div>
               <div><dt>{tr("Primary domain")}</dt><dd>{primaryDomain().trim().toLowerCase() || tr("Domain not entered")}</dd></div>
-              {quote()?.promo ? <div><dt>{tr("Discount")} ({quote()!.promo!.code})</dt><dd>−{moneyMicros(quote()!.promo!.discountMicros)}</dd></div> : null}
+              <PromoLines quote={resellerPromo.quote()} />
             </dl>
             <PromoCodeField
               id="reseller-order-promo"
-              applied={resellerPromo()}
-              unchecked={flow.guest}
-              discountLabel={quote()?.promo ? `−${moneyMicros(quote()!.promo!.discountMicros)}` : null}
+              applied={resellerPromo.code()}
+              note={resellerPromo.note()}
+              discountLabel={resellerPromo.quote() ? `−${moneyMicros(resellerPromo.quote()!.discountMicros)}` : null}
               disabled={!planCode() || busy() === "purchase"}
-              onApply={applyResellerPromo}
-              onRemove={() => setResellerPromo(null)}
+              onApply={resellerPromo.apply}
+              onRemove={resellerPromo.remove}
             />
             <div class="hosting-order-card__total">
               <span>{tr("Due now")}</span>
-              <strong>{quote() ? moneyMicros(quote()!.promo?.totalMicros ?? quote()!.amountMicros) : tr("Calculating…")}</strong>
+              <strong aria-live="polite">{resellerDueMicros() !== null ? <PromoTotal quote={resellerPromo.quote()} micros={currentQuote()!.amountMicros} /> : tr("Calculating…")}</strong>
             </div>
             <OrderConsent id="reseller-order-consent" checked={resellerConsent()} onChange={setResellerConsent} />
-            <Button disabled={!resellerConsent() || !currentQuote() || !primaryDomain().trim() || busy() === "purchase" || flow.finishing() || selectedPlan()!.active === false} onClick={() => void purchase()}>
-              {busy() === "purchase" ? tr("Submitting order…") : currentQuote() ? tr("Pay {v0} from balance", { v0: moneyMicros(currentQuote()!.promo?.totalMicros ?? currentQuote()!.amountMicros) }) : tr("Calculating…")}
+            <Button disabled={!resellerConsent() || resellerDueMicros() === null || !primaryDomain().trim() || busy() === "purchase" || flow.finishing() || selectedPlan()!.active === false} onClick={() => void purchase()}>
+              {busy() === "purchase" ? tr("Submitting order…") : resellerDueMicros() !== null ? tr("Pay {v0} from balance", { v0: moneyMicros(resellerDueMicros()) }) : tr("Calculating…")}
             </Button>
             <p class="table-secondary">{tr("Eligible annual plan holders can claim the domain now or later in Domains. After the included first year, the domain renews at the standard domain price.")}</p>
           </aside>

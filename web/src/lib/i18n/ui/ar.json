@@ -2610,5 +2610,8 @@
 "Reseller plans have no managed option.": "لا يتوفر خيار مُدار لخطط الموزعين.",
 "This domain period is not currently available.": "هذه المدة غير متاحة حاليًا لهذا النطاق.",
 "Unable to get this price.": "تعذر الحصول على هذا السعر.",
-"Your code is checked after you sign in.": "يتم التحقق من رمزك بعد تسجيل الدخول."
+"Your code is checked after you sign in.": "يتم التحقق من رمزك بعد تسجيل الدخول.",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "لا ينطبق الرمز {code} على هذه المدة. اختر مدة أطول للحصول على الخصم.",
+"Code {code} is not valid or has ended.": "الرمز {code} غير صالح أو انتهت مدته.",
+"Subtotal": "المجموع الفرعي"
 }

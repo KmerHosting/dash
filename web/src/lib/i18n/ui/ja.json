@@ -2647,5 +2647,8 @@
 "Reseller plans have no managed option.": "リセラープランにはマネージドのオプションがありません。",
 "This domain period is not currently available.": "このドメイン期間は現在利用できません。",
 "Unable to get this price.": "この価格を取得できません。",
-"Your code is checked after you sign in.": "コードはサインイン後に確認されます。"
+"Your code is checked after you sign in.": "コードはサインイン後に確認されます。",
+"Code {code} does not apply to this period. Choose a longer one to get the discount.": "コード {code} はこの期間には適用されません。割引を受けるには、より長い期間を選択してください。",
+"Code {code} is not valid or has ended.": "コード {code} は無効か、終了しています。",
+"Subtotal": "小計"
 }

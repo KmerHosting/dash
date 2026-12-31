@@ -810,6 +810,12 @@
   gap: spacing.$spacing-03;
 }
 
+.promo-total-before {
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 .promo-code-field__saving {
   color: var(--cds-support-success);
   font-weight: 600;

@@ -54,6 +54,9 @@ describe('orders without an account', { timeout: 90_000 }, () => {
   let hostingPrice = 3_000_000;
   let domainPrice = 12;
   let payAnswer: () => Response;
+  // Answers about a promo code: the account's one, and the public one (none on an older function).
+  let promo: (order: { code: string; product: string; months: number; amountMicros: number }) => Response | Promise<Response>;
+  let publicPromo = false;
   let dispose: (() => void) | undefined;
   let assign: ReturnType<typeof vi.spyOn>;
 
@@ -125,6 +128,8 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     hostingPrice = 3_000_000;
     domainPrice = 12;
     payAnswer = () => reply({ order: { status: 'paid' } });
+    promo = () => reply({ error: { code: 'promo_invalid', message: 'This promo code has expired.' } }, 400);
+    publicPromo = false;
     forgetCatalog();
     setUiLocale('en');
     vi.stubGlobal('fetch', vi.fn(async (request: RequestInfo | URL, init?: RequestInit) => {
@@ -135,11 +140,13 @@ describe('orders without an account', { timeout: 90_000 }, () => {
       if (url.includes('dashboard-public-catalog')) {
         if (params.get('quote') === 'hosting') return reply({ amountMicros: (params.get('plan') === 'rs-start' ? 20_000_000 : hostingPrice) * Number(params.get('months')), monthlyRateMicros: 1, billingMonths: Number(params.get('months')), supportLevel: params.get('support') });
         if (params.get('quote') === 'domain') return reply({ customerPriceUsd: domainPrice });
+        if (params.get('quote') === 'promo' && publicPromo) return promo({ code: params.get('code')!, product: params.get('product')!, months: Number(params.get('months')), amountMicros: Number(params.get('amount')) });
+        if (params.has('quote')) return reply({ error: { code: 'invalid_quote', message: 'Use quote=hosting or quote=domain.' } }, 400);
         return reply({ currency: 'USD', sharedHosting: plans, emailHosting, lxc: [], domains: [] });
       }
       if (url.includes('api.kmerhosting.com/domain-search')) return reply(search(params.get('domain')!));
       if (url.includes('/pay-with-credit')) return payAnswer();
-      if (url.includes('promo%2Fquote') || url.includes('/promo/quote')) return reply({ error: { code: 'promo_invalid', message: 'This promo code has expired.' } }, 400);
+      if (url.includes('promo%2Fquote') || url.includes('/promo/quote')) return promo(body as Parameters<typeof promo>[0]);
       if (url.endsWith('?path=%2Faccount%2Fsummary')) return reply({ ...accountSummary, impersonation: null, credit: { balanceMicros: balance, balanceCents: balance / 10_000, updatedAt: null } });
       if (body.product) return product(body);
       if (url.includes('platform-status')) return reply({ maintenance: false });
@@ -415,5 +422,153 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     const purchases = calls.filter((call) => call.body.path === '/reseller/purchase' || call.body.payload?.action === 'purchase_service');
     expect(purchases).toHaveLength(1);
     if (kind === 'reseller') expect(purchases[0].body.payload.idempotencyKey).toBe(draft.idempotencyKey);
+  });
+
+  // Half price from 12 months, as a real code with a minimum period.
+  const halfYearly = (order: Parameters<typeof promo>[0]) => (order.months && order.months < 12
+    ? reply({ error: { code: 'promo_code_period_too_short', message: 'No.' } }, 409)
+    : reply({ ...order, discountMicros: order.amountMicros / 2, totalMicros: order.amountMicros / 2 }));
+  const before = () => document.querySelector('s.promo-total-before')?.textContent;
+  const askedPromo = () => calls.filter((call) => call.url.includes('quote=promo') || call.url.includes('promo%2Fquote') || call.url.includes('/promo/quote'));
+
+  it.each([
+    ['hosting', '/shared-hosting/?months=12&promo=half50', '$36.00', '$18.00'],
+    ['reseller', '/reseller-hosting/?months=12&promo=HALF50', '$240.00', '$120.00'],
+    ['email', '/email-hosting/?months=12&promo=HALF50', '$21.60', '$10.80'],
+    ['domain', '/domains/?domain=shop.com&promo=HALF50', '$12.00', '$6.00'],
+  ])('%s: a promo link shows its discount from the first view, signed out', async (_name, path, full, total) => {
+    publicPromo = true;
+    promo = halfYearly;
+    open(path);
+    await shown('Discount (HALF50)');
+    expect(text()).toContain(`Subtotal${full}`);
+    expect(text()).toContain(`−${total}`);
+    expect(before()).toBe(full);
+    await shown(`Pay ${total} from balance`);
+    expect(askedPromo()).toHaveLength(1);
+    expect(askedPromo()[0].auth).toBeNull();
+  });
+
+  it('a promo link without a plan chooses a paid one, with the period of the link', async () => {
+    publicPromo = true;
+    promo = halfYearly;
+    plans.unshift(plan('da-free', 'shared', 0));
+    try {
+      open('/shared-hosting/?months=12&promo=HALF50');
+      await shown('Pay $18.00 from balance');
+      expect(input('hosting-order-plan').value).toBe('da-starter');
+      expect(input('hosting-order-period').value).toBe('12');
+    } finally {
+      plans.shift();
+    }
+  });
+
+  it('a promo link says when the code does not apply to the period, and never keeps an old discount', async () => {
+    publicPromo = true;
+    promo = halfYearly;
+    open('/email-hosting/?months=12&promo=HALF50');
+    await shown('Pay $10.80 from balance');
+    const term = document.getElementById('email-order-term') as HTMLSelectElement;
+    term.value = '1';
+    term.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(text()).not.toContain('Discount (HALF50)');
+    expect(before()).toBeUndefined();
+    await shown('Code HALF50 does not apply to this period. Choose a longer one to get the discount.');
+    await shown('Pay $2.00 from balance');
+    term.value = '12';
+    term.dispatchEvent(new Event('change', { bubbles: true }));
+    await shown('Pay $10.80 from balance');
+    // The answer for 12 months was known.
+    expect(askedPromo()).toHaveLength(2);
+  });
+
+  it('an answer that comes after the period changed is not shown', async () => {
+    publicPromo = true;
+    let late: (() => void) | undefined;
+    promo = (order) => (order.months === 12 ? new Promise((resolve) => { late = () => resolve(halfYearly(order) as Response); }) : halfYearly(order));
+    open('/email-hosting/?months=12&promo=HALF50');
+    await vi.waitFor(() => expect(late).toBeTruthy(), { timeout: 40_000 });
+    expect(text()).toContain('Calculating…');
+    const term = document.getElementById('email-order-term') as HTMLSelectElement;
+    term.value = '1';
+    term.dispatchEvent(new Event('change', { bubbles: true }));
+    await shown('Pay $2.00 from balance');
+    late!();
+    await pause();
+    expect(text()).not.toContain('Discount (HALF50)');
+    expect(text()).toContain('Pay $2.00 from balance');
+  });
+
+  it('a promo link says that a code is over, in the language of the page', async () => {
+    publicPromo = true;
+    promo = () => reply({ error: { code: 'promo_code_expired', message: 'This promo code has expired.' } }, 409);
+    const speak = (locale: string) => window.dispatchEvent(new CustomEvent('kmerhosting:language-change', { detail: locale }));
+    speak('fr');
+    try {
+      open('/reseller-hosting/?months=3&promo=OLD');
+      await shown('Le code OLD n’est pas valide ou a expiré.');
+      expect(before()).toBeUndefined();
+    } finally {
+      speak('en');
+    }
+  });
+
+  it('a promo link works with the older public function and survives the sign-in', async () => {
+    promo = halfYearly;
+    open('/email-hosting/?months=12&promo=HALF50');
+    await shown('Your code is checked after you sign in.');
+    expect(text()).not.toContain('Discount (HALF50)');
+    await type('email-order-domain', 'shop.com');
+    await tick('email-order-consent');
+    await press('Pay $21.60 from balance');
+    await popup('Sign in to pay');
+    const [draft] = drafts();
+    close();
+    signIn();
+    balance = 50_000_000;
+    open(`/email-hosting/?order=1&draft=${draft.id}`);
+    await shown('Discount (HALF50)');
+    await press('Pay $10.80 from balance');
+    await vi.waitFor(() => expect(calls.find((call) => call.body.payload?.action === 'purchase_service')?.body.payload).toMatchObject({ promoCode: 'HALF50' }), { timeout: 40_000 });
+  });
+
+  it('a discount shown before signing in that is gone afterwards is announced, never charged at the full price', async () => {
+    publicPromo = true;
+    promo = halfYearly;
+    open('/shared-hosting/?months=12&promo=HALF50');
+    await type('hosting-order-domain', 'shop.com');
+    await tick('hosting-order-consent');
+    await press('Pay $18.00 from balance');
+    await popup('Sign in to pay');
+    const [draft] = drafts();
+    close();
+    signIn();
+    balance = 50_000_000;
+    promo = () => reply({ error: { code: 'promo_code_already_used', message: 'Used.' } }, 409);
+    open(`/shared-hosting/?order=1&draft=${draft.id}`);
+    await shown('You have already used this promo code.');
+    await pause();
+    expect(sent('/purchase')).toHaveLength(0);
+  });
+
+  it('signed in: a hosting order sends the code of the link, and none when it does not apply', async () => {
+    signIn();
+    balance = 50_000_000;
+    promo = halfYearly;
+    open('/shared-hosting/?months=12&promo=HALF50');
+    await shown('Discount (HALF50)');
+    await type('hosting-order-domain', 'shop.com');
+    await tick('hosting-order-consent');
+    await press('Pay $18.00 from balance');
+    await vi.waitFor(() => expect(sent('/purchase')[0]?.body.payload).toMatchObject({ promoCode: 'HALF50', billingMonths: 12 }), { timeout: 40_000 });
+    close();
+    calls = [];
+    open('/shared-hosting/?months=3&promo=HALF50');
+    await shown('Code HALF50 does not apply to this period.');
+    await type('hosting-order-domain', 'shop.com');
+    await tick('hosting-order-consent');
+    await press('Pay $9.00 from balance');
+    await vi.waitFor(() => expect(sent('/purchase')).toHaveLength(1), { timeout: 40_000 });
+    expect(sent('/purchase')[0].body.payload.promoCode).toBeUndefined();
   });
 });

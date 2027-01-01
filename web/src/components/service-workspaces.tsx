@@ -179,7 +179,7 @@ function moneyMicros(value: unknown) {
   return moneyUsd(Number(value || 0) / 1_000_000);
 }
 
-function statusTag(status: unknown) {
+function statusTag(status: unknown, label = readable(status || "unknown")) {
   const value = String(status || "unknown").toLowerCase();
   const type = value === "active" || value === "completed" || value === "paid"
     ? "green"
@@ -188,7 +188,23 @@ function statusTag(status: unknown) {
       : value === "pending" || value === "processing" || value === "provisioning"
         ? "purple"
         : "gray";
-  return <Tag class="kh-dot" type={type}>{readable(status || "unknown")}</Tag>;
+  return <Tag class="kh-dot" type={type}>{label}</Tag>;
+}
+
+// The domain header shows several states in a row, so each label names its subject.
+function domainStatusLabel(status: unknown) {
+  switch (String(status || "").toLowerCase()) {
+    case "active": return tr("Domain active");
+    case "pending": return tr("Domain pending");
+    case "transfer_pending": return tr("Domain transfer pending");
+    case "expired": return tr("Domain expired");
+    case "grace": return tr("Domain in grace period");
+    case "redemption": return tr("Domain in redemption period");
+    case "suspended": return tr("Domain suspended");
+    case "failed": return tr("Domain setup failed");
+    case "cancelled": return tr("Domain cancelled");
+    default: return status ? readable(status) : tr("Domain status unknown");
+  }
 }
 
 // Workspace feedback shows as a floating toast, like the rest of the Dashboard.
@@ -1930,9 +1946,9 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                             <div class="domain-detail__identity">
                               <h3>{selected()!.domain_name}</h3>
                               <div class="domain-detail__tags">
-                                {statusTag(selected()!.status)}
+                                {statusTag(selected()!.status, domainStatusLabel(selected()!.status))}
                                 <Tag class="kh-dot" size="sm" type={selected()!.auto_renew ? "green" : "gray"}>{selected()!.auto_renew ? tr("Auto-renew on") : tr("Auto-renew off")}</Tag>
-                                <Tag class="kh-dot" size="sm" type={selected()!.locked ? "green" : "red"}>{selected()!.locked ? tr("Locked") : tr("Unlocked")}</Tag>
+                                <Tag class="kh-dot" size="sm" type={selected()!.locked ? "green" : "red"}>{selected()!.locked ? tr("Transfer lock on") : tr("Transfer lock off")}</Tag>
                                 <Tag class="kh-dot" size="sm" type={selected()!.privacy_enabled ? "green" : "gray"}>{selected()!.privacy_enabled ? tr("Privacy on") : tr("Privacy off")}</Tag>
                               </div>
                               <MetaLine items={[`Expires ${formatDate(selected()!.expires_at)}`, tr("Last synced {v0}", { v0: formatDate(selected()!.last_synced_at, true) })]} />

@@ -296,10 +296,10 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
         <div class="domain-detail__identity">
           <h3>{props.domain.name}</h3>
           <div class="domain-detail__tags">
-            <Tag class="kh-dot" size="sm" type={expired() ? "red" : "green"}>{expired() ? tr("Expired") : tr("Active")}</Tag>
+            <Tag class="kh-dot" size="sm" type={expired() ? "red" : "green"}>{expired() ? tr("Domain expired") : tr("Domain active")}</Tag>
             <Tag class="kh-dot" size="sm" type="gray">{tr("Registrar: Spaceship")}</Tag>
             <Tag class="kh-dot" size="sm" type={autoRenew() ? "green" : "gray"}>{autoRenew() ? tr("Auto-renew on") : tr("Auto-renew off")}</Tag>
-            <Tag class="kh-dot" size="sm" type={locked() ? "green" : "red"}>{locked() ? tr("Locked") : tr("Unlocked")}</Tag>
+            <Tag class="kh-dot" size="sm" type={locked() ? "green" : "red"}>{locked() ? tr("Transfer lock on") : tr("Transfer lock off")}</Tag>
             <Tag class="kh-dot" size="sm" type={privacyHigh() ? "green" : "gray"}>{privacyHigh() ? tr("Privacy on") : tr("Privacy off")}</Tag>
           </div>
           <MetaLine items={[tr("Expires {v0}", { v0: formatDate(expiresAt()) }), props.domain.lastSyncedAt ? tr("Last synced {v0}", { v0: formatDate(props.domain.lastSyncedAt) }) : null]} />

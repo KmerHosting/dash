@@ -28,6 +28,9 @@ describe('switching between managed domains', { timeout: 30_000 }, () => {
     await vi.waitFor(() => {
       expect(document.body.textContent).not.toContain('Internal Server Error');
       expect(opened()).toEqual([name]);
+      // Every part of the page has loaded, hidden tabs included: the next switch has to remove them all.
+      const page = document.querySelector('.domain-detail')!.textContent!;
+      for (const part of name.startsWith('ship') ? ['Registrar: Spaceship', 'Mar 10, 2027', 'Automatic renewal', '198.51.100.20'] : ['Jan 10, 2028', 'Automatic renewal', '192.0.2.10']) expect(page).toContain(part);
     }, { timeout: 5_000 });
   };
   const manage = async (name: string) => {
@@ -41,6 +44,7 @@ describe('switching between managed domains', { timeout: 30_000 }, () => {
     document.body.append(root);
     dispose = render(() => <App />, root);
     await vi.waitFor(() => expect(opened()).toEqual([name]), { timeout: 20_000 });
+    await showsOnly(name);
   };
 
   beforeEach(() => {
@@ -52,7 +56,7 @@ describe('switching between managed domains', { timeout: 30_000 }, () => {
       // Spaceship domains (dashboard-spaceship-provider).
       if (url.endsWith('?path=%2Flist')) return reply({ domains: [shipOne, shipTwo] });
       if (url.endsWith('?path=%2Fdetails')) return reply({ domain: { autoRenew: false, renewsAt: null, expiresAt: null, registeredAt: null, billingHold: false, cancellationScheduled: false }, registration: null });
-      if (url.endsWith('?path=%2Fdns%2Flist')) return reply({ records: [] });
+      if (url.endsWith('?path=%2Fdns%2Flist')) return reply({ records: [{ type: 'A', name: '@', address: '198.51.100.20', ttl: 3600 }] });
       // Domains of the current registrar (product gateway).
       if (body.product === 'domain') {
         if (body.path === '/dash') return reply({ domains, orders: [], balanceUsd: 12.5, balanceSource: 'dash', registrarEnvironment: 'production', testMode: false });
@@ -83,7 +87,6 @@ describe('switching between managed domains', { timeout: 30_000 }, () => {
   it('opens a Spaceship domain while another domain is open', async () => {
     await open('first.example');
     await manage('ship-one.example');
-    expect(document.querySelector('.domain-detail')!.textContent).toContain('Registrar: Spaceship');
   });
 
   it('opens another domain while a Spaceship domain is open', async () => {
@@ -109,7 +112,6 @@ describe('switching between managed domains', { timeout: 30_000 }, () => {
     await open('first.example');
     for (const name of ['second.example', 'ship-one.example', 'first.example', 'ship-two.example', 'ship-one.example', 'second.example', 'first.example']) {
       await manage(name);
-      await vi.waitFor(() => expect(document.querySelector('.domain-detail')!.textContent).toContain(name.startsWith('ship') ? '2027' : '2028'));
     }
   });
 });

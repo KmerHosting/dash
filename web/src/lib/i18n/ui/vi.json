@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Tên miền phụ KmerHosting miễn phí không còn được cung cấp. Hãy dùng tên miền của bạn.",
 "Free .com domain for the first year with a 1-year plan": "Miễn phí tên miền .com năm đầu tiên với gói 1 năm",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "Miễn phí tên miền .com, .org, .pro hoặc .net năm đầu tiên với gói 1 năm",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "Miễn phí tên miền .com, .net hoặc .org năm đầu tiên với gói 1 năm",
+"Activity": "Hoạt động",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Các gói trả phí theo năm bao gồm một tên miền .com, .org, .pro hoặc .net năm đầu.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "Đang kích hoạt. Quyền truy cập DirectAdmin sẽ xuất hiện ở đây khi sẵn sàng.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} miễn phí trong {v1} tháng, trên tên miền bạn đã sở hữu. Không bị tính phí và tự động gia hạn vẫn tắt.",

@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "不再提供免費的 KmerHosting 子網域。請使用您自己的網域。",
 "Free .com domain for the first year with a 1-year plan": "購買 1 年方案，首年免費贈送 .com 網域",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "購買 1 年方案，首年免費贈送 .com、.org、.pro 或 .net 網域",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "購買 1 年方案，首年免費贈送 .com、.net 或 .org 網域",
+"Activity": "活動",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "按年付費方案包含一個首年 .com、.org、.pro 或 .net 網域。",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "正在啟用。DirectAdmin 存取權限就緒後將顯示在此處。",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} 在您已擁有的網域上免費 {v1} 個月。不收取任何費用，自動續訂保持關閉。",

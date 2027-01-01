@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "زیردامنه‌های رایگان KmerHosting دیگر در دسترس نیستند. از دامنه خودتان استفاده کنید.",
 "Free .com domain for the first year with a 1-year plan": "دامنهٔ ‎.com رایگان در سال اول با طرح یک‌ساله",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "دامنهٔ ‎.com، ‎.org، ‎.pro یا ‎.net رایگان در سال اول با طرح یک‌ساله",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "دامنهٔ ‎.com، ‎.net یا ‎.org رایگان در سال اول با طرح یک‌ساله",
+"Activity": "فعالیت",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "بسته‌های پولی سالانه یک دامنه .com، .org، .pro یا .net برای سال اول شامل می‌شوند.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "فعال‌سازی در حال انجام است. دسترسی DirectAdmin هنگام آماده شدن اینجا نمایش داده می‌شود.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} به مدت {v1} ماه رایگان است، روی دامنه‌ای که از قبل دارید. هزینه‌ای دریافت نمی‌شود و تمدید خودکار خاموش می‌ماند.",

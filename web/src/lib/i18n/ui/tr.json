@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Ücretsiz KmerHosting alt alan adları artık sunulmuyor. Kendi alan adınızı kullanın.",
 "Free .com domain for the first year with a 1-year plan": "1 yıllık planla ilk yıl ücretsiz .com alan adı",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "1 yıllık planla ilk yıl ücretsiz .com, .org, .pro veya .net alan adı",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "1 yıllık planla ilk yıl ücretsiz .com, .net veya .org alan adı",
+"Activity": "Etkinlik",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Yıllık ücretli paketler ilk yıl için bir .com, .org, .pro veya .net alan adı içerir.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "Etkinleştirme sürüyor. DirectAdmin erişimi hazır olduğunda burada görünecek.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0}, zaten sahip olduğunuz bir alan adında {v1} ay ücretsizdir. Hiçbir ücret alınmaz ve otomatik yenileme kapalı kalır.",

@@ -2646,5 +2646,10 @@
 "Code {code} is not valid or has ended.": "Il codice {code} non è valido o è scaduto.",
 "Subtotal": "Subtotale",
 "Your request has been received": "La tua richiesta è stata ricevuta",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "La tua richiesta è in attesa di approvazione. Non serve inviarla di nuovo. Ti scriveremo via email quando ci saranno novità."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "La tua richiesta è in attesa di approvazione. Non serve inviarla di nuovo. Ti scriveremo via email quando ci saranno novità.",
+"Invoice and receipt": "Fattura e ricevuta",
+"Account top-up": "Ricarica del conto",
+"Purchases and renewals: {v0}": "Acquisti e rinnovi: {v0}",
+"Added to your balance: {v0}": "Aggiunto al tuo saldo: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Una ricarica aggiunge denaro al tuo saldo, che i tuoi acquisti poi utilizzano. È lo stesso denaro, non un secondo pagamento."
 }

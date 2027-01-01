@@ -2643,5 +2643,10 @@
 "Code {code} is not valid or has ended.": "Code {code} is ongeldig of verlopen.",
 "Subtotal": "Subtotaal",
 "Your request has been received": "Je aanvraag is ontvangen",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Je aanvraag wacht op goedkeuring. Je hoeft hem niet opnieuw te versturen. We mailen je zodra er nieuws is."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Je aanvraag wacht op goedkeuring. Je hoeft hem niet opnieuw te versturen. We mailen je zodra er nieuws is.",
+"Invoice and receipt": "Factuur en ontvangstbewijs",
+"Account top-up": "Opwaardering van het account",
+"Purchases and renewals: {v0}": "Aankopen en verlengingen: {v0}",
+"Added to your balance: {v0}": "Toegevoegd aan je saldo: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Een opwaardering voegt geld toe aan je saldo, dat je daarna voor je aankopen gebruikt. Het is hetzelfde geld, geen tweede betaling."
 }

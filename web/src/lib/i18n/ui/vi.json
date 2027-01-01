@@ -2649,5 +2649,10 @@
 "Code {code} is not valid or has ended.": "Mã {code} không hợp lệ hoặc đã hết hạn.",
 "Subtotal": "Tạm tính",
 "Your request has been received": "Chúng tôi đã nhận được yêu cầu của bạn",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Yêu cầu của bạn đang chờ phê duyệt. Bạn không cần gửi lại. Chúng tôi sẽ gửi email cho bạn khi có cập nhật."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Yêu cầu của bạn đang chờ phê duyệt. Bạn không cần gửi lại. Chúng tôi sẽ gửi email cho bạn khi có cập nhật.",
+"Invoice and receipt": "Hóa đơn và biên nhận",
+"Account top-up": "Nạp tiền vào tài khoản",
+"Purchases and renewals: {v0}": "Mua hàng và gia hạn: {v0}",
+"Added to your balance: {v0}": "Đã thêm vào số dư: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Nạp tiền sẽ thêm tiền vào số dư của bạn, sau đó các đơn mua dùng số tiền này. Đó là cùng một khoản tiền, không phải lần thanh toán thứ hai."
 }

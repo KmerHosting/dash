@@ -2653,5 +2653,10 @@
 "Code {code} is not valid or has ended.": "コード {code} は無効か、終了しています。",
 "Subtotal": "小計",
 "Your request has been received": "リクエストを受け付けました",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "リクエストは承認待ちです。もう一度送信する必要はありません。進展がありましたらメールでお知らせします。"
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "リクエストは承認待ちです。もう一度送信する必要はありません。進展がありましたらメールでお知らせします。",
+"Invoice and receipt": "請求書と領収書",
+"Account top-up": "アカウントへのチャージ",
+"Purchases and renewals: {v0}": "購入と更新：{v0}",
+"Added to your balance: {v0}": "残高に追加：{v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "チャージすると残高にお金が追加され、購入時にその残高が使われます。同じお金であり、二重の支払いではありません。"
 }

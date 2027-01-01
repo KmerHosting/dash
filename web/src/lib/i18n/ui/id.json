@@ -2647,5 +2647,10 @@
 "Code {code} is not valid or has ended.": "Kode {code} tidak valid atau sudah berakhir.",
 "Subtotal": "Subtotal",
 "Your request has been received": "Permintaan Anda telah diterima",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Permintaan Anda sedang menunggu persetujuan. Anda tidak perlu mengirimnya lagi. Kami akan mengirim email jika ada kabar terbaru."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Permintaan Anda sedang menunggu persetujuan. Anda tidak perlu mengirimnya lagi. Kami akan mengirim email jika ada kabar terbaru.",
+"Invoice and receipt": "Faktur dan kuitansi",
+"Account top-up": "Isi ulang akun",
+"Purchases and renewals: {v0}": "Pembelian dan perpanjangan: {v0}",
+"Added to your balance: {v0}": "Ditambahkan ke saldo Anda: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Isi ulang menambahkan uang ke saldo Anda, lalu pembelian Anda memakainya. Ini uang yang sama, bukan pembayaran kedua."
 }

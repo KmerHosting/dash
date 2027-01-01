@@ -2650,5 +2650,10 @@
 "Code {code} is not valid or has ended.": "{code} কোডটি বৈধ নয় বা এর মেয়াদ শেষ হয়েছে।",
 "Subtotal": "উপমোট",
 "Your request has been received": "আপনার অনুরোধ পাওয়া গেছে",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "আপনার অনুরোধ অনুমোদনের অপেক্ষায় আছে। এটি আবার পাঠানোর দরকার নেই। কোনো আপডেট থাকলে আমরা আপনাকে ইমেল করব।"
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "আপনার অনুরোধ অনুমোদনের অপেক্ষায় আছে। এটি আবার পাঠানোর দরকার নেই। কোনো আপডেট থাকলে আমরা আপনাকে ইমেল করব।",
+"Invoice and receipt": "ইনভয়েস ও রসিদ",
+"Account top-up": "অ্যাকাউন্ট টপ-আপ",
+"Purchases and renewals: {v0}": "কেনাকাটা ও নবায়ন: {v0}",
+"Added to your balance: {v0}": "আপনার ব্যালেন্সে যোগ হয়েছে: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "টপ-আপ আপনার ব্যালেন্সে টাকা যোগ করে, তারপর আপনার কেনাকাটায় সেই টাকা ব্যবহার হয়। এটি একই টাকা, দ্বিতীয় পেমেন্ট নয়।"
 }

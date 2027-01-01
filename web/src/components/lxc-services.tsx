@@ -185,7 +185,7 @@ export function createVpsUsage(servers: Accessor<LxcService[]>, accountLoading: 
 /** The refresh button of one server. */
 export function VpsRefresh(props: { id: string; usage: VpsUsage }) {
   return (
-    <IconButton
+    <IconButton data-kh-track="vps_refresh.refresh"
       kind="ghost" size="sm" align="top-end" label={tr("Refresh")}
       class={props.usage.refreshing(props.id) ? "vps-box__refresh vps-box__refresh--busy" : "vps-box__refresh"}
       disabled={props.usage.busy(props.id)}
@@ -248,7 +248,7 @@ export function ServerBox(props: { item: LxcService; usage: VpsUsage; logo?: JSX
         <VpsMeters id={props.item.id} usage={props.usage} />
         <footer class="vps-box__foot">
           <span class="vps-box__updated">{props.usage.updated(props.item.id)}</span>
-          <Button kind="tertiary" size="sm" disabled={opening()} aria-label={`${tr("Manage")} ${serverName(props.item)}`} onClick={() => void manage()}>{opening() ? tr("Opening…") : tr("Manage")}</Button>
+          <Button data-kh-track="server_box.manage" kind="tertiary" size="sm" disabled={opening()} aria-label={`${tr("Manage")} ${serverName(props.item)}`} onClick={() => void manage()}>{opening() ? tr("Opening…") : tr("Manage")}</Button>
         </footer>
       </Show>
     </article>
@@ -303,14 +303,14 @@ export function LxcServicesWorkspace(props: {
         fallback={
           <div class="vps-empty">
             <h2>{pages().lxcServicesEmpty}</h2>
-            <Button renderIcon={Add} onClick={() => props.onPricing()}>{pages().lxcServicesViewPlans}</Button>
+            <Button data-kh-track="lxc_services.on_pricing" renderIcon={Add} onClick={() => props.onPricing()}>{pages().lxcServicesViewPlans}</Button>
           </div>
         }
       >
         <div class="vps-page">
           <div class="vps-page__head">
             <h2>{props.title ?? pages().lxcServicesInstances}</h2>
-            <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => void props.onOpen("/dashboard/instances")}>{pages().lxcServicesOpenPortal}</Button>
+            <Button data-kh-track="lxc_services.on_open" kind="ghost" size="sm" renderIcon={Launch} onClick={() => void props.onOpen("/dashboard/instances")}>{pages().lxcServicesOpenPortal}</Button>
           </div>
           <div class="vps-boxes">
             <For each={servers()}>

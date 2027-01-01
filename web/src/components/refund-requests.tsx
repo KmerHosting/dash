@@ -101,7 +101,7 @@ export function RefundRequests() {
       <h3>{copy().title}</h3>
       <p>{windows(copy().intro)}</p>
       {data()!.eligible.map((item) => (
-        <ActionableNotification
+        <ActionableNotification data-kh-track="refund_requests.amount_usd"
           kind="info"
           lowContrast
           hideCloseButton
@@ -135,7 +135,7 @@ export function RefundRequests() {
           </StructuredListWrapper>
         </>
       ) : null}
-      <Modal
+      <Modal data-kh-track="refund_requests.modal_title"
         open={Boolean(target())}
         modalHeading={copy().modalTitle}
         primaryButtonText={copy().submit}

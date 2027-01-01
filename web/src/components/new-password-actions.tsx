@@ -65,10 +65,10 @@ export function NewPasswordActions(props: { disabled?: boolean }) {
   return (
     <>
       <span ref={marker} hidden />
-      <IconButton type="button" kind="ghost" size="sm" align="bottom-end" label={passwordGeneratorCopy(locale()).label} disabled={props.disabled} onClick={() => void generate()}>
+      <IconButton data-kh-notrack type="button" kind="ghost" size="sm" align="bottom-end" label={passwordGeneratorCopy(locale()).label} disabled={props.disabled} onClick={() => void generate()}>
         <MagicWand />
       </IconButton>
-      <IconButton type="button" kind="ghost" size="sm" align="bottom-end" label={extra().downloadPassword} disabled={props.disabled || !filled()} onClick={download}>
+      <IconButton data-kh-notrack type="button" kind="ghost" size="sm" align="bottom-end" label={extra().downloadPassword} disabled={props.disabled || !filled()} onClick={download}>
         <Download />
       </IconButton>
     </>

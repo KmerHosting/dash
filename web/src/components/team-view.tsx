@@ -37,7 +37,7 @@ function AccessModal(props: { draft: Draft | null; busy: boolean; error: string;
   const roles = () => roleOptions.filter((role) => ROLES[role].every(mayGive));
   const change = (next: Permission[]) => props.draft && props.onChange({ ...props.draft, permissions: PERMISSIONS.filter((entry) => entry === "services.view" || next.includes(entry)) });
   return (
-    <Modal
+    <Modal data-kh-notrack
       open={Boolean(props.draft)}
       modalHeading={props.draft?.member ? tr("Change access") : tr("Invite a person")}
       modalLabel={props.draft?.member ? props.draft.member.name || props.draft.member.email : undefined}
@@ -64,7 +64,7 @@ function AccessModal(props: { draft: Draft | null; busy: boolean; error: string;
         </div>
       </Show>
       <div class="modal-field">
-        <Select
+        <Select data-kh-notrack
           id="team-role"
           labelText={tr("Role")}
           value={roleOf(permissions())}
@@ -77,7 +77,7 @@ function AccessModal(props: { draft: Draft | null; busy: boolean; error: string;
       <fieldset class="modal-field">
         <legend>{tr("What this person can do")}</legend>
         {PERMISSIONS.map((permission) => (
-          <Checkbox
+          <Checkbox data-kh-notrack
             id={`team-permission-${permission.replace(".", "-")}`}
             labelText={permissionLabel(permission)}
             checked={permissions().includes(permission)}
@@ -199,7 +199,7 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
             ? (
               <>
                 <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load the team")} subtitle={error()} />
-                <Button kind="tertiary" size="sm" onClick={() => void load()}>{tr("Try again")}</Button>
+                <Button data-kh-notrack kind="tertiary" size="sm" onClick={() => void load()}>{tr("Try again")}</Button>
               </>
             )
             : <SectionSkeleton lines={3} />}
@@ -210,7 +210,7 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
             <span class="team-mark" aria-hidden="true"><UserAvatar size={24} /></span>
             <h3>{tr("People on this account")}</h3>
             <p>{tr("Give other people access to this account, with the permissions you choose.")}</p>
-            <Button size="sm" renderIcon={Add} disabled={busy()} onClick={invite}>{tr("Invite a person")}</Button>
+            <Button data-kh-notrack size="sm" renderIcon={Add} disabled={busy()} onClick={invite}>{tr("Invite a person")}</Button>
           </section>
         )}>
           <section class="svc-panel team-panel">
@@ -219,8 +219,8 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
                 <h3>{tr("People on this account")}</h3>
                 <p>{tr("{count} of {limit} places used", { count: others(), limit: team()!.limit })}</p>
               </div>
-              <IconButton kind="ghost" size="sm" align="bottom" label={tr("Refresh")} class="vps-box__refresh" disabled={busy()} onClick={() => void load()}><Renew size={16} /></IconButton>
-              <Button size="sm" renderIcon={Add} disabled={busy() || others() >= team()!.limit} onClick={invite}>{tr("Invite a person")}</Button>
+              <IconButton data-kh-notrack kind="ghost" size="sm" align="bottom" label={tr("Refresh")} class="vps-box__refresh" disabled={busy()} onClick={() => void load()}><Renew size={16} /></IconButton>
+              <Button data-kh-notrack size="sm" renderIcon={Add} disabled={busy() || others() >= team()!.limit} onClick={invite}>{tr("Invite a person")}</Button>
             </div>
             {error() ? <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load the team")} subtitle={error()} /> : null}
             <ul class="team-list">
@@ -228,8 +228,8 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
                 <Row mark={initial(person.name || person.email)} title={person.name || person.email} role={roleLabel(person.role)} details={[person.name ? person.email : "", tr("Since {date}", { date: day(person.since) })].filter(Boolean).join(" · ")}>
                   {person.canChange ? (
                     <>
-                      <Button kind="ghost" size="sm" disabled={busy()} onClick={() => open({ member: person, email: person.email, permissions: person.permissions })}>{tr("Change access")}</Button>
-                      <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => setConfirm({ kind: "remove", person })}>{tr("Remove access")}</Button>
+                      <Button data-kh-notrack kind="ghost" size="sm" disabled={busy()} onClick={() => open({ member: person, email: person.email, permissions: person.permissions })}>{tr("Change access")}</Button>
+                      <Button data-kh-notrack kind="danger--ghost" size="sm" disabled={busy()} onClick={() => setConfirm({ kind: "remove", person })}>{tr("Remove access")}</Button>
                     </>
                   ) : null}
                 </Row>
@@ -238,8 +238,8 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
                 <Row mark={<Email size={16} />} quiet title={invitation.email} role={roleLabel(invitation.role)} details={invitation.expired ? tr("Invitation expired") : tr("Invited, expires on {date}", { date: day(invitation.expiresAt) })}>
                   {invitation.canChange ? (
                     <>
-                      <Button kind="ghost" size="sm" disabled={busy()} onClick={() => void run(() => send(invitation.email, invitation.permissions), notifyError)}>{tr("Send again")}</Button>
-                      <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => void cancelInvitation(invitation)}>{tr("Cancel invitation")}</Button>
+                      <Button data-kh-notrack kind="ghost" size="sm" disabled={busy()} onClick={() => void run(() => send(invitation.email, invitation.permissions), notifyError)}>{tr("Send again")}</Button>
+                      <Button data-kh-notrack kind="danger--ghost" size="sm" disabled={busy()} onClick={() => void cancelInvitation(invitation)}>{tr("Cancel invitation")}</Button>
                     </>
                   ) : null}
                 </Row>
@@ -260,8 +260,8 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
           <ul class="team-list">
             {props.overview!.accounts.map((account) => (
               <Row mark={initial(account.name)} title={account.name} role={roleLabel(account.role)} details={account.email}>
-                <Button kind="ghost" size="sm" onClick={() => openMemberAccount(account)}>{tr("Open")}</Button>
-                <Button kind="danger--ghost" size="sm" disabled={busy()} onClick={() => setConfirm({ kind: "leave", account })}>{tr("Leave")}</Button>
+                <Button data-kh-notrack kind="ghost" size="sm" onClick={() => openMemberAccount(account)}>{tr("Open")}</Button>
+                <Button data-kh-notrack kind="danger--ghost" size="sm" disabled={busy()} onClick={() => setConfirm({ kind: "leave", account })}>{tr("Leave")}</Button>
               </Row>
             ))}
           </ul>
@@ -269,7 +269,7 @@ export function TeamView(props: { overview: TeamOverview | null; onOverview: () 
       </Show>
 
       <AccessModal draft={draft()} busy={busy()} error={draftError()} onChange={setDraft} onClose={() => setDraft(null)} onSubmit={() => void submit()} />
-      <Modal
+      <Modal data-kh-notrack
         open={Boolean(confirm())}
         danger
         modalHeading={confirm()?.kind === "leave" ? tr("Leave this account?") : tr("Remove access?")}
@@ -317,8 +317,8 @@ export function TeamInvitations(props: { overview: TeamOverview | null; onAnswer
             <p>{tr("Role: {role}. Sent by {email}.", { role: roleLabel(invitation.role), email: invitation.account.email })}</p>
           </div>
           <div class="invite-note__actions">
-            <Button size="sm" disabled={busy()} onClick={() => void answer(invitation, true)}>{tr("Accept")}</Button>
-            <Button size="sm" kind="ghost" disabled={busy()} onClick={() => void answer(invitation, false)}>{tr("Decline")}</Button>
+            <Button data-kh-notrack size="sm" disabled={busy()} onClick={() => void answer(invitation, true)}>{tr("Accept")}</Button>
+            <Button data-kh-notrack size="sm" kind="ghost" disabled={busy()} onClick={() => void answer(invitation, false)}>{tr("Decline")}</Button>
           </div>
         </section>
       ))}

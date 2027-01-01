@@ -3,7 +3,7 @@ import { children, createEffect, createMemo, createSignal, For, on, onCleanup, o
 import { ChevronDown, Close, Search as SearchIcon, View, ViewOff, WarningAltFilled, WarningFilled, Checkmark, Add, Subtract } from './icons';
 import { Tooltip } from './button';
 import type { ButtonKind, ButtonSize } from './button';
-import { cx, uid } from './util';
+import { cx, tracked, uid } from './util';
 
 /** The event shape ported handlers read: `event.target.value`, `event.currentTarget`. */
 export type FieldEvent<T extends HTMLElement> = Event & { target: T; currentTarget: T };
@@ -304,6 +304,7 @@ export function PasswordInput(props: PasswordInputProps) {
           <Tooltip align={align()} class="cds--toggle-password-tooltip cds--icon-tooltip" label={visible() ? local.hidePasswordLabel ?? 'Hide password' : local.showPasswordLabel ?? 'Show password'}>
             <button
               type="button"
+              data-kh-notrack=""
               class={cx('cds--text-input--password__visibility__toggle', 'cds--btn', 'cds--tooltip__trigger', 'cds--tooltip--a11y', `cds--tooltip--${position()}`, `cds--tooltip--align-${alignment()}`)}
               disabled={local.disabled}
               onClick={(event) => {
@@ -580,6 +581,7 @@ export function Checkbox(props: CheckboxProps) {
         ref={input}
         type="checkbox"
         class="cds--checkbox"
+        {...tracked(props)}
         id={props.id}
         name={props.name}
         value={props.value}
@@ -648,6 +650,7 @@ export function Toggle(props: ToggleProps) {
         id={props.id}
         class="cds--toggle__button"
         role="switch"
+        {...tracked(props)}
         aria-checked={checked()}
         aria-labelledby={props['aria-labelledby'] ?? (props.labelText ? labelId() : undefined)}
         disabled={props.disabled}
@@ -711,7 +714,7 @@ export function Search(props: SearchProps) {
         local.class,
       )}
     >
-      <div class="cds--search-magnifier" tabIndex={-1} onClick={() => input.focus()}>
+      <div class="cds--search-magnifier" data-kh-notrack="" tabIndex={-1} onClick={() => input.focus()}>
         <SearchIcon class="cds--search-magnifier-icon" />
       </div>
       <label id={`${id}-search`} for={id} class="cds--label">
@@ -746,6 +749,7 @@ export function Search(props: SearchProps) {
         class={cx('cds--search-close', { 'cds--search-close--hidden': empty() })}
         disabled={local.disabled}
         type="button"
+        data-kh-notrack=""
         onClick={() => {
           input.value = '';
           setEmpty(true);
@@ -837,6 +841,7 @@ export function NumberInput(props: NumberInputProps) {
                 class="cds--number__control-btn down-icon"
                 tabIndex={-1}
                 type="button"
+                data-kh-notrack=""
                 disabled={state().disabled || props.readOnly}
                 onClick={(event) => stepBy(event, 'down')}
               >
@@ -848,6 +853,7 @@ export function NumberInput(props: NumberInputProps) {
                 class="cds--number__control-btn up-icon"
                 tabIndex={-1}
                 type="button"
+                data-kh-notrack=""
                 disabled={state().disabled || props.readOnly}
                 onClick={(event) => stepBy(event, 'up')}
               >
@@ -957,6 +963,7 @@ export function Dropdown<T>(props: ListProps<T>) {
           id={props.id}
           class="cds--list-box__field"
           aria-haspopup="listbox"
+          {...tracked(props)}
           aria-expanded={open()}
           aria-labelledby={props.titleText ? labelId : undefined}
           disabled={props.disabled}
@@ -987,6 +994,7 @@ export function Dropdown<T>(props: ListProps<T>) {
               {(item, index) => (
                 <li
                   role="option"
+                  data-kh-notrack=""
                   aria-selected={item === selected()}
                   class={cx('cds--list-box__menu-item', {
                     'cds--list-box__menu-item--active': item === selected(),
@@ -1066,6 +1074,7 @@ export function ComboBox<T>(props: ListProps<T> & { shouldFilterItem?: (data: { 
             id={props.id}
             role="combobox"
             aria-autocomplete="list"
+            {...tracked(props)}
             aria-expanded={open()}
             aria-haspopup="listbox"
             autocomplete="off"
@@ -1113,6 +1122,7 @@ export function ComboBox<T>(props: ListProps<T> & { shouldFilterItem?: (data: { 
             <div
               role="button"
               class="cds--list-box__selection"
+              data-kh-notrack=""
               tabIndex={0}
               title={tr("Clear selected item")}
               aria-label={tr("Clear selected item")}
@@ -1121,7 +1131,7 @@ export function ComboBox<T>(props: ListProps<T> & { shouldFilterItem?: (data: { 
               <Close />
             </div>
           </Show>
-          <button type="button" class={cx('cds--list-box__menu-icon', { 'cds--list-box__menu-icon--open': open() })} aria-label={open() ? 'Close' : 'Open'} tabIndex={-1} disabled={props.disabled} onClick={() => setOpen(!open())}>
+          <button type="button" class={cx('cds--list-box__menu-icon', { 'cds--list-box__menu-icon--open': open() })} aria-label={open() ? 'Close' : 'Open'} {...tracked(props)} tabIndex={-1} disabled={props.disabled} onClick={() => setOpen(!open())}>
             <ChevronDown />
           </button>
         </div>
@@ -1131,6 +1141,7 @@ export function ComboBox<T>(props: ListProps<T> & { shouldFilterItem?: (data: { 
               {(item, index) => (
                 <li
                   role="option"
+                  data-kh-notrack=""
                   aria-selected={item === selected()}
                   class={cx('cds--list-box__menu-item', {
                     'cds--list-box__menu-item--active': item === selected(),
@@ -1186,6 +1197,7 @@ export function FileUploaderButton(props: {
           [`cds--layout--size-${props.size}`]: Boolean(props.size),
         })}
         disabled={props.disabled}
+        {...tracked(props)}
         onClick={() => input.click()}
       >
         {label()}
@@ -1193,6 +1205,7 @@ export function FileUploaderButton(props: {
       <input
         ref={input}
         class="cds--visually-hidden"
+        data-kh-notrack=""
         type="file"
         tabIndex={-1}
         id={id}

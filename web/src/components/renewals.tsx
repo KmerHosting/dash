@@ -246,7 +246,7 @@ export function Renewals() {
       <Layer withBackground class="dash-section renewals-section">
         <div class="section-heading">
           <div><h2>{r().title}</h2><p>{r().description}</p></div>
-          <Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={Boolean(savingKey())}>{__dashCopy().copy.refresh}</Button>
+          <Button data-kh-track="renewals.refresh" kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={Boolean(savingKey())}>{__dashCopy().copy.refresh}</Button>
         </div>
 
         {sorted().length ? (
@@ -264,7 +264,7 @@ export function Renewals() {
                     <TableCell>{item.billingPeriod || "—"}</TableCell>
                     <TableCell>
                       <div class="renewal-toggle-cell">
-                        <Toggle
+                        <Toggle data-kh-track="renewals.request_toggle"
                           id={`renewal-${item.key.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
                           size="sm"
                           labelText={`${r().auto}: ${item.name}`}
@@ -285,12 +285,12 @@ export function Renewals() {
         ) : <InlineNotification kind="info" lowContrast hideCloseButton title={__dashCopy().copy.noData} subtitle={r().empty} />}
       </Layer>
 
-      <ComposedModal open={Boolean(confirmDisable())} onClose={() => setConfirmDisable(null)} size="sm">
+      <ComposedModal data-kh-track="renewals.automatic_renewal" open={Boolean(confirmDisable())} onClose={() => setConfirmDisable(null)} size="sm">
         <ModalHeader label={ui().automaticRenewal} title={ui().turnOffAutoRenew} closeModal={() => setConfirmDisable(null)} />
         <ModalBody>{confirmDisable() ? <p>{disableCopy(confirmDisable()!)}</p> : null}</ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={Boolean(savingKey())} onClick={() => setConfirmDisable(null)}>{ui().keepAutoRenewOn}</Button>
-          <Button kind="danger" disabled={!confirmDisable() || Boolean(savingKey())} onClick={() => { if (confirmDisable()) void setAutoRenew(confirmDisable()!, false); }}>{savingKey() ? ui().updating : ui().turningOffAutoRenew}</Button>
+          <Button data-kh-track="renewals.keep_auto_renew" kind="secondary" disabled={Boolean(savingKey())} onClick={() => setConfirmDisable(null)}>{ui().keepAutoRenewOn}</Button>
+          <Button data-kh-track="renewals.turning_off_auto_renew" kind="danger" disabled={!confirmDisable() || Boolean(savingKey())} onClick={() => { if (confirmDisable()) void setAutoRenew(confirmDisable()!, false); }}>{savingKey() ? ui().updating : ui().turningOffAutoRenew}</Button>
         </ModalFooter>
       </ComposedModal>
     </div>

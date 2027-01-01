@@ -191,7 +191,7 @@ export function McpOAuthAuthorize() {
       after={info() ? (
         <p class="step-page__after">
           <span>{tr("You can remove this access at any time.")}</span>
-          <a href="/?view=account-security">{tr("Manage connected apps")}</a>
+          <a data-kh-notrack href="/?view=account-security">{tr("Manage connected apps")}</a>
         </p>
       ) : null}
     >
@@ -199,8 +199,8 @@ export function McpOAuthAuthorize() {
         <Show when={loading()} fallback={(
           <StepHead mark={<CloudOffline size={24} />} title={ui().unablePrepareAuthorization} text={error() && error() !== ui().unablePrepareAuthorization ? error()! : undefined}>
             <div class="step-card__actions">
-              <Button onClick={() => window.location.reload()}>{tr("Try again")}</Button>
-              <Button kind="ghost" href="/">{tr("Open the dashboard")}</Button>
+              <Button data-kh-notrack onClick={() => window.location.reload()}>{tr("Try again")}</Button>
+              <Button data-kh-notrack kind="ghost" href="/">{tr("Open the dashboard")}</Button>
             </div>
           </StepHead>
         )}>
@@ -210,7 +210,7 @@ export function McpOAuthAuthorize() {
         <StepHead mark={initial(clientName()) || "?"} title={tr("{client} wants to access your KmerHosting account", { client: clientName() })}>
           <Show when={accountEmail()}>
             <StepPerson email={accountEmail()} label={tr("Signed in as {email}", { email: accountEmail() })}>
-              <button type="button" class="step-card__link" onClick={() => void useAnotherAccount()}>{tr("Use another account")}</button>
+              <button data-kh-notrack type="button" class="step-card__link" onClick={() => void useAnotherAccount()}>{tr("Use another account")}</button>
             </StepPerson>
           </Show>
 
@@ -229,7 +229,7 @@ export function McpOAuthAuthorize() {
           <div class="step-card__panel">
             <div class="step-card__list-head">
               <h2>{tr("{client} will be able to", { client: clientName() })}</h2>
-              <button type="button" class="step-card__link" onClick={() => { setSelectedScopes(allSelected() ? [] : info()!.scopes); setDangerousAcknowledged(false); }}>
+              <button data-kh-notrack type="button" class="step-card__link" onClick={() => { setSelectedScopes(allSelected() ? [] : info()!.scopes); setDangerousAcknowledged(false); }}>
                 {allSelected() ? ui().clearAll : ui().selectAll}
               </button>
             </div>
@@ -248,7 +248,7 @@ export function McpOAuthAuthorize() {
                         <span>{tr(definition.label)}</span>
                         <span>{tr(definition.description, { client: clientName() })}</span>
                       </label>
-                      <Checkbox id={id} hideLabel labelText={tr(definition.label)} checked={checked()} onChange={(_event, data) => toggleScope(scope, data.checked)} />
+                      <Checkbox data-kh-notrack id={id} hideLabel labelText={tr(definition.label)} checked={checked()} onChange={(_event, data) => toggleScope(scope, data.checked)} />
                     </li>
                   );
                 }}
@@ -258,13 +258,13 @@ export function McpOAuthAuthorize() {
 
           <Show when={selectedDangerousScopes().length}>
             <StepNotice icon={<WarningAltFilled size={16} />} text={ui().dangerousPermissionsBody}>
-              <Checkbox id="mcp-dangerous-scope-confirm" labelText={ui().dangerousPermissionsConfirm} checked={dangerousAcknowledged()} onChange={(_event, data) => setDangerousAcknowledged(Boolean(data.checked))} />
+              <Checkbox data-kh-notrack id="mcp-dangerous-scope-confirm" labelText={ui().dangerousPermissionsConfirm} checked={dangerousAcknowledged()} onChange={(_event, data) => setDangerousAcknowledged(Boolean(data.checked))} />
             </StepNotice>
           </Show>
 
           <div class="step-card__actions step-card__actions--pair">
-            <Button kind="tertiary" onClick={deny} disabled={submitting()}>{ui().cancel}</Button>
-            <Button kind="primary" onClick={() => void approve()} disabled={!canAllow()}>
+            <Button data-kh-notrack kind="tertiary" onClick={deny} disabled={submitting()}>{ui().cancel}</Button>
+            <Button data-kh-notrack kind="primary" onClick={() => void approve()} disabled={!canAllow()}>
               {submitting() ? ui().submitting : tr("Allow")}
             </Button>
           </div>

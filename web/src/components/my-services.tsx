@@ -2,9 +2,11 @@ import { createEffect, createMemo, createSignal, For, Match, onCleanup, onMount,
 import { Button, Tag } from "@/carbon";
 import { Application, Earth, Email, Launch, VirtualMachine } from "@/carbon/icons";
 import { bytes, createVpsUsage, Meter, ServerBox, serverState, VpsMeters, vpsPortalPath, VpsRefresh, type LxcService, type TagState, type VpsUsage } from "@/components/lxc-services";
+import { StorageAdvice } from "@/components/hosting-advice";
 import { MetaLine } from "@/components/meta-line";
 import { dashHosting, dashProduct } from "@/lib/dash-auth-api";
 import { currentManagedHostingCopy } from "@/lib/managed-hosting-i18n";
+import { askUpgrade, type Reading } from "@/lib/hosting-advice";
 import { may } from "@/lib/member-account";
 import { tr, uiLocale } from "@/lib/ui-i18n";
 
@@ -244,7 +246,7 @@ function ServiceBox(props: { item: ServiceItem; rows: ServiceRows; onManage: () 
       <MetaLine class="vps-box__meta" items={[planLine(props.item), renews()]} />
       <Facts class="vps-box__meters" items={own().length ? own() : billing(props.item, props.rows).slice(0, 4)} />
       <footer class="vps-box__foot vps-box__foot--end">
-        <Button kind="tertiary" size="sm" aria-label={`${tr("Manage")} ${serviceTitle(props.item)}`} onClick={() => props.onManage()}>{tr("Manage")}</Button>
+        <Button data-kh-track="service_box.manage" kind="tertiary" size="sm" aria-label={`${tr("Manage")} ${serviceTitle(props.item)}`} onClick={() => props.onManage()}>{tr("Manage")}</Button>
       </footer>
     </article>
   );
@@ -276,7 +278,7 @@ export function MyServices(props: { title: string; items: ServiceItem[]; rows: S
                 <ServiceLogo item={item} size={20} />
                 <span class="svc-ended__name"><strong title={serviceTitle(item)}>{serviceTitle(item)}</strong><span>{planLine(item)}</span></span>
                 <Tag class="kh-dot" size="sm" type={serviceState(item).type}>{serviceState(item).label}</Tag>
-                <Button kind="ghost" size="sm" aria-label={`${tr("View details")} ${serviceTitle(item)}`} onClick={() => props.onManage(item)}>{tr("View details")}</Button>
+                <Button data-kh-track="my_services.view_details" kind="ghost" size="sm" aria-label={`${tr("View details")} ${serviceTitle(item)}`} onClick={() => props.onManage(item)}>{tr("View details")}</Button>
               </li>
             )}</For>
           </ul>
@@ -286,17 +288,18 @@ export function MyServices(props: { title: string; items: ServiceItem[]; rows: S
   );
 }
 
-type HostingUsage = { account?: { diskUsedMb?: Amount; diskLimitMb?: Amount; bandwidthUsedMb?: Amount; bandwidthLimitMb?: Amount; emailsUsed?: Amount; emailsLimit?: Amount; databasesUsed?: Amount; databasesLimit?: Amount } };
+type HostingUsage = Reading & { account?: { diskUsedMb?: Amount; diskLimitMb?: Amount; bandwidthUsedMb?: Amount; bandwidthLimitMb?: Amount; emailsUsed?: Amount; emailsLimit?: Amount; databasesUsed?: Amount; databasesLimit?: Amount } };
 
 /** Live figures of one hosting account, asked once. The plan's own limits stand in when they fail. */
-function HostingMeters(props: { item: ServiceItem; rows: ServiceRows }) {
+function HostingMeters(props: { item: ServiceItem; rows: ServiceRows; onCompare?: () => void }) {
   const [usage, setUsage] = createSignal<HostingUsage["account"]>();
+  const [reading, setReading] = createSignal<Reading | null>(null);
   const [loading, setLoading] = createSignal(true);
   let closed = false;
   onCleanup(() => { closed = true; });
   onMount(() => {
     dashProduct<HostingUsage>("hosting", "api", "/service/stats", { serviceId: rowId(props.item) })
-      .then((result) => { if (!closed) setUsage(result?.account); })
+      .then((result) => { if (!closed) { setUsage(result?.account); setReading(result); } })
       .catch(() => undefined)
       .finally(() => { if (!closed) setLoading(false); });
   });
@@ -318,6 +321,7 @@ function HostingMeters(props: { item: ServiceItem; rows: ServiceRows }) {
       <div class="svc-facts">
         <For each={meters()}>{(meter) => <Meter label={meter.label} loading={loading()} percent={meter.value?.percent ?? null} text={meter.value?.text ?? null} />}</For>
       </div>
+      <StorageAdvice serviceId={rowId(props.item)} reading={reading()} onCompare={props.onCompare} />
     </Show>
   );
 }
@@ -369,6 +373,10 @@ export function ServicePage(props: { item: ServiceItem; rows: ServiceRows; canOp
     setOpening(true);
     try { await props.onOpen(target); } finally { setOpening(false); }
   };
+  const compare = () => {
+    askUpgrade(rowId(props.item), "disk");
+    void open({ view: "shared-hosting", select: rowId(props.item) });
+  };
   const facts = () => billing(props.item, props.rows);
   const note = () => ended() && kind() === "hosting" ? tr("This service is cancelled. Its control panel is no longer available.") : null;
   return (
@@ -383,14 +391,14 @@ export function ServicePage(props: { item: ServiceItem; rows: ServiceRows; canOp
           <MetaLine items={planDetails(props.item)} />
         </div>
         <Show when={action() && props.canOpen(action()!.target)}>
-          <Button size="md" renderIcon={"portal" in action()!.target ? Launch : undefined} disabled={opening()} onClick={() => void open(action()!.target)}>{opening() ? tr("Opening…") : action()!.label}</Button>
+          <Button data-kh-track="service_page.opening" size="md" renderIcon={"portal" in action()!.target ? Launch : undefined} disabled={opening()} onClick={() => void open(action()!.target)}>{opening() ? tr("Opening…") : action()!.label}</Button>
         </Show>
       </header>
       <Show when={!ended() && ["vps", "hosting", "kvm", "reseller"].includes(kind())}>
         <section class="svc-panel" aria-labelledby="svc-usage">
           <Switch fallback={<><h3 id="svc-usage">{tr("Plan")}</h3><Facts items={[...specs(props.item, props.rows, false), ...more()]} /></>}>
             <Match when={kind() === "vps"}><VpsPanel item={props.item} usage={usage} /></Match>
-            <Match when={kind() === "hosting" && props.item.status.toLowerCase() === "active"}><h3 id="svc-usage">{tr("Usage")}</h3><HostingMeters item={props.item} rows={props.rows} /></Match>
+            <Match when={kind() === "hosting" && props.item.status.toLowerCase() === "active"}><h3 id="svc-usage">{tr("Usage")}</h3><HostingMeters item={props.item} rows={props.rows} onCompare={props.canOpen({ view: "shared-hosting", select: rowId(props.item) }) ? compare : undefined} /></Match>
           </Switch>
         </section>
       </Show>

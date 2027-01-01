@@ -40,7 +40,7 @@ function ProjectStatus(props: { project: InstantProject }) {
 function ProjectAddress(props: { project: InstantProject; onClick?: (event: MouseEvent) => void }) {
   return (
     <Show when={props.project.domain} fallback={<span class="instant-muted">{props.project.domainSetup?.domain}</span>}>
-      <a href={`https://${props.project.domain}`} target="_blank" rel="noopener noreferrer" onClick={(event) => props.onClick?.(event)}>{props.project.domain}</a>
+      <a data-kh-notrack href={`https://${props.project.domain}`} target="_blank" rel="noopener noreferrer" onClick={(event) => props.onClick?.(event)}>{props.project.domain}</a>
     </Show>
   );
 }
@@ -74,7 +74,7 @@ function ArchiveDrop(props: { disabled?: boolean; compact?: boolean; onFile: (fi
   };
   return (
     <div>
-      <button
+      <button data-kh-notrack
         type="button"
         class={`instant-drop${over() ? " instant-drop--over" : ""}${props.compact ? " instant-drop--compact" : ""}`}
         disabled={props.disabled}
@@ -87,7 +87,7 @@ function ArchiveDrop(props: { disabled?: boolean; compact?: boolean; onFile: (fi
         <strong>{tr("Drop your project archive here")}</strong>
         <span>{tr("or click to choose a file. ZIP, TAR.GZ, 7Z or RAR, up to 500 MB.")}</span>
       </button>
-      <input ref={input} type="file" hidden accept=".zip,.tar,.gz,.tgz,.xz,.7z,.rar" onChange={(event) => { take(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
+      <input data-kh-notrack ref={input} type="file" hidden accept=".zip,.tar,.gz,.tgz,.xz,.7z,.rar" onChange={(event) => { take(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
       <Show when={error()}><p class="instant-error-text">{error()}</p></Show>
     </div>
   );
@@ -112,7 +112,7 @@ export function ProUpsell() {
         <h2>{tr("Pro — $5/month, 20 GB")}</h2>
         <p>{tr("Your free 1 GB is full. Delete a project or a database to free space, or move to Pro when it opens.")}</p>
       </div>
-      <div class="database-hosting__actions"><Button size="md" disabled>{tr("Coming soon")}</Button></div>
+      <div class="database-hosting__actions"><Button data-kh-track="pro_upsell.coming_soon" size="md" disabled>{tr("Coming soon")}</Button></div>
     </Tile>
   );
 }
@@ -221,12 +221,12 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
             <TextInput id="instant-git-branch" labelText={tr("Branch (optional)")} placeholder="main" value={branch()} onChange={(event) => setBranch(event.currentTarget.value)} />
             <TextInput id="instant-git-root" labelText={tr("Root folder (optional)")} placeholder="apps/web" value={rootDir()} onChange={(event) => setRootDir(event.currentTarget.value)} />
           </div>
-          <Toggle id="instant-git-private" labelText={tr("Private repository")} labelA={tr("Off")} labelB={tr("On")} toggled={isPrivate()} onToggle={setPrivate} />
+          <Toggle data-kh-track="instant_home.private_repository" id="instant-git-private" labelText={tr("Private repository")} labelA={tr("Off")} labelB={tr("On")} toggled={isPrivate()} onToggle={setPrivate} />
           <Show when={isPrivate()}>
             <PasswordInput id="instant-git-token" labelText={tr("Personal access token")} value={token()} onChange={(event) => setToken(event.currentTarget.value)} autocomplete="off" />
             <TokenHelp />
           </Show>
-          <div><Button type="submit" size="md" renderIcon={Launch} disabled={submitting() || full()}>{tr("Deploy")}</Button></div>
+          <div><Button data-kh-track="instant_home.deploy" type="submit" size="md" renderIcon={Launch} disabled={submitting() || full()}>{tr("Deploy")}</Button></div>
         </form>
       </Tile>
 
@@ -238,7 +238,7 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
           <Show when={projects()!.length} fallback={<p class="instant-muted">{tr("No project yet. Drop an archive or give a Git URL to deploy your first one.")}</p>}>
             <div class="instant-list">
               <For each={projects()!}>{(item) => (
-                <div class="instant-row" role="button" tabIndex={0} onClick={() => props.onOpen(item.id)} onKeyDown={(event) => { if (event.key === "Enter") props.onOpen(item.id); }}>
+                <div data-kh-track="instant_home.framework" class="instant-row" role="button" tabIndex={0} onClick={() => props.onOpen(item.id)} onKeyDown={(event) => { if (event.key === "Enter") props.onOpen(item.id); }}>
                   <strong class="instant-row__name">{item.name}</strong>
                   <span class="instant-muted">{item.framework || tr("Detecting")}</span>
                   <ProjectStatus project={item} />
@@ -324,7 +324,7 @@ function InstantProjectPage(props: { id: string; onBack: () => void }) {
 
   return (
     <div class="database-hosting instant-deploy">
-      <div><Button kind="ghost" size="sm" renderIcon={ChevronLeft} onClick={props.onBack}>{tr("All deployments")}</Button></div>
+      <div><Button data-kh-track="instant_project_page.all_deployments" kind="ghost" size="sm" renderIcon={ChevronLeft} onClick={props.onBack}>{tr("All deployments")}</Button></div>
       <Show when={loadError()}>
         <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load this project")} subtitle={loadError()!.hint ? `${loadError()!.message} ${loadError()!.hint}` : loadError()!.message} />
       </Show>
@@ -340,9 +340,9 @@ function InstantProjectPage(props: { id: string; onBack: () => void }) {
           </div>
           <div class="database-hosting__actions">
             <Show when={project()!.sourceType === "git"}>
-              <Button size="md" renderIcon={Renew} disabled={working() || busy(project()!.status)} onClick={() => void run(() => instantApi.redeploy(props.id))}>{tr("Redeploy")}</Button>
+              <Button data-kh-track="instant_project_page.redeploy" size="md" renderIcon={Renew} disabled={working() || busy(project()!.status)} onClick={() => void run(() => instantApi.redeploy(props.id))}>{tr("Redeploy")}</Button>
             </Show>
-            <Button kind="danger--tertiary" size="md" renderIcon={TrashCan} disabled={working()} onClick={() => void remove()}>{tr("Delete project")}</Button>
+            <Button data-kh-track="instant_project_page.delete_project" kind="danger--tertiary" size="md" renderIcon={TrashCan} disabled={working()} onClick={() => void remove()}>{tr("Delete project")}</Button>
           </div>
         </Tile>
 
@@ -441,12 +441,12 @@ function ProjectSettings(props: { project: InstantProject; disabled: boolean; on
             <div class="instant-env__row">
               <TextInput id={`instant-env-k-${index()}`} hideLabel labelText={tr("Name")} placeholder="KEY" value={row.key} onChange={(event) => setRow(index(), { key: event.currentTarget.value })} />
               <PasswordInput id={`instant-env-v-${index()}`} hideLabel labelText={tr("Value")} placeholder={tr("Value")} value={row.value} onChange={(event) => setRow(index(), { value: event.currentTarget.value })} autocomplete="off" />
-              <Button kind="ghost" size="md" hasIconOnly renderIcon={TrashCan} iconDescription={tr("Remove")} onClick={() => setEnv(env().filter((_, i) => i !== index()))} />
+              <Button data-kh-notrack kind="ghost" size="md" hasIconOnly renderIcon={TrashCan} iconDescription={tr("Remove")} onClick={() => setEnv(env().filter((_, i) => i !== index()))} />
             </div>
           )}</For>
-          <div><Button kind="ghost" size="sm" renderIcon={Add} onClick={() => setEnv([...env(), { key: "", value: "", shown: false }])}>{tr("Add variable")}</Button></div>
+          <div><Button data-kh-notrack kind="ghost" size="sm" renderIcon={Add} onClick={() => setEnv([...env(), { key: "", value: "", shown: false }])}>{tr("Add variable")}</Button></div>
         </fieldset>
-        <div><Button type="submit" size="md" disabled={props.disabled}>{tr("Save and redeploy")}</Button></div>
+        <div><Button data-kh-notrack type="submit" size="md" disabled={props.disabled}>{tr("Save and redeploy")}</Button></div>
       </form>
     </Tile>
   );
@@ -474,14 +474,14 @@ function ProjectDatabases(props: { detail: InstantProjectDetail; disabled: boole
               <InstantStatusDot status={db.status} />
               <code class="instant-muted">{(db.envKeys || []).join(", ") || "—"}</code>
               <span class="instant-muted">{db.sizeBytes ? formatBytes(db.sizeBytes) : ""}</span>
-              <Button kind="danger--ghost" size="sm" renderIcon={TrashCan} disabled={props.disabled} onClick={() => props.onRemove(db.id)}>{tr("Delete")}</Button>
+              <Button data-kh-track="project_databases.delete" kind="danger--ghost" size="sm" renderIcon={TrashCan} disabled={props.disabled} onClick={() => props.onRemove(db.id)}>{tr("Delete")}</Button>
             </div>
           )}</For>
         </div>
       </Show>
       <div class="database-hosting__actions">
         <For each={ENGINES}>{(engine) => (
-          <Button kind={suggested().includes(engine.id) ? "primary" : "tertiary"} size="sm" renderIcon={Add} disabled={props.disabled} onClick={() => props.onAdd(engine.id)}>{engine.label}</Button>
+          <Button data-kh-track="project_databases.on_add" kind={suggested().includes(engine.id) ? "primary" : "tertiary"} size="sm" renderIcon={Add} disabled={props.disabled} onClick={() => props.onAdd(engine.id)}>{engine.label}</Button>
         )}</For>
       </div>
     </Tile>

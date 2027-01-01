@@ -3,12 +3,12 @@ import { Dynamic } from 'solid-js/web';
 import { Button } from './button';
 import type { CarbonIcon } from './icon';
 import { ChevronDown, Close, Menu } from './icons';
-import { cx } from './util';
+import { cx, tracked } from './util';
 
 export function Header(props: JSX.HTMLAttributes<HTMLElement>) {
   const [local, rest] = splitProps(props, ['class', 'children']);
   return (
-    <header {...rest} class={cx('cds--header', local.class)}>
+    <header data-kh-zone="header" {...rest} class={cx('cds--header', local.class)}>
       {local.children}
     </header>
   );
@@ -177,9 +177,10 @@ export function SideNav(
   return (
     <SideNavContext.Provider value={{ isRail: () => Boolean(local.isRail), expanded: currentExpansion }}>
       <Show when={!local.isFixedNav}>
-        <div class={cx('cds--side-nav__overlay', { 'cds--side-nav__overlay-active': expanded() || hoverState() })} onClick={(event) => local.onOverlayClick?.(event)} />
+        <div class={cx('cds--side-nav__overlay', { 'cds--side-nav__overlay-active': expanded() || hoverState() })} data-kh-notrack="" onClick={(event) => local.onOverlayClick?.(event)} />
       </Show>
       <nav
+        data-kh-zone="sidebar"
         tabIndex={-1}
         inert={inert() || undefined}
         class={`cds--side-nav__navigation ${cx(local.class, {
@@ -268,7 +269,7 @@ export function SideNavMenu(props: { class?: string; title: JSX.Element; renderI
       class={cx('cds--side-nav__item', { 'cds--side-nav__item--active': props.isActive, 'cds--side-nav__item--icon': Boolean(props.renderIcon), 'cds--side-nav__item--large': props.large }, props.class)}
       onKeyDown={(event) => event.key === 'Escape' && setExpanded(false)}
     >
-      <button aria-expanded={expanded()} class="cds--side-nav__submenu" onClick={() => setExpanded(!expanded())} type="button" tabIndex={props.tabIndex ?? (!nav.expanded() && !nav.isRail() ? -1 : 0)}>
+      <button aria-expanded={expanded()} class="cds--side-nav__submenu" {...tracked(props)} onClick={() => setExpanded(!expanded())} type="button" tabIndex={props.tabIndex ?? (!nav.expanded() && !nav.isRail() ? -1 : 0)}>
         <Show when={props.renderIcon}>
           <SideNavIcon>
             <Dynamic component={props.renderIcon!} />

@@ -506,7 +506,7 @@ describe('orders without an account', { timeout: 90_000 }, () => {
     speak('fr');
     try {
       open('/reseller-hosting/?months=3&promo=OLD');
-      await shown('Le code OLD n’est pas valide ou a expiré.');
+      await shown('Le code OLD est terminé.');
       expect(before()).toBeUndefined();
     } finally {
       speak('en');

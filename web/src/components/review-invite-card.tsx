@@ -32,7 +32,7 @@ export function ReviewInviteCard() {
   return (
     <Show when={url()}>
       {(link) => (
-        <ActionableNotification
+        <ActionableNotification data-kh-track="review_invite.honest_review_helps_us"
           class="review-invite-card"
           kind="info"
           role="status"
@@ -45,8 +45,8 @@ export function ReviewInviteCard() {
         >
           <div class="review-invite-card__actions">
             {/* Hidden after the click has opened the link. */}
-            <Button size="sm" href={link()} target="_blank" rel="noopener noreferrer" onClick={() => setTimeout(() => answer("opened"))}>{tr("Write a review")}</Button>
-            <Button size="sm" kind="ghost" onClick={() => answer("declined")}>{tr("No thanks")}</Button>
+            <Button data-kh-track="review_invite.write_review" size="sm" href={link()} target="_blank" rel="noopener noreferrer" onClick={() => setTimeout(() => answer("opened"))}>{tr("Write a review")}</Button>
+            <Button data-kh-track="review_invite.no_thanks" size="sm" kind="ghost" onClick={() => answer("declined")}>{tr("No thanks")}</Button>
           </div>
         </ActionableNotification>
       )}

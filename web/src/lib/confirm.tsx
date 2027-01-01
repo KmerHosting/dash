@@ -43,7 +43,7 @@ export function ConfirmProvider(props: { children?: JSX.Element }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {props.children}
-      <Modal
+      <Modal data-kh-track="confirm_dialog"
         open={Boolean(pending())}
         size="sm"
         danger={pending()?.danger}
@@ -62,7 +62,7 @@ export function ConfirmProvider(props: { children?: JSX.Element }) {
               {current().body ? <div class="confirm-dialog__text">{current().body}</div> : null}
               {current().warning ? <InlineNotification kind="warning" lowContrast hideCloseButton title={current().warning} /> : null}
               {current().acknowledge ? (
-                <Checkbox id="confirm-dialog-acknowledge" labelText={current().acknowledge} checked={acknowledged()} onChange={(_event, { checked }) => setAcknowledged(checked)} />
+                <Checkbox data-kh-track="confirm_provider.acknowledge" id="confirm-dialog-acknowledge" labelText={current().acknowledge} checked={acknowledged()} onChange={(_event, { checked }) => setAcknowledged(checked)} />
               ) : null}
             </div>
           )}

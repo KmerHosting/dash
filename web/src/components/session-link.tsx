@@ -44,16 +44,16 @@ export function SessionLinkProvider(props: { children: JSX.Element }) {
   return (
     <SessionLinkContext.Provider value={openLink}>
       {props.children}
-      <ComposedModal open={Boolean(pending())} size="xs" onClose={close} class="session-link-dialog" selectorPrimaryFocus=".session-link-dialog__open">
+      <ComposedModal data-kh-notrack open={Boolean(pending())} size="xs" onClose={close} class="session-link-dialog" selectorPrimaryFocus=".session-link-dialog__open">
         <ModalHeader title={pending()?.title || t().sessionLinkReady} />
         <ModalBody>
           <p>{t().sessionLinkBody}</p>
           {pending()?.temporary !== false ? <p class="session-link-dialog__note">{t().sessionLinkTemporary}</p> : null}
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" onClick={close}>{t().close}</Button>
+          <Button data-kh-notrack kind="secondary" onClick={close}>{t().close}</Button>
           {pending() ? (
-            <Button class="session-link-dialog__open" href={pending()!.url} target="_blank" rel="noopener noreferrer" renderIcon={Launch} onClick={close}>
+            <Button data-kh-notrack class="session-link-dialog__open" href={pending()!.url} target="_blank" rel="noopener noreferrer" renderIcon={Launch} onClick={close}>
               {pending()!.buttonLabel || t().sessionLinkOpen}
             </Button>
           ) : null}

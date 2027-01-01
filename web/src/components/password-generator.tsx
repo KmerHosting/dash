@@ -62,7 +62,7 @@ export function PasswordGenerateButton(props: { onGenerate: (password: string) =
   const [generated, setGenerated] = createSignal(false);
   return (
     <div class="password-generate">
-      <Button
+      <Button data-kh-notrack
         kind="ghost"
         size="sm"
         renderIcon={Password}

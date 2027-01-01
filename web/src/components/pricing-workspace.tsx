@@ -1,3 +1,4 @@
+import { menuKey } from "@/lib/usage";
 import { Match, Switch, createSignal, createMemo, onMount, onCleanup, type JSX } from "solid-js";
 import { createClientNav } from "@/lib/client-nav";
 import {
@@ -479,7 +480,7 @@ export function PricingWorkspace(props: {
                 <TableCell>{item.registration != null ? usd(item.registration) : "—"}</TableCell>
                 <TableCell>{item.renewal != null ? usd(item.renewal) : "—"}</TableCell>
                 <TableCell>{item.transfer != null ? usd(item.transfer) : "—"}</TableCell>
-                <TableCell><Button kind="ghost" size="sm" href={domainOrderHref(item.tld, domainQuery().name)} onClick={(event: MouseEvent) => clientNav(event, domainOrderHref(item.tld, domainQuery().name))}>{copy().order}</Button></TableCell>
+                <TableCell><Button data-kh-track="pricing.order" kind="ghost" size="sm" href={domainOrderHref(item.tld, domainQuery().name)} onClick={(event: MouseEvent) => clientNav(event, domainOrderHref(item.tld, domainQuery().name))}>{copy().order}</Button></TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -500,7 +501,7 @@ export function PricingWorkspace(props: {
               </div>
               <div class="pricing-card__price">{usd(plan.monthly_price)} <span>{copy().perMonth}</span></div>
               <PricingFeatures features={emailPlanFeatures(plan)} />
-              <Button size="sm" href={`/email-hosting/?plan=${encodeURIComponent(plan.id)}&term=1`} onClick={(event: MouseEvent) => clientNav(event, `/email-hosting/?plan=${encodeURIComponent(plan.id)}&term=1`)}>{copy().choosePlan}</Button>
+              <Button data-kh-track="pricing.email_choose_plan" size="sm" href={`/email-hosting/?plan=${encodeURIComponent(plan.id)}&term=1`} onClick={(event: MouseEvent) => clientNav(event, `/email-hosting/?plan=${encodeURIComponent(plan.id)}&term=1`)}>{copy().choosePlan}</Button>
             </Tile>
           </Column>
         ))}
@@ -529,7 +530,7 @@ export function PricingWorkspace(props: {
                 <p class="table-secondary">{plan.description}</p>
                 <div class="pricing-card__price">{micros(plan.monthly_price_micros)} <span>{copy().perMonth}</span></div>
                 <PricingFeatures features={resellerPlanFeatures(plan, copy())} />
-                <Button size="sm" href={`/reseller-hosting/?plan=${encodeURIComponent(plan.code)}`} onClick={(event: MouseEvent) => clientNav(event, `/reseller-hosting/?plan=${encodeURIComponent(plan.code)}`)}>{copy().resellerChoosePlan}</Button>
+                <Button data-kh-track="pricing.reseller_choose_plan" data-kh-event="plan_select" data-kh-plan={plan.code} data-kh-period="1" size="sm" href={`/reseller-hosting/?plan=${encodeURIComponent(plan.code)}`} onClick={(event: MouseEvent) => clientNav(event, `/reseller-hosting/?plan=${encodeURIComponent(plan.code)}`)}>{copy().resellerChoosePlan}</Button>
               </Tile>
             </Column>
           ))}
@@ -572,7 +573,7 @@ export function PricingWorkspace(props: {
                             {Number(plan.monthly_price_micros || 0) === 0 ? (
                               <p class="pricing-card__free-note">
                                 {tr("Free indefinitely.")}{" "}
-                                <Link
+                                <Link data-kh-track="pricing.learn_about_inactivity_rules"
                                   href="https://kmerhosting.com/docs/services/free-hosting#inactivity-lifecycle"
                                   target="_blank"
                                   rel="noreferrer"
@@ -581,7 +582,7 @@ export function PricingWorkspace(props: {
                                 </Link>
                               </p>
                             ) : null}
-                            <Button size="sm" href={`/shared-hosting/?plan=${encodeURIComponent(plan.code)}&months=1&support=unmanaged`} onClick={(event: MouseEvent) => clientNav(event, `/shared-hosting/?plan=${encodeURIComponent(plan.code)}&months=1&support=unmanaged`)}>{copy().choosePlan}</Button>
+                            <Button data-kh-track="pricing.hosting_choose_plan" data-kh-event="plan_select" data-kh-plan={plan.code} data-kh-period="1" size="sm" href={`/shared-hosting/?plan=${encodeURIComponent(plan.code)}&months=1&support=unmanaged`} onClick={(event: MouseEvent) => clientNav(event, `/shared-hosting/?plan=${encodeURIComponent(plan.code)}&months=1&support=unmanaged`)}>{copy().choosePlan}</Button>
                           </Tile>
                         </Column>
                       ))}
@@ -593,7 +594,7 @@ export function PricingWorkspace(props: {
               <Tile class="pricing-card pricing-card--unavailable">
                 <Tag type="gray">{tr("Unavailable")}</Tag>
                 <p>{copy().noPublishedPlans}</p>
-                <Button kind="ghost" size="sm" href="/shared-hosting/" onClick={(event: MouseEvent) => clientNav(event, "/shared-hosting/")}>{tr("Open Shared Hosting")}</Button>
+                <Button data-kh-track="pricing.open_shared_hosting" kind="ghost" size="sm" href="/shared-hosting/" onClick={(event: MouseEvent) => clientNav(event, "/shared-hosting/")}>{tr("Open Shared Hosting")}</Button>
               </Tile>
             )}
           </div>
@@ -625,7 +626,7 @@ export function PricingWorkspace(props: {
                 `${plan.snapshots} snapshot${plan.snapshots === 1 ? "" : "s"}`,
                 tr("Full root and SSH"),
               ]} />
-              <Button size="sm" renderIcon={Application} onClick={() => props.onOpenCatalogItem("lxc")}>{copy().deploy}</Button>
+              <Button data-kh-track="pricing.deploy" size="sm" renderIcon={Application} onClick={() => props.onOpenCatalogItem("lxc")}>{copy().deploy}</Button>
             </Tile>
           </Column>
         ))}
@@ -651,7 +652,7 @@ export function PricingWorkspace(props: {
                 tr("Automatic daily backup, last 7 kept"),
                 tr("Own container with TLS and IP allowlist"),
               ]} />
-              <Button size="sm" renderIcon={Application} onClick={() => props.onOpenCatalogItem("database-hosting")}>{copy().dbDeploy}</Button>
+              <Button data-kh-track="pricing.db_deploy" size="sm" renderIcon={Application} onClick={() => props.onOpenCatalogItem("database-hosting")}>{copy().dbDeploy}</Button>
             </Tile>
           </Column>
         ))}
@@ -675,12 +676,12 @@ export function PricingWorkspace(props: {
         // The page header above already shows the "Pricing" title, so keep only the action.
         <div class="pricing-directory-intro">
           <p>{copy().liveCatalog}</p>
-          <Button kind="tertiary" size="md" renderIcon={Application} onClick={props.onBrowseServices}>{copy().browseServices}</Button>
+          <Button data-kh-track="pricing.browse_services" kind="tertiary" size="md" renderIcon={Application} onClick={props.onBrowseServices}>{copy().browseServices}</Button>
         </div>
       ) : null}
       <Tabs>
         <TabList aria-label={tr("Pricing")} contained={false} class="hosting-manage__tabs pricing-tabs">
-          {tabs.map((tab) => <Tab>{tab.label()}</Tab>)}
+          {tabs.map((tab) => <Tab data-kh-track={menuKey(tab.id, "pricing.tab")}>{tab.label()}</Tab>)}
         </TabList>
         <TabPanels>
           {tabs.map((tab) => <TabPanel class="hosting-manage__panel">{tab.content()}</TabPanel>)}

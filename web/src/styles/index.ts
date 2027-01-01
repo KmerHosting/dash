@@ -21,6 +21,8 @@ import './dash-feel.scss';
 import './promo-banner.scss';
 // Language suggestion card (components/language-suggestion.tsx).
 import './language-suggestion.scss';
+// Privacy card and settings (components/privacy-choices.tsx).
+import './privacy.scss';
 // Rounded hovers, outlined fields, themed sidebar, Google fonts, litePanel skeletons.
 import './dash-refine.scss';
 // Order pages without an account.

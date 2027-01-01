@@ -172,22 +172,22 @@ export function AffiliatePayouts(props: { locale: string; program?: PayoutProgra
       <p><strong>{copy().method}</strong></p>
       <p>{kindLabel(data()!.method!.kind)}: {data()!.method!.label}</p>
       <p>{data()!.method!.details}</p>
-      {!data()!.openRequest && <Button kind="ghost" size="sm" onClick={() => { setKind(data()!.method!.kind === "stripe" ? "stripe" : "mobile_money"); setLabel(data()!.method!.label); setDetails(data()!.method!.details); setEditing(true); }}>{copy().edit}</Button>}
+      {!data()!.openRequest && <Button data-kh-track="affiliate_payouts.edit" kind="ghost" size="sm" onClick={() => { setKind(data()!.method!.kind === "stripe" ? "stripe" : "mobile_money"); setLabel(data()!.method!.label); setDetails(data()!.method!.details); setEditing(true); }}>{copy().edit}</Button>}
     </Tile>}
     {showForm() && !data()!.openRequest && <div class="affiliate-payout-form">
-      <Select id={`${(props.program ?? "affiliate")}-payout-kind`} labelText={copy().kind} value={kind()} onChange={(event) => setKind(event.target.value as PayoutMethodKind)}>
+      <Select data-kh-track="affiliate_payouts.mobile" id={`${(props.program ?? "affiliate")}-payout-kind`} labelText={copy().kind} value={kind()} onChange={(event) => setKind(event.target.value as PayoutMethodKind)}>
         <SelectItem value="mobile_money" text={copy().mobile} />
         <SelectItem value="stripe" text={copy().stripe} />
       </Select>
       <TextInput id={`${(props.program ?? "affiliate")}-payout-label`} labelText={labelText()} value={label()} maxLength={80} onChange={(event) => setLabel(event.target.value)} />
       <TextArea id={`${(props.program ?? "affiliate")}-payout-details`} labelText={detailsText()} value={details()} maxLength={500} rows={3} onChange={(event) => setDetails(event.target.value)} />
       <div class="affiliate-payout-actions">
-        <Button disabled={busy() || !details().trim()} onClick={() => void run({ action: "account_payout_method_set", kind: kind(), label: label(), details: details() }, copy().saved)}>{copy().save}</Button>
-        {data()!.method && <Button kind="ghost" onClick={() => setEditing(false)}>{copy().cancel}</Button>}
+        <Button data-kh-track="affiliate_payouts.save" disabled={busy() || !details().trim()} onClick={() => void run({ action: "account_payout_method_set", kind: kind(), label: label(), details: details() }, copy().saved)}>{copy().save}</Button>
+        {data()!.method && <Button data-kh-track="affiliate_payouts.cancel" kind="ghost" onClick={() => setEditing(false)}>{copy().cancel}</Button>}
       </div>
     </div>}
     <div class="affiliate-payout-actions">
-      <Button disabled={busy() || !canRequest()} onClick={() => void run({ action: "account_payout_request" }, copy().requested)}>{copy().request}</Button>
+      <Button data-kh-track="affiliate_payouts.request" disabled={busy() || !canRequest()} onClick={() => void run({ action: "account_payout_request" }, copy().requested)}>{copy().request}</Button>
       {hint() && <p class="affiliate-activity__note">{hint()}</p>}
     </div>
     <TableContainer title={copy().history}>

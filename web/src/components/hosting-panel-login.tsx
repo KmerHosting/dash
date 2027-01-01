@@ -201,7 +201,7 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
   };
 
   const copyButton = (field: "url" | "username" | "password", value: string | null | undefined, label: string) => (
-    <IconButton
+    <IconButton data-kh-notrack
       kind="ghost"
       size="sm"
       align="top"
@@ -237,11 +237,11 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
             <dt>{tr("Panel URL")}</dt>
             <dd>
               {details()!.panelUrl ? (
-                <a class="hosting-panel-login__value" href={details()!.panelUrl!} target="_blank" rel="noreferrer" title={details()!.panelUrl!}>{displayUrl(details()!.panelUrl!)}</a>
+                <a data-kh-notrack class="hosting-panel-login__value" href={details()!.panelUrl!} target="_blank" rel="noreferrer" title={details()!.panelUrl!}>{displayUrl(details()!.panelUrl!)}</a>
               ) : <span class="hosting-panel-login__value hosting-panel-login__value--muted">{tr("Shown once the service is set up")}</span>}
               <span class="hosting-panel-login__actions">
                 {details()!.panelUrl ? (
-                  <IconButton kind="ghost" size="sm" align="top" label={tr("Open {v0} sign-in page", { v0: props.panelName })} href={details()!.panelUrl!} target="_blank" rel="noreferrer">
+                  <IconButton data-kh-notrack kind="ghost" size="sm" align="top" label={tr("Open {v0} sign-in page", { v0: props.panelName })} href={details()!.panelUrl!} target="_blank" rel="noreferrer">
                     <Launch />
                   </IconButton>
                 ) : null}
@@ -267,7 +267,7 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
                 </code>
               )}
               <span class="hosting-panel-login__actions">
-                <IconButton
+                <IconButton data-kh-notrack
                   kind="ghost"
                   size="sm"
                   align="top"
@@ -293,14 +293,14 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
           <code class="hosting-panel-login__value">{issued()}</code>
           <p>{tr("Copy it now. It is shown only once and cannot be displayed again after you close this.")}</p>
           <div class="button-row">
-            <Button size="sm" kind="secondary" renderIcon={issuedCopied() ? Checkmark : Copy} onClick={() => void copyIssued()}>{issuedCopied() ? tr("Copied") : tr("Copy password")}</Button>
-            <Button size="sm" kind="ghost" onClick={() => { setIssued(null); setIssuedCopied(false); }}>{tr("Done")}</Button>
+            <Button data-kh-notrack size="sm" kind="secondary" renderIcon={issuedCopied() ? Checkmark : Copy} onClick={() => void copyIssued()}>{issuedCopied() ? tr("Copied") : tr("Copy password")}</Button>
+            <Button data-kh-notrack size="sm" kind="ghost" onClick={() => { setIssued(null); setIssuedCopied(false); }}>{tr("Done")}</Button>
           </div>
         </div>
       ) : null}
       {props.active && details() && !resetOpen() ? (
         <div class="form-action">
-          <Button size="sm" kind="ghost" onClick={() => { setResetOpen(true); setResetError(""); }}>{tr("Reset panel password")}</Button>
+          <Button data-kh-notrack size="sm" kind="ghost" onClick={() => { setResetOpen(true); setResetError(""); }}>{tr("Reset panel password")}</Button>
         </div>
       ) : null}
       {resetOpen() ? (
@@ -317,20 +317,20 @@ export function HostingPanelLogin(props: { serviceId: string; panelName: string;
             />
           ) : null}
           <div class="button-row">
-            <Button size="sm" disabled={resetting() || (useOwn() && !ownPassword())} onClick={() => void resetPassword()}>
+            <Button data-kh-notrack size="sm" disabled={resetting() || (useOwn() && !ownPassword())} onClick={() => void resetPassword()}>
               {resetting() ? tr("Resetting…") : tr("Reset password")}
             </Button>
-            <Button size="sm" kind="tertiary" disabled={resetting()} onClick={() => { setUseOwn((value) => !value); setOwnPassword(""); setResetError(""); }}>
+            <Button data-kh-notrack size="sm" kind="tertiary" disabled={resetting()} onClick={() => { setUseOwn((value) => !value); setOwnPassword(""); setResetError(""); }}>
               {useOwn() ? tr("Generate one for me") : tr("Choose my own")}
             </Button>
-            <Button size="sm" kind="ghost" disabled={resetting()} onClick={() => { setResetOpen(false); setUseOwn(false); setOwnPassword(""); setResetError(""); }}>{tr("Cancel")}</Button>
+            <Button data-kh-notrack size="sm" kind="ghost" disabled={resetting()} onClick={() => { setResetOpen(false); setUseOwn(false); setOwnPassword(""); setResetError(""); }}>{tr("Cancel")}</Button>
           </div>
           {resetError() ? <p class="hosting-panel-login__error" role="alert">{resetError()}</p> : null}
         </div>
       ) : null}
       {revealError() === unavailableMessage() && props.active ? (
         <div class="form-action">
-          <Button size="sm" kind="tertiary" renderIcon={Launch} disabled={opening()} onClick={() => void openPanel()}>{tr("Open panel")}</Button>
+          <Button data-kh-notrack size="sm" kind="tertiary" renderIcon={Launch} disabled={opening()} onClick={() => void openPanel()}>{tr("Open panel")}</Button>
         </div>
       ) : null}
     </section>

@@ -17,12 +17,11 @@ import { currentDashCopy } from "@/lib/dash-i18n";
 import { ensureLanguageBody } from "@/lib/language-preference";
 import { saveLastAuthHint } from "@/lib/last-auth-hint";
 import { HandoffScreen } from "@/components/handoff-screen";
-import { pendingReferralSubKey } from "@/components/referral-capture";
+import { clearReferral, returnedReferral } from "@/lib/referral";
 
 const pendingLinkProviderKey = "kmerhosting_dash_pending_link_provider";
 const pendingProviderRecoveryKey = "kmerhosting_dash_pending_provider_recovery";
 const pendingOAuthProviderKey = "kmerhosting_dash_pending_oauth_provider";
-const pendingReferralKey = "kmerhosting_dash_referral_code";
 const pendingNewsletterConsentKey = "kmerhosting_dash_pending_newsletter_opt_in";
 
 type OAuthProvider = "google" | "github";
@@ -99,12 +98,10 @@ export function OAuthCallback() {
         const newsletterOptIn = window.sessionStorage.getItem(pendingNewsletterConsentKey) === "1";
         await dashAuth("/auth/profile/ensure", Object.assign({ newsletterOptIn }, ensureLanguageBody()));
         window.sessionStorage.removeItem(pendingNewsletterConsentKey);
-        const referralCode = window.sessionStorage.getItem(pendingReferralKey);
-        if (referralCode) {
-          const referralSub = window.sessionStorage.getItem(pendingReferralSubKey) || undefined;
-          await dashAuth("/account/referral/attach", { referralCode, referralSub });
-          window.sessionStorage.removeItem(pendingReferralKey);
-          window.sessionStorage.removeItem(pendingReferralSubKey);
+        const referral = returnedReferral();
+        if (referral) {
+          await dashAuth("/account/referral/attach", { referralCode: referral.code, referralSub: referral.sub });
+          clearReferral();
         }
 
         const recoveryProvider = window.sessionStorage.getItem(pendingProviderRecoveryKey);
@@ -253,8 +250,8 @@ export function OAuthCallback() {
       <StepPage>
         <StepHead mark={<UserAvatar size={24} />} title={tr("Sign-in unavailable")} text={message() || tr("We could not complete the provider sign-in request.")}>
           <div class="step-card__actions">
-            <Button href={signInHref()}>{ui().backToSignIn}</Button>
-            <Button kind="tertiary" href="/register/">{ui().createAccount}</Button>
+            <Button data-kh-track="o_auth_callback.back_sign" href={signInHref()}>{ui().backToSignIn}</Button>
+            <Button data-kh-track="o_auth_callback.create_account" kind="tertiary" href="/register/">{ui().createAccount}</Button>
           </div>
         </StepHead>
       </StepPage>

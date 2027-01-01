@@ -15,7 +15,7 @@ export function OrderConsent(props: { id: string; free?: boolean; checked: boole
   // The policy names are links placed where each language needs them.
   const paid = () => tr("I agree to the {terms} and the {refund}.").split(/(\{terms\}|\{refund\})/);
   return (
-    <Checkbox
+    <Checkbox data-kh-track="order_consent.i_will_not_use"
       id={props.id}
       class="order-consent"
       checked={props.checked}
@@ -25,7 +25,7 @@ export function OrderConsent(props: { id: string; free?: boolean; checked: boole
         : (
           <For each={paid()}>
             {(part) => POLICIES[part]
-              ? <Link href={POLICIES[part].href} target="_blank" rel="noreferrer" inline>{POLICIES[part].label()}</Link>
+              ? <Link data-kh-track="order_consent.link" href={POLICIES[part].href} target="_blank" rel="noreferrer" inline>{POLICIES[part].label()}</Link>
               : part}
           </For>
         )}

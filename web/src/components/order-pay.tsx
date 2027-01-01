@@ -162,7 +162,7 @@ export function OrderPay() {
 
         <Show when={missing()}>
           <InlineNotification kind="error" lowContrast hideCloseButton title={tr("This payment link is not valid")} />
-          <div class="charge-actions"><Button kind="secondary" href="/">{tr("Back to the dashboard")}</Button></div>
+          <div class="charge-actions"><Button data-kh-track="order_pay.back_dashboard" kind="secondary" href="/">{tr("Back to the dashboard")}</Button></div>
         </Show>
 
         <Show when={!view() && !missing() && !error()}><SectionSkeleton lines={4} /></Show>
@@ -190,12 +190,12 @@ export function OrderPay() {
 
           <Show when={!payable() && !checking()}>
             <InlineNotification kind={closedMessage().kind} lowContrast hideCloseButton title={closedMessage().title} subtitle={closedMessage().subtitle} />
-            <div class="charge-actions"><Button kind="secondary" href="/">{tr("Back to the dashboard")}</Button></div>
+            <div class="charge-actions"><Button data-kh-track="order_pay.back_dashboard_2" kind="secondary" href="/">{tr("Back to the dashboard")}</Button></div>
           </Show>
 
           <Show when={payable() && !checking() && viewer()?.isOwner}>
             <div class="charge-actions">
-              <Button renderIcon={Wallet} disabled={busy()} onClick={() => void paid.pay(payment())}>{busy() ? tr("Paying…") : payLabel(usd(order()!.amountUsdMicros))}</Button>
+              <Button data-kh-notrack renderIcon={Wallet} disabled={busy()} onClick={() => void paid.pay(payment())}>{busy() ? tr("Paying…") : payLabel(usd(order()!.amountUsdMicros))}</Button>
             </div>
           </Show>
 
@@ -204,7 +204,7 @@ export function OrderPay() {
               <legend>{ui().rechargeMethodsGeneric}</legend>
               <For each={methods()}>
                 {(item) => (
-                  <RadioTile id={`order-method-${item.id}`} name="order-method" value={item.id} checked={method() === item.id} onChange={() => setMethod(item.id)} class="recharge-method">
+                  <RadioTile data-kh-track="order_pay.method" id={`order-method-${item.id}`} name="order-method" value={item.id} checked={method() === item.id} onChange={() => setMethod(item.id)} class="recharge-method">
                     <span class="recharge-method__body">
                       <span class="recharge-method__text"><strong>{item.title}</strong>{item.detail ? <span>{item.detail}</span> : null}</span>
                       <span class="recharge-method__logos" aria-hidden="true"><For each={item.logos}>{(file) => <img src={`/payment-methods/${file}.svg`} alt="" loading="lazy" />}</For></span>
@@ -217,13 +217,13 @@ export function OrderPay() {
               <p class="charge-note">{tr("The minimum payment is {v0}. The rest stays on the balance of the account owner.", { v0: usd(MIN_EXTERNAL_MICROS) })}</p>
             </Show>
             <div class="charge-actions">
-              <Button renderIcon={Purchase} disabled={busy()} onClick={() => void payExternal()}>
+              <Button data-kh-notrack renderIcon={Purchase} disabled={busy()} onClick={() => void payExternal()}>
                 {busy() ? ui().generatingPaymentLink : tr("Pay {v0}", { v0: usd(externalChargeMicros(order()!.amountUsdMicros)) })}
               </Button>
             </div>
             <p class="charge-note">
               {tr("Anyone with this link can pay this order.")}
-              <Show when={!viewer()?.signedIn}>{" "}{tr("Is this your order?")} <Link inline href={`/login/?return_to=${encodeURIComponent(here())}`}>{tr("Sign in")}</Link></Show>
+              <Show when={!viewer()?.signedIn}>{" "}{tr("Is this your order?")} <Link data-kh-track="order_pay.sign" inline href={`/login/?return_to=${encodeURIComponent(here())}`}>{tr("Sign in")}</Link></Show>
             </p>
           </Show>
         </Show>

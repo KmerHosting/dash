@@ -1,11 +1,12 @@
 import { createEffect, createRoot, createSignal, onCleanup } from "solid-js";
 import { dashAuth, DashAuthError, dashOrders, hasDashImpersonationSession, pendingOrderPayPath } from "@/lib/dash-auth-api";
 import { useGuest } from "@/lib/guest-catalog";
-import { memberAccount } from "@/lib/member-account";
+import { may, memberAccount } from "@/lib/member-account";
 import { DRAFT_PARAM, mayFinish, removeDraft, saveDraft, takeDraft, type PurchaseDraft } from "@/lib/purchase-draft";
 import { shortageOf, signedInAccountId, usePurchase, type Shortage } from "@/lib/purchase";
 import { storedSession } from "@/lib/supabase-browser";
 import { tr } from "@/lib/ui-i18n";
+import { checkoutError, checkoutStep } from "@/lib/usage";
 
 // The last step of the four order forms (hosting, domain, email, reseller): sign in or top up, come
 // back to the same form filled in, and send the order once.
@@ -71,10 +72,13 @@ function returnPath(id: string | null) {
   return `${window.location.pathname}?${query}`;
 }
 
+/** Plan of an order for the statistics: the code of the public price list. */
+const planOf = (request: Record<string, unknown>) => (typeof request.planCode === "string" ? request.planCode : undefined);
+
 const payerId = async () => (hasDashImpersonationSession() ? null : signedInAccountId());
 
 /** The balance the orders of this account are paid from, or null when it cannot be read. */
-async function balanceMicros() {
+export async function accountBalanceMicros() {
   const summary = await dashAuth<{ credit?: { balanceMicros?: number } }>("/account/summary", {}).catch(() => null);
   const balance = summary?.credit?.balanceMicros;
   return typeof balance === "number" && Number.isFinite(balance) ? Math.max(0, balance) : null;
@@ -89,6 +93,23 @@ export function createOrderFlow<T extends object>(kind: string, form: OrderForm<
   let draftId: string | undefined;
   let mounted = true;
   onCleanup(() => { mounted = false; });
+
+  const plan = () => planOf(form.request());
+  // Shown next to the amount due. Nobody else's balance: signed out, or a member who may not see it, it stays unknown.
+  const [balance, setBalance] = createSignal<number | null>(null);
+  const readBalance = async () => {
+    if (guest || !may("billing.view")) return;
+    const value = await accountBalanceMicros();
+    if (mounted) setBalance(value);
+  };
+  let opened = false;
+  /** The form is on screen. */
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    checkoutStep("open", "started", plan());
+    void readBalance();
+  };
 
   const request = () => JSON.stringify(form.request());
   /** The server already keeps this very order: it only needs to be paid. */
@@ -115,6 +136,7 @@ export function createOrderFlow<T extends object>(kind: string, form: OrderForm<
   /** Signed out: keeps the order and asks to sign in. Nothing is charged after signing in. */
   const signIn = () => {
     const id = keep({ resume: "signin", accountId: null, idempotencyKey: crypto.randomUUID() }, form.amountMicros() ?? 0, null);
+    checkoutStep("account", "pending", plan());
     const path = returnPath(id);
     // The customer signed in meanwhile, in another tab.
     if (storedSession() !== "none") return window.location.assign(path);
@@ -126,6 +148,7 @@ export function createOrderFlow<T extends object>(kind: string, form: OrderForm<
   const topUp = async (shortage: Shortage, asked: string | null) => {
     const key = attempt?.key ?? crypto.randomUUID();
     const id = keep({ resume: "topup", accountId: await payerId(), idempotencyKey: key }, form.amountMicros() ?? shortage.amountMicros, asked);
+    checkoutError("payment", { code: "insufficient_balance" }, plan());
     askTopUp(shortage, returnPath(id));
   };
 
@@ -148,6 +171,21 @@ export function createOrderFlow<T extends object>(kind: string, form: OrderForm<
 
   /** Sends the order, or pays the one the server kept. Refusals other than a low balance are thrown. */
   const order = async <R>(send: (idempotencyKey: string) => Promise<R>): Promise<Outcome<R>> => {
+    const chosen = plan();
+    try {
+      const outcome = await place(send);
+      if (outcome.status !== "asked") {
+        checkoutStep("done", outcome.status === "processing" ? "pending" : "ok", chosen);
+        void readBalance();
+      }
+      return outcome;
+    } catch (error) {
+      checkoutError("confirm", error, chosen);
+      throw error;
+    }
+  };
+
+  const place = async <R>(send: (idempotencyKey: string) => Promise<R>): Promise<Outcome<R>> => {
     const asked = request();
     // The draft of an earlier pop-up goes first: another tab must not send this order again.
     if (draftId) removeDraft(draftId);
@@ -213,14 +251,14 @@ export function createOrderFlow<T extends object>(kind: string, form: OrderForm<
         if (mayFinish(draft, { accountId: await payerId(), amountMicros }) && mounted) await form.pay();
         return;
       }
-      const balance = amountMicros > 0 ? await balanceMicros() : null;
+      const balance = amountMicros > 0 ? await accountBalanceMicros() : null;
       if (balance !== null && balance < amountMicros && mounted) await topUp({ amountMicros, balanceMicros: balance }, data.request);
     } finally {
       setFinishing(false);
     }
   };
 
-  return { guest, finishing, order, signIn, resume, keptByServer };
+  return { guest, finishing, order, signIn, resume, keptByServer, open, balance };
 }
 
 export type OrderFlow = ReturnType<typeof createOrderFlow>;

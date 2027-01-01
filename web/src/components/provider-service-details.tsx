@@ -190,13 +190,13 @@ export function KvmServiceDetail(props: { serviceId: string }) {
       </Grid>
 
       <Layer withBackground class="dash-section">
-        <div class="section-heading"><div><h2>{__dashCopy().copy.power}</h2><p>{p().controlsIntro}</p></div><Button kind="ghost" size="sm" onClick={() => void load()} disabled={busy() !== null}>{__dashCopy().copy.refresh}</Button></div>
+        <div class="section-heading"><div><h2>{__dashCopy().copy.power}</h2><p>{p().controlsIntro}</p></div><Button data-kh-track="kvm_service_detail.refresh_3" kind="ghost" size="sm" onClick={() => void load()} disabled={busy() !== null}>{__dashCopy().copy.refresh}</Button></div>
         {!instance().connected ? <InlineNotification kind="warning" lowContrast hideCloseButton title={p().notConnected} subtitle={p().notConnectedIntro} /> : (
           <div class="table-actions">
-            <Button size="sm" disabled={!actions().start || busy() !== null} onClick={() => void run("start", "/action", { action: "start" })}>{busy() === "start" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.start}</Button>
-            <Button size="sm" kind="secondary" disabled={!actions().shutdown || busy() !== null} onClick={() => void run("shutdown", "/action", { action: "shutdown" })}>{busy() === "shutdown" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.shutdown}</Button>
-            <Button size="sm" kind="secondary" disabled={!actions().restart || busy() !== null} onClick={() => void run("restart", "/action", { action: "restart" })}>{busy() === "restart" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.restart}</Button>
-            <Button size="sm" kind="danger--tertiary" disabled={!actions().stop || busy() !== null} onClick={() => void run("stop", "/action", { action: "stop" })}>{busy() === "stop" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.forceStop}</Button>
+            <Button data-kh-track="kvm_service_detail.copy_5" size="sm" disabled={!actions().start || busy() !== null} onClick={() => void run("start", "/action", { action: "start" })}>{busy() === "start" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.start}</Button>
+            <Button data-kh-track="kvm_service_detail.copy_6" size="sm" kind="secondary" disabled={!actions().shutdown || busy() !== null} onClick={() => void run("shutdown", "/action", { action: "shutdown" })}>{busy() === "shutdown" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.shutdown}</Button>
+            <Button data-kh-track="kvm_service_detail.copy_7" size="sm" kind="secondary" disabled={!actions().restart || busy() !== null} onClick={() => void run("restart", "/action", { action: "restart" })}>{busy() === "restart" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.restart}</Button>
+            <Button data-kh-track="kvm_service_detail.copy_8" size="sm" kind="danger--tertiary" disabled={!actions().stop || busy() !== null} onClick={() => void run("stop", "/action", { action: "stop" })}>{busy() === "stop" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.forceStop}</Button>
           </div>
         )}
         <InlineNotification class="service-action-note" kind="info" lowContrast hideCloseButton title={__dashCopy().copy.forceStop} subtitle={p().forceStopIntro} />
@@ -223,10 +223,10 @@ export function KvmServiceDetail(props: { serviceId: string }) {
         <Column sm={4} md={8} lg={6}>
           <Layer withBackground class="dash-section">
             <div class="section-heading"><div><h2>{__dashCopy().copy.billing}</h2><p>{p().billingIntro}</p></div></div>
-            <Toggle id={`kvm-auto-renew-${props.serviceId}`} labelText={p().autoRenew} labelA={p().off} labelB={p().on} toggled={service().autoRenew} disabled={!actions().autoRenew || busy() !== null} onToggle={(enabled) => void run("auto-renew", "/auto-renew", { enabled })} />
+            <Toggle data-kh-track="kvm_service_detail.auto_renew_toggle" id={`kvm-auto-renew-${props.serviceId}`} labelText={p().autoRenew} labelA={p().off} labelB={p().on} toggled={service().autoRenew} disabled={!actions().autoRenew || busy() !== null} onToggle={(enabled) => void run("auto-renew", "/auto-renew", { enabled })} />
             <MetaLine items={[<>{p().nextCharge}: <strong>{usd(service().renewalPriceUsd)}</strong></>, date(service().renewsAt)]} />
             <div class="table-actions">
-                <Button size="sm" disabled={!actions().renew || busy() !== null} onClick={async () => {
+                <Button data-kh-track="kvm_service_detail.renew_now_2" size="sm" disabled={!actions().renew || busy() !== null} onClick={async () => {
                 const charge = usd(service().renewalPriceUsd);
                 const confirmed = await confirm({
                   title: tr("Renew this KVM VPS?"),
@@ -238,9 +238,9 @@ export function KvmServiceDetail(props: { serviceId: string }) {
                 if (confirmed) void run("renew", "/renew", { idempotencyKey: `kvm-ui:${props.serviceId}:${Date.now()}` });
               }}>{__dashCopy().copy.renewNow}</Button>
               {service().cancellationScheduled ? (
-                <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void run("keep-service", "/keep-service")}>{p().keepService}</Button>
+                <Button data-kh-track="kvm_service_detail.keep_service" size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void run("keep-service", "/keep-service")}>{p().keepService}</Button>
               ) : (
-                <Button size="sm" kind="danger--tertiary" disabled={!actions().cancel || busy() !== null} onClick={() => void run("cancel", "/cancel")}>{p().requestCancellation}</Button>
+                <Button data-kh-track="kvm_service_detail.request_cancellation" size="sm" kind="danger--tertiary" disabled={!actions().cancel || busy() !== null} onClick={() => void run("cancel", "/cancel")}>{p().requestCancellation}</Button>
               )}
             </div>
             {service().cancellationScheduled ? <InlineNotification kind="warning" lowContrast hideCloseButton title={p().cancellationScheduled} subtitle={`${p().cancellationIntro} ${date(service().cancelAt)}.`} /> : null}
@@ -498,14 +498,14 @@ export function DomainServiceDetail(props: { domainId: string }) {
 
       <Tabs>
         <TabList aria-label={p().domainManagement} contained>
-          <Tab>{p().overview}</Tab><Tab>{p().dns}</Tab><Tab>{p().nameservers}</Tab><Tab>{p().privacy}</Tab><Tab>{p().transfer}</Tab><Tab>{p().contacts}</Tab><Tab>{p().personalNameservers}</Tab>
+          <Tab data-kh-track="domain_service_detail.overview">{p().overview}</Tab><Tab data-kh-track="domain_service_detail.dns">{p().dns}</Tab><Tab data-kh-track="domain_service_detail.nameservers">{p().nameservers}</Tab><Tab data-kh-track="domain_service_detail.privacy">{p().privacy}</Tab><Tab data-kh-track="domain_service_detail.transfer">{p().transfer}</Tab><Tab data-kh-track="domain_service_detail.contacts">{p().contacts}</Tab><Tab data-kh-track="domain_service_detail.personal_ns_tab">{p().personalNameservers}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel>
             <Grid fullWidth class="detail-grid">
               <Column sm={4} md={8} lg={10}>
                 <Layer withBackground class="dash-section">
-                  <div class="section-heading"><div><h2>{p().registrationDetails}</h2><p>{p().registrationDetailsIntro}</p></div><Button kind="ghost" size="sm" onClick={() => void load()} disabled={busy() !== null}>{__dashCopy().copy.refresh}</Button></div>
+                  <div class="section-heading"><div><h2>{p().registrationDetails}</h2><p>{p().registrationDetailsIntro}</p></div><Button data-kh-track="domain_service_detail.refresh" kind="ghost" size="sm" onClick={() => void load()} disabled={busy() !== null}>{__dashCopy().copy.refresh}</Button></div>
                   <PropertyList label={p().registrationDetails} rows={[
                     [p().status, <Tag class="kh-dot" type={statusType(lifecycle())}>{lifecycle() || tr("Unknown")}</Tag>],
                     [tr("Verification"), registration()?.verificationStatus || "—"],
@@ -519,14 +519,14 @@ export function DomainServiceDetail(props: { domainId: string }) {
               <Column sm={4} md={8} lg={6}>
                 <Layer withBackground class="dash-section">
                   <div class="section-heading"><div><h2>{p().billingRenewal}</h2><p>{p().billingIntro}</p></div></div>
-                  <Toggle id={`domain-auto-renew-${props.domainId}`} labelText={p().autoRenew} labelA={p().off} labelB={p().on} toggled={domain().autoRenew} disabled={domain().billingHold || domain().cancellationScheduled || busy() !== null} onToggle={(enabled) => void call("auto-renew", "/auto-renew", { enabled })} />
-                  <div class="modal-field"><Select id={`domain-years-${props.domainId}`} labelText={p().renewalPeriod} value={years()} onChange={(event) => setYears(event.target.value)}>{Array.from({ length: 10 }, (_, index) => index + 1).map((value) => <SelectItem value={String(value)} text={`${value} year${value === 1 ? "" : "s"}`} />)}</Select></div>
+                  <Toggle data-kh-track="domain_service_detail.auto_renew" id={`domain-auto-renew-${props.domainId}`} labelText={p().autoRenew} labelA={p().off} labelB={p().on} toggled={domain().autoRenew} disabled={domain().billingHold || domain().cancellationScheduled || busy() !== null} onToggle={(enabled) => void call("auto-renew", "/auto-renew", { enabled })} />
+                  <div class="modal-field"><Select data-kh-track="domain_service_detail.renewal_period" id={`domain-years-${props.domainId}`} labelText={p().renewalPeriod} value={years()} onChange={(event) => setYears(event.target.value)}>{Array.from({ length: 10 }, (_, index) => index + 1).map((value) => <SelectItem value={String(value)} text={`${value} year${value === 1 ? "" : "s"}`} />)}</Select></div>
                   {selectedYears() > 1 ? <InlineNotification kind="warning" lowContrast hideCloseButton title={p().multipleYear} subtitle={`${p().multipleYearIntro} ${selectedYears()} years.`} /> : null}
                   <p>{p().yearPrice}: <strong>{usd(domain().renewalPriceUsd)}</strong></p>
                   <div class="table-actions">
-                    <Button size="sm" disabled={domain().billingHold || domain().cancellationScheduled || renewalPending() || busy() !== null} onClick={() => void openRenewal()}>{renewalPending() ? p().renewalPending : p().renew}</Button>
-                    {canRestore() ? <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void restore()}>{p().restore} {domain().restorePriceUsd ? `(${usd(domain().restorePriceUsd)})` : ""}</Button> : null}
-                    {domain().cancellationScheduled ? <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("keep", "/keep-domain")}>{p().keepDomain}</Button> : <Button size="sm" kind="danger--tertiary" disabled={busy() !== null} onClick={() => void call("cancel", "/cancel-renewal")}>{p().cancelRenewal}</Button>}
+                    <Button data-kh-track="domain_service_detail.renewal_pending" size="sm" disabled={domain().billingHold || domain().cancellationScheduled || renewalPending() || busy() !== null} onClick={() => void openRenewal()}>{renewalPending() ? p().renewalPending : p().renew}</Button>
+                    {canRestore() ? <Button data-kh-track="domain_service_detail.restore" size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void restore()}>{p().restore} {domain().restorePriceUsd ? `(${usd(domain().restorePriceUsd)})` : ""}</Button> : null}
+                    {domain().cancellationScheduled ? <Button data-kh-track="domain_service_detail.keep_domain" size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("keep", "/keep-domain")}>{p().keepDomain}</Button> : <Button data-kh-track="domain_service_detail.cancel_renewal" size="sm" kind="danger--tertiary" disabled={busy() !== null} onClick={() => void call("cancel", "/cancel-renewal")}>{p().cancelRenewal}</Button>}
                   </div>
                   {domain().cancellationScheduled ? <InlineNotification kind="warning" lowContrast hideCloseButton title={tr("Renewal cancelled")} subtitle={`No KmerHosting renewal will be attempted at ${date(domain().cancelAt)} unless you keep the domain.`} /> : null}
                 </Layer>
@@ -543,9 +543,9 @@ export function DomainServiceDetail(props: { domainId: string }) {
           <TabPanel>
             <Layer withBackground class="dash-section">
               <div class="section-heading"><div><h2>{p().nameservers}</h2><p>{p().nameserverIntro}</p></div></div>
-              <Select id={`ns-provider-${props.domainId}`} labelText={p().nameserverMode} value={nsProvider()} onChange={(event) => setNsProvider(event.target.value)}><SelectItem value="basic" text={p().managedDns} /><SelectItem value="custom" text={p().customNameservers} /></Select>
+              <Select data-kh-track="domain_service_detail.nameserver_mode" id={`ns-provider-${props.domainId}`} labelText={p().nameserverMode} value={nsProvider()} onChange={(event) => setNsProvider(event.target.value)}><SelectItem value="basic" text={p().managedDns} /><SelectItem value="custom" text={p().customNameservers} /></Select>
               {nsProvider() === "custom" ? <TextArea id={`ns-hosts-${props.domainId}`} labelText={p().nameserversLines} rows={6} value={nsHosts()} onChange={(event) => setNsHosts(event.target.value)} /> : null}
-              <div class="table-actions"><Button size="sm" disabled={busy() !== null} onClick={() => void call("nameservers", "/nameservers", { provider: nsProvider(), hosts: nsHosts().split(/\s+/).filter(Boolean) })}>{p().saveNameservers}</Button></div>
+              <div class="table-actions"><Button data-kh-track="domain_service_detail.save_nameservers" size="sm" disabled={busy() !== null} onClick={() => void call("nameservers", "/nameservers", { provider: nsProvider(), hosts: nsHosts().split(/\s+/).filter(Boolean) })}>{p().saveNameservers}</Button></div>
             </Layer>
           </TabPanel>
 
@@ -554,10 +554,10 @@ export function DomainServiceDetail(props: { domainId: string }) {
               <div class="section-heading"><div><h2>{p().registrationPrivacy}</h2><p>{p().privacyIntro}</p></div></div>
               <PropertyList label={p().currentSettings} rows={[[p().currentSettings, <pre>{pretty(registration()?.privacyProtection)}</pre>]]} />
               <div class="table-actions">
-                <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("privacy-high", "/privacy", { privacyLevel: "high" })}>{p().highPrivacy}</Button>
-                <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("privacy-public", "/privacy", { privacyLevel: "public" })}>{p().publicRegistration}</Button>
+                <Button data-kh-track="domain_service_detail.high_privacy" size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("privacy-high", "/privacy", { privacyLevel: "high" })}>{p().highPrivacy}</Button>
+                <Button data-kh-track="domain_service_detail.public_registration" size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("privacy-public", "/privacy", { privacyLevel: "public" })}>{p().publicRegistration}</Button>
               </div>
-              <Toggle id={`domain-contact-form-${props.domainId}`} labelText={p().protectedContactForm} labelA={p().off} labelB={p().on} defaultToggled disabled={busy() !== null} onToggle={(contactForm) => void call("email-protection", "/email-protection", { contactForm })} />
+              <Toggle data-kh-track="domain_service_detail.protected_contact_form" id={`domain-contact-form-${props.domainId}`} labelText={p().protectedContactForm} labelA={p().off} labelB={p().on} defaultToggled disabled={busy() !== null} onToggle={(contactForm) => void call("email-protection", "/email-protection", { contactForm })} />
             </Layer>
           </TabPanel>
 
@@ -565,10 +565,10 @@ export function DomainServiceDetail(props: { domainId: string }) {
             <Layer withBackground class="dash-section">
               <div class="section-heading"><div><h2>{p().transferControls}</h2><p>{p().transferIntro}</p></div></div>
               <div class="table-actions">
-                <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={async () => { const value = await call<{ transfer: unknown }>("transfer-status", "/transfer/status", {}, false); if (value) setTransfer(value.transfer); }}>{p().refreshTransfer}</Button>
-                <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("transfer-lock", "/transfer/lock", { isLocked: true })}>{p().lockTransfer}</Button>
-                <Button size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("transfer-unlock", "/transfer/lock", { isLocked: false })}>{p().unlockTransfer}</Button>
-                <Button size="sm" disabled={busy() !== null} onClick={async () => { const value = await call<{ authCode: string | null }>("auth-code", "/transfer/auth-code", {}, false); if (value) setAuthCode(value.authCode); }}>{p().getAuthCode}</Button>
+                <Button data-kh-track="domain_service_detail.refresh_transfer" size="sm" kind="secondary" disabled={busy() !== null} onClick={async () => { const value = await call<{ transfer: unknown }>("transfer-status", "/transfer/status", {}, false); if (value) setTransfer(value.transfer); }}>{p().refreshTransfer}</Button>
+                <Button data-kh-track="domain_service_detail.lock_transfer" size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("transfer-lock", "/transfer/lock", { isLocked: true })}>{p().lockTransfer}</Button>
+                <Button data-kh-track="domain_service_detail.unlock_transfer" size="sm" kind="secondary" disabled={busy() !== null} onClick={() => void call("transfer-unlock", "/transfer/lock", { isLocked: false })}>{p().unlockTransfer}</Button>
+                <Button data-kh-notrack size="sm" disabled={busy() !== null} onClick={async () => { const value = await call<{ authCode: string | null }>("auth-code", "/transfer/auth-code", {}, false); if (value) setAuthCode(value.authCode); }}>{p().getAuthCode}</Button>
               </div>
               {authCode() ? <TextInput id={`domain-auth-code-${props.domainId}`} labelText={p().authCode} value={authCode()!} readOnly /> : null}
               {transfer() ? <pre>{pretty(transfer())}</pre> : null}
@@ -579,21 +579,21 @@ export function DomainServiceDetail(props: { domainId: string }) {
             <Layer withBackground class="dash-section">
               <div class="section-heading"><div><h2>{p().contacts}</h2><p>{p().contactsIntro}</p></div></div>
               <pre>{pretty(registration()?.contacts)}</pre>
-              <Select id={`contact-role-${props.domainId}`} labelText={p().assignContact} value={contactRole()} onChange={(event) => setContactRole(event.target.value)}><SelectItem value="registrant" text={p().registrant} /><SelectItem value="admin" text={p().administrative} /><SelectItem value="technical" text={p().technical} /><SelectItem value="billing" text={p().billingRole} /></Select>
+              <Select data-kh-notrack id={`contact-role-${props.domainId}`} labelText={p().assignContact} value={contactRole()} onChange={(event) => setContactRole(event.target.value)}><SelectItem value="registrant" text={p().registrant} /><SelectItem value="admin" text={p().administrative} /><SelectItem value="technical" text={p().technical} /><SelectItem value="billing" text={p().billingRole} /></Select>
               <TextArea id={`contact-json-${props.domainId}`} labelText={p().newContactJson} rows={12} value={contactText()} onChange={(event) => setContactText(event.target.value)} />
-              <div class="table-actions"><Button size="sm" disabled={busy() !== null} onClick={() => void saveContact()}>{p().createAssign}</Button></div>
+              <div class="table-actions"><Button data-kh-notrack size="sm" disabled={busy() !== null} onClick={() => void saveContact()}>{p().createAssign}</Button></div>
             </Layer>
           </TabPanel>
 
           <TabPanel>
             <Layer withBackground class="dash-section">
-              <div class="section-heading"><div><h2>{p().personalNameservers}</h2><p>{p().personalIntro}</p></div><Button kind="ghost" size="sm" disabled={busy() !== null} onClick={async () => { const value = await call<{ personalNameservers: unknown }>("pns-list", "/personal-nameservers/list", {}, false); if (value) setPersonalNs(value.personalNameservers); }}>{__dashCopy().copy.refresh}</Button></div>
+              <div class="section-heading"><div><h2>{p().personalNameservers}</h2><p>{p().personalIntro}</p></div><Button data-kh-track="domain_service_detail.refresh_2" kind="ghost" size="sm" disabled={busy() !== null} onClick={async () => { const value = await call<{ personalNameservers: unknown }>("pns-list", "/personal-nameservers/list", {}, false); if (value) setPersonalNs(value.personalNameservers); }}>{__dashCopy().copy.refresh}</Button></div>
               {personalNs() ? <pre>{pretty(personalNs())}</pre> : null}
               <TextInput id={`pns-host-${props.domainId}`} labelText={p().hostname} placeholder={`ns1.${domain().name}`} value={personalHost()} onChange={(event) => setPersonalHost(event.target.value)} />
               <TextArea id={`pns-ips-${props.domainId}`} labelText={p().ipAddressesLines} rows={4} value={personalIps()} onChange={(event) => setPersonalIps(event.target.value)} />
               <div class="table-actions">
-                <Button size="sm" disabled={!personalHost().trim() || busy() !== null} onClick={() => void call("pns-update", "/personal-nameservers/update", { currentHost: personalHost(), host: personalHost(), ips: personalIps().split(/\s+/).filter(Boolean) })}>{p().saveHost}</Button>
-                <Button size="sm" kind="danger--tertiary" disabled={!personalHost().trim() || busy() !== null} onClick={() => void call("pns-delete", "/personal-nameservers/delete", { host: personalHost() })}>{p().deleteHost}</Button>
+                <Button data-kh-track="domain_service_detail.save_host" size="sm" disabled={!personalHost().trim() || busy() !== null} onClick={() => void call("pns-update", "/personal-nameservers/update", { currentHost: personalHost(), host: personalHost(), ips: personalIps().split(/\s+/).filter(Boolean) })}>{p().saveHost}</Button>
+                <Button data-kh-track="domain_service_detail.delete_host" size="sm" kind="danger--tertiary" disabled={!personalHost().trim() || busy() !== null} onClick={() => void call("pns-delete", "/personal-nameservers/delete", { host: personalHost() })}>{p().deleteHost}</Button>
               </div>
             </Layer>
           </TabPanel>
@@ -601,11 +601,11 @@ export function DomainServiceDetail(props: { domainId: string }) {
       </Tabs>
 
       <Accordion align="start" class="provider-raw-details">
-        <AccordionItem title={p().technicalState}>
+        <AccordionItem data-kh-track="domain_service_detail.technical_state" title={p().technicalState}>
           <pre>{pretty(registration())}</pre>
         </AccordionItem>
       </Accordion>
-      <ComposedModal open={confirmRenewal()} onClose={() => { if (busy() === null) { setConfirmRenewal(false); setRenewalConfirmation(""); } }} size="sm">
+      <ComposedModal data-kh-track="domain_service_detail.renew" open={confirmRenewal()} onClose={() => { if (busy() === null) { setConfirmRenewal(false); setRenewalConfirmation(""); } }} size="sm">
         <ModalHeader label={p().renew} title={p().confirmRenewal} closeModal={() => { if (busy() === null) { setConfirmRenewal(false); setRenewalConfirmation(""); } }} />
         <ModalBody>
           <p>{p().renewalChargeIntro} {selectedYears()} year{selectedYears() === 1 ? "" : "s"}.</p>
@@ -613,8 +613,8 @@ export function DomainServiceDetail(props: { domainId: string }) {
           <TextInput id={`domain-renew-confirmation-${props.domainId}`} labelText={`${p().typeToConfirm}: "${requiredRenewalPhrase()}"`} value={renewalConfirmation()} onChange={(event) => setRenewalConfirmation(event.target.value)} disabled={busy() !== null} autocomplete="off" />
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={busy() !== null} onClick={() => { setConfirmRenewal(false); setRenewalConfirmation(""); }}>{p().cancel}</Button>
-          <Button disabled={busy() !== null || renewalConfirmation().trim().toUpperCase() !== requiredRenewalPhrase().toUpperCase()} onClick={() => void submitRenewal()}>{busy() === "renew" ? p().submitting : renewalPrice() ? payLabel(usd(renewalPrice())) : p().confirm}</Button>
+          <Button data-kh-track="domain_service_detail.cancel" kind="secondary" disabled={busy() !== null} onClick={() => { setConfirmRenewal(false); setRenewalConfirmation(""); }}>{p().cancel}</Button>
+          <Button data-kh-track="domain_service_detail.confirm" disabled={busy() !== null || renewalConfirmation().trim().toUpperCase() !== requiredRenewalPhrase().toUpperCase()} onClick={() => void submitRenewal()}>{busy() === "renew" ? p().submitting : renewalPrice() ? payLabel(usd(renewalPrice())) : p().confirm}</Button>
         </ModalFooter>
       </ComposedModal>
     </div>

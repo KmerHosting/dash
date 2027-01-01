@@ -6,7 +6,7 @@ import { CarbonThemeProvider } from "@/components/carbon-theme-provider";
 import { CreditDebtSummary } from "@/components/credit-debt-summary";
 import { Keyed } from "@/components/keyed";
 import { DashStatusScreen, PlatformGate } from "@/components/platform-gate";
-import { ReferralCapture } from "@/components/referral-capture";
+import { PrivacyCenter } from "@/components/privacy-choices";
 import { SessionLinkProvider } from "@/components/session-link";
 import { SwitcherThumbs } from "@/components/switcher-thumbs";
 import { ConfirmProvider } from "@/lib/confirm";
@@ -73,7 +73,7 @@ function GlobalError(props: { error: unknown }) {
       <div style={{ display: "grid", gap: "1rem", "max-width": "34rem", "justify-items": "center" }}>
         <h1 style={{ margin: 0, "font-size": "2rem", "font-weight": 300 }}>Internal Server Error</h1>
         <p style={{ margin: 0, opacity: 0.75, "line-height": 1.5 }}>{tr("The page could not be displayed. Try again in a moment.")}</p>
-        <a
+        <a data-kh-track="global_error.try_again"
           href="#retry"
           onClick={(event) => {
             event.preventDefault();
@@ -100,7 +100,7 @@ function Layout(props: { children?: JSX.Element }) {
                   <PageError>{props.children}</PageError>
                   <ApiKeyCopyAction />
                   <CreditDebtSummary />
-                  <ReferralCapture />
+                  <PrivacyCenter />
                 </PlatformGate>
               </SessionLinkProvider>
             </PurchaseProvider>

@@ -100,7 +100,7 @@ export function RenewalCreditBanner(props: { creditMicros: number; onTopUp: (amo
   const bonus = () => campaign() ? campaignText(campaign()!, String(__dashCopy().locale)) : "";
 
   return <>{(!shortfall() || hidden()) ? (null) : ((
-    <ActionableNotification
+    <ActionableNotification data-kh-track="renewal_credit_banner.renewal_credit_title"
       class="renewal-credit-banner"
       kind="warning"
       // A passive warning, not a dialog: Carbon's default "alertdialog" role moves focus to the

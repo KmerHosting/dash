@@ -85,12 +85,12 @@ export function ConnectedApps(props: { active: boolean }) {
               {item.scopes.length ? <span>{item.scopes.join(", ")}</span> : null}
             </div>
             <div class="acct-row__actions">
-              <Button kind="danger--ghost" size="sm" onClick={() => setRemoving(item)}>{tr("Disconnect")}</Button>
+              <Button data-kh-notrack kind="danger--ghost" size="sm" onClick={() => setRemoving(item)}>{tr("Disconnect")}</Button>
             </div>
           </li>
         ))}
       </ul>
-      <Modal
+      <Modal data-kh-notrack
         open={Boolean(removing())}
         danger
         modalHeading={tr("Disconnect this app?")}

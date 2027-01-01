@@ -40,7 +40,7 @@ export function ApiKeyCopyAction() {
 
   return (
     <Show when={footer()} keyed>
-      {(mount) => <Portal mount={mount}>{<Button
+      {(mount) => <Portal mount={mount}>{<Button data-kh-notrack
       renderIcon={copied() ? Checkmark : Copy}
       onClick={() => void copyApiKey()}
     >

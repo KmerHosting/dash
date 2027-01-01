@@ -25,17 +25,17 @@ export function SupportDialog(props: { open: boolean; label: string; liveChat: s
   );
   return (
     <Portal>
-    <ComposedModal open={props.open} size="xs" onClose={props.onClose} class="kh-support-dialog" selectorPrimaryFocus=".kh-support-row">
+    <ComposedModal data-kh-track="support_dialog" open={props.open} size="xs" onClose={props.onClose} class="kh-support-dialog" selectorPrimaryFocus=".kh-support-row">
       <ModalHeader title={props.label} iconDescription={props.closeLabel} />
       <ModalBody>
         <ul class="kh-support-list">
           <li>
-            <a class="kh-support-row" href={`mailto:${SUPPORT_EMAIL}`} onClick={props.onClose}>
+            <a data-kh-track="support_dialog.email" class="kh-support-row" href={`mailto:${SUPPORT_EMAIL}`} onClick={props.onClose}>
               {body(Email, tr("Email"), SUPPORT_EMAIL, Launch)}
             </a>
           </li>
           <li>
-            <button
+            <button data-kh-track="support_dialog.live_chat"
               type="button"
               class="kh-support-row"
               onClick={() => { props.onClose(); openLiveChat({ onError: props.onLiveChatError }); }}
@@ -44,7 +44,7 @@ export function SupportDialog(props: { open: boolean; label: string; liveChat: s
             </button>
           </li>
           <li>
-            <a class="kh-support-row" href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" onClick={props.onClose}>
+            <a data-kh-track="support_dialog.whatsapp" class="kh-support-row" href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" onClick={props.onClose}>
               {body(Phone, "WhatsApp", SUPPORT_WHATSAPP_DISPLAY, Launch)}
             </a>
           </li>
@@ -62,7 +62,7 @@ export function AuthSupportMenu(props: { label: string; liveChat: string; liveCh
   const close = () => setOpen(false);
   return (
     <span class={["kh-auth-support", props.class].filter(Boolean).join(" ")}>
-      <IconButton
+      <IconButton data-kh-track="auth.support"
         kind="ghost"
         size="sm"
         class="account-auth-support-trigger"
@@ -87,7 +87,7 @@ export function StatusSupportButton(props: { label: string; locale: string }) {
   const copy = () => statusSupportCopy(props.locale);
   return (
     <>
-      <Button kind="tertiary" renderIcon={Headset} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}>{props.label}</Button>
+      <Button data-kh-track="status.support" kind="tertiary" renderIcon={Headset} aria-haspopup="dialog" onClick={() => { setError(false); setOpen(true); }}>{props.label}</Button>
       <Show when={error()}>
         <span class="kh-support-error" role="alert">{copy().liveChatFailed}</span>
       </Show>

@@ -59,7 +59,7 @@ export function FreeGrantBanner(props: { grant: FreeGrant; busy: boolean; onClai
         <strong>{grantTitle(ui().freeGrantTitle, props.grant)}</strong>
         <span>{fillGrantText(ui().freeGrantDeadline, props.grant)}</span>
       </div>
-      <Button kind="primary" size="sm" disabled={props.busy} onClick={props.onClaim}>{props.busy ? ui().freeGrantOpening : ui().freeGrantClaim}</Button>
+      <Button data-kh-track="free_grant_banner.free_grant_claim" kind="primary" size="sm" disabled={props.busy} onClick={props.onClaim}>{props.busy ? ui().freeGrantOpening : ui().freeGrantClaim}</Button>
     </div>
   );
 }
@@ -76,7 +76,7 @@ export function FreeGrantModal(props: {
   const ui = () => __dashCopy().copy.strings;
   const fill = (text: string) => fillGrantText(text, props.grant!);
   return <>{(!props.grant) ? (null) : ((
-    <ComposedModal open={props.open} size="sm" onClose={props.onClose} class="free-grant-modal" preventCloseOnClickOutside>
+    <ComposedModal data-kh-track="free_grant_modal.free_grant_title" open={props.open} size="sm" onClose={props.onClose} class="free-grant-modal" preventCloseOnClickOutside>
       <ModalHeader label={props.grant.campaignTitle} title={grantTitle(ui().freeGrantTitle, props.grant)} />
       <ModalBody>
         <div class="free-grant-modal__body">
@@ -89,8 +89,8 @@ export function FreeGrantModal(props: {
         </div>
       </ModalBody>
       <ModalFooter>
-        <Button kind="secondary" onClick={props.onClose}>{ui().freeGrantLater}</Button>
-        <Button kind="primary" disabled={props.busy} onClick={props.onClaim}>{props.busy ? ui().freeGrantOpening : ui().freeGrantClaim}</Button>
+        <Button data-kh-track="free_grant_modal.free_grant_later" kind="secondary" onClick={props.onClose}>{ui().freeGrantLater}</Button>
+        <Button data-kh-track="free_grant_modal.free_grant_claim" kind="primary" disabled={props.busy} onClick={props.onClaim}>{props.busy ? ui().freeGrantOpening : ui().freeGrantClaim}</Button>
       </ModalFooter>
     </ComposedModal>
   ))}</>;

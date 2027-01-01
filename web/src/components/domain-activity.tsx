@@ -114,13 +114,13 @@ export function DomainActivity() {
       <div class="section-heading"><div><h3>{tr("Orders and invoices")}</h3></div></div>
       <Tabs onChange={({ selectedIndex }) => { if (selectedIndex === 1 && notices() === null && !loadingNotices()) void loadNotices(); }}>
         <TabList aria-label={tr("Orders and invoices")} contained={false}>
-          <Tab>{tr("Orders and invoices")}</Tab>
-          <Tab>{tr("Notifications")}</Tab>
+          <Tab data-kh-track="domain_activity.orders_invoices">{tr("Orders and invoices")}</Tab>
+          <Tab data-kh-track="domain_activity.notifications">{tr("Notifications")}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel>
             <div class="table-actions">
-              <Button kind="ghost" size="sm" renderIcon={Renew} disabled={loadingOrders()} onClick={() => void loadOrders()}>{tr("Refresh")}</Button>
+              <Button data-kh-track="domain_activity.refresh" kind="ghost" size="sm" renderIcon={Renew} disabled={loadingOrders()} onClick={() => void loadOrders()}>{tr("Refresh")}</Button>
             </div>
             {orders() === null && !ordersError() ? <SectionSkeleton table={{ columns: 5 }} /> : null}
             {ordersError() ? <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load orders and invoices")} subtitle={ordersError()} /> : null}
@@ -153,7 +153,7 @@ export function DomainActivity() {
                           <TableCell>
                             {payment && payment !== "loading"
                               ? <Tag class="kh-dot" size="sm" type={tagType(payment.status)}>{words(payment.status)}</Tag>
-                              : <Button kind="ghost" size="sm" disabled={payment === "loading"} onClick={() => void checkPayment(order.id)}>{tr("Check payment")}</Button>}
+                              : <Button data-kh-track="domain_activity.check_payment" kind="ghost" size="sm" disabled={payment === "loading"} onClick={() => void checkPayment(order.id)}>{tr("Check payment")}</Button>}
                           </TableCell>
                         </TableRow>
                       );
@@ -191,8 +191,8 @@ export function DomainActivity() {
           </TabPanel>
           <TabPanel>
             <div class="table-actions">
-              <Button kind="ghost" size="sm" renderIcon={Renew} disabled={loadingNotices()} onClick={() => void loadNotices()}>{tr("Refresh")}</Button>
-              <Button kind="tertiary" size="sm" disabled={!unread().length || marking()} onClick={() => void markRead(unread().map((item) => item.id))}>{tr("Mark all as read")}</Button>
+              <Button data-kh-track="domain_activity.refresh_2" kind="ghost" size="sm" renderIcon={Renew} disabled={loadingNotices()} onClick={() => void loadNotices()}>{tr("Refresh")}</Button>
+              <Button data-kh-track="domain_activity.mark_all_as_read" kind="tertiary" size="sm" disabled={!unread().length || marking()} onClick={() => void markRead(unread().map((item) => item.id))}>{tr("Mark all as read")}</Button>
             </div>
             {loadingNotices() && notices() === null ? <SectionSkeleton lines={3} /> : null}
             {noticesError() ? <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load notifications")} subtitle={noticesError()} /> : null}
@@ -204,7 +204,7 @@ export function DomainActivity() {
                   <p class="table-secondary">{item.message}</p>
                   <p class="table-secondary">{day(item.created_at)}</p>
                 </div>
-                {item.read_at ? null : <Button kind="ghost" size="sm" disabled={marking()} onClick={() => void markRead([item.id])}>{tr("Mark as read")}</Button>}
+                {item.read_at ? null : <Button data-kh-track="domain_activity.mark_as_read" kind="ghost" size="sm" disabled={marking()} onClick={() => void markRead([item.id])}>{tr("Mark as read")}</Button>}
               </div>
             ))}
           </TabPanel>

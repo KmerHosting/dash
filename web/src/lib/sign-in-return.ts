@@ -2,6 +2,8 @@
 // /register/. Kept for the tab, and for 24 hours in the browser because the email confirmation and the
 // password reset links open in a new tab. Used once, then removed.
 
+import { withoutReferral } from "@/lib/referral";
+
 const pathKey = "kmerhosting_dash_sso_return_to";
 const productKey = "kmerhosting_dash_sso_product";
 const browserKey = "kmerhosting_dash_sign_in_return";
@@ -35,7 +37,9 @@ function requested(): SignInReturn {
 /** Keeps what the address asks for, in place of anything asked for before. False when it asks for nothing. */
 export function rememberSignInReturn() {
   if (typeof window === "undefined" || !/^\/(?:login|register)(?:\/|$)/.test(window.location.pathname)) return false;
-  const { path, product } = requested();
+  const { product, ...asked } = requested();
+  // A partner code follows its own choice (lib/referral.ts), never this address.
+  const path = withoutReferral(asked.path);
   if (!path && !product) return false;
   clearSignInReturn();
   if (path) window.sessionStorage.setItem(pathKey, path);

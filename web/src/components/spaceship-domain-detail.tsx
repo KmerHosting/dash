@@ -311,12 +311,12 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
 
       <Tabs>
         <TabList aria-label={tr("{v0} settings", { v0: props.domain.name })} contained={false} class="domain-detail__tabs">
-          <Tab>{tr("Overview")}</Tab>
-          <Tab>{tr("DNS records")}</Tab>
-          <Tab>{tr("Nameservers")}</Tab>
-          <Tab onClick={() => { if (!contacts()) void loadContacts(); }}>{tr("Contacts")}</Tab>
-          <Tab onClick={() => { if (!glue()) void loadGlue(); }}>{tr("Glue hosts")}</Tab>
-          <Tab>{tr("Transfer")}</Tab>
+          <Tab data-kh-track="spaceship_domain_detail.overview">{tr("Overview")}</Tab>
+          <Tab data-kh-track="spaceship_domain_detail.dns_records">{tr("DNS records")}</Tab>
+          <Tab data-kh-track="spaceship_domain_detail.nameservers">{tr("Nameservers")}</Tab>
+          <Tab data-kh-track="spaceship_domain_detail.contacts" onClick={() => { if (!contacts()) void loadContacts(); }}>{tr("Contacts")}</Tab>
+          <Tab data-kh-track="spaceship_domain_detail.glue_hosts" onClick={() => { if (!glue()) void loadGlue(); }}>{tr("Glue hosts")}</Tab>
+          <Tab data-kh-track="spaceship_domain_detail.transfer">{tr("Transfer")}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel class="domain-detail__panel">
@@ -327,7 +327,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                     <span class="domain-setting__label">{tr("Automatic renewal")}</span>
                     <strong>{autoRenew() ? tr("On") : tr("Off")}</strong>
                     <p>{autoRenew() ? tr("The domain renews from your account credit before it expires.") : tr("The domain expires unless automatic renewal is on.")}</p>
-                    <Button
+                    <Button data-kh-track="spaceship_domain_detail.disable_auto_renew"
                       size="sm"
                       kind="tertiary"
                       disabled={Boolean(busy()) || (renewalBlocked() && !autoRenew())}
@@ -340,7 +340,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                     <span class="domain-setting__label">{tr("Registrar lock")}</span>
                     <strong>{locked() ? tr("Locked") : tr("Unlocked")}</strong>
                     <p>{locked() ? tr("Transfers to another registrar are blocked.") : tr("The domain can be transferred away. Lock it unless you are moving it.")}</p>
-                    <Button
+                    <Button data-kh-track="spaceship_domain_detail.unlock_domain"
                       size="sm"
                       kind="tertiary"
                       disabled={Boolean(busy())}
@@ -353,7 +353,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                     <span class="domain-setting__label">{tr("WHOIS privacy")}</span>
                     <strong>{privacyHigh() ? tr("On") : tr("Off")}</strong>
                     <p>{privacyHigh() ? tr("Your contact details are hidden from public WHOIS lookups.") : tr("Your contact details are visible in public WHOIS lookups.")}</p>
-                    <Button
+                    <Button data-kh-track="spaceship_domain_detail.disable_privacy"
                       size="sm"
                       kind="tertiary"
                       disabled={Boolean(busy())}
@@ -382,7 +382,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                   </dl>
                   <p class="table-secondary">{tr("Renewal is automatic from your account credit when automatic renewal is on. For any other renewal question, contact support.")}</p>
                   <div class="button-row">
-                    <Button kind="ghost" size="sm" onClick={props.onSupport}>{tr("Contact support")}</Button>
+                    <Button data-kh-track="spaceship_domain_detail.contact_support" kind="ghost" size="sm" onClick={props.onSupport}>{tr("Contact support")}</Button>
                   </div>
                 </Tile>
               </>
@@ -405,7 +405,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                   <h4>{editing() ? tr("Edit DNS record") : tr("Add DNS record")}</h4>
                   <Grid>
                     <Column sm={2} md={2} lg={2}>
-                      <Select id={`ship-dns-type-${domainId()}`} labelText={tr("Type")} value={recordType()} disabled={Boolean(editing())} onChange={(event) => setRecordType(event.target.value)}>
+                      <Select data-kh-track="spaceship_domain_detail.type" id={`ship-dns-type-${domainId()}`} labelText={tr("Type")} value={recordType()} disabled={Boolean(editing())} onChange={(event) => setRecordType(event.target.value)}>
                         {Object.keys(EDITABLE_TYPES).map((type) => <SelectItem value={type} text={type} />)}
                       </Select>
                     </Column>
@@ -424,13 +424,13 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                       <TextInput id={`ship-dns-ttl-${domainId()}`} labelText="TTL" value={recordTtl()} onChange={(event) => setRecordTtl(event.target.value.replace(/[^0-9]/g, ""))} />
                     </Column>
                     <Column sm={2} md={2} lg={2}>
-                      <Button size="sm" disabled={!recordContent().trim() || busy() === "dns-create" || busy() === "dns-edit"} onClick={() => void saveRecord()}>
+                      <Button data-kh-track="spaceship_domain_detail.save_record" size="sm" disabled={!recordContent().trim() || busy() === "dns-create" || busy() === "dns-edit"} onClick={() => void saveRecord()}>
                         {busy() === "dns-create" || busy() === "dns-edit" ? tr("Saving…") : editing() ? tr("Save record") : tr("Add record")}
                       </Button>
                     </Column>
                     {editing() ? (
                       <Column sm={2} md={2} lg={1}>
-                        <Button kind="ghost" size="sm" onClick={resetRecordForm}>{tr("Cancel")}</Button>
+                        <Button data-kh-track="spaceship_domain_detail.cancel" kind="ghost" size="sm" onClick={resetRecordForm}>{tr("Cancel")}</Button>
                       </Column>
                     ) : null}
                   </Grid>
@@ -457,9 +457,9 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                             {!isCustomRecord(record) ? <Tag type="gray">{tr("Read only")}</Tag> : (
                               <>
                                 {EDITABLE_TYPES[String(record.type).toUpperCase()] ? (
-                                  <Button kind="ghost" size="sm" disabled={Boolean(busy())} onClick={() => editRecord(record)}>{tr("Edit")}</Button>
+                                  <Button data-kh-track="spaceship_domain_detail.edit" kind="ghost" size="sm" disabled={Boolean(busy())} onClick={() => editRecord(record)}>{tr("Edit")}</Button>
                                 ) : null}
-                                <Button
+                                <Button data-kh-track="spaceship_domain_detail.delete"
                                   kind="danger--ghost"
                                   size="sm"
                                   renderIcon={TrashCan}
@@ -490,7 +490,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
             <Tile class="domain-panel">
               <h4>{tr("Nameservers")}</h4>
               <p class="table-secondary">{tr("Point the domain at the DNS servers that should answer for it.")}</p>
-              <Select id={`ship-ns-mode-${domainId()}`} labelText={tr("Nameserver type")} value={nsMode()} onChange={(event) => setNsMode(event.target.value === "custom" ? "custom" : "basic")}>
+              <Select data-kh-track="spaceship_domain_detail.nameserver_type" id={`ship-ns-mode-${domainId()}`} labelText={tr("Nameserver type")} value={nsMode()} onChange={(event) => setNsMode(event.target.value === "custom" ? "custom" : "basic")}>
                 <SelectItem value="basic" text={tr("Spaceship nameservers (DNS records managed here)")} />
                 <SelectItem value="custom" text={tr("Custom nameservers")} />
               </Select>
@@ -504,7 +504,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                   onChange={(event) => setNsHosts(event.target.value)}
                 />
               ) : null}
-              <Button size="sm" disabled={Boolean(busy())} onClick={() => void saveNameservers()}>{busy() === "nameservers" ? tr("Saving…") : tr("Save nameservers")}</Button>
+              <Button data-kh-track="spaceship_domain_detail.save_nameservers" size="sm" disabled={Boolean(busy())} onClick={() => void saveNameservers()}>{busy() === "nameservers" ? tr("Saving…") : tr("Save nameservers")}</Button>
             </Tile>
           </TabPanel>
 
@@ -540,7 +540,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                   </Table>
                 </TableContainer>
                 <div class="button-row">
-                  <Button kind="ghost" size="sm" onClick={props.onSupport}>{tr("Contact support")}</Button>
+                  <Button data-kh-track="spaceship_domain_detail.contact_support_2" kind="ghost" size="sm" onClick={props.onSupport}>{tr("Contact support")}</Button>
                 </div>
               </Tile>
             )}
@@ -559,7 +559,7 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                     <TextInput id={`ship-glue-ips-${domainId()}`} labelText={tr("IP addresses")} helperText={tr("Separate several addresses with a comma.")} value={glueIps()} onChange={(event) => setGlueIps(event.target.value)} />
                   </Column>
                   <Column sm={4} md={2} lg={4}>
-                    <Button size="sm" disabled={!glueHost().trim() || !glueIps().trim() || Boolean(busy())} onClick={() => void saveGlue()}>{busy() === "glue-save" ? tr("Saving…") : tr("Save glue host")}</Button>
+                    <Button data-kh-track="spaceship_domain_detail.save_glue_host" size="sm" disabled={!glueHost().trim() || !glueIps().trim() || Boolean(busy())} onClick={() => void saveGlue()}>{busy() === "glue-save" ? tr("Saving…") : tr("Save glue host")}</Button>
                   </Column>
                 </Grid>
                 {glue()!.length ? (
@@ -578,8 +578,8 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                             <TableCell>{item.host}</TableCell>
                             <TableCell>{item.ips.join(", ") || "—"}</TableCell>
                             <TableCell>
-                              <Button kind="ghost" size="sm" disabled={Boolean(busy())} onClick={() => { setGlueHost(item.host); setGlueIps(item.ips.join(", ")); }}>{tr("Edit")}</Button>
-                              <Button
+                              <Button data-kh-track="spaceship_domain_detail.edit_2" kind="ghost" size="sm" disabled={Boolean(busy())} onClick={() => { setGlueHost(item.host); setGlueIps(item.ips.join(", ")); }}>{tr("Edit")}</Button>
+                              <Button data-kh-track="spaceship_domain_detail.delete_2"
                                 kind="danger--ghost"
                                 size="sm"
                                 renderIcon={TrashCan}
@@ -611,8 +611,8 @@ export function SpaceshipDomainDetail(props: { domain: SpaceshipDomain; onChange
                   ? tr("The domain is locked. Unlock it in Overview before you start a transfer to another registrar.")
                   : tr("Give this code to the registrar that will receive the domain.")}
               </p>
-              {authCode() ? <CodeSnippet type="single" feedback={tr("Copied")}>{authCode()}</CodeSnippet> : (
-                <Button
+              {authCode() ? <CodeSnippet data-kh-notrack type="single" feedback={tr("Copied")}>{authCode()}</CodeSnippet> : (
+                <Button data-kh-notrack
                   size="sm"
                   kind="tertiary"
                   disabled={Boolean(busy())}

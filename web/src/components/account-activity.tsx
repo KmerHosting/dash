@@ -124,7 +124,7 @@ export function AccountActivity(props: { active: boolean }) {
       </ul>
       {items().length < total() ? (
         <div class="acct-actions">
-          <Button kind="tertiary" size="sm" disabled={loading()} onClick={() => void load(items().length)}>{tr("Load more")}</Button>
+          <Button data-kh-track="account_activity.load_more" kind="tertiary" size="sm" disabled={loading()} onClick={() => void load(items().length)}>{tr("Load more")}</Button>
           {loading() && loaded() ? <SectionSkeleton lines={2} /> : null}
         </div>
       ) : null}

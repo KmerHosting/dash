@@ -60,7 +60,7 @@ export function OffersView(props: { onClaim?: (offer: { product: string; planCod
                     <TableCell>{grant.status === "available" ? tr("Claim before {date}", { date: day(grant.claim_deadline) }) : day(grant.claimed_at)}</TableCell>
                     <TableCell>
                       {props.onClaim && claimable(grant) ? (
-                        <Button size="sm" disabled={(props.busy ?? false)} onClick={() => props.onClaim!({ product: grant.product, planCode: grant.plan_code, freeMonths: grant.free_months })}>{tr("Use my free offer")}</Button>
+                        <Button data-kh-track="offers.use_free_offer" size="sm" disabled={(props.busy ?? false)} onClick={() => props.onClaim!({ product: grant.product, planCode: grant.plan_code, freeMonths: grant.free_months })}>{tr("Use my free offer")}</Button>
                       ) : null}
                     </TableCell>
                   </TableRow>

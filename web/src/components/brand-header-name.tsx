@@ -9,7 +9,7 @@ const DARK_MARK = "/brand/logo-mark-white.png";
 
 export function BrandHeaderName(props: { isDark?: boolean }) {
   return (
-    <HeaderName href="/" prefix="" class="dash-header-brand" aria-label="KmerHosting Dashboard">
+    <HeaderName data-kh-track="brand_header_name.kmerhosting_dashboard" href="/" prefix="" class="dash-header-brand" aria-label="KmerHosting Dashboard">
       <img
         class="dash-header-brand__image"
         src={(props.isDark ?? false) ? DARK_LOGO : LIGHT_LOGO}

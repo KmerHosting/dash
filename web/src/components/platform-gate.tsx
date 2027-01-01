@@ -40,8 +40,8 @@ function StatusTools(props: { locale: string; homeLabel: string }) {
   const copy = () => statusSupportCopy(props.locale);
   return (
     <>
-      <Button kind="ghost" hasIconOnly renderIcon={Home} href={STATUS_HOME_URL} iconDescription={props.homeLabel} tooltipPosition="bottom" />
-      <Button kind="ghost" hasIconOnly renderIcon={dashTheme.isDark ? Sun : Moon} iconDescription={dashTheme.isDark ? copy().lightTheme : copy().darkTheme} tooltipPosition="bottom" onClick={dashTheme.toggleTheme} />
+      <Button data-kh-track="status_tools.button" kind="ghost" hasIconOnly renderIcon={Home} href={STATUS_HOME_URL} iconDescription={props.homeLabel} tooltipPosition="bottom" />
+      <Button data-kh-track="status_tools.light_theme" kind="ghost" hasIconOnly renderIcon={dashTheme.isDark ? Sun : Moon} iconDescription={dashTheme.isDark ? copy().lightTheme : copy().darkTheme} tooltipPosition="bottom" onClick={dashTheme.toggleTheme} />
     </>
   );
 }
@@ -100,7 +100,7 @@ export function PlatformGate(props: { children: JSX.Element }) {
         <StatusScreen
           fullPage
           loading
-          statusLink={<a class="kh-status__status-link" href={STATUS_PAGE_URL} target="_blank" rel="noopener noreferrer">{statusSupportCopy(locale()).status}<Launch size={16} aria-hidden="true" /></a>}
+          statusLink={<a data-kh-track="platform_gate.a" class="kh-status__status-link" href={STATUS_PAGE_URL} target="_blank" rel="noopener noreferrer">{statusSupportCopy(locale()).status}<Launch size={16} aria-hidden="true" /></a>}
           tools={<StatusTools locale={locale()} homeLabel={copy().home} />}
           logo={<StatusLogo />}
           code="503"

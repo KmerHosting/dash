@@ -95,7 +95,7 @@ export function CommandPalette(props: { open: boolean; items: PaletteItem[]; onC
   });
 
   return (
-    <ComposedModal open={props.open} onClose={close} size="sm" class="command-palette" aria-label={ui().searchDashboard} preventCloseOnClickOutside={false}>
+    <ComposedModal data-kh-track="command_palette.search_dashboard" open={props.open} onClose={close} size="sm" class="command-palette" aria-label={ui().searchDashboard} preventCloseOnClickOutside={false}>
       <ModalBody class="command-palette__body">
         <Search
           id="command-palette-search"
@@ -125,7 +125,7 @@ export function CommandPalette(props: { open: boolean; items: PaletteItem[]; onC
                   {group.items.map((item) => {
                     const position = positions().get(item.id) ?? 0;
                     return (
-                      <li
+                      <li data-kh-track="command_palette.choose"
                         id={`command-palette-item-${position}`}
                         data-index={position}
                         role="option"

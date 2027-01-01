@@ -265,8 +265,8 @@ export function DomainDnsRecords(props: { domainId: string }) {
       <div class="section-heading">
         <div><h2>{copy().records}</h2><p>{copy().recordsIntro}</p></div>
         <div class="table-actions">
-          <Button kind="ghost" size="sm" disabled={loading() || busy() !== null} onClick={() => void refresh()}>{copy().refresh}</Button>
-          <Button size="sm" disabled={busy() !== null} onClick={() => setAdding((value) => !value)}>{adding() ? copy().cancel : copy().addRecord}</Button>
+          <Button data-kh-track="domain_dns_records.refresh" kind="ghost" size="sm" disabled={loading() || busy() !== null} onClick={() => void refresh()}>{copy().refresh}</Button>
+          <Button data-kh-track="domain_dns_records.cancel" size="sm" disabled={busy() !== null} onClick={() => setAdding((value) => !value)}>{adding() ? copy().cancel : copy().addRecord}</Button>
         </div>
       </div>
 
@@ -274,7 +274,7 @@ export function DomainDnsRecords(props: { domainId: string }) {
       {adding() ? (
         <div class="domain-dns-editor__add">
           <TextInput id={`dns-new-host-${props.domainId}`} labelText={copy().host} value={draft().name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} />
-          <Select id={`dns-new-type-${props.domainId}`} labelText={copy().type} value={draft().type} onChange={(event) => setDraft((current) => ({ ...current, type: event.target.value as DraftType, value: "", priority: 10 }))}>
+          <Select data-kh-track="domain_dns_records.type" id={`dns-new-type-${props.domainId}`} labelText={copy().type} value={draft().type} onChange={(event) => setDraft((current) => ({ ...current, type: event.target.value as DraftType, value: "", priority: 10 }))}>
             <SelectItem value="A" text="A" />
             <SelectItem value="AAAA" text="AAAA" />
             <SelectItem value="CNAME" text="CNAME" />
@@ -284,10 +284,10 @@ export function DomainDnsRecords(props: { domainId: string }) {
           </Select>
           <TextInput id={`dns-new-value-${props.domainId}`} labelText={copy().value} value={draft().value} onChange={(event) => setDraft((current) => ({ ...current, value: event.target.value }))} />
           {draft().type === "MX" ? <TextInput id={`dns-new-priority-${props.domainId}`} type="number" min={0} max={65535} labelText={copy().priority} value={String(draft().priority)} onChange={(event) => setDraft((current) => ({ ...current, priority: Number(event.target.value) }))} /> : null}
-          <Select id={`dns-new-ttl-${props.domainId}`} labelText={copy().ttl} value={String(draft().ttl)} onChange={(event) => setDraft((current) => ({ ...current, ttl: Number(event.target.value) }))}>
+          <Select data-kh-track="domain_dns_records.ttl" id={`dns-new-ttl-${props.domainId}`} labelText={copy().ttl} value={String(draft().ttl)} onChange={(event) => setDraft((current) => ({ ...current, ttl: Number(event.target.value) }))}>
             {TTL_OPTIONS.map((ttl) => <SelectItem value={String(ttl)} text={ttlLabel(ttl)} />)}
           </Select>
-          <div class="table-actions"><Button size="sm" disabled={busy() !== null || !draft().name.trim() || !draft().value.trim()} onClick={() => void add()}>{busy() === "add" ? copy().loading : copy().addRecord}</Button></div>
+          <div class="table-actions"><Button data-kh-track="domain_dns_records.add_record" size="sm" disabled={busy() !== null || !draft().name.trim() || !draft().value.trim()} onClick={() => void add()}>{busy() === "add" ? copy().loading : copy().addRecord}</Button></div>
         </div>
       ) : null}
 
@@ -305,9 +305,9 @@ export function DomainDnsRecords(props: { domainId: string }) {
                     <TableCell>{isEditing ? <TextInput id={`dns-host-${props.domainId}-${index}`} hideLabel labelText={copy().host} value={editName()} onChange={(event) => setEditName(event.target.value)} /> : String(record.name || "@")}</TableCell>
                     <TableCell>{type || "—"}</TableCell>
                     <TableCell>{isEditing ? <div><TextInput id={`dns-value-${props.domainId}-${index}`} hideLabel labelText={copy().value} value={editValue()} onChange={(event) => setEditValue(event.target.value)} />{type === "MX" ? <TextInput id={`dns-priority-${props.domainId}-${index}`} type="number" min={0} max={65535} labelText={copy().priority} value={String(editPriority())} onChange={(event) => setEditPriority(Number(event.target.value))} /> : null}</div> : recordValue(record)}</TableCell>
-                    <TableCell>{isEditing ? <Select id={`dns-ttl-${props.domainId}-${index}`} hideLabel labelText={copy().ttl} value={String(editTtl())} onChange={(event) => setEditTtl(Number(event.target.value))}>{TTL_OPTIONS.map((ttl) => <SelectItem value={String(ttl)} text={ttlLabel(ttl)} />)}</Select> : ttlLabel(Number(record.ttl || 1800))}</TableCell>
+                    <TableCell>{isEditing ? <Select data-kh-track="domain_dns_records.ttl_2" id={`dns-ttl-${props.domainId}-${index}`} hideLabel labelText={copy().ttl} value={String(editTtl())} onChange={(event) => setEditTtl(Number(event.target.value))}>{TTL_OPTIONS.map((ttl) => <SelectItem value={String(ttl)} text={ttlLabel(ttl)} />)}</Select> : ttlLabel(Number(record.ttl || 1800))}</TableCell>
                     <TableCell>{isCustom(record) ? copy().custom : copy().managed}</TableCell>
-                    <TableCell>{isEditing ? <div class="table-actions"><Button kind="ghost" size="sm" disabled={busy() !== null} onClick={() => void saveEdit(index, record)}>{copy().save}</Button><Button kind="ghost" size="sm" disabled={busy() !== null} onClick={() => setEditing(null)}>{copy().cancel}</Button></div> : <div class="table-actions"><Button kind="ghost" size="sm" disabled={busy() !== null || !editable} onClick={() => beginEdit(index, record)}>{copy().edit}</Button><Button kind="danger--ghost" size="sm" disabled={busy() !== null || !isCustom(record)} onClick={() => requestRemove(index, record)}>{copy().deleteLabel}</Button></div>}</TableCell>
+                    <TableCell>{isEditing ? <div class="table-actions"><Button data-kh-track="domain_dns_records.save" kind="ghost" size="sm" disabled={busy() !== null} onClick={() => void saveEdit(index, record)}>{copy().save}</Button><Button data-kh-track="domain_dns_records.cancel_2" kind="ghost" size="sm" disabled={busy() !== null} onClick={() => setEditing(null)}>{copy().cancel}</Button></div> : <div class="table-actions"><Button data-kh-track="domain_dns_records.edit" kind="ghost" size="sm" disabled={busy() !== null || !editable} onClick={() => beginEdit(index, record)}>{copy().edit}</Button><Button data-kh-track="domain_dns_records.delete_label" kind="danger--ghost" size="sm" disabled={busy() !== null || !isCustom(record)} onClick={() => requestRemove(index, record)}>{copy().deleteLabel}</Button></div>}</TableCell>
                   </TableRow>
                 );
               })}
@@ -316,7 +316,7 @@ export function DomainDnsRecords(props: { domainId: string }) {
         </TableContainer>
       )}
       {!loading() && !records().length ? <InlineNotification kind="info" lowContrast hideCloseButton title={copy().noRecords} subtitle={copy().noRecordsIntro} /> : null}
-      <ComposedModal open={deleteTarget() !== null} onClose={() => busy() === null && setDeleteTarget(null)} size="sm">
+      <ComposedModal data-kh-track="domain_dns_records.confirm_title" open={deleteTarget() !== null} onClose={() => busy() === null && setDeleteTarget(null)} size="sm">
         <ModalHeader title={copy().confirmTitle} closeModal={() => busy() === null && setDeleteTarget(null)} />
         <ModalBody>
           <p class="body-copy">
@@ -326,8 +326,8 @@ export function DomainDnsRecords(props: { domainId: string }) {
           </p>
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={busy() !== null} onClick={() => setDeleteTarget(null)}>{copy().cancel}</Button>
-          <Button kind="danger" disabled={busy() !== null} onClick={() => void confirmRemove()}>{copy().deleteLabel}</Button>
+          <Button data-kh-track="domain_dns_records.cancel_3" kind="secondary" disabled={busy() !== null} onClick={() => setDeleteTarget(null)}>{copy().cancel}</Button>
+          <Button data-kh-track="domain_dns_records.delete_label_2" kind="danger" disabled={busy() !== null} onClick={() => void confirmRemove()}>{copy().deleteLabel}</Button>
         </ModalFooter>
       </ComposedModal>
     </div>

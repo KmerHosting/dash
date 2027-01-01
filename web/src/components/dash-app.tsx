@@ -1,5 +1,8 @@
 import { billingTotals, groupDocuments, isTopup } from "@/lib/billing-groups";
 import { adminUrl } from "@/lib/app-urls";
+import { ManageCookiesButton, PrivacyCard, allowedList } from "@/components/privacy-choices";
+import { openPreferences } from "@/lib/privacy";
+import { menuKey, showScreen, showView } from "@/lib/usage";
 import { openLiveChat } from "@/lib/live-chat";
 import { Keyed } from "@/components/keyed";
 import { For, Match, Show, Switch as SolidSwitch, createSignal, createMemo, createEffect, createRenderEffect, lazy, on, onMount, onCleanup, batch, Suspense, type ComponentProps, type JSX } from "solid-js";
@@ -408,7 +411,7 @@ function NotificationTargetLink(props: { event: DashEvent; onOpen: (event: DashE
   const label = () => targetView() === "support-requests" ? ui().viewSupportRequest : ui().openNotification;
   // The recharge link already covers notifications that point to the credit page.
   return <>{(!target() || (eventNeedsRecharge(props.event) && targetView() === "credit")) ? (null) : ((
-    <Button
+    <Button data-kh-track="notification_target_link.target"
       class="notification-view-request"
       kind="ghost"
       size="sm"
@@ -917,7 +920,7 @@ function PageBreadcrumb(props: { trail: Array<{ label: string; href?: string; on
       {crumbs().map((crumb, index) => {
         const last = index === crumbs().length - 1;
         return (
-          <BreadcrumbItem
+          <BreadcrumbItem data-kh-track="page_breadcrumb.on_click"
             isCurrentPage={last}
             href={last ? undefined : crumb.href}
             onClick={last || !crumb.onClick ? undefined : (event: MouseEvent) => {
@@ -1071,10 +1074,10 @@ export function FreeVpsView(props: { onOpen: (returnPath: string, sameTab?: bool
       {!requested() && !invited() && !waiting() && <p class="fvps__lead">{tr("Places are limited. Join the waitlist and we will email you when a place is available for you.")}</p>}
       <FreeVpsBox available={invited()}>
         {invited()
-          ? <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Open the Free VPS page")}</Button>
+          ? <Button data-kh-track="free_vps.open_free_vps_page" size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Open the Free VPS page")}</Button>
           : waiting() || requested()
-            ? <Button kind="tertiary" size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("View details")}</Button>
-            : <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps?join=waitlist")}>{opening() ? tr("Opening…") : tr("Join the waitlist")}</Button>}
+            ? <Button data-kh-track="free_vps.view_details" kind="tertiary" size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("View details")}</Button>
+            : <Button data-kh-track="free_vps.join_waitlist" size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps?join=waitlist")}>{opening() ? tr("Opening…") : tr("Join the waitlist")}</Button>}
       </FreeVpsBox>
       {note()}
     </div>
@@ -1090,8 +1093,8 @@ function DatabaseHostingView(props: { onOpen: (returnPath: string) => void }) {
           <p>{tr("Each database runs in its own container at db.kmerhosting.com, over TLS, with an IP allowlist and a backup every day (7 kept).")}</p>
         </div>
         <div class="database-hosting__actions">
-          <Button size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/databases/new")}>{tr("Create a database")}</Button>
-          <Button kind="tertiary" size="md" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/databases")}>{tr("Open my databases")}</Button>
+          <Button data-kh-track="database_hosting.create_database" size="md" renderIcon={Add} onClick={() => props.onOpen("/dashboard/databases/new")}>{tr("Create a database")}</Button>
+          <Button data-kh-track="database_hosting.open_databases" kind="tertiary" size="md" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/databases")}>{tr("Open my databases")}</Button>
         </div>
       </Tile>
       <section>
@@ -1115,7 +1118,7 @@ function DatabaseHostingView(props: { onOpen: (returnPath: string) => void }) {
               <span class="database-hosting__price">${plan.price.toFixed(2)}<small>/{tr("month")}</small></span>
               <span>{tr(plan.ram)}</span>
               <span>{tr(plan.disk)}</span>
-              <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/databases/new")}>{tr("Choose")}</Button>
+              <Button data-kh-notrack kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpen("/dashboard/databases/new")}>{tr("Choose")}</Button>
             </Tile>
           ))}
         </div>
@@ -1143,7 +1146,7 @@ function ComingSoonProduct(props: { view: keyof typeof comingSoonProducts; onNav
         </div>
       ) : null}
       <div>
-        <Button kind="tertiary" size="sm" onClick={() => props.onNavigate(product().related)}>{tr(product().relatedLabel)}</Button>
+        <Button data-kh-track="coming_soon_product.related_label" kind="tertiary" size="sm" onClick={() => props.onNavigate(product().related)}>{tr(product().relatedLabel)}</Button>
       </div>
     </Tile>
   );
@@ -1197,14 +1200,14 @@ function PageHeading(props: {
     <div class={hasActions() ? "portal-page-head portal-page-head--compact" : "portal-page-head portal-page-head--hidden"}>
       <h1 class="cds--visually-hidden">{props.page.title}</h1>
       {props.view === "keys" ? (
-        <Button renderIcon={Add} onClick={props.onCreateKey}>{__dashCopy().copy.strings.createApiKey}</Button>
+        <Button data-kh-track="page_heading.create_api_key" renderIcon={Add} onClick={props.onCreateKey}>{__dashCopy().copy.strings.createApiKey}</Button>
       ) : showServiceActions() ? (
         <div class="portal-page-head__actions">
           <span id="portal-page-actions" class="portal-page-head__slot" />
-          {may("billing.view") ? <Button kind="ghost" size="sm" renderIcon={Wallet} onClick={props.onAddCredit}>
+          {may("billing.view") ? <Button data-kh-track="page_heading.add_credit" kind="ghost" size="sm" renderIcon={Wallet} onClick={props.onAddCredit}>
             {__dashCopy().copy.strings.addCredit}
           </Button> : null}
-          <Button kind="tertiary" size="sm" renderIcon={ViewIcon} onClick={props.onSeeAllFeatures}>
+          <Button data-kh-track="page_heading.see_all_features" kind="tertiary" size="sm" renderIcon={ViewIcon} onClick={props.onSeeAllFeatures}>
             {__dashCopy().copy.strings.seeAllFeatures}
           </Button>
         </div>
@@ -1238,6 +1241,8 @@ export function DashApp(props: { initialView?: View }) {
       : "getting-started"
     : (props.initialView ?? "overview");
   const [view, setView] = createSignal<View>(initialCatalogView());
+  createEffect(() => showView(view()));
+  onCleanup(() => showScreen(null));
   const [supportRequestsKey, setSupportRequestsKey] = createSignal(0);
   const [paletteOpen, setPaletteOpen] = createSignal(false);
   const [paletteTickets, setPaletteTickets] = createSignal<SupportTicketSummary[]>([]);
@@ -2246,8 +2251,8 @@ export function DashApp(props: { initialView?: View }) {
       {/* The header and sidebar are rendered directly (not through Carbon HeaderContainer's render
           prop, which remounts them on every render and sent the sidebar back to its top). */}
             <Header aria-label={tr("KmerHosting Dashboard")}>
-              <SkipToContent href="#main-content" />
-              <HeaderMenuButton
+              <SkipToContent data-kh-track="dash_app.skip_to_content" href="#main-content" />
+              <HeaderMenuButton data-kh-track="menu.toggle"
                 aria-label={sideNavPinned() ? ui().sideNavUseAuto : isSideNavExpanded() ? tr("Close navigation") : tr("Open navigation")}
                 aria-expanded={sideNavPinned() || isSideNavExpanded()}
                 aria-controls="dash-side-nav"
@@ -2256,7 +2261,7 @@ export function DashApp(props: { initialView?: View }) {
               />
               <BrandHeaderName isDark={__dashTheme.isDark} />
               <HeaderGlobalBar>
-                {may("billing.spend") ? <Button
+                {may("billing.spend") ? <Button data-kh-track="header.create"
                   size="sm"
                   kind="primary"
                   renderIcon={Add}
@@ -2267,7 +2272,7 @@ export function DashApp(props: { initialView?: View }) {
                 >
                   <span class="portal-create-action__label">{tr("Create")}</span>
                 </Button> : null}
-                <HeaderGlobalAction
+                <HeaderGlobalAction data-kh-track="header.search"
                   class="portal-search-action"
                   aria-label={`${ui().searchDashboard} (${paletteShortcut()})`}
                   tooltipAlignment="end"
@@ -2275,7 +2280,7 @@ export function DashApp(props: { initialView?: View }) {
                 >
                   <SearchIcon size={20} />
                 </HeaderGlobalAction>
-                <HeaderGlobalAction
+                <HeaderGlobalAction data-kh-track="header.theme"
                   class="portal-theme-action"
                   aria-label={__dashTheme.isDark ? __dashCopy().copy.useLightTheme : __dashCopy().copy.useDarkTheme}
                   tooltipAlignment="end"
@@ -2283,7 +2288,7 @@ export function DashApp(props: { initialView?: View }) {
                 >
                   {__dashTheme.isDark ? <Light size={20} /> : <Asleep size={20} />}
                 </HeaderGlobalAction>
-                <HeaderGlobalAction
+                <HeaderGlobalAction data-kh-track="header.support"
                   ref={(element) => { quickActionsTriggerRef.current = element; }}
                   aria-label={tr("Quick actions")}
                   aria-expanded={activeHeaderPanel() === "support"}
@@ -2292,7 +2297,7 @@ export function DashApp(props: { initialView?: View }) {
                 >
                   <Help size={20} />
                 </HeaderGlobalAction>
-                {memberAccount() ? null : <HeaderGlobalAction
+                {memberAccount() ? null : <HeaderGlobalAction data-kh-track="header.notifications"
                   ref={(element) => { notificationsTriggerRef.current = element; }}
                   class="portal-notification-action"
                   aria-label={unreadNotificationCount() > 0 ? `Notifications, ${unreadNotificationCount()} unread` : tr("Notifications")}
@@ -2305,7 +2310,7 @@ export function DashApp(props: { initialView?: View }) {
                     <span class="portal-notification-badge" aria-hidden="true">{notificationBadgeLabel()}</span>
                   ) : null}
                 </HeaderGlobalAction>}
-                <HeaderGlobalAction
+                <HeaderGlobalAction data-kh-track="header.account"
                   ref={(element) => { accountTriggerRef.current = element; }}
                   aria-label={tr("Account menu")}
                   aria-expanded={activeHeaderPanel() === "account"}
@@ -2383,7 +2388,7 @@ export function DashApp(props: { initialView?: View }) {
                 // Open / close button at the top left of the sidebar, with the panel icon used by
                 // Claude and ChatGPT. The rail no longer opens on hover: this button decides.
                 <div class="dash-sidenav-toggle">
-                  <button
+                  <button data-kh-track="menu.close"
                     type="button"
                     class="dash-sidenav-toggle__btn"
                     aria-expanded={sideNavPinned()}
@@ -2407,7 +2412,7 @@ export function DashApp(props: { initialView?: View }) {
                     {!compactSideNav() && !sideNavPinned() && !isSideNavExpanded() ? (
                       // Collapsed rail: the group icon opens the group's first page, since a menu
                       // there would only open a list that the rail hides.
-                      <SideNavLink
+                      <SideNavLink data-kh-track={menuKey(group.items[0].id)}
                         renderIcon={group.icon}
                         href={group.items[0].id === "overview" ? "/" : `/?view=${group.items[0].id}`}
                         title={group.label}
@@ -2417,11 +2422,11 @@ export function DashApp(props: { initialView?: View }) {
                         {group.label}
                       </SideNavLink>
                     ) : (
-                    <SideNavMenu title={group.label} renderIcon={group.icon} defaultExpanded isActive={group.items.some((item) => item.id === view())}>
+                    <SideNavMenu data-kh-track={menuKey(group.key, "menu.group")} title={group.label} renderIcon={group.icon} defaultExpanded isActive={group.items.some((item) => item.id === view())}>
                       {group.items.map((item) => {
                         const Icon = item.icon;
                         return (
-                          <SideNavMenuItem
+                          <SideNavMenuItem data-kh-track={menuKey(item.id)}
                             href={item.id === "overview" ? "/" : `/?view=${item.id}`}
                             isActive={view() === item.id}
                             aria-current={view() === item.id ? "page" : undefined}
@@ -2443,7 +2448,7 @@ export function DashApp(props: { initialView?: View }) {
                         );
                       })}
                       {group.key === "support" ? (
-                        <SideNavMenuItem href="https://status.kmerhosting.com" target="_blank" rel="noreferrer">
+                        <SideNavMenuItem data-kh-track="menu.status_page" href="https://status.kmerhosting.com" target="_blank" rel="noreferrer">
                           <span class="dash-sidenav-item">
                             <Activity class="dash-sidenav-item__icon" size={16} aria-hidden="true" />
                             <span>{tr("System status")}</span>
@@ -2471,7 +2476,7 @@ export function DashApp(props: { initialView?: View }) {
               title={ui().administratorImpersonation}
               subtitle={ui().impersonationExpires.replace("{{date}}", new Date(account()!.impersonation!.expiresAt).toLocaleString())}
             />
-            <Button kind="ghost" size="sm" onClick={() => void stopImpersonation()}>{ui().stopImpersonation}</Button>
+            <Button data-kh-notrack kind="ghost" size="sm" onClick={() => void stopImpersonation()}>{ui().stopImpersonation}</Button>
           </div>
         ) : null}
         <Show when={memberAccount()}>
@@ -2484,7 +2489,7 @@ export function DashApp(props: { initialView?: View }) {
               title={tr("You are working on the account of {name}", { name: memberAccount()!.name || memberAccount()!.email })}
               subtitle={tr("Your role: {role}. Your changes are recorded in the activity of this account.", { role: roleLabel(roleOf(memberAccount()!.permissions)) })}
             />
-            <Button kind="ghost" size="sm" onClick={closeMemberAccount}>{tr("Back to my account")}</Button>
+            <Button data-kh-notrack kind="ghost" size="sm" onClick={closeMemberAccount}>{tr("Back to my account")}</Button>
           </div>
         </Show>
 
@@ -2509,6 +2514,7 @@ export function DashApp(props: { initialView?: View }) {
         {["overview", "team"].includes(view()) && !memberAccount() ? <TeamInvitations overview={teamOverview()} onAnswered={loadTeamOverview} /> : null}
         {account() && view() === "overview" && !memberAccount() ? <PartnerAgreementBanner /> : null}
         {account() && view() === "overview" && !account()!.impersonation && !memberAccount() ? <ReviewInviteCard /> : null}
+        {view() === "overview" && !account()?.impersonation ? <PrivacyCard /> : null}
         {view() === "overview" && waitingGrant() ? <FreeGrantBanner grant={waitingGrant()!} busy={grantBusy()} onClaim={() => void claimGrant()} /> : null}
 
         <Keyed by={view()}><div class="portal-view">
@@ -2593,9 +2599,9 @@ export function DashApp(props: { initialView?: View }) {
               window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
             }}>
               <TabList aria-label={ui().invoicesReceipts} contained={false} class="hosting-manage__tabs">
-                <Tab>{tr("Invoices")}</Tab>
-                <Tab>{tr("Orders")}</Tab>
-                <Tab>{tr("Recharges")}</Tab>
+                <Tab data-kh-track="billing.invoices">{tr("Invoices")}</Tab>
+                <Tab data-kh-track="billing.orders">{tr("Orders")}</Tab>
+                <Tab data-kh-track="billing.recharges">{tr("Recharges")}</Tab>
               </TabList>
               <TabPanels>
                 <TabPanel class="hosting-manage__panel">
@@ -2661,7 +2667,7 @@ export function DashApp(props: { initialView?: View }) {
       <FailedTopupsReminder ready={Boolean(account()) && !memberAccount()} otherWindow={grantWindowDue} onPayNow={openRecharge} onDetails={() => { setBillingTab(2); navigateTo("billing-documents"); window.history.replaceState({}, "", "/?view=billing-documents&tab=topups"); }} />
       <RechargeStatusModal open={Boolean(rechargeStatusInvoice())} invoiceId={rechargeStatusInvoice()} returnStatus={rechargeReturnStatus()} returnReason={rechargeReturnReason()} onClose={closeRechargeStatus} />
 
-      <ComposedModal open={showKeyModal()} onClose={() => setShowKeyModal(false)} size="sm">
+      <ComposedModal data-kh-notrack open={showKeyModal()} onClose={() => setShowKeyModal(false)} size="sm">
         <ModalHeader
           title={createdApiKey() ? ui().copyApiKey : ui().createApiKey}
           label={ui().centralAccount}
@@ -2682,7 +2688,7 @@ export function DashApp(props: { initialView?: View }) {
               <fieldset class="modal-field">
                 <legend>{ui().apiAccess}</legend>
                 {apiKeyScopeOptions.map(([scope, label]) => (
-                  <Checkbox
+                  <Checkbox data-kh-notrack
                     id={`api-key-scope-${scope.replaceAll(":", "-")}`}
                     labelText={tr(label)}
                     checked={apiKeyScopes().includes(scope)}
@@ -2695,14 +2701,14 @@ export function DashApp(props: { initialView?: View }) {
                 ))}
               </fieldset>
               <div class="modal-field">
-                <Select id="api-key-expiration" labelText={ui().keyExpiration} value={apiKeyExpiration()} onChange={(event) => { setApiKeyExpiration(event.target.value); setApiKeyCustomConfirmed(false); }}>
+                <Select data-kh-notrack id="api-key-expiration" labelText={ui().keyExpiration} value={apiKeyExpiration()} onChange={(event) => { setApiKeyExpiration(event.target.value); setApiKeyCustomConfirmed(false); }}>
                   {apiKeyExpirationOptions.map(([value, label]) => <SelectItem value={value} text={tr(label)} />)}
                 </Select>
                 {apiKeyExpiration() === "custom" ? (
                   <>
                     <TextInput id="api-key-custom-expiration" labelText={ui().customLifetime} value={apiKeyCustomMinutes()} onChange={(event) => setApiKeyCustomMinutes(event.target.value.replace(/[^0-9]/g, ""))} />
                     <InlineNotification kind="warning" lowContrast hideCloseButton title={ui().confirmCustomExpiry} subtitle={tr("{v0} {v1}. You must recreate it if the integration still needs access.", { v0: ui().keyWillExpire, v1: apiKeyExpiryPreview(apiKeyExpiration(), apiKeyCustomMinutes(), apiKeyPreviewStart()) })} />
-                    <Checkbox id="api-key-custom-expiry-confirm" labelText={ui().understandExpiry} checked={apiKeyCustomConfirmed()} onChange={(_event, data) => setApiKeyCustomConfirmed(Boolean(data.checked))} />
+                    <Checkbox data-kh-notrack id="api-key-custom-expiry-confirm" labelText={ui().understandExpiry} checked={apiKeyCustomConfirmed()} onChange={(_event, data) => setApiKeyCustomConfirmed(Boolean(data.checked))} />
                   </>
                 ) : <p class="table-secondary">{ui().keyWillExpire} {apiKeyExpiryPreview(apiKeyExpiration(), apiKeyCustomMinutes(), apiKeyPreviewStart())}.</p>}
               </div>
@@ -2715,26 +2721,26 @@ export function DashApp(props: { initialView?: View }) {
                 <InlineNotification kind="warning" lowContrast hideCloseButton title={ui().dangerousAccess} subtitle={ui().dangerousAccessHelp} />
               ) : null}
               {apiKeyHasDangerousScopes() ? (
-                <Checkbox id="api-key-danger-confirm" labelText={ui().understandDangerous} checked={apiKeyDangerAcknowledged()} onChange={(_event, data) => setApiKeyDangerAcknowledged(Boolean(data.checked))} />
+                <Checkbox data-kh-notrack id="api-key-danger-confirm" labelText={ui().understandDangerous} checked={apiKeyDangerAcknowledged()} onChange={(_event, data) => setApiKeyDangerAcknowledged(Boolean(data.checked))} />
               ) : null}
-              <Checkbox id="api-key-usage-confirm" labelText={ui().acceptApiUsage} checked={apiKeyUsageAccepted()} onChange={(_event, data) => setApiKeyUsageAccepted(Boolean(data.checked))} />
+              <Checkbox data-kh-notrack id="api-key-usage-confirm" labelText={ui().acceptApiUsage} checked={apiKeyUsageAccepted()} onChange={(_event, data) => setApiKeyUsageAccepted(Boolean(data.checked))} />
             </>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={apiKeySubmitting()} onClick={() => setShowKeyModal(false)}>{createdApiKey() ? ui().done : ui().cancel}</Button>
-          {!createdApiKey() ? <Button onClick={() => void createApiKey()} disabled={apiKeySubmitting() || !apiKeyUsageAccepted() || !apiKeyName().trim() || !apiKeyScopes().length || apiKeyIpv4Invalid() || (apiKeyExpiration() === "custom" && !apiKeyCustomConfirmed()) || (apiKeyHasDangerousScopes() && (!apiKeyIpv4Values().length || !apiKeyDangerAcknowledged()))}>{apiKeySubmitting() ? ui().creating : ui().createKey}</Button> : null}
+          <Button data-kh-notrack kind="secondary" disabled={apiKeySubmitting()} onClick={() => setShowKeyModal(false)}>{createdApiKey() ? ui().done : ui().cancel}</Button>
+          {!createdApiKey() ? <Button data-kh-track="dash_app.create_key" onClick={() => void createApiKey()} disabled={apiKeySubmitting() || !apiKeyUsageAccepted() || !apiKeyName().trim() || !apiKeyScopes().length || apiKeyIpv4Invalid() || (apiKeyExpiration() === "custom" && !apiKeyCustomConfirmed()) || (apiKeyHasDangerousScopes() && (!apiKeyIpv4Values().length || !apiKeyDangerAcknowledged()))}>{apiKeySubmitting() ? ui().creating : ui().createKey}</Button> : null}
         </ModalFooter>
       </ComposedModal>
 
-      <ComposedModal open={Boolean(apiKeyToRevoke())} onClose={() => setApiKeyToRevoke(null)} size="sm" danger>
+      <ComposedModal data-kh-notrack open={Boolean(apiKeyToRevoke())} onClose={() => setApiKeyToRevoke(null)} size="sm" danger>
         <ModalHeader title={ui().revokeApiKey} label={ui().permanentAction} closeModal={() => setApiKeyToRevoke(null)} />
         <ModalBody>
           <p>{apiKeyToRevoke() ? ui().revokeApiKeyQuestion.replace("{{name}}", apiKeyToRevoke()!.name) : ""}</p>
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" onClick={() => setApiKeyToRevoke(null)}>{ui().cancel}</Button>
-          <Button kind="danger" onClick={() => {
+          <Button data-kh-notrack kind="secondary" onClick={() => setApiKeyToRevoke(null)}>{ui().cancel}</Button>
+          <Button data-kh-notrack kind="danger" onClick={() => {
             if (!apiKeyToRevoke()) return;
             const id = apiKeyToRevoke()!.id;
             setApiKeyToRevoke(null);
@@ -2748,7 +2754,7 @@ export function DashApp(props: { initialView?: View }) {
 
 function PanelClose(props: { onClose: () => void }) {
   const __dashCopy = currentDashCopy;
-  return <Button kind="ghost" size="sm" renderIcon={Close} onClick={props.onClose}>{__dashCopy().copy.strings.close}</Button>;
+  return <Button data-kh-track="panel_close.close" kind="ghost" size="sm" renderIcon={Close} onClick={props.onClose}>{__dashCopy().copy.strings.close}</Button>;
 }
 
 type CreateTarget = { kind: "view"; view: View; order: boolean } | { kind: "lxc"; path: string };
@@ -2788,7 +2794,7 @@ function CreatePanel(props: { onClose: () => void; onPick: (target: CreateTarget
           {group.items.map((item) => {
             const Icon = item.icon;
             return (
-              <button type="button" class="create-panel__item" onClick={() => props.onPick(item.target)}>
+              <button data-kh-track={menuKey(item.target.kind === "view" ? item.target.view : item.target.path, "create_panel")} type="button" class="create-panel__item" onClick={() => props.onPick(item.target)}>
                 <span class="create-panel__icon" aria-hidden="true">
                   {item.iconSrc ? <Image src={item.iconSrc} alt="" width={20} height={20} class={item.mono ? "create-panel__logo--mono" : undefined} /> : Icon ? <Icon size={20} /> : null}
                 </span>
@@ -2807,27 +2813,27 @@ function SupportPanel(props: { onClose: () => void; onContact: () => void; onRep
   const ui = () => __dashCopy().copy.strings;
   const reportBugLabel = () => typeof ui().reportBug === "string" && ui().reportBug.trim() ? ui().reportBug : tr("Report a bug");
   const actions = () => [
-    { label: ui().openWebsite, href: "https://kmerhosting.com", icon: Earth },
-    { label: ui().viewSitemap, href: "https://kmerhosting.com/sitemap", icon: MapIcon },
-    { label: ui().openDocs, href: "https://kmerhosting.com/docs", icon: DocumentIcon },
-    { label: ui().openStatus, href: "https://status.kmerhosting.com", icon: Activity },
+    { label: ui().openWebsite, key: "website", href: "https://kmerhosting.com", icon: Earth },
+    { label: ui().viewSitemap, key: "sitemap", href: "https://kmerhosting.com/sitemap", icon: MapIcon },
+    { label: ui().openDocs, key: "docs", href: "https://kmerhosting.com/docs", icon: DocumentIcon },
+    { label: ui().openStatus, key: "status", href: "https://status.kmerhosting.com", icon: Activity },
   ] as const;
 
   return (
     <div class="header-panel-content">
       <div class="header-panel-heading"><h2>{ui().quickActions}</h2><PanelClose onClose={props.onClose} /></div>
       <div class="support-quick-actions">
-        <Button kind="ghost" class="quick-action" onClick={props.onContact}>
+        <Button data-kh-track="support_panel.contact_support" kind="ghost" class="quick-action" onClick={props.onContact}>
           <Chat size={32} class="quick-action__icon" aria-hidden="true" />
           <span class="support-quick-action__label">{ui().contactSupport}</span>
         </Button>
-        {actions().map(({ label, href, icon: Icon }) => (
-          <Button kind="ghost" class="quick-action" href={href} target="_blank" rel="noreferrer">
+        {actions().map(({ key, label, href, icon: Icon }) => (
+          <Button data-kh-track={menuKey(key, "support_panel")} kind="ghost" class="quick-action" href={href} target="_blank" rel="noreferrer">
             <Icon size={32} class="quick-action__icon" aria-hidden="true" />
             <span class="support-quick-action__label">{label}</span>
           </Button>
         ))}
-        <Button kind="ghost" class="quick-action" onClick={props.onReportBug}>
+        <Button data-kh-track="support_panel.on_report_bug" kind="ghost" class="quick-action" onClick={props.onReportBug}>
           <Bug size={32} class="quick-action__icon" aria-hidden="true" />
           <span class="support-quick-action__label">{reportBugLabel()}</span>
         </Button>
@@ -2852,7 +2858,7 @@ function NotificationsPanel(props: {
     <div class="header-panel-content">
       <div class="header-panel-heading">
         <div><h2>{ui().notifications}</h2><span>{unread() ? `${unread()} ${ui().unread}` : ui().upToDate}</span></div>
-        <div class="header-panel-heading__actions"><Button kind="ghost" size="sm" disabled={!unread()} onClick={() => void props.onMarkAllRead()}>{ui().markAllRead}</Button><PanelClose onClose={props.onClose} /></div>
+        <div class="header-panel-heading__actions"><Button data-kh-track="notifications_panel.mark_all_read" kind="ghost" size="sm" disabled={!unread()} onClick={() => void props.onMarkAllRead()}>{ui().markAllRead}</Button><PanelClose onClose={props.onClose} /></div>
       </div>
       <StructuredListWrapper isCondensed aria-label={ui().recentNotifications}>
         <StructuredListBody>
@@ -2867,8 +2873,8 @@ function NotificationsPanel(props: {
                 </StructuredListCell>
               <StructuredListCell>
                 <div class="notification-row-actions">
-                  {!event.readAt ? <Button kind="ghost" size="sm" hasIconOnly renderIcon={Checkmark} iconDescription={ui().markRead} tooltipPosition="left" onClick={() => void props.onMarkRead(event.id)} /> : null}
-                  <Button kind="danger--ghost" size="sm" hasIconOnly renderIcon={TrashCan} iconDescription={ui().delete} tooltipPosition="left" onClick={() => void props.onDelete(event.id)} />
+                  {!event.readAt ? <Button data-kh-track="notifications_panel.mark_read" kind="ghost" size="sm" hasIconOnly renderIcon={Checkmark} iconDescription={ui().markRead} tooltipPosition="left" onClick={() => void props.onMarkRead(event.id)} /> : null}
+                  <Button data-kh-track="notifications_panel.delete" kind="danger--ghost" size="sm" hasIconOnly renderIcon={TrashCan} iconDescription={ui().delete} tooltipPosition="left" onClick={() => void props.onDelete(event.id)} />
                 </div>
               </StructuredListCell>
             </StructuredListRow>
@@ -2881,7 +2887,7 @@ function NotificationsPanel(props: {
         </StructuredListBody>
       </StructuredListWrapper>
       <div class="header-panel-footer">
-        <Button kind="ghost" size="sm" onClick={props.onViewAll}>{ui().viewAllNotifications}</Button>
+        <Button data-kh-track="notifications_panel.view_all_notifications" kind="ghost" size="sm" onClick={props.onViewAll}>{ui().viewAllNotifications}</Button>
       </div>
     </div>
   );
@@ -2938,7 +2944,7 @@ function ReferralView(props: { data: AffiliateSummary | null; loading: boolean; 
       <div class="affiliate-hero__link">
         <div class="affiliate-hero__link-row">
           <TextInput id="affiliate-link" labelText={props.copy.yourReferralLink} value={props.data.referralLink} readOnly />
-          <Button renderIcon={Copy} onClick={() => void copyLink()}>{props.copy.copyLink}</Button>
+          <Button data-kh-track="referral.copy_link" renderIcon={Copy} onClick={() => void copyLink()}>{props.copy.copyLink}</Button>
         </div>
         <p class="affiliate-hero__code">{`Code: ${props.data.referralCode}`}</p>
       </div>
@@ -3025,7 +3031,7 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
             ? tr("We answer within 5 business days. Once approved, your affiliate link appears here.")
             : tr("The affiliate program is for creators, bloggers and communities who recommend KmerHosting to an audience. It is separate from the referral program, which is open to every customer.")}</p>
           <Show when={!pending()}>
-            <Button href={AFFILIATE_APPLY_URL} target="_blank" rel="noreferrer" renderIcon={Launch}>{tr("Apply now")}</Button>
+            <Button data-kh-track="affiliate_program_body.apply_now" href={AFFILIATE_APPLY_URL} target="_blank" rel="noreferrer" renderIcon={Launch}>{tr("Apply now")}</Button>
           </Show>
         </section>
         <Show when={!pending()}>
@@ -3053,7 +3059,7 @@ function AffiliateProgramBody(props: { data: AffiliateProgramSummary; locale: Km
       <Show when={props.data.link}>
         <div class="affiliate-hero__link-row aff-hero__link">
           <TextInput id="affiliate-program-link" labelText={tr("Your affiliate link")} value={props.data.link || ""} readOnly />
-          <Button renderIcon={Copy} onClick={() => void copyLink()}>{tr("Copy link")}</Button>
+          <Button data-kh-track="affiliate_program_body.copy_link" renderIcon={Copy} onClick={() => void copyLink()}>{tr("Copy link")}</Button>
         </div>
         <p class="affiliate-hero__code">{`Code: ${props.data.code}`}</p>
       </Show>
@@ -3225,8 +3231,8 @@ function NotificationsView(props: {
         description={unread() ? `${unread()} ${ui().unread}` : ui().caughtUp}
         action={(
           <div class="table-actions">
-            <Button kind="ghost" size="sm" disabled={!unread()} onClick={() => void markAllRead()}>{ui().markAllRead}</Button>
-            <Button
+            <Button data-kh-track="notifications.mark_all_read" kind="ghost" size="sm" disabled={!unread()} onClick={() => void markAllRead()}>{ui().markAllRead}</Button>
+            <Button data-kh-track="notifications.delete_selected"
               kind="danger--ghost"
               size="sm"
               renderIcon={TrashCan}
@@ -3245,10 +3251,10 @@ function NotificationsView(props: {
           aria-label={ui().notificationsFilter}
           onChange={({ name }) => { setUnreadOnly(name === "unread"); setSelectedIds([]); }}
         >
-          <Switch name="all" text={ui().notificationsAll} />
-          <Switch name="unread" text={ui().unreadStatus} />
+          <Switch data-kh-track="notifications.notifications_all" name="all" text={ui().notificationsAll} />
+          <Switch data-kh-track="notifications.unread_status" name="unread" text={ui().unreadStatus} />
         </ContentSwitcher>
-        <Dropdown
+        <Dropdown data-kh-track="notifications.notification_product_all"
           id="notifications-product"
           size="sm"
           titleText={ui().service}
@@ -3275,7 +3281,7 @@ function NotificationsView(props: {
             <TableHead>
               <TableRow>
                 <TableHeader>
-                  <Checkbox
+                  <Checkbox data-kh-track="notifications.select_all_notifications"
                     id="select-all-notifications"
                     labelText={ui().selectAllNotifications}
                     hideLabel
@@ -3291,7 +3297,7 @@ function NotificationsView(props: {
               {items().map((event) => (
                 <TableRow>
                   <TableCell>
-                    <Checkbox
+                    <Checkbox data-kh-track="notifications.select"
                       id={`select-notification-${event.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
                       labelText={`Select ${event.title}`}
                       hideLabel
@@ -3309,8 +3315,8 @@ function NotificationsView(props: {
                   <TableCell>{new Date(event.occurredAt).toLocaleString()}</TableCell>
                   <TableCell>
                     <div class="notification-row-actions">
-                      {!event.readAt ? <Button kind="ghost" size="sm" hasIconOnly renderIcon={Checkmark} iconDescription={ui().markRead} tooltipPosition="left" onClick={() => void markRead(event.id)} /> : null}
-                      <Button kind="danger--ghost" size="sm" hasIconOnly renderIcon={TrashCan} iconDescription={ui().delete} tooltipPosition="left" onClick={() => void remove(event.id)} />
+                      {!event.readAt ? <Button data-kh-track="notifications.mark_read" kind="ghost" size="sm" hasIconOnly renderIcon={Checkmark} iconDescription={ui().markRead} tooltipPosition="left" onClick={() => void markRead(event.id)} /> : null}
+                      <Button data-kh-track="notifications.delete" kind="danger--ghost" size="sm" hasIconOnly renderIcon={TrashCan} iconDescription={ui().delete} tooltipPosition="left" onClick={() => void remove(event.id)} />
                     </div>
                   </TableCell>
                 </TableRow>
@@ -3323,11 +3329,11 @@ function NotificationsView(props: {
       )}
       {!loading() && loaded()?.hasMore ? (
         <div class="notifications-more">
-          <Button kind="tertiary" size="sm" disabled={loadingMore()} onClick={() => void loadMore()}>{loadingMore() ? ui().loading : ui().notificationsLoadMore}</Button>
+          <Button data-kh-track="notifications.notifications_load_more" kind="tertiary" size="sm" disabled={loadingMore()} onClick={() => void loadMore()}>{loadingMore() ? ui().loading : ui().notificationsLoadMore}</Button>
         </div>
       ) : null}
 
-      <ComposedModal open={showDeleteConfirmation()} onClose={() => setShowDeleteConfirmation(false)} size="sm">
+      <ComposedModal data-kh-track="notifications.notifications" open={showDeleteConfirmation()} onClose={() => setShowDeleteConfirmation(false)} size="sm">
         <ModalHeader
           label={ui().notifications}
           title={ui().deleteSelectedQuestion}
@@ -3337,8 +3343,8 @@ function NotificationsView(props: {
           <p>{ui().deleteSelectedBody.replace("{{count}}", String(selected().length))}</p>
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={bulkDeleting()} onClick={() => setShowDeleteConfirmation(false)}>{ui().cancel}</Button>
-          <Button kind="danger" disabled={bulkDeleting() || !selected().length} onClick={() => void confirmBulkDelete()}>
+          <Button data-kh-track="notifications.cancel" kind="secondary" disabled={bulkDeleting()} onClick={() => setShowDeleteConfirmation(false)}>{ui().cancel}</Button>
+          <Button data-kh-track="notifications.delete_notifications" kind="danger" disabled={bulkDeleting() || !selected().length} onClick={() => void confirmBulkDelete()}>
             {bulkDeleting() ? ui().deleting : ui().deleteNotifications}
           </Button>
         </ModalFooter>
@@ -3416,6 +3422,7 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
   };
 
   const startChat = () => openLiveChat({
+    onTicket: () => setChannel("email"),
     onOpen: () => props.onClose(),
     onError: (kind) => setError(kind === "load" ? ui().liveChatLoadFailed : ui().liveChatFailed),
   });
@@ -3443,14 +3450,14 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
   };
 
   return (
-    <ComposedModal open={props.open} onClose={reset} size="md">
+    <ComposedModal data-kh-notrack open={props.open} onClose={reset} size="md">
       <ModalHeader title={ui().contactSupport} label={ui().support} closeModal={reset} />
       <ModalBody class="support-request-modal">
         {result() ? (
           <InlineNotification kind="success" lowContrast hideCloseButton title={ui().supportSubmitted} subtitle={result()} />
         ) : (
           <>
-            <Select id="support-channel" labelText={ui().contactMethod} value={channel()} onChange={(event) => setChannel(event.target.value as "email" | "chat")}>
+            <Select data-kh-notrack id="support-channel" labelText={ui().contactMethod} value={channel()} onChange={(event) => setChannel(event.target.value as "email" | "chat")}>
               <SelectItem value="email" text={ui().byEmail} />
               <SelectItem value="chat" text={ui().liveChat} />
             </Select>
@@ -3458,16 +3465,16 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
               <p>{ui().supportChatIntro}</p>
             ) : (
               <>
-                <Select id="support-recipient" labelText={ui().department} value={recipient()} onChange={(event) => setRecipient(event.target.value)}>
+                <Select data-kh-notrack id="support-recipient" labelText={ui().department} value={recipient()} onChange={(event) => setRecipient(event.target.value)}>
                   {supportRecipients.map((email) => <SelectItem value={email} text={email} />)}
                 </Select>
                 <Show when={services().length}>
-                  <Select id="support-service" labelText={tr("About")} value={serviceId()} onChange={(event) => setServiceId(event.target.value)}>
+                  <Select data-kh-notrack id="support-service" labelText={tr("About")} value={serviceId()} onChange={(event) => setServiceId(event.target.value)}>
                     <SelectItem value="" text={tr("No service in particular")} />
                     <For each={services()}>{([id, name]) => <SelectItem value={id} text={name} />}</For>
                   </Select>
                 </Show>
-                <Select id="support-priority" labelText={tr("Priority")} value={priority()} onChange={(event) => setPriority(event.target.value as SupportPriority)}>
+                <Select data-kh-notrack id="support-priority" labelText={tr("Priority")} value={priority()} onChange={(event) => setPriority(event.target.value as SupportPriority)}>
                   {(["low", "medium", "high"] as const).map((value) => <SelectItem value={value} text={supportPriorityLabel(value)} />)}
                 </Select>
                 <TextInput
@@ -3498,7 +3505,7 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
                   rows={6}
                 />
                 <SupportHelpSuggestions subject={subject()} message={message()} />
-                <FileUploaderButton id="support-attachments" labelText={ui().attachments} accept={supportAttachmentTypes} multiple disableLabelChanges onChange={chooseFiles} />
+                <FileUploaderButton data-kh-notrack id="support-attachments" labelText={ui().attachments} accept={supportAttachmentTypes} multiple disableLabelChanges onChange={chooseFiles} />
                 <p class="table-secondary">{files().length ? files().map((file) => file.name).join(", ") : ui().supportFilesHint}</p>
               </>
             )}
@@ -3506,11 +3513,11 @@ function SupportRequestModal(props: { open: boolean; onClose: () => void; servic
         )}
       </ModalBody>
       <ModalFooter>
-        <Button kind="secondary" onClick={reset}>{result() ? ui().done : ui().cancel}</Button>
+        <Button data-kh-notrack kind="secondary" onClick={reset}>{result() ? ui().done : ui().cancel}</Button>
         {!result() ? channel() === "chat" ? (
-          <Button onClick={startChat}>{ui().openLiveChat}</Button>
+          <Button data-kh-notrack onClick={startChat}>{ui().openLiveChat}</Button>
         ) : (
-          <Button disabled={submitting()} onClick={() => void submit()}>{submitting() ? ui().submitting : ui().submitRequest}</Button>
+          <Button data-kh-notrack disabled={submitting()} onClick={() => void submit()}>{submitting() ? ui().submitting : ui().submitRequest}</Button>
         ) : null}
       </ModalFooter>
     </ComposedModal>
@@ -3554,10 +3561,10 @@ function SupportRating(props: { ticket: SupportTicketSummary; onRated: (thread: 
       <div class="support-rating__row">
         <span class="support-rating__question">{ui().supportRatingQuestion}</span>
         <div class="support-rating__buttons">
-          <IconButton kind="ghost" size="sm" label={ui().supportRatingUp} align="top" disabled={saving()} aria-pressed={choice() === "up"} class={choice() === "up" ? "is-selected" : undefined} onClick={() => pick("up")}>
+          <IconButton data-kh-notrack kind="ghost" size="sm" label={ui().supportRatingUp} align="top" disabled={saving()} aria-pressed={choice() === "up"} class={choice() === "up" ? "is-selected" : undefined} onClick={() => pick("up")}>
             {choice() === "up" ? <ThumbsUpFilled size={16} /> : <ThumbsUp size={16} />}
           </IconButton>
-          <IconButton kind="ghost" size="sm" label={ui().supportRatingDown} align="top" disabled={saving()} aria-pressed={choice() === "down"} class={choice() === "down" ? "is-selected" : undefined} onClick={() => pick("down")}>
+          <IconButton data-kh-notrack kind="ghost" size="sm" label={ui().supportRatingDown} align="top" disabled={saving()} aria-pressed={choice() === "down"} class={choice() === "down" ? "is-selected" : undefined} onClick={() => pick("down")}>
             {choice() === "down" ? <ThumbsDownFilled size={16} /> : <ThumbsDown size={16} />}
           </IconButton>
         </div>
@@ -3573,7 +3580,7 @@ function SupportRating(props: { ticket: SupportTicketSummary; onRated: (thread: 
             value={comment()}
             onChange={(event) => setComment(event.target.value)}
           />
-          <Button type="submit" kind="tertiary" size="sm" disabled={saving() || saved()}>{ui().supportRatingSend}</Button>
+          <Button data-kh-notrack type="submit" kind="tertiary" size="sm" disabled={saving() || saved()}>{ui().supportRatingSend}</Button>
         </form>
       ) : null}
     </section>
@@ -3591,7 +3598,7 @@ function SupportHelpSuggestions(props: { subject: string; message: string }) {
       <ul class="support-help__list">
         {articles().map((article) => (
           <li>
-            <Link href={article.url} target="_blank" rel="noopener noreferrer" renderIcon={Launch}>{article.title}</Link>
+            <Link data-kh-track="support_help_suggestions.link" href={article.url} target="_blank" rel="noopener noreferrer" renderIcon={Launch}>{article.title}</Link>
             {article.description ? <span class="support-help__description">{article.description}</span> : null}
           </li>
         ))}
@@ -3643,7 +3650,7 @@ function SupportReference(props: { reference: string }) {
     }
   };
   return (
-    <Button
+    <Button data-kh-notrack
       kind="ghost"
       size="sm"
       class={`support-reference${copied() ? " is-copied" : ""}`}
@@ -3782,7 +3789,7 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
     <Layer withBackground class="dash-section">
       <div class="support-list__head">
         <SectionHeading title={ui().supportRequestsTitle} description={ui().supportRequestsDescription} />
-        <Button size="sm" renderIcon={Add} onClick={props.onNew}>{ui().supportNewRequest}</Button>
+        <Button data-kh-track="support_requests.support_new_request" size="sm" renderIcon={Add} onClick={props.onNew}>{ui().supportNewRequest}</Button>
       </div>
       {tickets().length ? (
         <div class="list-filters">
@@ -3792,9 +3799,9 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
             aria-label={ui().status}
             onChange={({ name }) => setStatusFilter(name === "active" || name === "closed" ? name : "all")}
           >
-            <Switch name="all" text={ui().supportFilterAll} />
-            <Switch name="active" text={ui().supportFilterActive} />
-            <Switch name="closed" text={ui().supportStatusClosed} />
+            <Switch data-kh-track="support_requests.support_filter_all" name="all" text={ui().supportFilterAll} />
+            <Switch data-kh-track="support_requests.support_filter_active" name="active" text={ui().supportFilterActive} />
+            <Switch data-kh-track="support_requests.support_status_closed" name="closed" text={ui().supportStatusClosed} />
           </ContentSwitcher>
           <Search size="sm" labelText={ui().supportSearch} placeholder={ui().supportSearch} value={query()} onChange={(event) => setQuery(event.target.value)} />
         </div>
@@ -3813,7 +3820,7 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
                   <TableCell><Tag class="kh-dot" type={supportStatusTag[ticket.status]} size="sm">{supportStatusLabel(ui(), ticket.status)}</Tag></TableCell>
                   <TableCell><Tag class="kh-dot" type={supportPriorityTag[supportPriority(ticket)]} size="sm">{supportPriorityLabel(supportPriority(ticket))}</Tag></TableCell>
                   <TableCell>{date(ticket.lastReplyAt || ticket.updatedAt)}</TableCell>
-                  <TableCell><Button kind="ghost" size="sm" onClick={() => open(ticket.id)}>{ui().supportView}</Button></TableCell>
+                  <TableCell><Button data-kh-track="support_requests.support_view" kind="ghost" size="sm" onClick={() => open(ticket.id)}>{ui().supportView}</Button></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -3829,7 +3836,7 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
       <Layer withBackground class="dash-section support-thread">
         <div class="support-thread__bar">
           <PageBreadcrumb trail={[{ label: ui().supportRequestsTitle, href: "/?view=support-requests", onClick: () => open(null) }, { label: ticket().reference }]} />
-          {!closed() ? <Button kind="ghost" size="sm" onClick={() => void closeTicket()}>{ui().supportCloseRequest}</Button> : null}
+          {!closed() ? <Button data-kh-notrack kind="ghost" size="sm" onClick={() => void closeTicket()}>{ui().supportCloseRequest}</Button> : null}
         </div>
         <header class="support-thread__head">
           <div class="support-thread__heading">
@@ -3859,7 +3866,7 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
                 {message.attachments.length ? (
                   <div class="support-message__files">
                     {message.attachments.map((file) => (
-                      <Button kind="ghost" size="sm" renderIcon={Download} onClick={() => void openAttachment(file.id)}>{file.name}</Button>
+                      <Button data-kh-notrack kind="ghost" size="sm" renderIcon={Download} onClick={() => void openAttachment(file.id)}>{file.name}</Button>
                     ))}
                   </div>
                 ) : null}
@@ -3890,7 +3897,7 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
             {files().length ? (
               <div class="support-composer__files">
                 {files().map((file, index) => (
-                  <DismissibleTag
+                  <DismissibleTag data-kh-notrack
                     type="gray"
                     size="sm"
                     text={file.name}
@@ -3901,15 +3908,15 @@ function SupportRequests(props: { services: AccountService[]; onNew: () => void 
               </div>
             ) : null}
             <div class="support-composer__toolbar">
-              <IconButton kind="ghost" size="sm" label={ui().attachments} align="top-start" disabled={files().length >= 3} onClick={() => fileInput.current?.click()}>
+              <IconButton data-kh-notrack kind="ghost" size="sm" label={ui().attachments} align="top-start" disabled={files().length >= 3} onClick={() => fileInput.current?.click()}>
                 <Attachment size={16} />
               </IconButton>
               <span class="support-composer__hint">{ui().supportFilesHint}</span>
-              <Button type="submit" size="sm" renderIcon={Send} disabled={sending() || !reply().trim()}>{sending() ? ui().submitting : ui().supportSendReply}</Button>
+              <Button data-kh-notrack type="submit" size="sm" renderIcon={Send} disabled={sending() || !reply().trim()}>{sending() ? ui().submitting : ui().supportSendReply}</Button>
             </div>
           </div>
           <span class="support-composer__shortcut">{ui().supportSendShortcut}</span>
-          <input ref={(element) => { fileInput.current = element; }} type="file" hidden multiple accept={supportAttachmentTypes.join(",")} onChange={chooseFiles} />
+          <input data-kh-notrack ref={(element) => { fileInput.current = element; }} type="file" hidden multiple accept={supportAttachmentTypes.join(",")} onChange={chooseFiles} />
         </form>
       </Layer>
       </Match>
@@ -3981,7 +3988,7 @@ function BugReportModal(props: { open: boolean; onClose: () => void }) {
   };
 
   return (
-    <ComposedModal open={props.open} onClose={reset} size="md">
+    <ComposedModal data-kh-notrack open={props.open} onClose={reset} size="md">
       <ModalHeader title={ui().reportBug} label={ui().support} closeModal={reset} />
       <ModalBody class="support-request-modal">
         {result() ? (
@@ -4003,7 +4010,7 @@ function BugReportModal(props: { open: boolean; onClose: () => void }) {
               onChange={(event) => setMessage(event.target.value)}
               rows={7}
             />
-            <FileUploaderButton
+            <FileUploaderButton data-kh-notrack
               id="bug-report-attachments"
               labelText={ui().attachments}
               accept={supportAttachmentTypes}
@@ -4016,9 +4023,9 @@ function BugReportModal(props: { open: boolean; onClose: () => void }) {
         )}
       </ModalBody>
       <ModalFooter>
-        <Button kind="secondary" onClick={reset}>{result() ? ui().done : ui().cancel}</Button>
+        <Button data-kh-notrack kind="secondary" onClick={reset}>{result() ? ui().done : ui().cancel}</Button>
         {!result() ? (
-          <Button disabled={submitting()} onClick={() => void submit()}>{submitting() ? ui().submitting : ui().submitBugReport}</Button>
+          <Button data-kh-notrack disabled={submitting()} onClick={() => void submit()}>{submitting() ? ui().submitting : ui().submitBugReport}</Button>
         ) : null}
       </ModalFooter>
     </ComposedModal>
@@ -4061,26 +4068,26 @@ function AccountPanel(props: {
         <section class="create-panel__group" aria-label={tr("Accounts")}>
           <h3 class="create-panel__group-label">{tr("Accounts")}</h3>
           {choices().map((item) => (
-            <button type="button" class="create-panel__item" aria-current={(memberAccount()?.id ?? "") === item.id ? "true" : undefined} onClick={() => ((memberAccount()?.id ?? "") === item.id ? props.onClose() : item.open())}>
+            <button data-kh-notrack type="button" class="create-panel__item" aria-current={(memberAccount()?.id ?? "") === item.id ? "true" : undefined} onClick={() => ((memberAccount()?.id ?? "") === item.id ? props.onClose() : item.open())}>
               <span class="create-panel__icon" aria-hidden="true">{(memberAccount()?.id ?? "") === item.id ? <Checkmark size={20} /> : <UserAvatar size={20} />}</span>
               <span class="create-panel__text"><strong>{item.name}</strong><span>{item.detail}</span></span>
             </button>
           ))}
         </section>
       ) : null}
-      {may("billing.view") ? <ClickableTile class="account-menu__credit" onClick={() => props.onNavigate("credit")}>
+      {may("billing.view") ? <ClickableTile data-kh-track="account_menu.credit" class="account-menu__credit" onClick={() => props.onNavigate("credit")}>
         <Wallet size={20} aria-hidden="true" />
         <span>{ui().accountCredit}</span>
         <strong>{currency(props.account?.credit.balanceCents ?? 0)}</strong>
       </ClickableTile> : null}
       <div class="support-quick-actions">
         {actions.filter(({ view }) => mayView(view)).map(({ view, icon: Icon }) => (
-          <Button kind="ghost" class="quick-action" onClick={() => props.onNavigate(view)}>
+          <Button data-kh-track={menuKey(view, "account_menu")} kind="ghost" class="quick-action" onClick={() => props.onNavigate(view)}>
             <Icon size={32} class="quick-action__icon" aria-hidden="true" />
             <span class="support-quick-action__label">{props.labels[view]}</span>
           </Button>
         ))}
-        <Button kind="ghost" class="quick-action" onClick={() => void props.onLogOut()}>
+        <Button data-kh-track="account_menu.log_out" kind="ghost" class="quick-action" onClick={() => void props.onLogOut()}>
           <Logout size={32} class="quick-action__icon" aria-hidden="true" />
           <span class="support-quick-action__label">{ui().logOut}</span>
         </Button>
@@ -4249,8 +4256,8 @@ function Overview(props: {
             <p class="home-hero__summary">{summary()}</p>
           </div>
           <div class="home-hero__actions">
-            {props.accountServices.length || !may("billing.spend") ? null : <Button renderIcon={Add} onClick={props.onOrder}>{ui().getStarted}</Button>}
-            {may("billing.view") ? <Button kind="tertiary" renderIcon={Wallet} onClick={props.onRecharge}>{ui().purchaseCredit}</Button> : null}
+            {props.accountServices.length || !may("billing.spend") ? null : <Button data-kh-track="overview.get_started" renderIcon={Add} onClick={props.onOrder}>{ui().getStarted}</Button>}
+            {may("billing.view") ? <Button data-kh-track="overview.purchase_credit" kind="tertiary" renderIcon={Wallet} onClick={props.onRecharge}>{ui().purchaseCredit}</Button> : null}
           </div>
         </div>
       </Column>
@@ -4262,7 +4269,7 @@ function Overview(props: {
           { n: 2, title: ui().chooseService, body: ui().chooseFirst, action: props.onOrder, icon: Add },
           { n: 3, title: ui().manageServices, body: ui().everythingOwn, action: () => props.onNavigate("services"), icon: Application },
         ].map((step) => (
-          <ClickableTile class="home-step" onClick={step.action}>
+          <ClickableTile data-kh-track={`overview.step_${step.n}`} class="home-step" onClick={step.action}>
             <span class="home-step__number" aria-hidden="true">{step.n}</span>
             <h3>{step.title}</h3>
             <p>{step.body}</p>
@@ -4279,7 +4286,7 @@ function Overview(props: {
             { label: ui().homeNextRenewal, value: next() ? inDays(daysUntil(next().renewsAt!)) : "—", hint: next() ? next().name : ui().homeNothingDue, view: "renewals" as View, icon: Time },
           ].filter((kpi) => mayView(kpi.view) && (kpi.icon !== Renew || may("billing.view"))).map((kpi) => (
             <Column sm={2} md={4} lg={4} class="home-cell">
-              <ClickableTile class="home-kpi" onClick={() => props.onNavigate(kpi.view)}>
+              <ClickableTile data-kh-track={menuKey(kpi.view, "overview")} class="home-kpi" onClick={() => props.onNavigate(kpi.view)}>
                 <span class="home-kpi__top">
                   <span class="home-kpi__label">{kpi.label}</span>
                   <kpi.icon size={20} aria-hidden="true" class="home-kpi__icon" />
@@ -4295,7 +4302,7 @@ function Overview(props: {
               <SectionHeading
                 title={ui().yourServices}
                 description={ui().yourServicesDescription}
-                action={<Button kind="ghost" size="sm" renderIcon={Application} onClick={() => props.onNavigate("services")}>{ui().manageServices}</Button>}
+                action={<Button data-kh-track="overview.manage_services" kind="ghost" size="sm" renderIcon={Application} onClick={() => props.onNavigate("services")}>{ui().manageServices}</Button>}
               />
               <HomeServicesCharts
                 services={props.accountServices}
@@ -4313,7 +4320,7 @@ function Overview(props: {
                 {upcoming().slice(0, 4).map((service) => {
                   const days = daysUntil(service.renewsAt!);
                   return (
-                    <ContainedListItem
+                    <ContainedListItem data-kh-track="overview.renewal_open"
                       onClick={() => props.onNavigate(accountServiceDetailView(service))}
                       action={<Tag size="sm" type={days <= 7 ? "red" : days <= 30 ? "warm-gray" : "cool-gray"}>{inDays(days)}</Tag>}
                     >
@@ -4321,14 +4328,14 @@ function Overview(props: {
                     </ContainedListItem>
                   );
                 })}
-                {upcoming().length === 0 ? <ContainedListItem>{ui().homeNothingDue}</ContainedListItem> : null}
+                {upcoming().length === 0 ? <ContainedListItem data-kh-track="overview.home_nothing_due">{ui().homeNothingDue}</ContainedListItem> : null}
               </ContainedList>
-              <div class="section-action"><Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => props.onNavigate("renewals")}>{ui().manageRenewals}</Button></div>
+              <div class="section-action"><Button data-kh-track="overview.manage_renewals" kind="ghost" size="sm" renderIcon={Renew} onClick={() => props.onNavigate("renewals")}>{ui().manageRenewals}</Button></div>
             </Layer>
             {memberAccount() ? null : <Layer withBackground class="dash-section home-side">
               <ContainedList label={ui().recentActivity} kind="disclosed" class="home-list">
                 {props.events.slice(0, 5).map((item) => (
-                  <ContainedListItem onClick={() => props.onNavigate("notifications")}>
+                  <ContainedListItem data-kh-track="overview.activity_open" onClick={() => props.onNavigate("notifications")}>
                     <span class="home-list__text home-list__text--activity">
                       <span class="home-list__row">
                         <strong>{item.title}</strong>
@@ -4338,9 +4345,9 @@ function Overview(props: {
                     </span>
                   </ContainedListItem>
                 ))}
-                {props.events.length === 0 ? <ContainedListItem>{ui().noActivity}</ContainedListItem> : null}
+                {props.events.length === 0 ? <ContainedListItem data-kh-track="overview.no_activity">{ui().noActivity}</ContainedListItem> : null}
               </ContainedList>
-              <div class="section-action"><Button kind="ghost" size="sm" renderIcon={Notification} onClick={() => props.onNavigate("notifications")}>{ui().viewNotifications}</Button></div>
+              <div class="section-action"><Button data-kh-track="overview.view_notifications" kind="ghost" size="sm" renderIcon={Notification} onClick={() => props.onNavigate("notifications")}>{ui().viewNotifications}</Button></div>
             </Layer>}
           </Column>
         </>
@@ -4355,7 +4362,7 @@ function NoServices(props: { onOrder?: () => void }) {
     <div class="vps-empty">
       <ServerDrawing />
       <h2>{ui().noServicesYet}</h2>
-      {props.onOrder ? <Button renderIcon={Add} onClick={props.onOrder}>{ui().chooseService}</Button> : null}
+      {props.onOrder ? <Button data-kh-track="no_services.choose_service" renderIcon={Add} onClick={props.onOrder}>{ui().chooseService}</Button> : null}
     </div>
   );
 }
@@ -4414,8 +4421,8 @@ function ServiceTable(props: { items: PortalItem[]; onInfo: (item: PortalItem) =
               <TableCell><Tag class="kh-dot" size="sm" type={statusType(item)}>{item.status === "Available" ? ui().currentlyAvailable : item.status === "Coming soon" ? ui().comingSoon : ui().outOfStock}</Tag></TableCell>
               <TableCell>
                 <div class="table-actions">
-                  <Button kind="ghost" size="sm" renderIcon={Information} onClick={() => props.onInfo(item)}>{ui().info}</Button>
-                  <Button
+                  <Button data-kh-track="service_table.info" kind="ghost" size="sm" renderIcon={Information} onClick={() => props.onInfo(item)}>{ui().info}</Button>
+                  <Button data-kh-track="service_table.status"
                     kind="ghost"
                     size="sm"
                     renderIcon={item.status === "Available" ? Launch : item.status === "Coming soon" ? Information : Help}
@@ -4507,8 +4514,8 @@ function AvailabilitySection(props: {
               </div>
 
               <div class="availability-card__actions">
-                <Button kind="ghost" size="sm" renderIcon={Information} onClick={() => props.onInfo(item)}>{ui().info}</Button>
-                <Button
+                <Button data-kh-track="availability.info" kind="ghost" size="sm" renderIcon={Information} onClick={() => props.onInfo(item)}>{ui().info}</Button>
+                <Button data-kh-track="availability.status"
                   kind={item.status === "Available" ? "tertiary" : "ghost"}
                   size="sm"
                   renderIcon={item.status === "Available" ? Launch : item.status === "Coming soon" ? Information : Help}
@@ -4575,7 +4582,7 @@ function GettingStarted(props: { account: DashAccount | null; loading: boolean; 
         <SectionHeading
           title={tr("Set up your account")}
           description={doneCount() === steps().length ? tr("Everything is done. Your account is ready.") : tr("Finish these steps to get the most out of KmerHosting.")}
-          action={<Button kind="ghost" size="sm" onClick={skipForNow}>{skipped() ? ui().backOverview : ui().skipForNow}</Button>}
+          action={<Button data-kh-track="getting_started.back_overview" kind="ghost" size="sm" onClick={skipForNow}>{skipped() ? ui().backOverview : ui().skipForNow}</Button>}
         />
         <ProgressBar
           label={tr("{done} of {total} steps done", { done: doneCount(), total: steps().length })}
@@ -4594,7 +4601,7 @@ function GettingStarted(props: { account: DashAccount | null; loading: boolean; 
                 <strong>{step.title}</strong>
                 <span>{step.description}</span>
               </div>
-              {step.done ? null : <Button kind="tertiary" size="sm" onClick={step.run}>{step.action}</Button>}
+              {step.done ? null : <Button data-kh-track={menuKey(step.id, "getting_started.step")} kind="tertiary" size="sm" onClick={step.run}>{step.action}</Button>}
             </li>
           ))}
         </ol>
@@ -4614,7 +4621,7 @@ function GettingStarted(props: { account: DashAccount | null; loading: boolean; 
                   </div>
                   <h3>{choice.title}</h3>
                   <p>{choice.description}</p>
-                  <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpen(service)}>{choice.action}</Button>
+                  <Button data-kh-track={menuKey(choice.serviceId, "getting_started.idea")} kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpen(service)}>{choice.action}</Button>
                 </Tile>
               </Column>
             );
@@ -4668,8 +4675,8 @@ function DeveloperToolsCatalog(props: { items: PortalItem[]; onInfo: (item: Port
                 </div>
 
                 <div class="developer-tool-card__actions">
-                  <Button kind="secondary" size="sm" renderIcon={Information} onClick={() => props.onInfo(item)}>{ui().info}</Button>
-                  <Button size="sm" renderIcon={Launch} onClick={() => props.onOpen(item)}>{ui().openDocumentation}</Button>
+                  <Button data-kh-track="developer_tools_catalog.info" kind="secondary" size="sm" renderIcon={Information} onClick={() => props.onInfo(item)}>{ui().info}</Button>
+                  <Button data-kh-track="developer_tools_catalog.open_documentation" size="sm" renderIcon={Launch} onClick={() => props.onOpen(item)}>{ui().openDocumentation}</Button>
                 </div>
               </Tile>
             </Column>
@@ -4723,7 +4730,7 @@ export function CustomServices(props: { records: CustomServiceRecord[]; loading:
           {props.records.map((record) => {
             const details = Object.entries(record.details || {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
             return (
-              <AccordionItem title={`${record.name} (${serviceTypeLabel(record.service_type)})`}>
+              <AccordionItem data-kh-track="custom_services.details" title={`${record.name} (${serviceTypeLabel(record.service_type)})`}>
                 <div class="custom-service-detail">
                   <div class="custom-service-detail__status">
                     <Tag class="kh-dot" type={customStatusType(record.status)}>{record.status.replace("_", " ")}</Tag>
@@ -4776,7 +4783,7 @@ function PortalItemModal(props: { item: PortalItem | null; onClose: () => void; 
   };
 
   return <>{(!props.item) ? (null) : ((
-    <ComposedModal open onClose={props.onClose} size="lg">
+    <ComposedModal data-kh-track="portal_item_modal.window" open onClose={props.onClose} size="lg">
       <ModalHeader label={`${props.item.kind}, ${props.item.status}`} title={localized().name} />
       <ModalBody class="portal-item-modal">
         {props.item.kind === "Developer tool" ? (
@@ -4807,13 +4814,13 @@ function PortalItemModal(props: { item: PortalItem | null; onClose: () => void; 
             <p class="table-secondary">{promptCopy().description}</p>
             <Tabs>
               <TabList aria-label={promptCopy().ariaLabel.replace("{{name}}", localized().name)}>
-                {aiPromptClients.map((client) => <Tab>{client}</Tab>)}
+                {aiPromptClients.map((client) => <Tab data-kh-track="portal_item_modal.ai_client_tab">{client}</Tab>)}
               </TabList>
               <TabPanels>
                 {aiPromptClients.map((client) => {
                   const prompt = developerAiPrompt(props.item!, client, __dashCopy().locale);
                   const key = `prompt-${props.item!.id}-${client}`;
-                  return <TabPanel><div class="setup-code"><div class="setup-code__block"><pre>{prompt}</pre><Button kind="ghost" size="sm" renderIcon={Copy} onClick={() => void copy(key, prompt)}>{copied() === key ? ui().copied : client === "Others" ? developerOtherClientCopy(__dashCopy().locale).copyLabel : promptCopy().copyFor.replace("{{client}}", client)}</Button></div></div></TabPanel>;
+                  return <TabPanel><div class="setup-code"><div class="setup-code__block"><pre>{prompt}</pre><Button data-kh-track="portal_item_modal.copy" kind="ghost" size="sm" renderIcon={Copy} onClick={() => void copy(key, prompt)}>{copied() === key ? ui().copied : client === "Others" ? developerOtherClientCopy(__dashCopy().locale).copyLabel : promptCopy().copyFor.replace("{{client}}", client)}</Button></div></div></TabPanel>;
                 })}
               </TabPanels>
             </Tabs>
@@ -4825,7 +4832,7 @@ function PortalItemModal(props: { item: PortalItem | null; onClose: () => void; 
             {props.item.setup.length > 1 ? (
               <Tabs>
                 <TabList aria-label={ui().setupMethods.replace("{{name}}", localized().name)}>
-                  {props.item.setup.map((setup) => <Tab>{setup.label}</Tab>)}
+                  {props.item.setup.map((setup) => <Tab data-kh-track="portal_item_modal.setup_tab">{setup.label}</Tab>)}
                 </TabList>
                 <TabPanels>
                   {props.item.setup.map((setup) => <TabPanel><SetupCode setup={setup} copied={copied()} onCopy={copy} /></TabPanel>)}
@@ -4836,9 +4843,9 @@ function PortalItemModal(props: { item: PortalItem | null; onClose: () => void; 
         ) : null}
       </ModalBody>
       <ModalFooter>
-        <Button kind="secondary" onClick={props.onClose}>{ui().close}</Button>
-        {props.item.githubUrl ? <Button kind="tertiary" renderIcon={Launch} href={props.item.githubUrl} target="_blank" rel="noreferrer">{ui().github}</Button> : null}
-        <Button renderIcon={props.item.status === "Available" ? Launch : Information} onClick={openItem}>
+        <Button data-kh-track="portal_item_modal.close" kind="secondary" onClick={props.onClose}>{ui().close}</Button>
+        {props.item.githubUrl ? <Button data-kh-track="portal_item_modal.github" kind="tertiary" renderIcon={Launch} href={props.item.githubUrl} target="_blank" rel="noreferrer">{ui().github}</Button> : null}
+        <Button data-kh-track="portal_item_modal.open" renderIcon={props.item.status === "Available" ? Launch : Information} onClick={openItem}>
           {props.item.status === "Available" ? props.item.kind === "Developer tool" ? ui().openDocumentation : ui().openPortal : props.item.status === "Coming soon" ? ui().roadmap : ui().contactSupport}
         </Button>
       </ModalFooter>
@@ -4852,7 +4859,7 @@ function SetupCode(props: { setup: NonNullable<PortalItem["setup"]>[number]; cop
   return (
     <div class="setup-code">
       <p>{props.setup.description}</p>
-      {props.setup.code ? <div class="setup-code__block"><pre>{props.setup.code}</pre><Button kind="ghost" size="sm" renderIcon={Copy} onClick={() => void props.onCopy(props.setup.label, props.setup.code!)}>{props.copied === props.setup.label ? ui().copied : ui().copy}</Button></div> : null}
+      {props.setup.code ? <div class="setup-code__block"><pre>{props.setup.code}</pre><Button data-kh-track="portal_item_modal.setup_copy" kind="ghost" size="sm" renderIcon={Copy} onClick={() => void props.onCopy(props.setup.label, props.setup.code!)}>{props.copied === props.setup.label ? ui().copied : ui().copy}</Button></div> : null}
     </div>
   );
 }
@@ -4915,15 +4922,15 @@ function RechargeStatusModal(props: { open: boolean; invoiceId: string | null; r
               : { kind: "error" as const, title: ui().rechargeStatusUnknown, subtitle: failureReason() || ui().rechargeStatusUnknownDescription };
 
   return (
-    <ComposedModal open={props.open} onClose={props.onClose} size="sm">
+    <ComposedModal data-kh-track="recharge_status_modal.recharge_status_title" open={props.open} onClose={props.onClose} size="sm">
       <ModalHeader title={ui().rechargeStatusTitle} label={continueUrl() ? tr("KmerHosting balance") : ui().accountCredit} closeModal={props.onClose} />
       <ModalBody>
         {status() === "loading" ? <SectionSkeleton lines={2} /> : <InlineNotification kind={notification().kind} lowContrast hideCloseButton title={notification().title} subtitle={notification().subtitle} />}
       </ModalBody>
       <ModalFooter>
-        <Button kind="secondary" onClick={props.onClose}>{ui().rechargeStatusClose}</Button>
-        {status() === "completed" && continueUrl() ? <Button onClick={() => window.location.assign(continueUrl()!)}>{tr("Continue purchase")}</Button> : null}
-        {status() !== "completed" && status() !== "not_found" ? <Button onClick={() => setRefreshKey((value) => value + 1)}>{ui().rechargeStatusRefresh}</Button> : null}
+        <Button data-kh-track="recharge_status_modal.recharge_status_close" kind="secondary" onClick={props.onClose}>{ui().rechargeStatusClose}</Button>
+        {status() === "completed" && continueUrl() ? <Button data-kh-track="recharge_status_modal.continue_purchase" onClick={() => window.location.assign(continueUrl()!)}>{tr("Continue purchase")}</Button> : null}
+        {status() !== "completed" && status() !== "not_found" ? <Button data-kh-track="recharge_status_modal.recharge_status_refresh" onClick={() => setRefreshKey((value) => value + 1)}>{ui().rechargeStatusRefresh}</Button> : null}
       </ModalFooter>
     </ComposedModal>
   );
@@ -4995,7 +5002,7 @@ function RechargeModal(props: {
   };
 
   return (
-    <ComposedModal open={props.open} onClose={reset} size="md" class="recharge-dialog">
+    <ComposedModal data-kh-track="recharge_modal.top_up_balance" open={props.open} onClose={reset} size="md" class="recharge-dialog">
       <ModalHeader title={props.continueUrl ? tr("Top up your balance") : ui().rechargeTitle} label={props.continueUrl ? tr("KmerHosting balance") : ui().accountCredit} closeModal={reset} />
       <ModalBody class="recharge-modal">
         {payUrl() ? (
@@ -5009,7 +5016,7 @@ function RechargeModal(props: {
               <legend class="recharge-section__label">{ui().rechargeAmountLabel}</legend>
               <div class="recharge-presets" role="group" aria-label={ui().rechargeAmountLabel}>
                 {rechargePresetsUsd.map((preset) => (
-                  <Button
+                  <Button data-kh-notrack
                     size="sm"
                     kind={Number(amountUsd()) === preset ? "primary" : "tertiary"}
                     aria-pressed={Number(amountUsd()) === preset}
@@ -5039,7 +5046,7 @@ function RechargeModal(props: {
               <legend class="recharge-section__label">{ui().rechargeMethodsGeneric}</legend>
               <div class="recharge-methods" role="radiogroup" aria-label={ui().rechargeMethodsGeneric}>
                 {rechargeMethods(ui(), directStripeRechargeVisible && cardEnabled() ? cardCopy(__dashCopy().locale).gateway : null).map((method) => (
-                  <RadioTile
+                  <RadioTile data-kh-track="recharge_modal.payment_methods_svg"
                     id={`recharge-method-${method.id}`}
                     name="recharge-method"
                     value={method.id}
@@ -5062,17 +5069,17 @@ function RechargeModal(props: {
             </fieldset>
             <p class="recharge-support-note">
               {ui().rechargeSupportBeforeLink}{" "}
-              <Button kind="ghost" size="sm" class="recharge-support-link" onClick={props.onSupport}>{ui().rechargeSupportEmail}</Button>
+              <Button data-kh-track="recharge_modal.recharge_support_email" kind="ghost" size="sm" class="recharge-support-link" onClick={props.onSupport}>{ui().rechargeSupportEmail}</Button>
             </p>
           </>
         )}
       </ModalBody>
       <ModalFooter>
-        <Button kind="secondary" onClick={reset}>{ui().close}</Button>
+        <Button data-kh-track="recharge_modal.close" kind="secondary" onClick={reset}>{ui().close}</Button>
         {payUrl() ? (
-          <Button renderIcon={Launch} onClick={() => window.open(payUrl()!, "_blank", "noopener,noreferrer")}>{ui().openPaymentPage}</Button>
+          <Button data-kh-track="recharge_modal.open_payment_page" renderIcon={Launch} onClick={() => window.open(payUrl()!, "_blank", "noopener,noreferrer")}>{ui().openPaymentPage}</Button>
         ) : (
-          <Button disabled={submitting() || amountInvalid()} onClick={() => void generateLink()}>{submitting() ? ui().generatingPaymentLink : amountInvalid() ? ui().generatePaymentLink : `${ui().generatePaymentLink}: $${numericAmount().toFixed(2)}`}</Button>
+          <Button data-kh-track="recharge_modal.generate_payment_link" disabled={submitting() || amountInvalid()} onClick={() => void generateLink()}>{submitting() ? ui().generatingPaymentLink : amountInvalid() ? ui().generatePaymentLink : `${ui().generatePaymentLink}: $${numericAmount().toFixed(2)}`}</Button>
         )}
       </ModalFooter>
     </ComposedModal>
@@ -5108,8 +5115,8 @@ function Credit(props: {
             <strong class="credit-summary__value">{props.analysis ? currency(Math.round(debt() * 100)) : "—"}</strong>
           </div>
           <div class="credit-summary__actions">
-            <Button size="sm" renderIcon={Add} onClick={props.onRequest}>{ui().purchaseCredit}</Button>
-            <Button size="sm" kind="ghost" renderIcon={Receipt} onClick={() => props.onNavigate("billing-documents")}>{ui().invoicesReceipts}</Button>
+            <Button data-kh-track="credit.purchase_credit" size="sm" renderIcon={Add} onClick={props.onRequest}>{ui().purchaseCredit}</Button>
+            <Button data-kh-track="credit.invoices_receipts" size="sm" kind="ghost" renderIcon={Receipt} onClick={() => props.onNavigate("billing-documents")}>{ui().invoicesReceipts}</Button>
           </div>
         </section>
       </Column>
@@ -5257,8 +5264,8 @@ function BillingDocuments(props: {
         description={ui().billingDocumentsDescription}
         action={props.documents.length ? (
           <div class="table-actions">
-            <Button kind="ghost" size="sm" renderIcon={Download} disabled={!shown().length} onClick={exportCsv}>{ui().billingExportCsv}</Button>
-            <Button kind="ghost" size="sm" renderIcon={Download} disabled={!shown().length || Boolean(zipProgress())} onClick={() => void downloadZip()}>
+            <Button data-kh-track="billing_documents.billing_export_csv" kind="ghost" size="sm" renderIcon={Download} disabled={!shown().length} onClick={exportCsv}>{ui().billingExportCsv}</Button>
+            <Button data-kh-track="billing_documents.billing_download_zip" kind="ghost" size="sm" renderIcon={Download} disabled={!shown().length || Boolean(zipProgress())} onClick={() => void downloadZip()}>
               {zipProgress() ? ui().billingZipProgress.replace("{{done}}", String(zipProgress()!.done)).replace("{{total}}", String(zipProgress()!.total)) : ui().billingDownloadZip}
             </Button>
           </div>
@@ -5266,10 +5273,10 @@ function BillingDocuments(props: {
       />
       {props.documents.length ? (
         <div class="list-filters list-filters--labelled">
-          <Dropdown id="billing-kind" size="sm" titleText={ui().type} hideLabel label={ui().billingAllTypes} items={kindItems()} itemToString={(item) => item?.label || ""} selectedItem={kindItems().find((item) => item.id === kind()) || kindItems()[0]} onChange={({ selectedItem }) => setKind((selectedItem?.id || "") as ReturnType<typeof kind>)} />
-          <Dropdown id="billing-year" size="sm" titleText={ui().date} hideLabel label={ui().billingAllYears} items={yearItems()} itemToString={(item) => item?.label || ""} selectedItem={yearItems().find((item) => item.id === year()) || yearItems()[0]} onChange={({ selectedItem }) => setYear(selectedItem?.id || "")} />
-          <Dropdown id="billing-product" size="sm" titleText={ui().product} hideLabel label={ui().billingAllProducts} items={productItems()} itemToString={(item) => item?.label || ""} selectedItem={productItems().find((item) => item.id === product()) || productItems()[0]} onChange={({ selectedItem }) => setProduct(selectedItem?.id || "")} />
-          <Dropdown id="billing-status" size="sm" titleText={ui().status} hideLabel label={ui().billingAllStatuses} items={statusItems()} itemToString={(item) => item?.label || ""} selectedItem={statusItems().find((item) => item.id === status()) || statusItems()[0]} onChange={({ selectedItem }) => setStatus(selectedItem?.id || "")} />
+          <Dropdown data-kh-track="billing_documents.billing_all_types" id="billing-kind" size="sm" titleText={ui().type} hideLabel label={ui().billingAllTypes} items={kindItems()} itemToString={(item) => item?.label || ""} selectedItem={kindItems().find((item) => item.id === kind()) || kindItems()[0]} onChange={({ selectedItem }) => setKind((selectedItem?.id || "") as ReturnType<typeof kind>)} />
+          <Dropdown data-kh-track="billing_documents.billing_all_years" id="billing-year" size="sm" titleText={ui().date} hideLabel label={ui().billingAllYears} items={yearItems()} itemToString={(item) => item?.label || ""} selectedItem={yearItems().find((item) => item.id === year()) || yearItems()[0]} onChange={({ selectedItem }) => setYear(selectedItem?.id || "")} />
+          <Dropdown data-kh-track="billing_documents.billing_all_products" id="billing-product" size="sm" titleText={ui().product} hideLabel label={ui().billingAllProducts} items={productItems()} itemToString={(item) => item?.label || ""} selectedItem={productItems().find((item) => item.id === product()) || productItems()[0]} onChange={({ selectedItem }) => setProduct(selectedItem?.id || "")} />
+          <Dropdown data-kh-track="billing_documents.billing_all_statuses" id="billing-status" size="sm" titleText={ui().status} hideLabel label={ui().billingAllStatuses} items={statusItems()} itemToString={(item) => item?.label || ""} selectedItem={statusItems().find((item) => item.id === status()) || statusItems()[0]} onChange={({ selectedItem }) => setStatus(selectedItem?.id || "")} />
           <TextInput id="billing-date-from" size="sm" type="date" labelText={ui().billingDateFrom} value={dateFrom()} max={dateTo() || undefined} onChange={(event) => setDateFrom(event.target.value)} />
           <TextInput id="billing-date-to" size="sm" type="date" labelText={ui().billingDateTo} value={dateTo()} min={dateFrom() || undefined} onChange={(event) => setDateTo(event.target.value)} />
           <Search size="sm" labelText={ui().billingSearch} placeholder={ui().billingSearch} value={query()} onChange={(event) => setQuery(event.target.value)} />
@@ -5290,7 +5297,7 @@ function BillingDocuments(props: {
                     <TableCell>{document.description}</TableCell>
                     <TableCell>{currencyFromMicros(Number(document.amount_usd_micros))}</TableCell>
                     <TableCell>{new Date(document.issued_at).toLocaleDateString()}</TableCell>
-                    <TableCell>{group.map((item) => <Button kind="ghost" size="sm" renderIcon={Download} onClick={() => void props.onDownload(item)}>{group.length > 1 ? kindLabel(item.kind) : "PDF"}</Button>)}</TableCell>
+                    <TableCell>{group.map((item) => <Button data-kh-track="billing_documents.pdf" kind="ghost" size="sm" renderIcon={Download} onClick={() => void props.onDownload(item)}>{group.length > 1 ? kindLabel(item.kind) : "PDF"}</Button>)}</TableCell>
                   </TableRow>
                 ); })}
               </TableBody>
@@ -5395,11 +5402,11 @@ function AccountAnalytics(props: { analysis: AccountAnalysis | null; loading: bo
 
       <Tabs>
         <TabList aria-label={tr("Usage and spending")} contained={false} class="hosting-manage__tabs">
-          <Tab>{tr("Spending")}</Tab>
-          <Tab>{tr("Services")}</Tab>
-          <Tab>{tr("Renewals")}</Tab>
-          <Tab>{tr("API usage")}</Tab>
-          <Tab>{tr("Service details")}</Tab>
+          <Tab data-kh-track="account_analytics.spending">{tr("Spending")}</Tab>
+          <Tab data-kh-track="account_analytics.services">{tr("Services")}</Tab>
+          <Tab data-kh-track="account_analytics.renewals">{tr("Renewals")}</Tab>
+          <Tab data-kh-track="account_analytics.api_usage">{tr("API usage")}</Tab>
+          <Tab data-kh-track="account_analytics.service_details">{tr("Service details")}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel class="hosting-manage__panel">
@@ -5495,7 +5502,7 @@ function AccountAnalytics(props: { analysis: AccountAnalysis | null; loading: bo
               {props.analysis!.services.length ? (
                 <Accordion align="start">
                   {props.analysis!.services.map((service) => (
-                    <AccordionItem title={<span class="analytics-service__title"><strong>{service.name}</strong><span>{service.category} - {service.plan || ui().planNotSpecified}</span></span>}>
+                    <AccordionItem data-kh-track="account_analytics.plan_not_specified" title={<span class="analytics-service__title"><strong>{service.name}</strong><span>{service.category} - {service.plan || ui().planNotSpecified}</span></span>}>
                       <div class="analytics-service__meta">
                         <Tag class="kh-dot" type={["active", "running", "paid"].includes(service.status.toLowerCase()) ? "green" : "warm-gray"}>{service.status}</Tag>
                         {service.renewsAt ? <span>{ui().renews} {new Date(service.renewsAt).toLocaleDateString()}</span> : <span>{ui().noRenewalDate}</span>}
@@ -5584,9 +5591,9 @@ function ApiKeys(props: {
                     <TableCell>{key.last_used_at ? new Date(key.last_used_at).toLocaleDateString() : tr("Never")}</TableCell>
                     <TableCell>
                       <div class="api-key-actions">
-                        <Button kind="ghost" size="sm" renderIcon={ViewIcon} onClick={() => void openDetails(key)}>{ui().viewDetails}</Button>
-                        <Button kind="ghost" size="sm" disabled={expired} onClick={() => void props.onSetDisabled(key.id, !key.disabled_at)}>{expired ? ui().expired : key.disabled_at ? ui().enable : ui().disable}</Button>
-                        <Button kind="danger--ghost" size="sm" onClick={() => void props.onRevoke(key.id)}>{ui().revoke}</Button>
+                        <Button data-kh-notrack kind="ghost" size="sm" renderIcon={ViewIcon} onClick={() => void openDetails(key)}>{ui().viewDetails}</Button>
+                        <Button data-kh-notrack kind="ghost" size="sm" disabled={expired} onClick={() => void props.onSetDisabled(key.id, !key.disabled_at)}>{expired ? ui().expired : key.disabled_at ? ui().enable : ui().disable}</Button>
+                        <Button data-kh-notrack kind="danger--ghost" size="sm" onClick={() => void props.onRevoke(key.id)}>{ui().revoke}</Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -5598,8 +5605,8 @@ function ApiKeys(props: {
       ) : (
         <InlineNotification kind="info" lowContrast hideCloseButton title={ui().noActiveApiKeys} subtitle={ui().createKeyWhenNeeded} />
       )}
-      <div class="section-action"><Button renderIcon={Add} onClick={props.onCreate}>{ui().createApiKey}</Button></div>
-      <ComposedModal class="api-key-activity-modal" open={Boolean(details())} onClose={() => setDetails(null)} size="md">
+      <div class="section-action"><Button data-kh-notrack renderIcon={Add} onClick={props.onCreate}>{ui().createApiKey}</Button></div>
+      <ComposedModal data-kh-notrack class="api-key-activity-modal" open={Boolean(details())} onClose={() => setDetails(null)} size="md">
         <ModalHeader title={details() ? `${details()!.apiKey.name} ${ui().activity}` : ui().apiKeyActivity} label={ui().developerApi} closeModal={() => setDetails(null)} />
         <ModalBody>
           {detailsLoading() ? <SectionSkeleton lines={4} /> : null}
@@ -5616,7 +5623,7 @@ function ApiKeys(props: {
               </div>
               <Tabs>
                 <TabList aria-label={ui().apiActivitySummary} contained={false}>
-                  <Tab>{tr("Activity")}</Tab><Tab>{ui().mostUsedRoutes}</Tab><Tab>{ui().sourceIpv4Addresses}</Tab>
+                  <Tab data-kh-notrack>{tr("Activity")}</Tab><Tab data-kh-notrack>{ui().mostUsedRoutes}</Tab><Tab data-kh-notrack>{ui().sourceIpv4Addresses}</Tab>
                 </TabList>
                 <TabPanels>
                   <TabPanel>
@@ -5646,7 +5653,7 @@ function ApiKeys(props: {
             </>
           ) : null}
         </ModalBody>
-        <ModalFooter><Button kind="secondary" onClick={() => setDetails(null)}>{ui().close}</Button></ModalFooter>
+        <ModalFooter><Button data-kh-notrack kind="secondary" onClick={() => setDetails(null)}>{ui().close}</Button></ModalFooter>
       </ComposedModal>
     </Layer>
   ))}</>;
@@ -5806,11 +5813,11 @@ function ConnectedAccountsPanel() {
                     </div>
                     <div class="acct-row__actions">
                       {linked ? (
-                        <Button kind="ghost" size="sm" disabled={Boolean(linking()) || identities().length < 2} onClick={() => requestUnlinkProvider(provider)}>
+                        <Button data-kh-notrack kind="ghost" size="sm" disabled={Boolean(linking()) || identities().length < 2} onClick={() => requestUnlinkProvider(provider)}>
                           {unlinking ? tr("Unlinking…") : provider === "google" ? copy().unlinkGoogle : copy().unlinkGithub}
                         </Button>
                       ) : (
-                        <Button kind="tertiary" size="sm" disabled={Boolean(linking())} onClick={() => void linkProvider(provider)}>{linking() === provider ? tr("Opening…") : provider === "google" ? copy().linkGoogle : copy().linkGithub}</Button>
+                        <Button data-kh-notrack kind="tertiary" size="sm" disabled={Boolean(linking())} onClick={() => void linkProvider(provider)}>{linking() === provider ? tr("Opening…") : provider === "google" ? copy().linkGoogle : copy().linkGithub}</Button>
                       )}
                     </div>
                   </li>
@@ -5821,7 +5828,7 @@ function ConnectedAccountsPanel() {
           </>
         )}
       </AccountGroup>
-      <ComposedModal open={Boolean(unlinkTarget())} onClose={() => !linking() && setUnlinkTarget(null)} size="sm">
+      <ComposedModal data-kh-notrack open={Boolean(unlinkTarget())} onClose={() => !linking() && setUnlinkTarget(null)} size="sm">
         <ModalHeader
           title={copy().unlinkConfirmTitle}
           closeModal={() => !linking() && setUnlinkTarget(null)}
@@ -5832,8 +5839,8 @@ function ConnectedAccountsPanel() {
           </p>
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={Boolean(linking())} onClick={() => setUnlinkTarget(null)}>{copy().cancel}</Button>
-          <Button kind="danger" disabled={Boolean(linking())} onClick={() => void unlinkProvider()}>
+          <Button data-kh-notrack kind="secondary" disabled={Boolean(linking())} onClick={() => setUnlinkTarget(null)}>{copy().cancel}</Button>
+          <Button data-kh-notrack kind="danger" disabled={Boolean(linking())} onClick={() => void unlinkProvider()}>
             {linking() ? tr("Unlinking…") : copy().unlink}
           </Button>
         </ModalFooter>
@@ -5945,7 +5952,7 @@ function SessionManagement(props: { active: boolean }) {
     <section class="acct-panel">
       <AccountListHead title={copy().sessions} text={copy().sessionsIntro} busy={loading() || Boolean(revoking())} onRefresh={() => void refreshSessions()}>
         {otherSessions() > 0 ? (
-          <Button kind="tertiary" size="sm" renderIcon={Logout} disabled={Boolean(revoking())} onClick={() => void revokeOtherSessions()}>
+          <Button data-kh-notrack kind="tertiary" size="sm" renderIcon={Logout} disabled={Boolean(revoking())} onClick={() => void revokeOtherSessions()}>
             {revoking() === "others" ? copy().loggingOut : copy().logoutOtherSessions}
           </Button>
         ) : null}
@@ -5966,7 +5973,7 @@ function SessionManagement(props: { active: boolean }) {
               <span>{[session.ipAddress || copy().notReported, `${copy().lastActive} ${sessionDate(session.lastSeenAt)}`].join(" · ")}</span>
             </div>
             <div class="acct-row__actions">
-              <Button
+              <Button data-kh-notrack
                 kind="ghost"
                 size="sm"
                 class={opened() === session.id ? "acct-toggle acct-toggle--open" : "acct-toggle"}
@@ -5977,7 +5984,7 @@ function SessionManagement(props: { active: boolean }) {
               >
                 {tr("Details")}
               </Button>
-              <Button kind="ghost" size="sm" disabled={Boolean(revoking())} onClick={() => void revokeSession(session)}>
+              <Button data-kh-notrack kind="ghost" size="sm" disabled={Boolean(revoking())} onClick={() => void revokeSession(session)}>
                 {revoking() === session.id ? copy().loggingOut : copy().logOutSession}
               </Button>
             </div>
@@ -6299,14 +6306,14 @@ function AccountSettings(props: {
         </div>
         <div class="acct-head__photo">
           <div>
-            {props.profilePhoto || profile()?.profilePhotoUrl ? <Button kind="ghost" size="sm" renderIcon={TrashCan} disabled={removingPhoto()} onClick={() => void removePhoto()}>{removingPhoto() ? tr("Removing…") : copy().removePicture}</Button> : null}
-            <FileUploaderButton id="account-profile-picture" accept={["image/png", "image/jpeg", "image/webp"]} buttonKind="tertiary" size="sm" labelText={copy().changePicture} disableLabelChanges onChange={choosePhoto} />
+            {props.profilePhoto || profile()?.profilePhotoUrl ? <Button data-kh-notrack kind="ghost" size="sm" renderIcon={TrashCan} disabled={removingPhoto()} onClick={() => void removePhoto()}>{removingPhoto() ? tr("Removing…") : copy().removePicture}</Button> : null}
+            <FileUploaderButton data-kh-notrack id="account-profile-picture" accept={["image/png", "image/jpeg", "image/webp"]} buttonKind="tertiary" size="sm" labelText={copy().changePicture} disableLabelChanges onChange={choosePhoto} />
           </div>
           <span>{copy().imageFormats}</span>
         </div>
       </div>
 
-      <Modal
+      <Modal data-kh-notrack
         open={Boolean(contactWarning())}
         modalHeading={copy().contactMissingTitle}
         primaryButtonText={ui().close}
@@ -6318,12 +6325,12 @@ function AccountSettings(props: {
       </Modal>
       <Tabs selectedIndex={accountTab()} onChange={({ selectedIndex }) => setAccountTab(selectedIndex)}>
         <TabList aria-label={copy().accountSettings} contained={false}>
-          <Tab>{copy().profile}</Tab><Tab>{copy().billing}</Tab><Tab>{copy().connectedAccounts}</Tab><Tab>{copy().notifications}</Tab><Tab>{copy().security}</Tab><Tab>{copy().myData}</Tab><Tab>{copy().accountDeletion}</Tab>
+          <Tab data-kh-track="account_settings.profile">{copy().profile}</Tab><Tab data-kh-track="account_settings.billing">{copy().billing}</Tab><Tab data-kh-track="account_settings.connected_accounts">{copy().connectedAccounts}</Tab><Tab data-kh-track="account_settings.notifications">{copy().notifications}</Tab><Tab data-kh-track="account_settings.security">{copy().security}</Tab><Tab data-kh-track="account_settings.data">{copy().myData}</Tab><Tab data-kh-track="account_settings.account_deletion">{copy().accountDeletion}</Tab>
         </TabList>
         <TabPanels>
           <TabPanel>
             <Form class="acct-panel">
-              <AccountGroup title={tr("Identity")} text={<>{copy().emailSupportReview.split("{{support}}")[0]}<Link href="#" inline class="account-support-link" onClick={(event: MouseEvent) => { event.preventDefault(); props.onContactSupport(); }}>{copy().emailSupportWord}</Link>{copy().emailSupportReview.split("{{support}}")[1]}</>}>
+              <AccountGroup title={tr("Identity")} text={<>{copy().emailSupportReview.split("{{support}}")[0]}<Link data-kh-notrack href="#" inline class="account-support-link" onClick={(event: MouseEvent) => { event.preventDefault(); props.onContactSupport(); }}>{copy().emailSupportWord}</Link>{copy().emailSupportReview.split("{{support}}")[1]}</>}>
                 <div class="acct-fields">
                   <TextInput id="as-full-name" labelText={copy().fullName} value={personal().full_name} onChange={(event) => setPersonal({ ...personal(), full_name: event.target.value })} />
                   <TextInput id="as-username" labelText={copy().username} value={personal().username} onChange={(event) => setPersonal({ ...personal(), username: event.target.value })} />
@@ -6351,8 +6358,8 @@ function AccountSettings(props: {
               </AccountGroup>
               <AccountGroup title={tr("Preferences")}>
                 <div class="acct-fields">
-                  <Select id="as-contact" labelText={copy().preferredContact} value={personal().preferred_contact_method} onChange={(event) => setPersonal({ ...personal(), preferred_contact_method: event.target.value })}><SelectItem value="email" text={copy().email} /><SelectItem value="phone" text={copy().phone} /><SelectItem value="whatsapp" text={copy().whatsapp} /></Select>
-                  <ComboBox
+                  <Select data-kh-notrack id="as-contact" labelText={copy().preferredContact} value={personal().preferred_contact_method} onChange={(event) => setPersonal({ ...personal(), preferred_contact_method: event.target.value })}><SelectItem value="email" text={copy().email} /><SelectItem value="phone" text={copy().phone} /><SelectItem value="whatsapp" text={copy().whatsapp} /></Select>
+                  <ComboBox data-kh-notrack
                     id="as-language"
                     titleText={copy().preferredLanguage}
                     placeholder={copy().searchLanguages}
@@ -6376,7 +6383,7 @@ function AccountSettings(props: {
                   <TextInput id="as-city" labelText={copy().city} value={billing().city} onChange={(event) => setBilling({ ...billing(), city: event.target.value })} />
                   <TextInput id="as-state" labelText={copy().stateRegion} value={billing().state_region} onChange={(event) => setBilling({ ...billing(), state_region: event.target.value })} />
                   <TextInput id="as-postal" labelText={copy().postalCode} value={billing().postal_code} onChange={(event) => setBilling({ ...billing(), postal_code: event.target.value })} />
-                  <ComboBox
+                  <ComboBox data-kh-notrack
                     id="as-country"
                     titleText={copy().country}
                     placeholder={copy().searchCountries}
@@ -6390,7 +6397,7 @@ function AccountSettings(props: {
               </AccountGroup>
               <AccountGroup title={tr("Other information")}>
                 <div class="acct-fields">
-                  <Select id="as-timezone" labelText={copy().timezone} value={billing().timezone} onChange={(event) => setBilling({ ...billing(), timezone: event.target.value })}>{TIME_ZONES.map((timeZone) => <SelectItem value={timeZone} text={timeZone} />)}</Select>
+                  <Select data-kh-notrack id="as-timezone" labelText={copy().timezone} value={billing().timezone} onChange={(event) => setBilling({ ...billing(), timezone: event.target.value })}>{TIME_ZONES.map((timeZone) => <SelectItem value={timeZone} text={timeZone} />)}</Select>
                   <TextInput id="as-website" labelText={copy().website} value={billing().website} onChange={(event) => setBilling({ ...billing(), website: event.target.value })} />
                   <div class="acct-fields__wide"><TextArea id="as-bio" labelText={copy().bio} rows={3} value={billing().bio} onChange={(event) => setBilling({ ...billing(), bio: event.target.value })} /></div>
                 </div>
@@ -6407,15 +6414,15 @@ function AccountSettings(props: {
                 <ul class="acct-list">
                   <li class="acct-row">
                     <div class="acct-row__text"><strong>{copy().securityAlerts}</strong><span>{copy().alwaysOn}</span></div>
-                    <Toggle id="as-security-alerts" labelText={copy().securityAlerts} hideLabel labelA={copy().off} labelB={copy().on} toggled disabled />
+                    <Toggle data-kh-notrack id="as-security-alerts" labelText={copy().securityAlerts} hideLabel labelA={copy().off} labelB={copy().on} toggled disabled />
                   </li>
                   <li class="acct-row">
                     <div class="acct-row__text"><strong>{copy().marketingOffers}</strong><span>{copy().marketingOffersHelp}</span></div>
-                    <Toggle id="as-marketing-offers" labelText={copy().marketingOffers} hideLabel labelA={copy().off} labelB={copy().on} toggled={preferences().marketingOffers} onToggle={(marketingOffers) => setPreferences((current) => ({ ...current, marketingOffers }))} />
+                    <Toggle data-kh-notrack id="as-marketing-offers" labelText={copy().marketingOffers} hideLabel labelA={copy().off} labelB={copy().on} toggled={preferences().marketingOffers} onToggle={(marketingOffers) => setPreferences((current) => ({ ...current, marketingOffers }))} />
                   </li>
                   <li class="acct-row">
                     <div class="acct-row__text"><strong>{copy().newsletter}</strong></div>
-                    <Toggle id="as-newsletter" labelText={copy().newsletter} hideLabel labelA={copy().off} labelB={copy().on} toggled={preferences().newsletter} onToggle={(newsletter) => setPreferences((current) => ({ ...current, newsletter }))} />
+                    <Toggle data-kh-notrack id="as-newsletter" labelText={copy().newsletter} hideLabel labelA={copy().off} labelB={copy().on} toggled={preferences().newsletter} onToggle={(newsletter) => setPreferences((current) => ({ ...current, newsletter }))} />
                   </li>
                 </ul>
                 <FormAction saving={saving()} label={copy().savePreferences} onClick={() => void save({ notification_preferences: preferences() })} />
@@ -6433,21 +6440,27 @@ function AccountSettings(props: {
           </TabPanel>
           <TabPanel>
             <section class="acct-panel" id="my-data">
+              <AccountGroup title={tr("Your privacy choices")} text={tr("Each option is separate and stays off until you turn it on. Your choice is kept in this browser for 180 days, and you can change it at any time.")}>
+                <p>{allowedList()}</p>
+                <div class="acct-actions">
+                  <Button data-kh-notrack size="sm" kind="tertiary" onClick={openPreferences}>{tr("Manage cookies")}</Button>
+                </div>
+              </AccountGroup>
               <AccountGroup title={tr("Storage and rights")}>
                 <p>{copy().myDataIntro}</p>
               </AccountGroup>
               <AccountGroup title={tr("Copy of your data")}>
                 <p>{copy().dataExportIntro}</p>
                 <div class="acct-actions">
-                  <Button size="sm" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("json")}>{copy().downloadJson}</Button>
-                  <Button size="sm" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("csv")}>{copy().downloadCsv}</Button>
+                  <Button data-kh-notrack size="sm" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("json")}>{copy().downloadJson}</Button>
+                  <Button data-kh-notrack size="sm" kind="tertiary" renderIcon={Download} disabled={Boolean(exportingFormat())} onClick={() => void downloadAccountData("csv")}>{copy().downloadCsv}</Button>
                   {exportingFormat() ? <InlineLoading description={ui().preparingExport.replace("{{format}}", exportingFormat()!.toUpperCase())} /> : null}
                 </div>
               </AccountGroup>
               <AccountGroup title={copy().accountDeletion}>
                 <p>{copy().accountDeletionNote}</p>
                 <div class="acct-actions">
-                  <Button size="sm" kind="ghost" class="acct-link" onClick={() => setAccountTab(ACCOUNT_TAB.deletion)}>{copy().goToDeletion}</Button>
+                  <Button data-kh-notrack size="sm" kind="ghost" class="acct-link" onClick={() => setAccountTab(ACCOUNT_TAB.deletion)}>{copy().goToDeletion}</Button>
                 </div>
               </AccountGroup>
             </section>
@@ -6490,7 +6503,7 @@ function AccountSettings(props: {
                   />
                 ) : null}
                 <div class="acct-actions">
-                  <Button size="sm" kind="tertiary" renderIcon={Renew} disabled={deletionStatusLoading()} onClick={() => void loadDeletionStatus()}>{copy().refreshEligibility}</Button>
+                  <Button data-kh-notrack size="sm" kind="tertiary" renderIcon={Renew} disabled={deletionStatusLoading()} onClick={() => void loadDeletionStatus()}>{copy().refreshEligibility}</Button>
                 </div>
               </AccountGroup>
               <AccountGroup title={tr("What is erased and kept")}>
@@ -6509,15 +6522,15 @@ function AccountSettings(props: {
                 ) : null}
                 <div class="acct-actions">
                   {deletionStatus()?.scheduledFor
-                    ? <Button size="sm" kind="tertiary" disabled={deletingAccount() || deletionStatusLoading()} onClick={() => void cancelDeletion()}>{tr("Cancel the request")}</Button>
-                    : <Button size="sm" kind="danger" renderIcon={TrashCan} disabled={!canDelete() || deletionStatusLoading()} onClick={() => void openDeletion()}>{deletionWaits() ? tr("Request deletion") : copy().deleteAccount}</Button>}
+                    ? <Button data-kh-notrack size="sm" kind="tertiary" disabled={deletingAccount() || deletionStatusLoading()} onClick={() => void cancelDeletion()}>{tr("Cancel the request")}</Button>
+                    : <Button data-kh-notrack size="sm" kind="danger" renderIcon={TrashCan} disabled={!canDelete() || deletionStatusLoading()} onClick={() => void openDeletion()}>{deletionWaits() ? tr("Request deletion") : copy().deleteAccount}</Button>}
                 </div>
               </AccountGroup>
             </section>
           </TabPanel>
         </TabPanels>
       </Tabs>
-      <ComposedModal open={showDeletionModal()} onClose={() => !deletingAccount() && setShowDeletionModal(false)} size="sm">
+      <ComposedModal data-kh-notrack open={showDeletionModal()} onClose={() => !deletingAccount() && setShowDeletionModal(false)} size="sm">
         <ModalHeader title={copy().deletePermanently} label={copy().deleteModalLabel} closeModal={() => !deletingAccount() && setShowDeletionModal(false)} />
         <ModalBody class="acct-delete">
           {deletionWaits()
@@ -6536,8 +6549,8 @@ function AccountSettings(props: {
           <TextInput id="account-delete-confirmation" labelText={copy().confirmationPhrase} value={deletionConfirmation()} onChange={(event) => setDeletionConfirmation(event.target.value)} invalid={Boolean(deletionConfirmation()) && deletionConfirmation() !== deletionPhrase()} invalidText={copy().phraseMismatch} autocomplete="off" />
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={deletingAccount()} onClick={() => setShowDeletionModal(false)}>{copy().cancel}</Button>
-          <Button kind="danger" disabled={deletingAccount() || !canDelete() || deletionConfirmation() !== deletionPhrase()} onClick={() => void deleteAccount()}>{deletionWaits() ? tr("Request deletion") : deletingAccount() ? copy().deleting : copy().deletePermanently}</Button>
+          <Button data-kh-notrack kind="secondary" disabled={deletingAccount()} onClick={() => setShowDeletionModal(false)}>{copy().cancel}</Button>
+          <Button data-kh-notrack kind="danger" disabled={deletingAccount() || !canDelete() || deletionConfirmation() !== deletionPhrase()} onClick={() => void deleteAccount()}>{deletionWaits() ? tr("Request deletion") : deletingAccount() ? copy().deleting : copy().deletePermanently}</Button>
         </ModalFooter>
       </ComposedModal>
     </Layer>
@@ -6568,7 +6581,7 @@ function FormAction(props: { saving: boolean; label: string; onClick: () => void
   const copy = currentAccountCopy;
   return (
     <div class="form-action">
-      <Button disabled={props.saving} onClick={props.onClick}>{props.label}</Button>
+      <Button data-kh-notrack disabled={props.saving} onClick={props.onClick}>{props.label}</Button>
       {props.saving ? <InlineLoading description={copy().saving} /> : null}
     </div>
   );
@@ -6641,7 +6654,7 @@ function PasswordSettings(props: {
     >
       {!requested() ? (
         <div class="acct-actions">
-          <Button size="sm" kind="tertiary" disabled={requesting() || signInProviders() === null} onClick={() => void requestCode()}>{passwordConfigured() ? copy().changePassword : copy().setPassword}</Button>
+          <Button data-kh-notrack size="sm" kind="tertiary" disabled={requesting() || signInProviders() === null} onClick={() => void requestCode()}>{passwordConfigured() ? copy().changePassword : copy().setPassword}</Button>
           {requesting() ? <InlineLoading description={copy().sending} /> : null}
         </div>
       ) : (
@@ -6651,7 +6664,7 @@ function PasswordSettings(props: {
           <PasswordInput id="as-confirm-password" labelText={copy().confirmPassword} hideLabel placeholder={copy().confirmPassword} leadingIcon={<Password size={16} />} value={confirm()} onChange={(event) => setConfirm(event.target.value)} autocomplete="new-password" />
           <PasswordGenerateButton onGenerate={(value) => { setPassword(value); setConfirm(value); }} />
           <div class="acct-actions">
-            <Button size="sm" disabled={saving() || code().length !== 6 || !password() || !confirm()} onClick={() => void savePassword()}>{copy().savePassword}</Button>
+            <Button data-kh-notrack size="sm" disabled={saving() || code().length !== 6 || !password() || !confirm()} onClick={() => void savePassword()}>{copy().savePassword}</Button>
             {saving() ? <InlineLoading description={copy().changing} /> : null}
           </div>
         </Form>
@@ -6823,7 +6836,7 @@ function MfaSettings() {
                 <Tag class="kh-dot" size="sm" type={index === 0 ? "green" : "blue"}>{index === 0 ? tr("Primary") : tr("Backup")}</Tag>
               </div>
               <div class="acct-row__actions">
-                <Button kind="danger--ghost" size="sm" disabled={enrolling()} onClick={() => void remove(factor.id)}>{tr("Remove")}</Button>
+                <Button data-kh-notrack kind="danger--ghost" size="sm" disabled={enrolling()} onClick={() => void remove(factor.id)}>{tr("Remove")}</Button>
               </div>
             </li>
           ))}
@@ -6832,7 +6845,7 @@ function MfaSettings() {
       {!loading() && verifiedFactors().length === 2 ? <p class="acct-note">{tr("Two authenticator apps are configured. Keep the backup on a separate device or app.")}</p> : null}
       {!loading() && verifiedFactors().length < 2 && !factorId() ? (
         <div class="acct-actions">
-          <Button size="sm" kind="tertiary" disabled={enrolling()} onClick={() => void enroll()}>
+          <Button data-kh-notrack size="sm" kind="tertiary" disabled={enrolling()} onClick={() => void enroll()}>
             {enrolling() ? tr("Preparing…") : verifiedFactors().length === 0 ? tr("Set up authenticator app") : tr("Add backup authenticator")}
           </Button>
         </div>
@@ -6849,10 +6862,10 @@ function MfaSettings() {
             autocomplete="one-time-code"
           />
           <div class="acct-actions">
-            <Button size="sm" kind="danger" disabled={enrolling() || !/^\d{6}$/.test(removeCode())} onClick={() => void verifyAndRemove()}>
+            <Button data-kh-notrack size="sm" kind="danger" disabled={enrolling() || !/^\d{6}$/.test(removeCode())} onClick={() => void verifyAndRemove()}>
               {enrolling() ? tr("Verifying…") : tr("Verify and remove")}
             </Button>
-            <Button size="sm" kind="ghost" disabled={enrolling()} onClick={() => {
+            <Button data-kh-notrack size="sm" kind="ghost" disabled={enrolling()} onClick={() => {
               setRemoveFactorId(null);
               setRemoveChallengeId(null);
               setRemoveCode("");
@@ -6867,7 +6880,7 @@ function MfaSettings() {
           <img src={qrCode()!} alt={tr("Authenticator setup QR code")} width={180} height={180} />
           <p class="acct-note">{tr("Manual setup key:")} <code>{secret()}</code></p>
           <TextInput id="mfa-verification-code" labelText={tr("Verification code")} value={code()} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autocomplete="one-time-code" />
-          <div class="acct-actions"><Button size="sm" disabled={enrolling() || !/^\d{6}$/.test(code())} onClick={() => void verify()}>{enrolling() ? tr("Verifying…") : tr("Verify and enable")}</Button></div>
+          <div class="acct-actions"><Button data-kh-notrack size="sm" disabled={enrolling() || !/^\d{6}$/.test(code())} onClick={() => void verify()}>{enrolling() ? tr("Verifying…") : tr("Verify and enable")}</Button></div>
         </div>
       ) : null}
     </AccountGroup>

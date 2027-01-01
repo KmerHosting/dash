@@ -2648,5 +2648,7 @@
 "Your code is checked after you sign in.": "તમે સાઇન ઇન કરો પછી તમારો કોડ તપાસવામાં આવે છે.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "કોડ {code} આ સમયગાળા માટે લાગુ પડતો નથી. છૂટ મેળવવા માટે લાંબો સમયગાળો પસંદ કરો.",
 "Code {code} is not valid or has ended.": "કોડ {code} માન્ય નથી અથવા સમાપ્ત થઈ ગયો છે.",
-"Subtotal": "પેટા સરવાળો"
+"Subtotal": "પેટા સરવાળો",
+"Your request has been received": "તમારી વિનંતી મળી ગઈ છે",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "તમારી વિનંતી મંજૂરીની રાહ જોઈ રહી છે. તેને ફરી મોકલવાની જરૂર નથી. કોઈ અપડેટ હશે ત્યારે અમે તમને ઇમેઇલ કરીશું."
 }

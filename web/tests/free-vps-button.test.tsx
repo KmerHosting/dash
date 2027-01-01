@@ -74,6 +74,22 @@ describe('Free VPS button', () => {
     expect(root.textContent).not.toContain('Join the waitlist');
   });
 
+  it('shows the request in progress instead of the waitlist', async () => {
+    const onOpen = vi.fn(async () => {});
+    const root = document.createElement('div');
+    document.body.append(root);
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    dispose = render(() => <FreeVpsView onOpen={onOpen} services={[]} loading={false} waitlisted invitedUntil={until} requested="free-1a2b3c" />, root);
+    expect(root.querySelector('h2')!.textContent).toBe('Your request has been received');
+    expect(root.querySelector('.fvps__lead')!.textContent).toContain('free-1a2b3c');
+    expect(root.textContent).not.toContain('Join the waitlist');
+    expect(root.textContent).not.toContain("You're on the list");
+    expect(root.textContent).not.toContain('A place is available for you');
+    root.querySelector<HTMLButtonElement>('.vps-box button')!.click();
+    await settle();
+    expect(onOpen).toHaveBeenCalledWith('/dashboard/free-vps', true);
+  });
+
   it('shows the reserved place and opens the portal page', async () => {
     const onOpen = vi.fn(async () => {});
     const root = document.createElement('div');

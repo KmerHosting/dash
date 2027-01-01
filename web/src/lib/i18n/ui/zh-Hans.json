@@ -2653,5 +2653,7 @@
 "Your code is checked after you sign in.": "登录后会验证您的优惠码。",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "优惠码 {code} 不适用于此周期。请选择更长的周期以享受折扣。",
 "Code {code} is not valid or has ended.": "优惠码 {code} 无效或已结束。",
-"Subtotal": "小计"
+"Subtotal": "小计",
+"Your request has been received": "已收到您的申请",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "您的申请正在等待批准，无需重新提交。如有更新，我们会通过电子邮件通知您。"
 }

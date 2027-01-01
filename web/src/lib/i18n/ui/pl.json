@@ -2646,5 +2646,7 @@
 "Your code is checked after you sign in.": "Twój kod zostanie sprawdzony po zalogowaniu.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "Kod {code} nie obejmuje tego okresu. Wybierz dłuższy okres, aby otrzymać rabat.",
 "Code {code} is not valid or has ended.": "Kod {code} jest nieprawidłowy lub wygasł.",
-"Subtotal": "Suma częściowa"
+"Subtotal": "Suma częściowa",
+"Your request has been received": "Otrzymaliśmy Twoje zgłoszenie",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Twoje zgłoszenie czeka na zatwierdzenie. Nie musisz wysyłać go ponownie. Napiszemy do Ciebie e-mail, gdy pojawią się nowe informacje."
 }

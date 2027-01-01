@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.136.0](https://github.com/KmerHosting/dash/compare/v2.135.7...v2.136.0) (2027-01-01)
+
+
+### Features
+
+* privacy choices, plan suggestions and clearer order amounts ([#253](https://github.com/KmerHosting/dash/issues/253)) ([dd19589](https://github.com/KmerHosting/dash/commit/dd1958957244cd53a8e8ac6bf5e1f06126c0ecfa))
+
 ## [2.135.7](https://github.com/KmerHosting/dash/compare/v2.135.6...v2.135.7) (2027-01-01)
 
 

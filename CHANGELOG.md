@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.135.6](https://github.com/KmerHosting/dash/compare/v2.135.5...v2.135.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* **domains:** name the subject of each domain state ([#247](https://github.com/KmerHosting/dash/issues/247)) ([4086ae1](https://github.com/KmerHosting/dash/commit/4086ae14b53c6544dd401bcf00055ccb2a037ee2))
+
 ## [2.135.5](https://github.com/KmerHosting/dash/compare/v2.135.4...v2.135.5) (2027-01-01)
 
 

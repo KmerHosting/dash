@@ -109,15 +109,15 @@ export function ChargeApproval() {
       {missing() ? (
         <StepHead mark={<Wallet size={24} />} title={copy().missingTitle} text={copy().missingBody}>
           <div class="step-card__actions">
-            <Button onClick={() => void switchAccount()}>{copy().switchAccount}</Button>
-            <Button kind="ghost" href="/">{copy().dashboard}</Button>
+            <Button data-kh-notrack onClick={() => void switchAccount()}>{copy().switchAccount}</Button>
+            <Button data-kh-notrack kind="ghost" href="/">{copy().dashboard}</Button>
           </div>
         </StepHead>
       ) : null}
 
       {!view() && !missing() && error() ? (
         <StepHead mark={<CloudOffline size={24} />} title={copy().failedTitle} text={error()!}>
-          <div class="step-card__actions"><Button href="/">{copy().dashboard}</Button></div>
+          <div class="step-card__actions"><Button data-kh-notrack href="/">{copy().dashboard}</Button></div>
         </StepHead>
       ) : null}
 
@@ -128,11 +128,11 @@ export function ChargeApproval() {
           {error() ? <StepNotice error icon={<WarningAltFilled size={16} />} title={copy().failedTitle} text={error()!} /> : null}
           {shortMicros() ? <StepNotice icon={<WarningAltFilled size={16} />} title={copy().shortTitle} text={copy().shortBody.replace("{amount}", usd(shortMicros()))} /> : null}
           <div class="step-card__actions step-card__actions--pair">
-            <Button kind="tertiary" onClick={() => void act("cancel")} disabled={Boolean(busy())}>{copy().cancel}</Button>
+            <Button data-kh-notrack kind="tertiary" onClick={() => void act("cancel")} disabled={Boolean(busy())}>{copy().cancel}</Button>
             {shortMicros() ? (
-              <Button onClick={addCredit} disabled={Boolean(busy())}>{copy().addCredit}</Button>
+              <Button data-kh-notrack onClick={addCredit} disabled={Boolean(busy())}>{copy().addCredit}</Button>
             ) : (
-              <Button onClick={() => void act("approve")} disabled={Boolean(busy())}>
+              <Button data-kh-notrack onClick={() => void act("approve")} disabled={Boolean(busy())}>
                 {busy() === "approve" ? copy().paying : copy().pay.replace("{amount}", usd(charge()!.amountMicros))}
               </Button>
             )}
@@ -150,7 +150,7 @@ export function ChargeApproval() {
           {charge()!.status === "paid" ? <p class="step-card__amount">{usd(charge()!.amountMicros)}</p> : null}
           {details()}
           <div class="step-card__actions">
-            <Button onClick={() => { if (charge()!.returnUrl.startsWith("https://")) window.location.assign(charge()!.returnUrl); }}>
+            <Button data-kh-notrack onClick={() => { if (charge()!.returnUrl.startsWith("https://")) window.location.assign(charge()!.returnUrl); }}>
               {withMerchant(copy().back)}
             </Button>
           </div>

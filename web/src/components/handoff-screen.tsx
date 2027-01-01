@@ -26,7 +26,7 @@ export function HandoffScreen(props: HandoffScreenProps) {
     <main class="kh-status kh-status--page kh-handoff" aria-labelledby="kh-handoff-title" aria-live="polite" aria-busy={!(props.failed ?? false)}>
       <div class="kh-status__glow" aria-hidden="true" />
       <div class="kh-status__body">
-        <a class="kh-status__logo kh-handoff__logo" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label="KmerHosting">
+        <a data-kh-track="handoff.kmerhosting" class="kh-status__logo kh-handoff__logo" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label="KmerHosting">
           {/* The stacked mark with the KmerHosting name under it; drawn white in the dark theme. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img class={__dashTheme.isDark ? "kh-handoff__logo-img kh-handoff__logo-img--dark" : "kh-handoff__logo-img"} src="/brand/logo-stacked-blue.png" alt="" width={120} height={98} />
@@ -50,7 +50,7 @@ export function HandoffScreen(props: HandoffScreenProps) {
         {(props.actions ?? []).length ? (
           <div class="kh-status__actions">
             {(props.actions ?? []).map((action) => (
-              <Button kind={action.kind ?? "primary"} href={action.href}>{action.label}</Button>
+              <Button data-kh-track="handoff.button" kind={action.kind ?? "primary"} href={action.href}>{action.label}</Button>
             ))}
           </div>
         ) : null}

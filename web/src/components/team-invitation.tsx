@@ -105,8 +105,8 @@ export function TeamInvitation() {
                   text={tr("Sign in with the address that received the invitation. If it has no KmerHosting account yet, create one with that address.")}
                 >
                   <div class="step-card__actions">
-                    <Button href={signIn("login")}>{tr("Sign in")}</Button>
-                    <Button kind="tertiary" href={signIn("register")}>{tr("Create an account")}</Button>
+                    <Button data-kh-track="team_invitation.sign" href={signIn("login")}>{tr("Sign in")}</Button>
+                    <Button data-kh-track="team_invitation.create_account" kind="tertiary" href={signIn("register")}>{tr("Create an account")}</Button>
                   </div>
                 </StepHead>
               );
@@ -122,8 +122,8 @@ export function TeamInvitation() {
                     <ul>{current.invitation.permissions.map((permission) => <li><Checkmark size={16} aria-hidden="true" /><span>{permissionLabel(permission)}</span></li>)}</ul>
                   </div>
                   <div class="step-card__actions">
-                    <Button disabled={busy()} onClick={() => void answer(current.target, true)}>{tr("Accept")}</Button>
-                    <Button kind="ghost" disabled={busy()} onClick={() => void answer(current.target, false)}>{tr("Decline")}</Button>
+                    <Button data-kh-notrack disabled={busy()} onClick={() => void answer(current.target, true)}>{tr("Accept")}</Button>
+                    <Button data-kh-notrack kind="ghost" disabled={busy()} onClick={() => void answer(current.target, false)}>{tr("Decline")}</Button>
                   </div>
                   <p class="step-card__note">{tr("Your own account does not change. The owner sees your name, your email address and the changes you make.")}</p>
                 </StepHead>
@@ -131,7 +131,7 @@ export function TeamInvitation() {
             case "declined":
               return (
                 <StepHead mark={<CheckmarkOutline size={24} />} title={tr("Invitation declined")} text={tr("Nothing changes on your account.")}>
-                  <div class="step-card__actions"><Button href="/">{tr("Open the dashboard")}</Button></div>
+                  <div class="step-card__actions"><Button data-kh-track="team_invitation.open_dashboard" href="/">{tr("Open the dashboard")}</Button></div>
                 </StepHead>
               );
             case "other":
@@ -145,8 +145,8 @@ export function TeamInvitation() {
                     <StepPerson email={current.signedInAs} label={tr("Signed in as {email}", { email: current.signedInAs })} />
                   </Show>
                   <div class="step-card__actions">
-                    <Button onClick={() => void switchAccount()}>{tr("Use another account")}</Button>
-                    <Button kind="ghost" href="/">{tr("Open the dashboard")}</Button>
+                    <Button data-kh-track="team_invitation.use_another_account" onClick={() => void switchAccount()}>{tr("Use another account")}</Button>
+                    <Button data-kh-track="team_invitation.open_dashboard_2" kind="ghost" href="/">{tr("Open the dashboard")}</Button>
                   </div>
                 </StepHead>
               );
@@ -162,20 +162,20 @@ export function TeamInvitation() {
                       <h2>{tr("Accounts you work on")}</h2>
                       <ul class="step-card__accounts">
                         {current.accounts.map((account) => (
-                          <li><bdi>{account.name}</bdi><Button kind="ghost" size="sm" onClick={() => openMemberAccount(account)}>{tr("Open")}</Button></li>
+                          <li><bdi>{account.name}</bdi><Button data-kh-notrack kind="ghost" size="sm" onClick={() => openMemberAccount(account)}>{tr("Open")}</Button></li>
                         ))}
                       </ul>
                     </div>
                   </Show>
-                  <div class="step-card__actions"><Button href="/">{tr("Open the dashboard")}</Button></div>
+                  <div class="step-card__actions"><Button data-kh-track="team_invitation.open_dashboard_3" href="/">{tr("Open the dashboard")}</Button></div>
                 </StepHead>
               );
             default:
               return (
                 <StepHead mark={<CloudOffline size={24} />} title={tr("Unable to open the invitation")} text={current.text}>
                   <div class="step-card__actions">
-                    <Button onClick={() => void load()}>{tr("Try again")}</Button>
-                    <Button kind="ghost" href="/">{tr("Open the dashboard")}</Button>
+                    <Button data-kh-track="team_invitation.try_again" onClick={() => void load()}>{tr("Try again")}</Button>
+                    <Button data-kh-track="team_invitation.open_dashboard_4" kind="ghost" href="/">{tr("Open the dashboard")}</Button>
                   </div>
                 </StepHead>
               );

@@ -2,7 +2,7 @@ import { createEffect, createSignal, onCleanup, Show, splitProps, type JSX } fro
 import { Dynamic } from 'solid-js/web';
 import type { CarbonIcon } from './icon';
 import { Checkmark, Copy as CopyIcon } from './icons';
-import { cx, uid } from './util';
+import { cx, tracked, uid } from './util';
 
 export type ButtonKind =
   | 'primary'
@@ -294,6 +294,7 @@ export function CopyButton(props: {
       kind={props.kind ?? 'ghost'}
       size={props.size}
       closeOnActivation={false}
+      {...tracked(props)}
       onClick={(event) => {
         setCopied(true);
         window.clearTimeout(timer);

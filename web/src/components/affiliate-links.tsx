@@ -56,7 +56,7 @@ export function AffiliateLinks(props: { link: string; stats: AffiliateLinkStats[
           onChange={(event) => setName(event.target.value)}
         />
         <TextInput id="affiliate-link-built" labelText={tr("Link to share")} value={built()} readOnly placeholder={tr("Link name")} />
-        <Button renderIcon={Copy} disabled={!valid()} onClick={() => void copy(built())}>
+        <Button data-kh-track="affiliate_links.copy" renderIcon={Copy} disabled={!valid()} onClick={() => void copy(built())}>
           {copied() && copied() === built() ? tr("Copied") : tr("Copy")}
         </Button>
       </div>

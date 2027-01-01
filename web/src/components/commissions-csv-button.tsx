@@ -24,5 +24,5 @@ export function CommissionsCsvButton(props: { rows: CommissionCsvRow[]; filename
       microsToDecimal(item.commission_usd_micros), item.status, item.available_at.slice(0, 10),
     ]),
   );
-  return <Button kind="ghost" size="sm" renderIcon={Download} disabled={!props.rows.length} onClick={exportRows}>{tr("Export CSV")}</Button>;
+  return <Button data-kh-track="commissions_csv_button.export_csv" kind="ghost" size="sm" renderIcon={Download} disabled={!props.rows.length} onClick={exportRows}>{tr("Export CSV")}</Button>;
 }

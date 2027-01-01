@@ -30,7 +30,7 @@ export function AccountListHead(props: { title: string; text: string; busy: bool
         <h3>{props.title}</h3>
         <p>{props.text}</p>
       </div>
-      <IconButton kind="ghost" size="sm" align="bottom" label={tr("Refresh")} disabled={props.busy} onClick={() => props.onRefresh()}><Renew size={16} /></IconButton>
+      <IconButton data-kh-track="account_list_head.refresh" kind="ghost" size="sm" align="bottom" label={tr("Refresh")} disabled={props.busy} onClick={() => props.onRefresh()}><Renew size={16} /></IconButton>
       {props.children}
     </div>
   );

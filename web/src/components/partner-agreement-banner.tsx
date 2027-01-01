@@ -28,10 +28,10 @@ export function PartnerAgreementBanner() {
   const title = () => tr("Your partner agreement is ready to sign");
 
   return (
-    <Switch>
+    <Switch data-kh-track="partner_agreement_banner.agreement_waiting_signature_may">
       {/* The check failed, so a waiting agreement may be hidden: say so and offer a retry. */}
       <Match when={failed() && !pending()}>
-        <ActionableNotification
+        <ActionableNotification data-kh-track="partner_agreement_banner.try_again"
           class="partner-agreement-banner"
           kind="warning"
           role="status"
@@ -47,7 +47,7 @@ export function PartnerAgreementBanner() {
         />
       </Match>
       <Match when={pending()}>
-        <ActionableNotification
+        <ActionableNotification data-kh-track="partner_agreement_banner.review_sign"
           class="partner-agreement-banner"
           kind="info"
           role="status"

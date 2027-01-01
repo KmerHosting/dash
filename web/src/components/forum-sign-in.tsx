@@ -93,8 +93,8 @@ export function ForumSignIn(props: { open?: (url: string) => void }) {
             <h1 id="forum-gate-title">{tr("KmerHosting Community could not be opened")}</h1>
             <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />
             <div class="forum-gate__actions">
-              <Show when={failure() === "failed"} fallback={<Button href={forumUrl}>{tr("Back to the community")}</Button>}>
-                <Button onClick={() => void go()}>{tr("Try again")}</Button>
+              <Show when={failure() === "failed"} fallback={<Button data-kh-track="forum_sign_in.back_community" href={forumUrl}>{tr("Back to the community")}</Button>}>
+                <Button data-kh-track="forum_sign_in.try_again" onClick={() => void go()}>{tr("Try again")}</Button>
               </Show>
             </div>
           </Match>
@@ -108,8 +108,8 @@ export function ForumSignIn(props: { open?: (url: string) => void }) {
               </span>
             </div>
             <div class="forum-gate__actions">
-              <Button onClick={() => void go()} disabled={opening()}>{tr("Continue")}</Button>
-              <Button kind="ghost" onClick={() => void useAnotherAccount()} disabled={opening()}>{tr("Use another account")}</Button>
+              <Button data-kh-notrack onClick={() => void go()} disabled={opening()}>{tr("Continue")}</Button>
+              <Button data-kh-notrack kind="ghost" onClick={() => void useAnotherAccount()} disabled={opening()}>{tr("Use another account")}</Button>
             </div>
             <p class="forum-gate__note">{tr("Other members never see your email address, your services or your invoices.")}</p>
           </Match>

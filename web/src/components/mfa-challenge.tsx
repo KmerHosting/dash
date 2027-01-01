@@ -130,7 +130,7 @@ export function MfaChallenge() {
           <Column sm={4} md={8} lg={{ span: 12, offset: 2 }}>
             <Layer withBackground class="account-auth-panel">
               <section class="account-auth-intro" aria-label={tr("Two-factor authentication")}>
-                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={tr("KmerHosting website")}>
+                <a data-kh-notrack class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={tr("KmerHosting website")}>
                   <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} priority />
                 </a>
                 <div class="account-auth-heading">
@@ -139,7 +139,7 @@ export function MfaChallenge() {
                 </div>
                 <div class="account-auth-footer">
                   <span>© {new Date().getFullYear()} KmerHosting</span>
-                  <Link href="mailto:support@kmerhosting.com">{tr("Support")}</Link>
+                  <Link data-kh-notrack href="mailto:support@kmerhosting.com">{tr("Support")}</Link>
                 </div>
               </section>
 
@@ -154,7 +154,7 @@ export function MfaChallenge() {
                       <div class="account-security-mfa-actions">
                         <span class="table-secondary">{tr("Using {name}", { name: selectedFactor()?.friendly_name || tr("authenticator app") })}</span>
                         {factors().filter((factor) => factor.id !== factorId()).map((factor) => (
-                          <Button kind="ghost" size="sm" disabled={verifying()} onClick={() => void selectFactor(factor.id)}>
+                          <Button data-kh-notrack kind="ghost" size="sm" disabled={verifying()} onClick={() => void selectFactor(factor.id)}>
                             {tr("Use {name}", { name: factor.friendly_name || tr("backup authenticator") })}
                           </Button>
                         ))}
@@ -170,10 +170,10 @@ export function MfaChallenge() {
                       placeholder="000000"
                       disabled={verifying()}
                     />
-                    <Button disabled={verifying() || !factorId() || !challengeId() || !/^\d{6}$/.test(code())} onClick={() => void verify()}>
+                    <Button data-kh-notrack disabled={verifying() || !factorId() || !challengeId() || !/^\d{6}$/.test(code())} onClick={() => void verify()}>
                       {verifying() ? tr("Verifying…") : tr("Verify and continue")}
                     </Button>
-                    <Button kind="ghost" disabled={verifying()} onClick={() => void switchAccount()}>{tr("Use another account")}</Button>
+                    <Button data-kh-notrack kind="ghost" disabled={verifying()} onClick={() => void switchAccount()}>{tr("Use another account")}</Button>
                   </>
                 )}
               </section>

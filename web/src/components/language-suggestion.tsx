@@ -96,7 +96,7 @@ export function LanguageSuggestionCard(props: {
               const item = () => LOCALES.find((entry) => entry.code === code);
               return (
                 <li>
-                  <button type="button" class="language-suggestion__option" lang={code} dir={isRtl(code) ? "rtl" : "ltr"} onClick={() => choose(code)}>
+                  <button data-kh-track="language_suggestion.accept" type="button" class="language-suggestion__option" lang={code} dir={isRtl(code) ? "rtl" : "ltr"} onClick={() => choose(code)}>
                     <LanguageFlag emoji={item()?.flag} />
                     <span>{item()?.nativeLabel}</span>
                   </button>
@@ -105,7 +105,7 @@ export function LanguageSuggestionCard(props: {
             }}
           </For>
         </ul>
-        <IconButton class="language-suggestion__close" size="sm" kind="ghost" label={COMMON_MESSAGES[props.locale].close} align="top-end" onClick={close}>
+        <IconButton data-kh-track="language_suggestion.close" class="language-suggestion__close" size="sm" kind="ghost" label={COMMON_MESSAGES[props.locale].close} align="top-end" onClick={close}>
           <Close size={16} />
         </IconButton>
       </aside>

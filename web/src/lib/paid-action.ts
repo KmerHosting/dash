@@ -30,6 +30,8 @@ export type PaidAction = {
   busy: string;
   success: { title: string; subtitle?: string };
   failure: string;
+  /** Told how the action ended; not when the balance is too low, because it can still be finished. */
+  ended?: (outcome: "ok" | "error") => void;
 };
 
 type Kept = { target: string; params: Params; state: string; person: string };
@@ -85,6 +87,7 @@ export function createPaidActions(page: { setBusy: (key: string) => void; setNot
     page.setNotice(null);
     try {
       await action.send(idempotencyKey);
+      action.ended?.("ok");
       page.setNotice({ kind: "success", ...action.success });
       await page.reload();
       return true;
@@ -96,6 +99,7 @@ export function createPaidActions(page: { setBusy: (key: string) => void; setNot
       } else if (isInsufficientCreditError(error)) {
         page.setNotice({ kind: "warning", title: tr("Not enough balance"), subtitle: message(error) });
       } else {
+        action.ended?.("error");
         page.setNotice({ kind: "error", title: action.failure, subtitle: message(error) });
       }
       return false;

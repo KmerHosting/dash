@@ -1,5 +1,5 @@
 import type { JSX } from 'solid-js';
-import { cx } from './util';
+import { cx, tracked } from './util';
 
 /** A plain Carbon button (no tooltip), used inside other components. */
 export function ButtonBaseLike(props: {
@@ -22,6 +22,7 @@ export function ButtonBaseLike(props: {
         [`cds--layout--size-${props.size}`]: Boolean(props.size),
         'cds--btn--disabled': props.disabled,
       })}
+      {...tracked(props)}
       onClick={(event) => props.onClick?.(event)}
     >
       {props.children}

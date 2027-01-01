@@ -337,13 +337,13 @@ export function KvmServiceDetail(props: { serviceId: string }) {
       </Grid>
 
       <Layer withBackground class="dash-section">
-        <div class="section-heading"><div><h2>{__dashCopy().copy.power}</h2><p>{kvm().commandDescription}</p></div><Button kind="ghost" size="sm" onClick={() => void load()} disabled={busy() !== null}>{__dashCopy().copy.refresh}</Button></div>
+        <div class="section-heading"><div><h2>{__dashCopy().copy.power}</h2><p>{kvm().commandDescription}</p></div><Button data-kh-track="kvm_service_detail.refresh" kind="ghost" size="sm" onClick={() => void load()} disabled={busy() !== null}>{__dashCopy().copy.refresh}</Button></div>
         {!instance().connected ? <InlineNotification kind="warning" lowContrast hideCloseButton title={kvm().instanceNotConnected} subtitle={kvm().instanceNotConnectedBody} /> : (
           <div class="table-actions">
-            <Button size="sm" disabled={!actions().start || busy() !== null} onClick={() => void run("start", "/action", { action: "start" })}>{busy() === "start" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.start}</Button>
-            <Button size="sm" kind="secondary" disabled={!actions().shutdown || busy() !== null} onClick={() => void run("shutdown", "/action", { action: "shutdown" })}>{busy() === "shutdown" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.shutdown}</Button>
-            <Button size="sm" kind="secondary" disabled={!actions().restart || busy() !== null} onClick={() => void run("restart", "/action", { action: "restart" })}>{busy() === "restart" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.restart}</Button>
-            <Button size="sm" kind="danger--tertiary" disabled={!actions().stop || busy() !== null} onClick={() => void run("stop", "/action", { action: "stop" })}>{busy() === "stop" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.forceStop}</Button>
+            <Button data-kh-track="kvm_service_detail.copy" size="sm" disabled={!actions().start || busy() !== null} onClick={() => void run("start", "/action", { action: "start" })}>{busy() === "start" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.start}</Button>
+            <Button data-kh-track="kvm_service_detail.copy_2" size="sm" kind="secondary" disabled={!actions().shutdown || busy() !== null} onClick={() => void run("shutdown", "/action", { action: "shutdown" })}>{busy() === "shutdown" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.shutdown}</Button>
+            <Button data-kh-track="kvm_service_detail.copy_3" size="sm" kind="secondary" disabled={!actions().restart || busy() !== null} onClick={() => void run("restart", "/action", { action: "restart" })}>{busy() === "restart" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.restart}</Button>
+            <Button data-kh-track="kvm_service_detail.copy_4" size="sm" kind="danger--tertiary" disabled={!actions().stop || busy() !== null} onClick={() => void run("stop", "/action", { action: "stop" })}>{busy() === "stop" ? `${__dashCopy().copy.loading}…` : __dashCopy().copy.forceStop}</Button>
           </div>
         )}
         <InlineNotification class="service-action-note" kind="info" lowContrast hideCloseButton title={__dashCopy().copy.forceStop} subtitle={kvm().forceStopHelp} />
@@ -372,11 +372,11 @@ export function KvmServiceDetail(props: { serviceId: string }) {
         <Column sm={4} md={8} lg={6}>
           <Layer withBackground class="dash-section">
             <div class="section-heading"><div><h2>{__dashCopy().copy.billing}</h2><p>{kvm().billingBody}</p></div></div>
-            <Toggle id={`kvm-auto-renew-${props.serviceId}`} labelText={kvm().autoRenew} labelA={kvm().off} labelB={kvm().on} toggled={service().autoRenew} disabled={!actions().autoRenew || busy() !== null} onToggle={(enabled) => void run("auto-renew", "/auto-renew", { enabled })} />
+            <Toggle data-kh-track="kvm_service_detail.auto_renew" id={`kvm-auto-renew-${props.serviceId}`} labelText={kvm().autoRenew} labelA={kvm().off} labelB={kvm().on} toggled={service().autoRenew} disabled={!actions().autoRenew || busy() !== null} onToggle={(enabled) => void run("auto-renew", "/auto-renew", { enabled })} />
             <MetaLine items={[<>{kvm().nextCharge}: <strong>{usd(service().renewalPriceUsd)} / {service().billingMonths === 1 ? kvm().month : service().billingMonths === 12 ? kvm().year : `${service().billingMonths} ${kvm().months}`}</strong></>, date(service().renewsAt)]} />
             <p>{kvm().paymentDeadline}: <strong>{date(service().paymentDeadlineAt)}</strong></p>
             <div class="table-actions">
-              <Button size="sm" disabled={!actions().renew || busy() !== null} onClick={async () => {
+              <Button data-kh-track="kvm_service_detail.renew_now" size="sm" disabled={!actions().renew || busy() !== null} onClick={async () => {
                 const charge = usd(service().renewalPriceUsd);
                 const confirmed = await confirm({
                   title: tr("Renew this KVM VPS?"),
@@ -386,7 +386,7 @@ export function KvmServiceDetail(props: { serviceId: string }) {
                 });
                 if (confirmed) void paid.pay(renewal(details()!));
               }}>{__dashCopy().copy.renewNow}</Button>
-              {!service().cancellationScheduled ? <Button size="sm" kind="danger--tertiary" disabled={!actions().cancel || busy() !== null} onClick={requestCancellation}>{kvm().scheduleCancellation}</Button> : null}
+              {!service().cancellationScheduled ? <Button data-kh-track="kvm_service_detail.schedule_cancellation" size="sm" kind="danger--tertiary" disabled={!actions().cancel || busy() !== null} onClick={requestCancellation}>{kvm().scheduleCancellation}</Button> : null}
             </div>
             {!service().cancellationScheduled ? <InlineNotification kind="info" lowContrast hideCloseButton title={kvm().paymentDeadline} subtitle={kvm().paymentDeadlineBody} /> : null}
             {service().cancellationScheduled ? <InlineNotification kind="warning" lowContrast hideCloseButton title={kvm().cancellationScheduled} subtitle={`Automatic renewal is locked. Service end: ${date(service().cancelAt)}. Termination date: ${date(service().providerCancelAt)}. Use the remaining time to back up important data.`} /> : null}
@@ -401,16 +401,16 @@ export function KvmServiceDetail(props: { serviceId: string }) {
             <PasswordInput id={`kvm-root-password-${props.serviceId}`} labelText={tr("New password")} value={rootPassword()} onChange={(event) => setRootPassword(event.target.value)} disabled={!actions().resetPassword || busy() !== null} />
             <PasswordInput id={`kvm-root-password-confirm-${props.serviceId}`} labelText={tr("Confirm new password")} value={rootPasswordConfirm()} onChange={(event) => setRootPasswordConfirm(event.target.value)} disabled={!actions().resetPassword || busy() !== null} />
             <PasswordGenerateButton disabled={!actions().resetPassword || busy() !== null} onGenerate={(value) => { setRootPassword(value); setRootPasswordConfirm(value); }} />
-            <div class="table-actions"><Button size="sm" disabled={!actions().resetPassword || !rootPassword() || !rootPasswordConfirm() || busy() !== null} onClick={() => void resetRootPassword()}>{busy() === "reset-password" ? kvm().resetting : kvm().resetPassword}</Button></div>
+            <div class="table-actions"><Button data-kh-track="kvm_service_detail.reset_password" size="sm" disabled={!actions().resetPassword || !rootPassword() || !rootPasswordConfirm() || busy() !== null} onClick={() => void resetRootPassword()}>{busy() === "reset-password" ? kvm().resetting : kvm().resetPassword}</Button></div>
           </Layer>
         </Column>
 
         <Column sm={4} md={8} lg={10}>
           <Layer withBackground class="dash-section">
-            <div class="section-heading"><div><h2>{kvm().snapshots}</h2><p>{kvm().snapshotsHelp}</p></div><Button kind="ghost" size="sm" disabled={!actions().snapshots || snapshotsLoading() || busy() !== null} onClick={() => void loadSnapshots()}>{__dashCopy().copy.refresh}</Button></div>
+            <div class="section-heading"><div><h2>{kvm().snapshots}</h2><p>{kvm().snapshotsHelp}</p></div><Button data-kh-track="kvm_service_detail.refresh_2" kind="ghost" size="sm" disabled={!actions().snapshots || snapshotsLoading() || busy() !== null} onClick={() => void loadSnapshots()}>{__dashCopy().copy.refresh}</Button></div>
             <TextInput id={`snapshot-name-${props.serviceId}`} labelText={kvm().snapshotName} maxLength={30} placeholder={tr("Before-upgrade")} value={snapshotName()} onChange={(event) => setSnapshotName(event.target.value)} disabled={!actions().snapshots || busy() !== null} />
             <TextArea id={`snapshot-description-${props.serviceId}`} labelText={kvm().description} maxLength={255} rows={3} value={snapshotDescription()} onChange={(event) => setSnapshotDescription(event.target.value)} disabled={!actions().snapshots || busy() !== null} />
-            <div class="table-actions"><Button size="sm" disabled={!actions().snapshots || !snapshotName().trim() || busy() !== null} onClick={() => void createSnapshot()}>{busy() === "snapshot-create" ? kvm().creating : kvm().createSnapshot}</Button></div>
+            <div class="table-actions"><Button data-kh-track="kvm_service_detail.create_snapshot" size="sm" disabled={!actions().snapshots || !snapshotName().trim() || busy() !== null} onClick={() => void createSnapshot()}>{busy() === "snapshot-create" ? kvm().creating : kvm().createSnapshot}</Button></div>
           </Layer>
         </Column>
       </Grid>
@@ -438,12 +438,12 @@ export function KvmServiceDetail(props: { serviceId: string }) {
                     <TableCell>{date(snapshot.autoDeleteDate)}</TableCell>
                     <TableCell>
                       {editingSnapshotId() === snapshot.snapshotId ? (
-                        <div class="table-actions"><Button kind="ghost" size="sm" disabled={busy() !== null || !editingSnapshotName().trim()} onClick={() => void updateSnapshot()}>{kvm().update}</Button><Button kind="ghost" size="sm" disabled={busy() !== null} onClick={() => setEditingSnapshotId(null)}>{kvm().cancel}</Button></div>
+                        <div class="table-actions"><Button data-kh-track="kvm_service_detail.update" kind="ghost" size="sm" disabled={busy() !== null || !editingSnapshotName().trim()} onClick={() => void updateSnapshot()}>{kvm().update}</Button><Button data-kh-track="kvm_service_detail.cancel" kind="ghost" size="sm" disabled={busy() !== null} onClick={() => setEditingSnapshotId(null)}>{kvm().cancel}</Button></div>
                       ) : (
                         <div class="table-actions">
-                          <Button kind="ghost" size="sm" disabled={busy() !== null} onClick={() => beginEditSnapshot(snapshot)}>{kvm().edit}</Button>
-                          <Button kind="ghost" size="sm" disabled={busy() !== null} onClick={() => setConfirmation({ kind: "rollback", snapshot })}>{kvm().rollback}</Button>
-                          <Button kind="danger--ghost" size="sm" disabled={busy() !== null} onClick={() => setConfirmation({ kind: "delete", snapshot })}>{kvm().delete}</Button>
+                          <Button data-kh-track="kvm_service_detail.edit" kind="ghost" size="sm" disabled={busy() !== null} onClick={() => beginEditSnapshot(snapshot)}>{kvm().edit}</Button>
+                          <Button data-kh-track="kvm_service_detail.rollback" kind="ghost" size="sm" disabled={busy() !== null} onClick={() => setConfirmation({ kind: "rollback", snapshot })}>{kvm().rollback}</Button>
+                          <Button data-kh-track="kvm_service_detail.delete" kind="danger--ghost" size="sm" disabled={busy() !== null} onClick={() => setConfirmation({ kind: "delete", snapshot })}>{kvm().delete}</Button>
                         </div>
                       )}
                     </TableCell>
@@ -474,7 +474,7 @@ export function KvmServiceDetail(props: { serviceId: string }) {
           </TableContainer>
         ) : jobs() ? <InlineNotification kind="info" lowContrast hideCloseButton title={tr("No actions yet")} subtitle={tr("Start, stop and reset actions appear here.")} /> : <InlineLoading description={__dashCopy().copy.loading} />}
       </Layer>
-      <ComposedModal open={confirmation() !== null} onClose={() => busy() === null && setConfirmation(null)} size="sm">
+      <ComposedModal data-kh-track="kvm_service_detail.confirm_title" open={confirmation() !== null} onClose={() => busy() === null && setConfirmation(null)} size="sm">
         <ModalHeader title={kvm().confirmTitle} closeModal={() => busy() === null && setConfirmation(null)} />
         <ModalBody>
           <p class="body-copy">
@@ -488,8 +488,8 @@ export function KvmServiceDetail(props: { serviceId: string }) {
           </p>
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" disabled={busy() !== null} onClick={() => setConfirmation(null)}>{kvm().cancel}</Button>
-          <Button kind="danger" disabled={busy() !== null} onClick={() => void confirmPendingAction()}>{kvm().confirm}</Button>
+          <Button data-kh-track="kvm_service_detail.cancel_2" kind="secondary" disabled={busy() !== null} onClick={() => setConfirmation(null)}>{kvm().cancel}</Button>
+          <Button data-kh-track="kvm_service_detail.confirm" kind="danger" disabled={busy() !== null} onClick={() => void confirmPendingAction()}>{kvm().confirm}</Button>
         </ModalFooter>
       </ComposedModal>
     </div>

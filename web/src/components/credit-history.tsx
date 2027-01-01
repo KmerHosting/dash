@@ -43,7 +43,7 @@ export function CreditHistory(props: { locale: string }) {
           <h2 id="credit-history-title" class="credit-page__heading">{copy().title}</h2>
           <p class="credit-history__intro">{copy().intro}</p>
         </div>
-        <Select id="credit-history-type" size="sm" labelText={copy().filterLabel} hideLabel value={type()} onChange={(event) => { setPage(0); setType(event.target.value); }}>
+        <Select data-kh-track="credit_history.filter_label" id="credit-history-type" size="sm" labelText={copy().filterLabel} hideLabel value={type()} onChange={(event) => { setPage(0); setType(event.target.value); }}>
           <SelectItem value="" text={`${copy().filterLabel}: ${copy().all}`} />
           {TYPES.map((item) => <SelectItem value={item} text={copy().types[item] ?? item} />)}
         </Select>
@@ -84,8 +84,8 @@ export function CreditHistory(props: { locale: string }) {
       {data() && total() > 0 ? (
         <div class="credit-history__pager">
           <span>{copy().range.replace("{{from}}", String(from())).replace("{{to}}", String(to())).replace("{{total}}", String(total()))}</span>
-          <Button size="sm" kind="ghost" renderIcon={ChevronLeft} disabled={page() === 0} onClick={() => setPage(page() - 1)}>{copy().previous}</Button>
-          <Button size="sm" kind="ghost" renderIcon={ChevronRight} disabled={to() >= total()} onClick={() => setPage(page() + 1)}>{copy().next}</Button>
+          <Button data-kh-track="credit_history.previous" size="sm" kind="ghost" renderIcon={ChevronLeft} disabled={page() === 0} onClick={() => setPage(page() - 1)}>{copy().previous}</Button>
+          <Button data-kh-track="credit_history.next" size="sm" kind="ghost" renderIcon={ChevronRight} disabled={to() >= total()} onClick={() => setPage(page() + 1)}>{copy().next}</Button>
         </div>
       ) : null}
     </section>

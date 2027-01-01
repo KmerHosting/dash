@@ -53,14 +53,14 @@ export function NewsletterUnsubscribe() {
           <Column sm={4} md={8} lg={{ span: 12, offset: 2 }}>
             <Layer withBackground class="account-auth-panel">
               <section class="account-auth-intro" aria-label={copy().title}>
-                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={copy().websiteAria}>
+                <a data-kh-track="newsletter_unsubscribe.website_aria" class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={copy().websiteAria}>
                   <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} priority />
                 </a>
                 <div class="account-auth-heading">
                   <h1>{copy().title}</h1>
                   <p>{copy().description}</p>
                 </div>
-                <div class="account-auth-footer"><span>{copy().title}</span><Link href="https://kmerhosting.com/privacy" target="_blank" rel="noreferrer">{copy().privacy}</Link></div>
+                <div class="account-auth-footer"><span>{copy().title}</span><Link data-kh-track="newsletter_unsubscribe.privacy" href="https://kmerhosting.com/privacy" target="_blank" rel="noreferrer">{copy().privacy}</Link></div>
               </section>
               <section class="account-auth-controls" aria-label={copy().status}>
                 <div class="account-auth-mobile-heading">
@@ -68,7 +68,7 @@ export function NewsletterUnsubscribe() {
                   <p>{copy().description}</p>
                 </div>
                 {working() ? <InlineLoading description={copy().updating} /> : null}
-                {!working() ? <Button href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{copy().returnToWebsite}</Button> : null}
+                {!working() ? <Button data-kh-track="newsletter_unsubscribe.return_website" href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{copy().returnToWebsite}</Button> : null}
               </section>
             </Layer>
           </Column>

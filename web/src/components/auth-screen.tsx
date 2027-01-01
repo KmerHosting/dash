@@ -51,7 +51,8 @@ import { assertSafePassword, isWeakPassword } from "@/lib/password-security";
 
 // Short reasons to sign in, shown on the brand side of the auth pages.
 import { useDashTheme } from "@/components/carbon-theme-provider";
-import { pendingReferralSubKey, rememberReferralSub } from "@/components/referral-capture";
+import { ManageCookiesButton } from "@/components/privacy-choices";
+import { carryReferralToSignUp, clearReferral, pendingReferral } from "@/lib/referral";
 
 type AuthMode = "login" | "register" | "forgot-password" | "reset-password";
 type Notice = { kind: "error" | "info" | "success"; text: string } | null;
@@ -59,7 +60,6 @@ type Product = "domain" | "emails" | "lxc" | "hosting";
 
 const pendingProviderRecoveryKey = "kmerhosting_dash_pending_provider_recovery";
 const pendingOAuthProviderKey = "kmerhosting_dash_pending_oauth_provider";
-const pendingReferralKey = "kmerhosting_dash_referral_code";
 
 // Email resend limit (password recovery and sign-up confirmation): each new send waits
 // longer (1, 2, 5, 15, 30, then 60 min). Stored in the browser so a refresh does not
@@ -175,14 +175,6 @@ function authMethodLabel(method: LastAuthHint["method"], emailLabel: string) {
 }
 
 export function AuthScreen(props: { mode: AuthMode }) {
-  onMount(() => {
-    const params = new URLSearchParams(window.location.search);
-    const ref = params.get("ref")?.trim().toUpperCase();
-    if (ref && /^[A-Z0-9]{4,20}$/.test(ref)) {
-      window.sessionStorage.setItem(pendingReferralKey, ref);
-      rememberReferralSub(params);
-    }
-  });
   const __dashCopy = currentDashCopy;
   const __dashTheme = useDashTheme();
   const ui = () => __dashCopy().copy.strings;
@@ -363,12 +355,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
   }));
 
   const attachPendingReferral = async () => {
-    const referralCode = window.sessionStorage.getItem(pendingReferralKey);
-    if (!referralCode) return;
-    const referralSub = window.sessionStorage.getItem(pendingReferralSubKey) || undefined;
-    await dashAuth("/account/referral/attach", { referralCode, referralSub });
-    window.sessionStorage.removeItem(pendingReferralKey);
-    window.sessionStorage.removeItem(pendingReferralSubKey);
+    const referral = pendingReferral();
+    if (!referral) return;
+    await dashAuth("/account/referral/attach", { referralCode: referral.code, referralSub: referral.sub });
+    clearReferral();
   };
 
   const socialLogin = async (provider: "github" | "google") => {
@@ -384,6 +374,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
     try {
       rememberSignInReturn();
       window.sessionStorage.setItem(pendingOAuthProviderKey, provider);
+      carryReferralToSignUp();
       if (props.mode === "register") window.sessionStorage.setItem(pendingNewsletterConsentKey, newsletterOptIn() ? "1" : "0");
       else window.sessionStorage.removeItem(pendingNewsletterConsentKey);
       const { data, error } = await supabaseBrowser.auth.signInWithOAuth({
@@ -706,8 +697,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
     <div class="account-auth-shell">
       <PromoBanner locale={__dashCopy().locale} surface="dash" />
       <AuthLanguageMenu locale={__dashCopy().locale as KmerLocale} label={COMMON_MESSAGES[__dashCopy().locale as keyof typeof COMMON_MESSAGES]?.language ?? "Language"} />
-      <Button class="account-auth-theme-toggle" kind="ghost" size="sm" hasIconOnly renderIcon={__dashTheme.isDark ? Sun : Moon} tooltipPosition="bottom" onClick={__dashTheme.toggleTheme} iconDescription={__dashTheme.isDark ? __dashCopy().copy.useLightTheme : __dashCopy().copy.useDarkTheme} />
-      <Modal
+      <Button data-kh-track="auth.theme" class="account-auth-theme-toggle" kind="ghost" size="sm" hasIconOnly renderIcon={__dashTheme.isDark ? Sun : Moon} tooltipPosition="bottom" onClick={__dashTheme.toggleTheme} iconDescription={__dashTheme.isDark ? __dashCopy().copy.useLightTheme : __dashCopy().copy.useDarkTheme} />
+      <Modal data-kh-track="auth.language"
         open={activeSessionPrompt()}
         size="xs"
         modalHeading={authSessionCopy(__dashCopy().locale).title}
@@ -724,7 +715,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
           <Column sm={4} md={8} lg={{ span: 12, offset: 2 }}>
             <Layer withBackground class="account-auth-panel">
               <section class="account-auth-intro" aria-label={authLocaleCopy().accountAria}>
-                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={authLocaleCopy().websiteAria}>
+                <a data-kh-track="auth.website_aria" class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={authLocaleCopy().websiteAria}>
                   <Image
                     src="/brand/logo_transparent_white.png"
                     alt="KmerHosting"
@@ -759,7 +750,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         {entry.label}
                       </span>
                     ) : (
-                      <Link href={entry.href} onClick={switchAuthMode}>
+                      <Link data-kh-track="auth.switch_auth_mode" href={entry.href} onClick={switchAuthMode}>
                         {entry.label}
                       </Link>
                     ))}
@@ -769,7 +760,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
                 {props.mode === "register" && !showConfirmation() ? (
                   <div class="account-auth-newsletter-consent">
-                    <Checkbox
+                    <Checkbox data-kh-notrack
                       id="register-newsletter-opt-in"
                       checked={newsletterOptIn()}
                       onChange={(_event, { checked }) => setNewsletterOptIn(checked)}
@@ -780,7 +771,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
                 {showSocials() ? (
                   <div class="account-auth-socials">
-                    <Button
+                    <Button data-kh-notrack
                       class="account-auth-provider-button"
                       kind="tertiary"
                       size="md"
@@ -790,7 +781,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       {props.mode === "login" && lastAuthHint()?.method === "google" ? <span class="account-auth-last-badge" title={lastAuthHint()!.emailHint || undefined}>{authLocaleCopy().lastUsed}</span> : null}
                       <span class="account-auth-provider-label">
                         <Image
-                          src="https://developers.google.com/static/identity/images/g-logo.png"
+                          src="/auth/google-logo.png"
                           alt=""
                           width={18}
                           height={18}
@@ -799,7 +790,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         {socialSubmitting() === "google" ? `${authLocaleCopy().opening} Google…` : socialCopy().withProvider("Google", props.mode === "register")}
                       </span>
                     </Button>
-                    <Button
+                    <Button data-kh-notrack
                       class="account-auth-provider-button"
                       kind="tertiary"
                       size="md"
@@ -828,7 +819,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                     <p class="account-auth-confirmation__tips">{confirmCopy().tips}</p>
                     {resendWait() <= 0 ? <AuthTurnstile onToken={setCaptchaToken} resetKey={captchaResetKey()} /> : null}
                     <div class="account-auth-submit-row">
-                      <Button
+                      <Button data-kh-notrack
                         kind="secondary"
                         size="md"
                         renderIcon={Email}
@@ -839,21 +830,21 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       </Button>
                       {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
                     </div>
-                    <Link href={props.mode === "login" ? "/login/" : "/register/"} onClick={(event) => { event.preventDefault(); changeConfirmationEmail(); }}>{confirmCopy().change}</Link>
+                    <Link data-kh-notrack href={props.mode === "login" ? "/login/" : "/register/"} onClick={(event) => { event.preventDefault(); changeConfirmationEmail(); }}>{confirmCopy().change}</Link>
                   </div>
                 ) : props.mode === "reset-password" && recoveryDone() ? (
                   <div class="account-auth-confirmation account-auth-reset-done" role="status" aria-live="polite">
                     <span class="account-auth-confirmation__icon" aria-hidden="true"><CheckmarkFilled size={24} /></span>
                     <p>{extra().passwordChangedBody}</p>
                     <div class="account-auth-submit-row">
-                      <Button size="md" renderIcon={Dashboard} disabled={submitting()} onClick={() => void completeSignIn("/", { replace: true }).catch((error) => setNotice({ kind: "error", text: failure(error) }))}>{extra().continueLabel}</Button>
+                      <Button data-kh-notrack size="md" renderIcon={Dashboard} disabled={submitting()} onClick={() => void completeSignIn("/", { replace: true }).catch((error) => setNotice({ kind: "error", text: failure(error) }))}>{extra().continueLabel}</Button>
                       {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
                     </div>
                   </div>
                 ) : props.mode === "reset-password" && recoveryFailed() ? (
                   <div class="account-auth-expired" role="status" aria-live="polite">
                     <div class="account-auth-submit-row">
-                      <Button href="/forgot-password/" size="md" renderIcon={Email}>{extra().sendNewLink}</Button>
+                      <Button data-kh-notrack href="/forgot-password/" size="md" renderIcon={Email}>{extra().sendNewLink}</Button>
                     </div>
                   </div>
                 ) : props.mode === "forgot-password" && recoverySentTo() ? (
@@ -863,7 +854,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                     <p class="account-auth-confirmation__email">{recoverySentTo()}</p>
                     {recoveryWait() <= 0 ? <AuthTurnstile onToken={setCaptchaToken} resetKey={captchaResetKey()} /> : null}
                     <div class="account-auth-submit-row">
-                      <Button
+                      <Button data-kh-notrack
                         kind="secondary"
                         size="md"
                         renderIcon={Email}
@@ -874,7 +865,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       </Button>
                       {submitting() ? <InlineLoading description={authLocaleCopy().processing} /> : null}
                     </div>
-                    <Link href="/forgot-password/" onClick={(event) => { event.preventDefault(); setRecoverySentTo(null); setNotice(null); }}>{authLocaleCopy().useAnotherEmail}</Link>
+                    <Link data-kh-notrack href="/forgot-password/" onClick={(event) => { event.preventDefault(); setRecoverySentTo(null); setNotice(null); }}>{authLocaleCopy().useAnotherEmail}</Link>
                   </div>
                 ) : (
                 <Form class="account-auth-form" onSubmit={submit}>
@@ -915,7 +906,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                         autocomplete="name"
                         required
 />
-<ComboBox
+<ComboBox data-kh-notrack
   id="registration-country"
                           titleText={authLocaleCopy().country}
   hideLabel
@@ -1008,8 +999,8 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
                   {props.mode === "login" ? (
                     <div class="account-auth-options-row">
-                      <Checkbox id="remember" name="remember" labelText={authLocaleCopy().rememberMe} />
-                      <Link href="/forgot-password/">{authLocaleCopy().forgotPassword}</Link>
+                      <Checkbox data-kh-notrack id="remember" name="remember" labelText={authLocaleCopy().rememberMe} />
+                      <Link data-kh-track="auth.forgot_password" href="/forgot-password/">{authLocaleCopy().forgotPassword}</Link>
                     </div>
                   ) : null}
 
@@ -1035,7 +1026,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                   ) : null}
 
                 <div class="account-auth-submit-row">
-                    <Button type="submit" size="md" renderIcon={Login} disabled={submitting() || (props.mode === "forgot-password" && recoveryWait() > 0) || (props.mode === "reset-password" && !recoveryReady()) || (authCaptchaEnabled && (props.mode === "login" || props.mode === "register" || props.mode === "forgot-password") && !captchaToken())}>
+                    <Button data-kh-notrack type="submit" size="md" renderIcon={Login} disabled={submitting() || (props.mode === "forgot-password" && recoveryWait() > 0) || (props.mode === "reset-password" && !recoveryReady()) || (authCaptchaEnabled && (props.mode === "login" || props.mode === "register" || props.mode === "forgot-password") && !captchaToken())}>
                       {props.mode === "register"
                         ? authLocaleCopy().signUp
                         : props.mode === "forgot-password" && recoveryWait() > 0
@@ -1052,11 +1043,11 @@ export function AuthScreen(props: { mode: AuthMode }) {
                 {props.mode === "register" && !showConfirmation() ? (
                   <p class="account-auth-legal">
                     {authLocaleCopy().legalAcceptTerms}{" "}
-                    <Link href="https://kmerhosting.com/terms" target="_blank" rel="noreferrer">
+                    <Link data-kh-track="auth.terms" href="https://kmerhosting.com/terms" target="_blank" rel="noreferrer">
                       {authLocaleCopy().terms}
                     </Link>{" "}
                     {authLocaleCopy().legalPrivacyAcknowledgement}{" "}
-                    <Link href="https://kmerhosting.com/privacy" target="_blank" rel="noreferrer">
+                    <Link data-kh-track="auth.privacy_policy" href="https://kmerhosting.com/privacy" target="_blank" rel="noreferrer">
                       {authLocaleCopy().privacyPolicy}
                     </Link>
                     .
@@ -1065,9 +1056,10 @@ export function AuthScreen(props: { mode: AuthMode }) {
 
                 <div class="account-auth-links">
                   {props.mode !== "login" && props.mode !== "register" ? (
-                    <Link href={signInHref()}>{ui().backToSignIn}</Link>
+                    <Link data-kh-track="auth.back_sign" href={signInHref()}>{ui().backToSignIn}</Link>
                   ) : null}
                 </div>
+                <p class="account-auth-cookies"><ManageCookiesButton /></p>
                 <div class="account-auth-support">
                   <AuthSupportMenu label={__dashCopy().copy.support} liveChat={ui().liveChat} liveChatFailed={ui().liveChatLoadFailed} closeLabel={ui().close} />
                 </div>

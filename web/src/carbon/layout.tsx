@@ -4,7 +4,7 @@ import { Dynamic, Portal } from 'solid-js/web';
 import { CopyButton, IconButton } from './button';
 import type { CarbonIcon } from './icon';
 import { CheckmarkFilled, ChevronLeft, ChevronRight, Close, ErrorFilled, OverflowMenuVertical } from './icons';
-import { cx, LayerContext, layerLevels, uid, useLayerLevel } from './util';
+import { cx, LayerContext, layerLevels, uid, useLayerLevel, tracked } from './util';
 
 type DivProps = JSX.HTMLAttributes<HTMLDivElement>;
 
@@ -198,6 +198,7 @@ export function RadioTile(props: {
   return (
     <div>
       <input
+        {...tracked(props)}
         checked={checked()}
         class="cds--tile-input"
         disabled={props.disabled}
@@ -310,6 +311,7 @@ export function DismissibleTag(props: {
             <button
               type="button"
               class="cds--tag__close-icon"
+              {...tracked(props)}
               disabled={props.disabled}
               aria-label={label()}
               onClick={(event) => {
@@ -618,11 +620,12 @@ export function TabList(props: DivProps & { contained?: boolean; fullWidth?: boo
         aria-label={tr("Scroll left")}
         class={cx('cds--tab--overflow-nav-button', 'cds--tab--overflow-nav-button--previous', { 'cds--tab--overflow-nav-button--hidden': !(scrollable() && scrollLeft() > 0) })}
         type="button"
+        data-kh-notrack=""
         onClick={() => scrollBy(-1)}
       >
         <ChevronLeft />
       </button>
-      <div {...rest} aria-label={local['aria-label']} ref={list} role="tablist" class="cds--tab--list" onScroll={update} onKeyDown={onKeyDown}>
+      <div {...rest} aria-label={local['aria-label']} ref={list} role="tablist" data-kh-zone="tabs" class="cds--tab--list" onScroll={update} onKeyDown={onKeyDown}>
         {local.children}
       </div>
       <button
@@ -633,6 +636,7 @@ export function TabList(props: DivProps & { contained?: boolean; fullWidth?: boo
           'cds--tab--overflow-nav-button--hidden': !(scrollable() && list && scrollLeft() + list.clientWidth + 1 < list.scrollWidth),
         })}
         type="button"
+        data-kh-notrack=""
         onClick={() => scrollBy(1)}
       >
         <ChevronRight />
@@ -679,7 +683,7 @@ export function Tab(props: Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'on
         </div>
       </button>
       <div class="cds--tabs__nav-item--close--hidden">
-        <button type="button" tabIndex={-1} aria-hidden="true" class="cds--tabs__nav-item--close-icon">
+        <button type="button" tabIndex={-1} aria-hidden="true" data-kh-notrack="" class="cds--tabs__nav-item--close-icon">
           <Close aria-hidden="true" />
         </button>
       </div>
@@ -767,6 +771,7 @@ export function Switch(props: { name?: string | number; text?: string; disabled?
       role="tab"
       tabIndex={selected() ? 0 : -1}
       aria-selected={selected()}
+      {...tracked(props)}
       data-switch-name={props.name === undefined ? undefined : String(props.name)}
       data-switch-text={props.text}
       class={cx(props.class, 'cds--content-switcher-btn', { 'cds--content-switcher--selected': selected() })}
@@ -1051,6 +1056,7 @@ export function AccordionItem(props: { class?: string; open?: boolean; title?: J
         aria-expanded={isOpen()}
         aria-label={props['aria-label']}
         class="cds--accordion__heading"
+        {...tracked(props)}
         type="button"
         onClick={(event) => {
           const next = !isOpen();
@@ -1089,7 +1095,7 @@ export function CodeSnippet(props: { type?: 'single' | 'inline'; class?: string;
         </pre>
       </div>
       <Show when={!props.hideCopyButton}>
-        <CopyButton size="md" align="bottom" feedback={props.feedback} feedbackTimeout={props.feedbackTimeout} onClick={copy} />
+        <CopyButton size="md" align="bottom" feedback={props.feedback} feedbackTimeout={props.feedbackTimeout} {...tracked(props)} onClick={copy} />
       </Show>
     </div>
   );
@@ -1166,7 +1172,7 @@ export function ContainedListItem(props: { class?: string; disabled?: boolean; o
   return (
     <li class={cx('cds--contained-list-item', props.class, { 'cds--contained-list-item--clickable': Boolean(props.onClick), 'cds--contained-list-item--with-icon': Boolean(props.renderIcon), 'cds--contained-list-item--with-action': Boolean(props.action) })}>
       <Show when={props.onClick} fallback={<div class="cds--contained-list-item__content">{content()}</div>}>
-        <button class="cds--contained-list-item__content" type="button" disabled={props.disabled} onClick={(event) => props.onClick?.(event)}>
+        <button class="cds--contained-list-item__content" type="button" disabled={props.disabled} {...tracked(props)} onClick={(event) => props.onClick?.(event)}>
           {content()}
         </button>
       </Show>
@@ -1239,6 +1245,7 @@ export function OverflowMenu(props: {
         size={props.size}
         label={label()}
         kind="ghost"
+        {...tracked(props)}
         onClick={() => {
           const next = !open();
           setOpen(next);
@@ -1321,12 +1328,12 @@ export function OverflowMenuItem(props: {
       <Show
         when={props.href}
         fallback={
-          <button class={cx('cds--overflow-menu-options__btn', props.class)} disabled={props.disabled} role="menuitem" tabIndex={-1} title={props.requireTitle ? (props.title ?? (typeof props.itemText === 'string' ? props.itemText : undefined)) : undefined} {...handlers}>
+          <button class={cx('cds--overflow-menu-options__btn', props.class)} disabled={props.disabled} role="menuitem" tabIndex={-1} title={props.requireTitle ? (props.title ?? (typeof props.itemText === 'string' ? props.itemText : undefined)) : undefined} {...tracked(props)} {...handlers}>
             {content()}
           </button>
         }
       >
-        <a class={cx('cds--overflow-menu-options__btn', props.class)} href={props.href} role="menuitem" tabIndex={-1} {...handlers}>
+        <a class={cx('cds--overflow-menu-options__btn', props.class)} href={props.href} role="menuitem" tabIndex={-1} {...tracked(props)} {...handlers}>
           {content()}
         </a>
       </Show>

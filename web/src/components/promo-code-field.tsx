@@ -44,7 +44,7 @@ export function PromoCodeField(props: {
       <div class="promo-code-field promo-code-field--applied">
         <span class="promo-code-field__label">{tr("Promo code")}</span>
         <div class="promo-code-field__applied">
-          <DismissibleTag type="green" size="md" text={props.applied} dismissTooltipLabel={tr("Remove code")} disabled={props.disabled} onClose={props.onRemove} />
+          <DismissibleTag data-kh-track="promo_code_field.on_remove" type="green" size="md" text={props.applied} dismissTooltipLabel={tr("Remove code")} disabled={props.disabled} onClose={props.onRemove} />
           {props.discountLabel ? <span class="promo-code-field__saving">{props.discountLabel}</span> : null}
         </div>
         <span class="promo-code-field__help" aria-live="polite">{props.note ?? tr("The discount applies to this order. Renewals are at the normal price.")}</span>
@@ -73,7 +73,7 @@ export function PromoCodeField(props: {
             }
           }}
         />
-        <Button kind="tertiary" size="sm" disabled={props.disabled || checking() || !value().trim()} onClick={() => void apply()}>
+        <Button data-kh-track="promo_code_field.apply" kind="tertiary" size="sm" disabled={props.disabled || checking() || !value().trim()} onClick={() => void apply()}>
           {checking() ? tr("Checking…") : tr("Apply")}
         </Button>
       </div>

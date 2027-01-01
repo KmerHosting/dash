@@ -67,6 +67,7 @@ In `web/`:
 | `bun run typecheck` | `tsc -b` |
 | `bun run test` | Page smoke tests (vitest + happy-dom): every page renders, signed out and signed in |
 | `bun run audit:rules` | Product rules: sidebar entries, pricing hand-offs, wording, notifications |
+| `bun run audit:tracking` | Every control has a usage key or a deliberate exclusion; `--write` updates `docs/tracking-registry.json` |
 | `bun run audit:design` | Design system: density switch, stylesheet order |
 | `bun run audit:api-keys` | API-key and OAuth scopes |
 | `bun run audit:auth` | Supabase Auth security |

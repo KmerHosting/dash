@@ -43,7 +43,7 @@ export function CustomPlanView(props: { onOpen: (returnPath: string) => void; on
             <p>{tr("Need a server size that is not in our plans? Ask us and your offer will appear here.")}</p>
           </div>
           <div class="database-hosting__actions">
-            <Button size="md" renderIcon={Add} onClick={props.onAsk}>{tr("Ask for a custom plan")}</Button>
+            <Button data-kh-track="custom_plan.ask_custom_plan" size="md" renderIcon={Add} onClick={props.onAsk}>{tr("Ask for a custom plan")}</Button>
           </div>
         </Tile>
       </div>
@@ -60,8 +60,8 @@ export function CustomPlanView(props: { onOpen: (returnPath: string) => void; on
             </div>
             <div class="database-hosting__actions">
               {offer.ordered
-                ? <Button size="md" renderIcon={Launch} onClick={() => props.onOpen(offer.instanceId ? `/dashboard/instances/${offer.instanceId}` : "/dashboard/instances")}>{tr("Open my server")}</Button>
-                : <Button size="md" renderIcon={Add} onClick={() => props.onOpen(`/dashboard/custom/${offer.id}`)}>{tr("Order this server")}</Button>}
+                ? <Button data-kh-track="custom_plan.open_server" size="md" renderIcon={Launch} onClick={() => props.onOpen(offer.instanceId ? `/dashboard/instances/${offer.instanceId}` : "/dashboard/instances")}>{tr("Open my server")}</Button>
+                : <Button data-kh-track="custom_plan.order_server" size="md" renderIcon={Add} onClick={() => props.onOpen(`/dashboard/custom/${offer.id}`)}>{tr("Order this server")}</Button>}
             </div>
           </Tile>
           <div class="database-hosting__grid">

@@ -7,5 +7,5 @@ export function CreditRechargeLink() {
   const __dashCopy = currentDashCopy;
   const clientNav = createClientNav();
   const labelLocale = () => String(__dashCopy().locale) as keyof typeof DASH_RECHARGE_LINK_LABELS;
-  return <Button kind="ghost" size="sm" href={dashCreditPath} onClick={(event: MouseEvent) => clientNav(event, dashCreditPath)}>{DASH_RECHARGE_LINK_LABELS[labelLocale()] || DASH_RECHARGE_LINK_LABELS.en}</Button>;
+  return <Button data-kh-track="credit_recharge_link.en" kind="ghost" size="sm" href={dashCreditPath} onClick={(event: MouseEvent) => clientNav(event, dashCreditPath)}>{DASH_RECHARGE_LINK_LABELS[labelLocale()] || DASH_RECHARGE_LINK_LABELS.en}</Button>;
 }

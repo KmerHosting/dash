@@ -91,7 +91,7 @@ export function PurchaseProvider(props: { children?: JSX.Element }) {
       askSignIn: (returnPath) => setPending({ kind: "signin", returnPath }),
     }}>
       {props.children}
-      <Modal
+      <Modal data-kh-track="balance_dialog"
         open={Boolean(balance())}
         size="xs"
         modalHeading={tr("Not enough balance")}
@@ -110,7 +110,7 @@ export function PurchaseProvider(props: { children?: JSX.Element }) {
           )}
         </Show>
       </Modal>
-      <Modal
+      <Modal data-kh-track="sign_in_dialog"
         open={Boolean(signin())}
         size="xs"
         modalHeading={tr("Sign in to pay")}

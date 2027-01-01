@@ -32,3 +32,17 @@ export const prefix = 'cds';
 /** Focusable elements inside a dialog. */
 export const tabbable =
   'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Usage key of a control (see docs/tracking-registry.md): a fixed word, or a deliberate exclusion. */
+export type Tracked = { 'data-kh-track'?: string; 'data-kh-notrack'?: string | boolean };
+
+/**
+ * The usage attributes a component passes on to its interactive element. `part` names one button
+ * of a component that has several ("order.confirm", "order.close").
+ */
+export function tracked(props: object, part?: string): Tracked {
+  const given = props as Tracked;
+  if (given['data-kh-notrack'] !== undefined && given['data-kh-notrack'] !== false) return { 'data-kh-notrack': '' };
+  const key = given['data-kh-track'];
+  return key ? { 'data-kh-track': part ? `${key}.${part}` : key } : {};
+}

@@ -110,7 +110,7 @@ export function NewsletterVerification() {
           <Column sm={4} md={8} lg={{ span: 12, offset: 2 }}>
             <Layer withBackground class="account-auth-panel">
               <section class="account-auth-intro" aria-label={tr("KmerHosting newsletter")}>
-                <a class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={tr("KmerHosting website")}>
+                <a data-kh-notrack class="account-auth-brand" href="https://kmerhosting.com" target="_blank" rel="noreferrer" aria-label={tr("KmerHosting website")}>
                   <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={40} height={40} priority />
                 </a>
                 <div class="account-auth-heading">
@@ -119,7 +119,7 @@ export function NewsletterVerification() {
                 </div>
                 <div class="account-auth-footer">
                   <span>{ui().newsletterVerification}</span>
-                  <Link href="https://kmerhosting.com/privacy" target="_blank" rel="noreferrer">{ui().privacy}</Link>
+                  <Link data-kh-notrack href="https://kmerhosting.com/privacy" target="_blank" rel="noreferrer">{ui().privacy}</Link>
                 </div>
               </section>
 
@@ -132,9 +132,9 @@ export function NewsletterVerification() {
                 {!ready() ? (
                   <SectionSkeleton lines={2} />
                 ) : !email() ? (
-                  <Button href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{ui().returnToWebsite}</Button>
+                  <Button data-kh-notrack href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{ui().returnToWebsite}</Button>
                 ) : subscribed() ? (
-                  <Button href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{ui().returnToWebsite}</Button>
+                  <Button data-kh-notrack href="https://kmerhosting.com" target="_blank" rel="noreferrer" renderIcon={Launch}>{ui().returnToWebsite}</Button>
                 ) : (
                   <Form class="account-auth-form" onSubmit={verify}>
                     <TextInput
@@ -149,10 +149,10 @@ export function NewsletterVerification() {
                       required
                     />
                     <div class="account-auth-submit-row">
-                      <Button type="submit" size="md" renderIcon={Checkmark} disabled={verifying() || sending()}>{ui().verifySubscribe}</Button>
+                      <Button data-kh-notrack type="submit" size="md" renderIcon={Checkmark} disabled={verifying() || sending()}>{ui().verifySubscribe}</Button>
                       {verifying() ? <InlineLoading description={tr("Verifying…")} /> : null}
                     </div>
-                    <Button kind="ghost" size="sm" type="button" disabled={sending() || verifying()} onClick={() => void sendCode()}>
+                    <Button data-kh-notrack kind="ghost" size="sm" type="button" disabled={sending() || verifying()} onClick={() => void sendCode()}>
                       {sending() ? tr("Sending…") : tr("Send a new code")}
                     </Button>
                   </Form>

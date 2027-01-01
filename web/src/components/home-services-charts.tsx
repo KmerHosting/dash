@@ -67,7 +67,7 @@ export default function HomeServicesCharts(props: Props) {
           {tr("Live")}
           {props.updatedAt ? ` · ${tr("updated at")} ${props.updatedAt.toLocaleTimeString()}` : ""}
         </span>
-        <Button kind="ghost" size="sm" hasIconOnly renderIcon={Renew} iconDescription={tr("Refresh")} disabled={props.refreshing} onClick={props.onRefresh} />
+        <Button data-kh-track="home_services_charts.refresh" kind="ghost" size="sm" hasIconOnly renderIcon={Renew} iconDescription={tr("Refresh")} disabled={props.refreshing} onClick={props.onRefresh} />
       </div>
       <div class="home-charts__grid">
         <div class="home-charts__cell">

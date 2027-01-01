@@ -2,7 +2,7 @@ import { createContext, createEffect, on, onCleanup, Show, splitProps, useContex
 import { IconButton } from './button';
 import { ButtonBaseLike } from './internal';
 import { Close } from './icons';
-import { cx, LayerContext, layerLevels, tabbable, uid, useLayerLevel } from './util';
+import { cx, LayerContext, layerLevels, tabbable, tracked, uid, useLayerLevel, type Tracked } from './util';
 
 type ModalSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -137,6 +137,7 @@ export function Modal(props: ModalProps) {
         aria-label={props.closeButtonLabel ?? 'Close'}
         align="left"
         kind="ghost"
+        {...tracked(props, 'close')}
         onClick={(event) => close(event)}
       >
         <Close size={20} aria-hidden="true" tabIndex={-1} class="cds--modal-close__icon" />
@@ -165,7 +166,9 @@ export function Modal(props: ModalProps) {
           class={cx('cds--modal-container', { [`cds--modal-container--${props.size}`]: Boolean(props.size), 'cds--modal-container--full-width': props.isFullWidth })}
           aria-label={ariaLabel()}
           aria-modal="true"
+          data-kh-zone="dialog"
           tabIndex={-1}
+          data-kh-notrack={tracked(props)['data-kh-notrack']}
         >
           <div class="cds--modal-header">
             <Show when={props.passiveModal}>{closeButtonEl}</Show>
@@ -195,14 +198,14 @@ export function Modal(props: ModalProps) {
                 when={props.secondaryButtons && props.secondaryButtons.length <= 2}
                 fallback={
                   <Show when={props.secondaryButtonText}>
-                    <ButtonBaseLike kind="secondary" onClick={(event) => (props.onSecondarySubmit ? props.onSecondarySubmit(event) : close(event))}>
+                    <ButtonBaseLike kind="secondary" {...tracked(props, 'cancel')} onClick={(event) => (props.onSecondarySubmit ? props.onSecondarySubmit(event) : close(event))}>
                       {props.secondaryButtonText}
                     </ButtonBaseLike>
                   </Show>
                 }
               >
-                {props.secondaryButtons!.map((button) => (
-                  <ButtonBaseLike kind="secondary" onClick={button.onClick}>
+                {props.secondaryButtons!.map((button, index) => (
+                  <ButtonBaseLike kind="secondary" {...tracked(props, `choice_${index + 1}`)} onClick={button.onClick}>
                     {button.buttonText}
                   </ButtonBaseLike>
                 ))}
@@ -211,6 +214,7 @@ export function Modal(props: ModalProps) {
                 ref={(el) => (primary = el)}
                 kind={props.danger ? 'danger' : 'primary'}
                 disabled={props.primaryButtonDisabled}
+                {...tracked(props, 'confirm')}
                 onClick={(event) => props.onRequestSubmit?.(event)}
               >
                 {props.primaryButtonText}
@@ -223,8 +227,8 @@ export function Modal(props: ModalProps) {
   );
 }
 
-type ComposedContext = { close: (event: Event) => void; danger: () => boolean };
-const ComposedModalContext = createContext<ComposedContext>({ close: () => undefined, danger: () => false });
+type ComposedContext = { close: (event: Event) => void; danger: () => boolean; tracked: (part: string) => Tracked };
+const ComposedModalContext = createContext<ComposedContext>({ close: () => undefined, danger: () => false, tracked: () => ({}) });
 
 export type ComposedModalProps = {
   open?: boolean;
@@ -273,14 +277,16 @@ export function ComposedModal(props: ComposedModalProps) {
       }}
     >
       <LayerContext.Provider value={1}>
-        <ComposedModalContext.Provider value={{ close, danger: () => Boolean(props.danger) }}>
+        <ComposedModalContext.Provider value={{ close, danger: () => Boolean(props.danger), tracked: (part) => tracked(props, part) }}>
           <div
             ref={container}
             role="dialog"
             aria-modal="true"
+            data-kh-zone="dialog"
             aria-label={props['aria-label']}
             aria-labelledby={props['aria-labelledby']}
             tabIndex={-1}
+            data-kh-notrack={tracked(props)['data-kh-notrack']}
             class={cx('cds--modal-container', props.containerClassName, {
               [`cds--modal-container--${props.size}`]: Boolean(props.size),
               'cds--modal-container--full-width': props.isFullWidth,
@@ -320,6 +326,7 @@ export function ModalHeader(props: {
           aria-label={props.iconDescription ?? 'Close'}
           align="left"
           kind="ghost"
+          {...context.tracked('close')}
           onClick={(event) => {
             (props.closeModal ?? context.close)(event);
             props.buttonOnClick?.(event);
@@ -363,6 +370,7 @@ export function ModalFooter(props: {
       <Show when={props.secondaryButtonText}>
         <ButtonBaseLike
           kind="secondary"
+          {...context.tracked('cancel')}
           onClick={(event) => {
             props.onRequestClose?.(event);
             context.close(event);
@@ -372,7 +380,7 @@ export function ModalFooter(props: {
         </ButtonBaseLike>
       </Show>
       <Show when={props.primaryButtonText}>
-        <ButtonBaseLike kind={props.danger || context.danger() ? 'danger' : 'primary'} disabled={props.primaryButtonDisabled} onClick={(event) => props.onRequestSubmit?.(event)}>
+        <ButtonBaseLike kind={props.danger || context.danger() ? 'danger' : 'primary'} disabled={props.primaryButtonDisabled} {...context.tracked('confirm')} onClick={(event) => props.onRequestSubmit?.(event)}>
           {props.primaryButtonText}
         </ButtonBaseLike>
       </Show>

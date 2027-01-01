@@ -146,9 +146,9 @@ export function OrdersPanel() {
         <Show when={!failed()} fallback={<InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load your orders")} />}>
           <Show when={all().length} fallback={<InlineNotification kind="info" lowContrast hideCloseButton title={tr("No orders yet")} />}>
             <div class="list-filters list-filters--labelled">
-              <Dropdown id="orders-status" size="sm" titleText={ui().status} hideLabel label={ui().billingAllStatuses} items={statusItems()} itemToString={(item) => item?.label || ""} selectedItem={statusItems().find((item) => item.id === status()) || statusItems()[0]} onChange={({ selectedItem }) => setStatus(selectedItem?.id || "")} />
-              <Dropdown id="orders-product" size="sm" titleText={ui().product} hideLabel label={ui().billingAllProducts} items={productItems()} itemToString={(item) => item?.label || ""} selectedItem={productItems().find((item) => item.id === product()) || productItems()[0]} onChange={({ selectedItem }) => setProduct(selectedItem?.id || "")} />
-              <Dropdown id="orders-year" size="sm" titleText={ui().date} hideLabel label={ui().billingAllYears} items={yearItems()} itemToString={(item) => item?.label || ""} selectedItem={yearItems().find((item) => item.id === yearFilter()) || yearItems()[0]} onChange={({ selectedItem }) => setYearFilter(selectedItem?.id || "")} />
+              <Dropdown data-kh-track="orders_panel.billing_all_statuses" id="orders-status" size="sm" titleText={ui().status} hideLabel label={ui().billingAllStatuses} items={statusItems()} itemToString={(item) => item?.label || ""} selectedItem={statusItems().find((item) => item.id === status()) || statusItems()[0]} onChange={({ selectedItem }) => setStatus(selectedItem?.id || "")} />
+              <Dropdown data-kh-track="orders_panel.billing_all_products" id="orders-product" size="sm" titleText={ui().product} hideLabel label={ui().billingAllProducts} items={productItems()} itemToString={(item) => item?.label || ""} selectedItem={productItems().find((item) => item.id === product()) || productItems()[0]} onChange={({ selectedItem }) => setProduct(selectedItem?.id || "")} />
+              <Dropdown data-kh-track="orders_panel.billing_all_years" id="orders-year" size="sm" titleText={ui().date} hideLabel label={ui().billingAllYears} items={yearItems()} itemToString={(item) => item?.label || ""} selectedItem={yearItems().find((item) => item.id === yearFilter()) || yearItems()[0]} onChange={({ selectedItem }) => setYearFilter(selectedItem?.id || "")} />
               <TextInput id="orders-date-from" size="sm" type="date" labelText={ui().billingDateFrom} value={dateFrom()} max={dateTo() || undefined} onChange={(event) => setDateFrom(event.target.value)} />
               <TextInput id="orders-date-to" size="sm" type="date" labelText={ui().billingDateTo} value={dateTo()} min={dateFrom() || undefined} onChange={(event) => setDateTo(event.target.value)} />
               <Search size="sm" labelText={ui().search} placeholder={ui().search} value={query()} onChange={(event) => setQuery(event.target.value)} />
@@ -171,8 +171,8 @@ export function OrdersPanel() {
                         <TableCell>
                           {order.payPath ? (
                             <div class="table-actions">
-                              <Button size="sm" renderIcon={Purchase} onClick={() => window.location.assign(order.payPath!)}>{tr("Pay")}</Button>
-                              <Button size="sm" kind="ghost" hasIconOnly renderIcon={Copy} iconDescription={tr("Copy payment link")} tooltipPosition="left" onClick={() => void copyLink(order)} />
+                              <Button data-kh-track="orders_panel.pay" size="sm" renderIcon={Purchase} onClick={() => window.location.assign(order.payPath!)}>{tr("Pay")}</Button>
+                              <Button data-kh-track="orders_panel.copy_payment_link" size="sm" kind="ghost" hasIconOnly renderIcon={Copy} iconDescription={tr("Copy payment link")} tooltipPosition="left" onClick={() => void copyLink(order)} />
                             </div>
                           ) : null}
                         </TableCell>
@@ -241,13 +241,13 @@ export function TopupsPanel(props: { onRetry: (amountUsd: string, topupIds: stri
         <div class="section-heading">
           <div><h2>{tr("Recharges")}</h2><p>{tr("A failed recharge can be retried at any time.")}</p></div>
           {list()!.failed.count > 1 && !readOnly ? (
-            <div><Button size="sm" kind="tertiary" renderIcon={Renew} onClick={retryAll}>{tr("Retry all ({v0})", { v0: usd(list()!.failed.amountUsdMicros) })}</Button></div>
+            <div><Button data-kh-track="topups_panel.retry_all" size="sm" kind="tertiary" renderIcon={Renew} onClick={retryAll}>{tr("Retry all ({v0})", { v0: usd(list()!.failed.amountUsdMicros) })}</Button></div>
           ) : null}
         </div>
         <Show when={!failed()} fallback={<InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load your recharges")} />}>
           <Show when={topups().length} fallback={<InlineNotification kind="info" lowContrast hideCloseButton title={tr("No recharges yet")} />}>
             <div class="list-filters list-filters--labelled">
-              <Dropdown id="topups-status" size="sm" titleText={ui().status} hideLabel label={ui().billingAllStatuses} items={filterItems()} itemToString={(item) => item?.label || ""} selectedItem={filterItems().find((item) => item.id === filter()) || filterItems()[0]} onChange={({ selectedItem }) => setFilter((selectedItem?.id || "") as ReturnType<typeof filter>)} />
+              <Dropdown data-kh-track="topups_panel.billing_all_statuses" id="topups-status" size="sm" titleText={ui().status} hideLabel label={ui().billingAllStatuses} items={filterItems()} itemToString={(item) => item?.label || ""} selectedItem={filterItems().find((item) => item.id === filter()) || filterItems()[0]} onChange={({ selectedItem }) => setFilter((selectedItem?.id || "") as ReturnType<typeof filter>)} />
             </div>
             <Show when={shown().length} fallback={<InlineNotification kind="info" lowContrast hideCloseButton title={ui().billingNoMatch} />}>
               <TableContainer>
@@ -263,8 +263,8 @@ export function TopupsPanel(props: { onRetry: (amountUsd: string, topupIds: stri
                         <TableCell>
                           {topup.retryable && !readOnly ? (
                             <div class="table-actions">
-                              <Button size="sm" kind="tertiary" renderIcon={Renew} onClick={() => props.onRetry(retryAmountUsd(topup.amountUsdMicros), [topup.id])}>{tr("Retry")}</Button>
-                              <Button size="sm" kind="ghost" hasIconOnly renderIcon={TrashCan} iconDescription={tr("Abandon")} tooltipPosition="left" disabled={busy() === topup.id} onClick={() => void abandon(topup)} />
+                              <Button data-kh-track="topups_panel.retry" size="sm" kind="tertiary" renderIcon={Renew} onClick={() => props.onRetry(retryAmountUsd(topup.amountUsdMicros), [topup.id])}>{tr("Retry")}</Button>
+                              <Button data-kh-track="topups_panel.abandon" size="sm" kind="ghost" hasIconOnly renderIcon={TrashCan} iconDescription={tr("Abandon")} tooltipPosition="left" disabled={busy() === topup.id} onClick={() => void abandon(topup)} />
                             </div>
                           ) : null}
                         </TableCell>
@@ -329,7 +329,7 @@ export function FailedTopupsReminder(props: {
 
   return (
     <Show when={summary()}>
-      <ComposedModal open={open()} onClose={pause} size="xs" class="topup-reminder">
+      <ComposedModal data-kh-track="failed_topups_reminder.credit_top_up_failed" open={open()} onClose={pause} size="xs" class="topup-reminder">
         <ModalHeader title={summary()!.count === 1 ? tr("Your credit top-up failed") : tr("Your credit top-ups failed")} closeModal={pause} />
         <ModalBody>
           <p>{tr("{v0} was not added to your balance.", { v0: usd(summary()!.amountUsdMicros) })}</p>
@@ -348,12 +348,12 @@ export function FailedTopupsReminder(props: {
             <Show when={summary()!.latest.length && summary()!.count > summary()!.latest.length}>
               <span class="topup-reminder__more">{tr("and {v0} more", { v0: String(summary()!.count - summary()!.latest.length) })}</span>
             </Show>
-            <Button kind="ghost" size="sm" class="topup-reminder__details" onClick={() => { pause(); props.onDetails(); }}>{tr("View details")}</Button>
+            <Button data-kh-track="failed_topups_reminder.view_details" kind="ghost" size="sm" class="topup-reminder__details" onClick={() => { pause(); props.onDetails(); }}>{tr("View details")}</Button>
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button kind="secondary" onClick={pause}>{tr("Later")}</Button>
-          <Button data-modal-primary-focus onClick={() => { pause(); props.onPayNow(retryAmountUsd(summary()!.amountUsdMicros), summary()!.ids); }}>{tr("Pay now")}</Button>
+          <Button data-kh-track="failed_topups_reminder.later" kind="secondary" onClick={pause}>{tr("Later")}</Button>
+          <Button data-kh-track="failed_topups_reminder.pay_now" data-modal-primary-focus onClick={() => { pause(); props.onPayNow(retryAmountUsd(summary()!.amountUsdMicros), summary()!.ids); }}>{tr("Pay now")}</Button>
         </ModalFooter>
       </ComposedModal>
     </Show>

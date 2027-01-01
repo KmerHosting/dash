@@ -103,7 +103,7 @@ export function SavedCards(props: { locale: string }) {
         <h2 id="saved-cards-title" class="credit-page__heading">{copy().title}</h2>
         <Tile class="saved-cards__card saved-cards__card--empty" role="alert">
           <span>{tr("Unable to load your saved cards.")}</span>
-          <Button size="sm" kind="ghost" onClick={__cardPaymentsState.retry}>{tr("Try again")}</Button>
+          <Button data-kh-notrack size="sm" kind="ghost" onClick={__cardPaymentsState.retry}>{tr("Try again")}</Button>
         </Tile>
       </section>
     )) : (!__cardPaymentsState.enabled) ? (null) : ((
@@ -113,7 +113,7 @@ export function SavedCards(props: { locale: string }) {
           <h2 id="saved-cards-title" class="credit-page__heading">{copy().title}</h2>
           <p class="saved-cards__intro">{copy().intro}</p>
         </div>
-        <Button size="sm" kind="tertiary" renderIcon={Add} disabled={busy() === "add"} onClick={() => void addCard()}>{copy().add}</Button>
+        <Button data-kh-notrack size="sm" kind="tertiary" renderIcon={Add} disabled={busy() === "add"} onClick={() => void addCard()}>{copy().add}</Button>
       </div>
       {cards() === null ? (
         <Tile class="saved-cards__card" role="status" aria-busy="true"><SkeletonText width="40%" /></Tile>
@@ -130,16 +130,16 @@ export function SavedCards(props: { locale: string }) {
                   {card.expMonth && card.expYear ? <span>{copy().expires.replace("{{date}}", `${String(card.expMonth).padStart(2, "0")}/${card.expYear}`)}</span> : null}
                 </div>
                 {card.isDefault ? <Tag type="blue" size="sm">{copy().isDefault}</Tag> : (
-                  <Button size="sm" kind="ghost" disabled={busy() !== null} onClick={() => void run(card.id, { action: "default", id: card.id })}>{copy().makeDefault}</Button>
+                  <Button data-kh-notrack size="sm" kind="ghost" disabled={busy() !== null} onClick={() => void run(card.id, { action: "default", id: card.id })}>{copy().makeDefault}</Button>
                 )}
-                <Button size="sm" kind="ghost" disabled={busy() !== null} onClick={() => { setConfirmText(""); setRemoving(card); }}>{copy().remove}</Button>
+                <Button data-kh-notrack size="sm" kind="ghost" disabled={busy() !== null} onClick={() => { setConfirmText(""); setRemoving(card); }}>{copy().remove}</Button>
               </Tile>
             </li>
           ))}
         </ul>
       )}
       {cards() && cards()!.length > 0 ? (
-        <Toggle
+        <Toggle data-kh-notrack
           id="saved-cards-auto-pay"
           size="sm"
           labelText={copy().autoPay}
@@ -150,7 +150,7 @@ export function SavedCards(props: { locale: string }) {
           onToggle={(checked) => void run("autopay", { action: "autopay", enabled: checked })}
         />
       ) : null}
-      <Modal
+      <Modal data-kh-notrack
         open={removing() !== null}
         danger
         size="xs"

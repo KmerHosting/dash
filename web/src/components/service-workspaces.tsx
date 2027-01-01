@@ -1,3 +1,6 @@
+import { HostingNeeds, PlanComparison, StorageAdvice } from "@/components/hosting-advice";
+import { OrderDue, OrderOpened } from "@/components/order-due";
+import { countUpgrade, takeUpgrade, type Need, type Reading } from "@/lib/hosting-advice";
 import { Keyed } from "@/components/keyed";
 import { OrderConsent } from "@/components/order-consent";
 import { Show, batch, createSignal, createMemo, createEffect, on, onMount, onCleanup, type Accessor, type JSX } from "solid-js";
@@ -47,7 +50,8 @@ import { Portal } from "solid-js/web";
 import { dashAuth, dashProduct, DashAuthError, isInsufficientCreditError } from "@/lib/dash-auth-api";
 import { createNoticeToast } from "@/lib/notifications";
 import { useGuest, useProductApi } from "@/lib/guest-catalog";
-import { createOrderFlow, until, type OrderFlow, type OrderForm } from "@/lib/order-flow";
+import { may } from "@/lib/member-account";
+import { accountBalanceMicros, createOrderFlow, until, type OrderFlow, type OrderForm } from "@/lib/order-flow";
 import { shortageOfEmailOrder } from "@/lib/purchase";
 import { contactComplete, RegistrantContactFields } from "@/components/registrant-contact-fields";
 import { useConfirm } from "@/lib/confirm";
@@ -615,7 +619,7 @@ function DomainAdvancedTools(props: {
                   value={forwardUrl()}
                   onChange={(event) => setForwardUrl(event.target.value)}
                 />
-                <Select
+                <Select data-kh-track="domain_advanced_tools.forwarding_type"
                   id={`domain-forward-type-${props.domain.id}`}
                   labelText={tr("Forwarding type")}
                   value={forwardType()}
@@ -625,11 +629,11 @@ function DomainAdvancedTools(props: {
                   <SelectItem value="Frame" text={tr("Frame forwarding")} />
                 </Select>
                 <div class="button-row">
-                  <Button size="sm" disabled={busy() === "forward-save"} onClick={() => void saveForwarding()}>
+                  <Button data-kh-track="domain_advanced_tools.update_forwarding" size="sm" disabled={busy() === "forward-save"} onClick={() => void saveForwarding()}>
                     {busy() === "forward-save" ? tr("Saving…") : forwarding() ? tr("Update forwarding") : tr("Enable forwarding")}
                   </Button>
                   {forwarding() ? (
-                    <Button kind="danger--ghost" size="sm" disabled={busy() === "forward-delete"} onClick={() => void removeForwarding()}>
+                    <Button data-kh-track="domain_advanced_tools.remove_forwarding" kind="danger--ghost" size="sm" disabled={busy() === "forward-delete"} onClick={() => void removeForwarding()}>
                       {tr("Remove forwarding")}
                     </Button>
                   ) : null}
@@ -640,7 +644,7 @@ function DomainAdvancedTools(props: {
             <Tile class="domain-panel">
                 <h4>{tr("Registry contacts")}</h4>
                 <p class="table-secondary">{tr("Apply one saved contact to the registrant, administrative, technical and billing roles.")}</p>
-                <Select
+                <Select data-kh-notrack
                   id={`domain-registry-contact-${props.domain.id}`}
                   labelText={tr("Contact")}
                   value={registryContactId()}
@@ -651,7 +655,7 @@ function DomainAdvancedTools(props: {
                     <SelectItem value={contact.id} text={`${contact.first_name} ${contact.last_name} (${contact.email})`} />
                   ))}
                 </Select>
-                <Button size="sm" disabled={!registryContactId() || busy() === "registry-contact"} onClick={() => void applyRegistryContact()}>
+                <Button data-kh-track="domain_advanced_tools.apply_registry" size="sm" disabled={!registryContactId() || busy() === "registry-contact"} onClick={() => void applyRegistryContact()}>
                   {busy() === "registry-contact" ? tr("Updating…") : tr("Apply to registry")}
                 </Button>
               </Tile>
@@ -684,13 +688,13 @@ function DomainAdvancedTools(props: {
                   />
                 </Column>
                 <Column sm={4} md={2} lg={3}>
-                  <Button size="sm" disabled={busy() === "glue-create" || busy() === "glue-edit"} onClick={() => void saveGlueHost()}>
+                  <Button data-kh-track="domain_advanced_tools.save_glue_host" size="sm" disabled={busy() === "glue-create" || busy() === "glue-edit"} onClick={() => void saveGlueHost()}>
                     {editingGlueId() ? tr("Save glue host") : tr("Add glue host")}
                   </Button>
                 </Column>
               </Grid>
               {editingGlueId() ? (
-                <Button kind="ghost" size="sm" onClick={() => { setEditingGlueId(""); setGlueHostName(""); setGlueIps(""); }}>
+                <Button data-kh-track="domain_advanced_tools.cancel_edit" kind="ghost" size="sm" onClick={() => { setEditingGlueId(""); setGlueHostName(""); setGlueIps(""); }}>
                   {tr("Cancel edit")}
                 </Button>
               ) : null}
@@ -712,7 +716,7 @@ function DomainAdvancedTools(props: {
                           <TableCell>{host.ip_addresses.join(", ")}</TableCell>
                           <TableCell>{statusTag(host.status || "active")}</TableCell>
                           <TableCell>
-                            <Button
+                            <Button data-kh-track="domain_advanced_tools.edit"
                               kind="ghost"
                               size="sm"
                               onClick={() => {
@@ -723,7 +727,7 @@ function DomainAdvancedTools(props: {
                             >
                               {tr("Edit")}
                             </Button>
-                            <Button
+                            <Button data-kh-track="domain_advanced_tools.delete"
                               kind="danger--ghost"
                               size="sm"
                               disabled={busy() === `glue-delete:${host.id}`}
@@ -749,18 +753,18 @@ function DomainAdvancedTools(props: {
                     <>
                       <TextInput id={`domain-epp-${props.domain.id}`} labelText={tr("Transfer code")} value={transferCode()} readOnly />
                       <div class="button-row">
-                        <Button
+                        <Button data-kh-notrack
                           kind="secondary"
                           size="sm"
                           onClick={() => void navigator.clipboard.writeText(transferCode())}
                         >
                           {tr("Copy code")}
                         </Button>
-                        <Button kind="ghost" size="sm" onClick={() => setTransferCode("")}>{tr("Hide code")}</Button>
+                        <Button data-kh-notrack kind="ghost" size="sm" onClick={() => setTransferCode("")}>{tr("Hide code")}</Button>
                       </div>
                     </>
                   ) : (
-                    <Button kind="secondary" size="sm" disabled={busy() === "transfer-code"} onClick={() => void revealTransferCode()}>
+                    <Button data-kh-notrack kind="secondary" size="sm" disabled={busy() === "transfer-code"} onClick={() => void revealTransferCode()}>
                       {busy() === "transfer-code" ? tr("Retrieving…") : tr("Reveal transfer code")}
                     </Button>
                   )}
@@ -768,7 +772,7 @@ function DomainAdvancedTools(props: {
               <Tile class="domain-panel">
                   <h4>{tr("Transfer status and actions")}</h4>
                   <p class="table-secondary">{tr("Refresh transfer state or submit a registrar transfer action. Non-read-only actions require explicit confirmation.")}</p>
-                  <Select
+                  <Select data-kh-track="domain_advanced_tools.transfer_action"
                     id={`domain-transfer-action-${props.domain.id}`}
                     labelText={tr("Transfer action")}
                     value={transferAction()}
@@ -780,14 +784,14 @@ function DomainAdvancedTools(props: {
                     <SelectItem value="cancel" text={tr("Cancel transfer")} />
                   </Select>
                   {transferAction() !== "query" ? (
-                    <Checkbox
+                    <Checkbox data-kh-track="domain_advanced_tools.i_confirm_transfer_action"
                       id={`domain-transfer-confirm-${props.domain.id}`}
                       labelText={tr("I confirm the {v0} transfer action for {v1}.", { v0: transferAction(), v1: props.domain.domain_name })}
                       checked={transferConfirmed()}
                       onChange={(_event, value) => setTransferConfirmed(Boolean(value.checked))}
                     />
                   ) : null}
-                  <Button
+                  <Button data-kh-track="domain_advanced_tools.refresh_status"
                     size="sm"
                     disabled={busy().startsWith("transfer:") || (transferAction() !== "query" && !transferConfirmed())}
                     onClick={() => void runTransferAction()}
@@ -1475,7 +1479,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                   {includedDomains().some((item) => item.status === "available") ? (
                     <Grid>
                       <Column sm={4} md={4} lg={5}>
-                        <Select id="included-domain-entitlement" labelText={tr("Annual hosting plan")} value={includedDomainId()} onChange={(event) => setIncludedDomainId(event.target.value)}>
+                        <Select data-kh-track="domains.annual_hosting_plan" id="included-domain-entitlement" labelText={tr("Annual hosting plan")} value={includedDomainId()} onChange={(event) => setIncludedDomainId(event.target.value)}>
                           <SelectItem value="" text={tr("Choose a plan benefit")} />
                           {includedDomains().filter((item) => item.status === "available").map((item) => (
                             <SelectItem value={item.id} text={`${item.serviceName} (${item.allowed_tlds.map((tld) => `.${tld}`).join(", ")})`} />
@@ -1486,7 +1490,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                         <TextInput id="included-domain-name" labelText={tr("Domain to claim")} placeholder="example.com" value={includedDomainName()} onChange={(event) => setIncludedDomainName(event.target.value)} />
                       </Column>
                       <Column sm={4} md={4} lg={4}>
-                        <Button disabled={!includedDomainId() || !includedDomainName().trim() || !contactId() || busy() === "included-domain-claim"} onClick={() => void claimIncludedDomain()}>
+                        <Button data-kh-track="domains.claim_free_domain" disabled={!includedDomainId() || !includedDomainName().trim() || !contactId() || busy() === "included-domain-claim"} onClick={() => void claimIncludedDomain()}>
                           {busy() === "included-domain-claim" ? tr("Submitting…") : tr("Claim free domain")}
                         </Button>
                       </Column>
@@ -1503,7 +1507,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                   </div>
                   {!contacts().length ? <p class="table-secondary">{tr("Add a registrant contact below before claiming a domain.")}</p> : null}
                   {includedDomains().some((item) => item.benefitType === "reseller_hosting") ? (
-                    <Button kind="ghost" size="sm" onClick={props.onSupport}>{tr("Need help with Reseller Hosting DNS?")}</Button>
+                    <Button data-kh-track="domains.need_help_reseller_hosting" kind="ghost" size="sm" onClick={props.onSupport}>{tr("Need help with Reseller Hosting DNS?")}</Button>
                   ) : null}
                 </Tile>
               ) : null}
@@ -1528,8 +1532,8 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                       if (next === "single") setBulkResults([]);
                     }}
                   >
-                    <Switch name="single" text={tr("Single domain")} />
-                    <Switch name="bulk" text={tr("Bulk search")} />
+                    <Switch data-kh-track="domains.single_domain" name="single" text={tr("Single domain")} />
+                    <Switch data-kh-track="domains.bulk_search" name="bulk" text={tr("Bulk search")} />
                   </ContentSwitcher>
                 </div>
 
@@ -1546,7 +1550,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                         onKeyDown={(event) => { if (event.key === "Enter") void searchDomain(); }}
                       />
                     </div>
-                    <Button size="md" disabled={!domainQuery().trim() || busy() === "domain-search"} onClick={() => void searchDomain()}>
+                    <Button data-kh-track="domains.search" size="md" disabled={!domainQuery().trim() || busy() === "domain-search"} onClick={() => void searchDomain()}>
                         {busy() === "domain-search" ? tr("Searching…") : tr("Search")}
                       </Button>
                   </div>
@@ -1567,7 +1571,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                     />
                     <div class="domain-bulk-search__actions">
                       <span>{parseDomainSearchInput(bulkDomainQuery()).length} / 20 domains</span>
-                      <Button
+                      <Button data-kh-track="domains.search_domains"
                         size="sm"
                         disabled={!parseDomainSearchInput(bulkDomainQuery()).length || busy() === "domain-bulk-search"}
                         onClick={() => void searchDomainsBulk()}
@@ -1600,10 +1604,10 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                           </div>
                           <div class="domain-bulk-result__actions">
                             {available ? (
-                              <Button size="sm" onClick={() => applySearchResult(result, "registration")}>{tr("Configure registration")}</Button>
+                              <Button data-kh-track="domains.configure_registration" size="sm" onClick={() => applySearchResult(result, "registration")}>{tr("Configure registration")}</Button>
                             ) : null}
                             {transfer > 0 ? (
-                              <Button kind={available ? "ghost" : "secondary"} size="sm" onClick={() => applySearchResult(result, "transfer")}>{tr("Configure transfer")}</Button>
+                              <Button data-kh-track="domains.configure_transfer" kind={available ? "ghost" : "secondary"} size="sm" onClick={() => applySearchResult(result, "transfer")}>{tr("Configure transfer")}</Button>
                             ) : null}
                           </div>
                         </Tile>
@@ -1672,13 +1676,13 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
 
                           <Grid condensed>
                             <Column sm={4} md={3} lg={5}>
-                              <Select id="domain-order-mode" labelText={tr("Operation")} value={orderMode()} onChange={(event) => setOrderMode(event.target.value as "registration" | "transfer")}>
+                              <Select data-kh-track="domains.operation" id="domain-order-mode" labelText={tr("Operation")} value={orderMode()} onChange={(event) => setOrderMode(event.target.value as "registration" | "transfer")}>
                                 <SelectItem value="registration" text={domainAvailable() ? tr("Register") : tr("Register (unavailable)")} disabled={!domainAvailable()} />
                                 <SelectItem value="transfer" text={tr("Transfer to KmerHosting")} disabled={transferPrice() <= 0} />
                               </Select>
                             </Column>
                             <Column sm={4} md={2} lg={4}>
-                              <Select id="domain-order-years" labelText={tr("Period")} value={orderYears()} onChange={(event) => setOrderYears(event.target.value)}>
+                              <Select data-kh-track="domains.period" id="domain-order-years" labelText={tr("Period")} value={orderYears()} onChange={(event) => setOrderYears(event.target.value)}>
                                 {(orderMode() === "registration" && searchResult()!.registrar.isPremium
                                   ? [1]
                                   : (orderMode() === "registration" ? searchPrice()?.registration_periods : searchPrice()?.transfer_periods)
@@ -1691,7 +1695,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                               </Select>
                             </Column>
                             {flow.guest ? null : <Column sm={4} md={3} lg={7}>
-                              <Select id="domain-contact" labelText={tr("Registrant contact")} value={contactId()} onChange={(event) => setContactId(event.target.value)}>
+                              <Select data-kh-notrack id="domain-contact" labelText={tr("Registrant contact")} value={contactId()} onChange={(event) => setContactId(event.target.value)}>
                                 <SelectItem value="" text={tr("Choose a contact")} />
                                 {contacts().map((contact) => <SelectItem value={contact.id} text={`${contact.label}: ${contact.first_name} ${contact.last_name}`} />)}
                               </Select>
@@ -1704,7 +1708,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
 
                           {orderMode() === "registration" ? searchPrice()?.provider_attributes?.filter((attribute) => attribute.isRequired).map((attribute) => (
                             attribute.options?.length ? (
-                              <Select
+                              <Select data-kh-notrack
                                 id={`domain-attribute-${attribute.key}`}
                                 labelText={attribute.description || attribute.key}
                                 value={tldAttributes()[attribute.key] || ""}
@@ -1729,7 +1733,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                               <RegistrantContactFields idPrefix="domain-registrant" value={contactForm()} onChange={(key, value) => setContactForm((current) => ({ ...current, [key]: value }))} />
                             </div>
                           ) : (
-                            <Button kind="ghost" size="sm" onClick={() => showContactForm() ? setShowContactForm(false) : openNewContact()}>
+                            <Button data-kh-track="domains.hide_contact_form" kind="ghost" size="sm" onClick={() => showContactForm() ? setShowContactForm(false) : openNewContact()}>
                               {showContactForm() ? tr("Hide contact form") : tr("Manage registrant contacts")}
                             </Button>
                           )}
@@ -1777,14 +1781,14 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                 <strong>{tr("Get this domain free for the first year")}</strong>
                                 <p>{tr("It is included with any paid shared hosting plan billed annually. Normal renewal pricing applies after year one.")}</p>
                                 <div class="domain-purchase__offer-actions">
-                                  <Button
+                                  <Button data-kh-track="domains.get_hosting_free_domain"
                                     size="sm"
                                     kind="tertiary"
                                     href={`/shared-hosting/?plan=da-starter&months=12&domain=${encodeURIComponent(searchResult()!.domainName)}&domain_mode=included`}
                                   >
                                     {tr("Get hosting + free domain")}
                                   </Button>
-                                  <Button size="sm" kind="ghost" onClick={() => setHostingOfferDeclinedFor(searchResult()!.domainName)}>
+                                  <Button data-kh-track="domains.continue_domain_only" size="sm" kind="ghost" onClick={() => setHostingOfferDeclinedFor(searchResult()!.domainName)}>
                                     {tr("Continue with domain only")}
                                   </Button>
                                 </div>
@@ -1815,10 +1819,12 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                     : tr("Price unavailable")}
                             </strong>
                           </div>
+                          <OrderOpened onOpen={flow.open} />
+                          <OrderDue dueMicros={orderUnavailable() || priceLoading() || domainPromo.pending() ? null : domainDueMicros()} balanceMicros={flow.balance()} />
 
                           <OrderConsent id="domain-order-consent" checked={domainConsent()} onChange={setDomainConsent} />
 
-                          <Button
+                          <Button data-kh-notrack
                             size="sm"
                             disabled={
                               !domainConsent() ||
@@ -1857,7 +1863,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
   return (
     <Layer withBackground class="dash-section product-workspace">
       <WorkspaceActions>
-        <Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
+        <Button data-kh-track="domains.refresh" kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
       </WorkspaceActions>
       {data() && !hasDomains() && !flow.guest ? (
         <WorkspaceFigures
@@ -1877,10 +1883,10 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
             // Management first: the customer's domains, then registering, contacts and history in tabs.
             <Keyed by={`domains-${orderIntent()}`}><Tabs defaultSelectedIndex={orderIntent() ? 1 : 0}>
               <TabList aria-label={tr("Domains")} contained={false} class="hosting-manage__tabs">
-                <Tab>{tr("My domains")}</Tab>
-                <Tab>{tr("Register or transfer")}</Tab>
-                <Tab>{tr("Contacts")}</Tab>
-                <Tab>{tr("Orders and activity")}</Tab>
+                <Tab data-kh-track="domains.domains">{tr("My domains")}</Tab>
+                <Tab data-kh-track="domains.register_transfer">{tr("Register or transfer")}</Tab>
+                <Tab data-kh-track="domains.contacts">{tr("Contacts")}</Tab>
+                <Tab data-kh-track="domains.orders_activity">{tr("Orders and activity")}</Tab>
               </TabList>
               <TabPanels>
               <TabPanel class="hosting-manage__panel">
@@ -1907,7 +1913,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                               <TableCell>
                                 {selectedId() === domain.id
                                   ? <Tag type="blue" renderIcon={Checkmark}>{tr("Selected")}</Tag>
-                                  : <Button kind="ghost" size="sm" onClick={() => setSelectedId(domain.id)}>{tr("Manage")}</Button>}
+                                  : <Button data-kh-track="domains.manage" kind="ghost" size="sm" onClick={() => setSelectedId(domain.id)}>{tr("Manage")}</Button>}
                               </TableCell>
                             </TableRow>
                           ))}
@@ -1923,7 +1929,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                               <TableCell>
                                 {selectedId() === spaceshipRowId(domain)
                                   ? <Tag type="blue" renderIcon={Checkmark}>{tr("Selected")}</Tag>
-                                  : <Button kind="ghost" size="sm" onClick={() => setSelectedId(spaceshipRowId(domain))}>{tr("Manage")}</Button>}
+                                  : <Button data-kh-track="domains.manage_2" kind="ghost" size="sm" onClick={() => setSelectedId(spaceshipRowId(domain))}>{tr("Manage")}</Button>}
                               </TableCell>
                             </TableRow>
                           ))}
@@ -1954,7 +1960,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                               <MetaLine items={[`Expires ${formatDate(selected()!.expires_at)}`, tr("Last synced {v0}", { v0: formatDate(selected()!.last_synced_at, true) })]} />
                             </div>
                             <div class="domain-detail__actions">
-                              <Button
+                              <Button data-kh-track="domains.renew_1_year"
                                 size="sm"
                                 kind="primary"
                                 disabled={!selectedCatalog()?.renewal_price_usd || Boolean(busy())}
@@ -1979,13 +1985,13 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
 
                           <Tabs>
                             <TabList aria-label={`${selected()!.domain_name} settings`} contained={false} class="domain-detail__tabs">
-                              <Tab>{tr("Overview")}</Tab>
-                              <Tab>{tr("DNS records")}</Tab>
-                              <Tab>{tr("Nameservers")}</Tab>
-                              <Tab>{tr("Forwarding")}</Tab>
-                              <Tab>{tr("Contacts")}</Tab>
-                              <Tab>{tr("Glue hosts")}</Tab>
-                              <Tab>{tr("Transfer")}</Tab>
+                              <Tab data-kh-track="domains.overview">{tr("Overview")}</Tab>
+                              <Tab data-kh-track="domains.dns_records">{tr("DNS records")}</Tab>
+                              <Tab data-kh-track="domains.nameservers">{tr("Nameservers")}</Tab>
+                              <Tab data-kh-track="domains.forwarding">{tr("Forwarding")}</Tab>
+                              <Tab data-kh-track="domains.contacts_2">{tr("Contacts")}</Tab>
+                              <Tab data-kh-track="domains.glue_hosts">{tr("Glue hosts")}</Tab>
+                              <Tab data-kh-track="domains.transfer">{tr("Transfer")}</Tab>
                             </TabList>
                             <TabPanels>
                               <TabPanel class="domain-detail__panel">
@@ -1994,7 +2000,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                     <span class="domain-setting__label">{tr("Automatic renewal")}</span>
                                     <strong>{selected()!.auto_renew ? tr("On") : tr("Off")}</strong>
                                     <p>{selected()!.auto_renew ? tr("The domain renews from your account credit before it expires.") : tr("The domain expires unless you renew it manually.")}</p>
-                                    <Button
+                                    <Button data-kh-track="domains.disable_auto_renew"
                                       size="sm"
                                       kind="tertiary"
                                       disabled={Boolean(busy())}
@@ -2011,7 +2017,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                     <span class="domain-setting__label">{tr("Registrar lock")}</span>
                                     <strong>{selected()!.locked ? tr("Locked") : tr("Unlocked")}</strong>
                                     <p>{selected()!.locked ? tr("Transfers to another registrar are blocked.") : tr("The domain can be transferred away. Lock it unless you are moving it.")}</p>
-                                    <Button
+                                    <Button data-kh-track="domains.unlock_domain"
                                       size="sm"
                                       kind="tertiary"
                                       disabled={Boolean(busy())}
@@ -2028,7 +2034,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                     <span class="domain-setting__label">{tr("WHOIS privacy")}</span>
                                     <strong>{selected()!.privacy_enabled ? tr("On") : tr("Off")}</strong>
                                     <p>{selected()!.privacy_enabled ? tr("Your contact details are hidden from public WHOIS lookups.") : tr("Your contact details are visible in public WHOIS lookups.")}</p>
-                                    <Button
+                                    <Button data-kh-track="domains.disable_privacy"
                                       size="sm"
                                       kind="tertiary"
                                       disabled={Boolean(busy())}
@@ -2062,7 +2068,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                       <h4>{editingRecordId() ? tr("Edit DNS record") : tr("Add DNS record")}</h4>
                                       <Grid>
                                         <Column sm={2} md={2} lg={3}>
-                                          <Select id={`dns-type-${selected()!.id}`} labelText={tr("Type")} value={recordType()} onChange={(event) => setRecordType(event.target.value)}>
+                                          <Select data-kh-track="domains.type" id={`dns-type-${selected()!.id}`} labelText={tr("Type")} value={recordType()} onChange={(event) => setRecordType(event.target.value)}>
                                             {["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SRV", "CAA"].map((type) => <SelectItem value={type} text={type} />)}
                                           </Select>
                                         </Column>
@@ -2076,13 +2082,13 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                           <TextInput id={`dns-ttl-${selected()!.id}`} labelText="TTL" value={recordTtl()} onChange={(event) => setRecordTtl(event.target.value.replace(/[^0-9]/g, ""))} />
                                         </Column>
                                         <Column sm={2} md={2} lg={2}>
-                                          <Button size="sm" disabled={!recordValue().trim() || busy() === "dns-create" || busy() === "dns-edit"} onClick={() => void saveRecord()}>
+                                          <Button data-kh-track="domains.save_record" size="sm" disabled={!recordValue().trim() || busy() === "dns-create" || busy() === "dns-edit"} onClick={() => void saveRecord()}>
                                             {busy() === "dns-create" || busy() === "dns-edit" ? tr("Saving…") : editingRecordId() ? tr("Save record") : tr("Add record")}
                                           </Button>
                                         </Column>
                                         {editingRecordId() ? (
                                           <Column sm={2} md={2} lg={2}>
-                                            <Button kind="ghost" size="sm" onClick={() => {
+                                            <Button data-kh-track="domains.cancel" kind="ghost" size="sm" onClick={() => {
                                               setEditingRecordId("");
                                               setRecordType("A");
                                               setRecordName("@");
@@ -2122,7 +2128,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                                 ) : (
                                                   <>
                                                     {["failed", "pending", "deleting"].includes(String(record.status).toLowerCase()) ? (
-                                                      <Button
+                                                      <Button data-kh-track="domains.retry"
                                                         kind="tertiary"
                                                         size="sm"
                                                         disabled={busy() === `dns-retry:${record.id}`}
@@ -2131,9 +2137,9 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                                         {tr("Retry")}
                                                       </Button>
                                                     ) : (
-                                                      <Button kind="ghost" size="sm" onClick={() => editRecord(record)}>{tr("Edit")}</Button>
+                                                      <Button data-kh-track="domains.edit" kind="ghost" size="sm" onClick={() => editRecord(record)}>{tr("Edit")}</Button>
                                                     )}
-                                                    <Button
+                                                    <Button data-kh-track="domains.delete"
                                                       kind="danger--ghost"
                                                       size="sm"
                                                       renderIcon={TrashCan}
@@ -2175,7 +2181,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                     value={nameservers()}
                                     onChange={(event) => setNameservers(event.target.value)}
                                   />
-                                  <Button size="sm" disabled={busy() === "nameservers"} onClick={() => void saveNameservers()}>{tr("Save nameservers")}</Button>
+                                  <Button data-kh-track="domains.save_nameservers" size="sm" disabled={busy() === "nameservers"} onClick={() => void saveNameservers()}>{tr("Save nameservers")}</Button>
                                 </Tile>
                               </TabPanel>
 
@@ -2204,7 +2210,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                         <h3>{tr("Registrant contacts")}</h3>
                         <p>{tr("Contacts are reused for domain registrations and transfers.")}</p>
                       </div>
-                      <Button kind="ghost" size="sm" onClick={() => showContactForm() ? setShowContactForm(false) : openNewContact()}>
+                      <Button data-kh-notrack kind="ghost" size="sm" onClick={() => showContactForm() ? setShowContactForm(false) : openNewContact()}>
                         {showContactForm() ? tr("Close form") : tr("Add contact")}
                       </Button>
                     </div>
@@ -2228,17 +2234,17 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                             </Column>
                           ))}
                         </Grid>
-                        <Checkbox
+                        <Checkbox data-kh-notrack
                           id="domain-contact-default"
                           labelText={tr("Use as default registrant contact")}
                           checked={contactDefault()}
                           onChange={(_event, value) => setContactDefault(Boolean(value.checked))}
                         />
                         <div class="button-row">
-                          <Button size="sm" disabled={busy() === "contact-save"} onClick={() => void saveContact()}>
+                          <Button data-kh-notrack size="sm" disabled={busy() === "contact-save"} onClick={() => void saveContact()}>
                             {busy() === "contact-save" ? tr("Saving…") : editingContactId() ? tr("Update contact") : tr("Save contact")}
                           </Button>
-                          <Button kind="ghost" size="sm" onClick={() => { setShowContactForm(false); setEditingContactId(""); setContactForm(emptyContactForm); }}>
+                          <Button data-kh-track="domains.cancel_2" kind="ghost" size="sm" onClick={() => { setShowContactForm(false); setEditingContactId(""); setContactForm(emptyContactForm); }}>
                             {tr("Cancel")}
                           </Button>
                         </div>
@@ -2263,8 +2269,8 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                                 <TableCell>{contact.email}</TableCell>
                                 <TableCell>{[contact.city, contact.country].filter(Boolean).join(", ") || "—"}</TableCell>
                                 <TableCell>
-                                  <Button kind="ghost" size="sm" onClick={() => editContact(contact)}>{tr("Edit")}</Button>
-                                  <Button
+                                  <Button data-kh-notrack kind="ghost" size="sm" onClick={() => editContact(contact)}>{tr("Edit")}</Button>
+                                  <Button data-kh-notrack
                                     kind="danger--ghost"
                                     size="sm"
                                     renderIcon={TrashCan}
@@ -2327,7 +2333,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                     <h3>{tr("Registrant contacts")}</h3>
                     <p>{tr("Contacts are reused for domain registrations and transfers.")}</p>
                   </div>
-                  <Button kind="ghost" size="sm" onClick={() => showContactForm() ? setShowContactForm(false) : openNewContact()}>
+                  <Button data-kh-notrack kind="ghost" size="sm" onClick={() => showContactForm() ? setShowContactForm(false) : openNewContact()}>
                     {showContactForm() ? tr("Close form") : tr("Add contact")}
                   </Button>
                 </div>
@@ -2351,17 +2357,17 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                         </Column>
                       ))}
                     </Grid>
-                    <Checkbox
+                    <Checkbox data-kh-notrack
                       id="domain-contact-default"
                       labelText={tr("Use as default registrant contact")}
                       checked={contactDefault()}
                       onChange={(_event, value) => setContactDefault(Boolean(value.checked))}
                     />
                     <div class="button-row">
-                      <Button size="sm" disabled={busy() === "contact-save"} onClick={() => void saveContact()}>
+                      <Button data-kh-notrack size="sm" disabled={busy() === "contact-save"} onClick={() => void saveContact()}>
                         {busy() === "contact-save" ? tr("Saving…") : editingContactId() ? tr("Update contact") : tr("Save contact")}
                       </Button>
-                      <Button kind="ghost" size="sm" onClick={() => { setShowContactForm(false); setEditingContactId(""); setContactForm(emptyContactForm); }}>
+                      <Button data-kh-track="domains.cancel_3" kind="ghost" size="sm" onClick={() => { setShowContactForm(false); setEditingContactId(""); setContactForm(emptyContactForm); }}>
                         {tr("Cancel")}
                       </Button>
                     </div>
@@ -2386,8 +2392,8 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                             <TableCell>{contact.email}</TableCell>
                             <TableCell>{[contact.city, contact.country].filter(Boolean).join(", ") || "—"}</TableCell>
                             <TableCell>
-                              <Button kind="ghost" size="sm" onClick={() => editContact(contact)}>{tr("Edit")}</Button>
-                              <Button
+                              <Button data-kh-notrack kind="ghost" size="sm" onClick={() => editContact(contact)}>{tr("Edit")}</Button>
+                              <Button data-kh-notrack
                                 kind="danger--ghost"
                                 size="sm"
                                 renderIcon={TrashCan}
@@ -2846,6 +2852,7 @@ export function EmailHostingWorkspace() {
   // The order form: alone when the customer has no service yet, last tab otherwise.
   const emailOrderCard = () => data() ? (
     <Tile class="hosting-order-card email-order-card">
+      <OrderOpened onOpen={flow.open} />
       <div class="hosting-order-card__heading">
         <div>
           <p class="hosting-order-card__eyebrow">{tr("New email service")}</p>
@@ -2860,10 +2867,10 @@ export function EmailHostingWorkspace() {
       <div class="hosting-order-card__layout">
         <div class="hosting-order-card__configuration">
           <div class="hosting-order-card__fields email-order-card__fields">
-            <Select id="email-order-plan" labelText={tr("Plan")} value={orderPlanId()} onChange={(event) => setOrderPlanId(event.target.value)}>
+            <Select data-kh-track="email_hosting.plan" id="email-order-plan" labelText={tr("Plan")} value={orderPlanId()} onChange={(event) => setOrderPlanId(event.target.value)}>
               {catalog().plans.map((plan) => <SelectItem value={plan.id} text={`${plan.name} (${moneyUsd(plan.monthly_price)}/mo)`} />)}
             </Select>
-            <Select id="email-order-term" labelText={tr("Billing period")} value={orderTerm()} onChange={(event) => setOrderTerm(event.target.value)}>
+            <Select data-kh-track="email_hosting.billing_period" id="email-order-term" labelText={tr("Billing period")} value={orderTerm()} onChange={(event) => setOrderTerm(event.target.value)}>
               {catalog().terms.map((term) => <SelectItem value={String(term.months)} text={`${term.label}${term.discount_percent ? ` (-${term.discount_percent}%)` : ""}`} />)}
             </Select>
             <TextInput id="email-order-domain" labelText={tr("Domain")} placeholder="example.com" value={orderDomain()} onChange={(event) => setOrderDomain(event.target.value)} />
@@ -2916,13 +2923,14 @@ export function EmailHostingWorkspace() {
           ) : null}
 
           <div class="hosting-order-card__total">
-            <span>{tr("Total")}</span>
+            <span>{tr("Due now")}</span>
             <strong aria-live="polite">{emailPromo.pending() ? tr("Calculating…") : <PromoTotal quote={emailPromo.quote()} micros={orderFullMicros()} />}</strong>
           </div>
+          <OrderDue dueMicros={emailPromo.pending() ? null : orderDueMicros()} renewalMicros={orderFullMicros()} months={Number(orderTerm())} balanceMicros={flow.balance()} />
 
           <OrderConsent id="email-order-consent" checked={emailConsent()} onChange={setEmailConsent} />
 
-          <Button
+          <Button data-kh-notrack
             size="sm"
             disabled={!emailConsent() || !orderPlanId() || !orderDomain().trim() || busy() === "email-purchase" || flow.finishing() || emailPromo.pending()}
             onClick={() => void purchaseEmailHosting()}
@@ -2937,7 +2945,7 @@ export function EmailHostingWorkspace() {
   return (
     <Layer withBackground class="dash-section product-workspace">
       <WorkspaceActions>
-        <Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
+        <Button data-kh-track="email_hosting.refresh" kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
       </WorkspaceActions>
       {data() && !data()!.services.length && !flow.guest ? (
         <WorkspaceFigures
@@ -2959,7 +2967,7 @@ export function EmailHostingWorkspace() {
             <>
               {/* Management first: pick the service (when there are several), then manage it in tabs. */}
               {data()!.services.length > 1 ? (
-                <Select id="email-hosting-service" labelText={tr("Email Hosting service")} value={serviceId()} onChange={(event) => setServiceId(event.target.value)}>
+                <Select data-kh-track="email_hosting.email_hosting_service" id="email-hosting-service" labelText={tr("Email Hosting service")} value={serviceId()} onChange={(event) => setServiceId(event.target.value)}>
                   {data()!.services.map((service) => (
                     <SelectItem value={service.id} text={`${service.domain_name} (${service.eh_plans?.name || service.status})`} />
                   ))}
@@ -2968,11 +2976,11 @@ export function EmailHostingWorkspace() {
               {selected() ? (
                 <Keyed by={`${selected()?.id}-${orderIntent()}`}><Tabs defaultSelectedIndex={orderIntent() ? 4 : 0}>
                   <TabList aria-label={tr("Manage {v0}", { v0: selected()!.domain_name })} contained={false} class="hosting-manage__tabs">
-                    <Tab>{tr("Mailboxes")}</Tab>
-                    <Tab>{tr("Aliases and forwarding")}</Tab>
-                    <Tab>{tr("DNS")}</Tab>
-                    <Tab>{tr("Billing and renewal")}</Tab>
-                    <Tab>{tr("Order another service")}</Tab>
+                    <Tab data-kh-track="email_hosting.mailboxes">{tr("Mailboxes")}</Tab>
+                    <Tab data-kh-track="email_hosting.aliases_forwarding">{tr("Aliases and forwarding")}</Tab>
+                    <Tab data-kh-track="email_hosting.dns">{tr("DNS")}</Tab>
+                    <Tab data-kh-track="email_hosting.billing_renewal">{tr("Billing and renewal")}</Tab>
+                    <Tab data-kh-track="email_hosting.order_another_service">{tr("Order another service")}</Tab>
                   </TabList>
                   <TabPanels>
                     <TabPanel class="hosting-manage__panel">
@@ -2984,13 +2992,13 @@ export function EmailHostingWorkspace() {
                                             <MetaLine items={[selected()!.eh_plans?.name || tr("Email Hosting"), statusTag(selected()!.status)]} />
                                             <MetaLine class="table-secondary" items={[tr("Renews {v0}", { v0: formatDate(selected()!.renews_at) }), tr("Mailbox limit {v0}", { v0: selected()!.mailbox_limit ?? "—" })]} />
                                             <div class="button-row">
-                                              <Button size="sm" kind="secondary" disabled={Boolean(busy())} onClick={() => void verifyEmailDns()}>
+                                              <Button data-kh-track="email_hosting.verify_dns" size="sm" kind="secondary" disabled={Boolean(busy())} onClick={() => void verifyEmailDns()}>
                                                 {busy() === "verify-dns" ? tr("Checking…") : tr("Verify DNS")}
                                               </Button>
-                                              <Button size="sm" kind="ghost" renderIcon={Renew} disabled={Boolean(busy())} onClick={() => void syncEmailDns()}>
+                                              <Button data-kh-track="email_hosting.sync_dns" size="sm" kind="ghost" renderIcon={Renew} disabled={Boolean(busy())} onClick={() => void syncEmailDns()}>
                                                 {busy() === "sync-dns" ? tr("Syncing…") : tr("Sync DNS")}
                                               </Button>
-                                              <Button
+                                              <Button data-kh-track="email_hosting.webmail"
                                                 size="sm"
                                                 kind="ghost"
                                                 renderIcon={Launch}
@@ -3016,7 +3024,7 @@ export function EmailHostingWorkspace() {
                         <PasswordGenerateButton onGenerate={setMailboxPassword} />
                                               </Column>
                                             </Grid>
-                                            <Button size="sm" disabled={!localPart().trim() || mailboxPassword().length < 10 || busy() === "create-mailbox"} onClick={() => void createMailbox()}>{tr("Create mailbox")}</Button>
+                                            <Button data-kh-track="email_hosting.create_mailbox" size="sm" disabled={!localPart().trim() || mailboxPassword().length < 10 || busy() === "create-mailbox"} onClick={() => void createMailbox()}>{tr("Create mailbox")}</Button>
                                           </Tile>
                                         </Column>
                                       </Grid>
@@ -3040,9 +3048,9 @@ export function EmailHostingWorkspace() {
                                                 <TableCell><MetaLine as="span" items={[`IMAP ${mailbox.imap_enabled === false ? "off" : "on"}`, `POP3 ${mailbox.pop3_enabled ? "on" : "off"}`]} /></TableCell>
                                                 <TableCell>{statusTag(mailbox.enabled === false ? "suspended" : "active")}</TableCell>
                                                 <TableCell>
-                                                  <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => window.open(EMAIL_WEBMAIL_URL, "_blank", "noopener,noreferrer")}>{tr("Webmail")}</Button>
-                                                  <Button kind="ghost" size="sm" onClick={() => { setPasswordMailboxId(mailbox.id); setMailboxPassword(""); }}>{tr("Change password")}</Button>
-                                                  <Button
+                                                  <Button data-kh-notrack kind="ghost" size="sm" renderIcon={Launch} onClick={() => window.open(EMAIL_WEBMAIL_URL, "_blank", "noopener,noreferrer")}>{tr("Webmail")}</Button>
+                                                  <Button data-kh-notrack kind="ghost" size="sm" onClick={() => { setPasswordMailboxId(mailbox.id); setMailboxPassword(""); }}>{tr("Change password")}</Button>
+                                                  <Button data-kh-track="email_hosting.storage_quote"
                                                     kind="ghost"
                                                     size="sm"
                                                     disabled={Boolean(busy()) || selected()!.status !== "active" || !selected()!.auto_renew || Number(mailbox.storage_addon_blocks || 0) >= 10}
@@ -3050,7 +3058,7 @@ export function EmailHostingWorkspace() {
                                                   >
                                                     {busy() === `storage-quote:${mailbox.id}` ? tr("Calculating…") : tr("Add 30 GB")}
                                                   </Button>
-                                                  <Button
+                                                  <Button data-kh-track="email_hosting.delete"
                                                     kind="danger--ghost"
                                                     size="sm"
                                                     renderIcon={TrashCan}
@@ -3082,14 +3090,14 @@ export function EmailHostingWorkspace() {
                                             <p><strong>{tr("Storage add-on at next renewal:")}</strong> {moneyUsd(mailboxStorage()!.quote.nextRenewalStorageAddonAmount)} / {mailboxStorage()!.quote.billingMonths} month{mailboxStorage()!.quote.billingMonths === 1 ? "" : "s"}</p>
                                           </div>
                                           <div class="button-row">
-                                            <Button
+                                            <Button data-kh-track="email_hosting.storage_add"
                                               size="sm"
                                               disabled={busy() === `storage-add:${mailboxStorage()!.mailboxId}`}
                                               onClick={() => void addMailboxStorage()}
                                             >
                                               {busy() === `storage-add:${mailboxStorage()!.mailboxId}` ? tr("Adding…") : payLabel(moneyUsd(mailboxStorage()!.quote.charge))}
                                             </Button>
-                                            <Button kind="ghost" size="sm" onClick={() => setMailboxStorage(null)}>{tr("Cancel")}</Button>
+                                            <Button data-kh-track="email_hosting.cancel" kind="ghost" size="sm" onClick={() => setMailboxStorage(null)}>{tr("Cancel")}</Button>
                                           </div>
                                         </Tile>
                                       ) : null}
@@ -3100,7 +3108,7 @@ export function EmailHostingWorkspace() {
                                           <PasswordInput id="email-new-mailbox-password" labelText={tr("New password")} value={mailboxPassword()} onChange={(event) => setMailboxPassword(event.target.value)} />
                         <PasswordGenerateButton onGenerate={setMailboxPassword} />
                                           <div class="button-row">
-                                            <Button
+                                            <Button data-kh-notrack
                                               size="sm"
                                               disabled={mailboxPassword().length < 10 || busy() === "change-password"}
                                               onClick={() => void mutate(
@@ -3111,7 +3119,7 @@ export function EmailHostingWorkspace() {
                                             >
                                               {tr("Save password")}
                                             </Button>
-                                            <Button kind="ghost" size="sm" onClick={() => { setPasswordMailboxId(""); setMailboxPassword(""); }}>{tr("Cancel")}</Button>
+                                            <Button data-kh-track="email_hosting.cancel_2" kind="ghost" size="sm" onClick={() => { setPasswordMailboxId(""); setMailboxPassword(""); }}>{tr("Cancel")}</Button>
                                           </div>
                                         </Tile>
                                       ) : null}
@@ -3148,10 +3156,10 @@ export function EmailHostingWorkspace() {
                         ) : null}
 
                         <div class="button-row">
-                          <Button kind="ghost" size="sm" renderIcon={Download} disabled={!dnsRecords().length} onClick={downloadEmailDns}>
+                          <Button data-kh-track="email_hosting.download_dns_csv" kind="ghost" size="sm" renderIcon={Download} disabled={!dnsRecords().length} onClick={downloadEmailDns}>
                             {tr("Download DNS CSV")}
                           </Button>
-                          <Button
+                          <Button data-kh-track="email_hosting.ask_kmerhosting_help_dns"
                             kind="ghost"
                             size="sm"
                             renderIcon={Send}
@@ -3257,7 +3265,7 @@ export function EmailHostingWorkspace() {
                                                     <TableCell>{item.read_at ? tr("Read") : tr("Unread")}</TableCell>
                                                     <TableCell>
                                                       {!item.read_at ? (
-                                                        <Button kind="ghost" size="sm" disabled={busy() === `notification:${item.id}`} onClick={() => void markEmailNotificationRead(item.id)}>
+                                                        <Button data-kh-track="email_hosting.mark_read" kind="ghost" size="sm" disabled={busy() === `notification:${item.id}`} onClick={() => void markEmailNotificationRead(item.id)}>
                                                           {tr("Mark read")}
                                                         </Button>
                                                       ) : null}
@@ -3305,7 +3313,7 @@ function PlanIncludedFeatures(props: { planName: string; features: unknown; free
       {(props.free ?? false) ? (
         <p class="plan-included__free-note">
           {tr("Free indefinitely.")}{" "}
-          <Link href={FREE_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">{tr("Learn about the inactivity rules")}</Link>
+          <Link data-kh-track="plan_included_features.learn_about_inactivity_rules" href={FREE_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">{tr("Learn about the inactivity rules")}</Link>
         </p>
       ) : null}
     </div>
@@ -3321,6 +3329,7 @@ type HostingPlan = {
   storage_mb?: number | null;
   email_accounts?: number | null;
   databases?: number | null;
+  site_limit?: number | null;
   features?: string[] | null;
   published: boolean;
   active?: boolean;
@@ -3379,18 +3388,18 @@ function HostingDnsGuide(props: {
         <div class="hosting-dns-guide__option">
           <strong>{tr("Option 1: Nameservers (recommended)")}</strong>
           <span class="table-secondary">{tr("Replace the current nameservers with these. KmerHosting then manages the DNS, email and SSL records for you.")}</span>
-          {props.dns.nameservers.map((ns) => <CodeSnippet type="single" feedback={tr("Copied")}>{ns}</CodeSnippet>)}
+          {props.dns.nameservers.map((ns) => <CodeSnippet data-kh-notrack type="single" feedback={tr("Copied")}>{ns}</CodeSnippet>)}
         </div>
       ) : null}
       {props.dns.ipv4 ? (
         <div class="hosting-dns-guide__option">
           <strong>{props.dns.nameservers.length ? "Option 2: " : ""}{tr("A records (keep your current DNS provider)")}</strong>
           <span class="table-secondary">{tr("Create or edit two A records, for")} <code>@</code> and <code>www</code>, with this IP address.</span>
-          <CodeSnippet type="single" feedback={tr("Copied")}>{props.dns.ipv4}</CodeSnippet>
+          <CodeSnippet data-kh-notrack type="single" feedback={tr("Copied")}>{props.dns.ipv4}</CodeSnippet>
         </div>
       ) : null}
       <div class="button-row">
-        <Button kind="tertiary" size="sm" disabled={props.checking || !props.domain} onClick={props.onCheck}>{props.checking ? tr("Checking…") : tr("Check DNS")}</Button>
+        <Button data-kh-track="hosting_dns_guide.check_dns" kind="tertiary" size="sm" disabled={props.checking || !props.domain} onClick={props.onCheck}>{props.checking ? tr("Checking…") : tr("Check DNS")}</Button>
       </div>
       {status()}
     </div>
@@ -3480,7 +3489,7 @@ type CancellationBootstrap = {
     cancelAt: string | null;
   }>;
 };
-type HostingStats = {
+type HostingStats = Reading & {
   account?: {
     status?: string;
     package?: string;
@@ -3608,6 +3617,10 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   const [busy, setBusy] = createSignal("");
   const [selectedId, setSelectedId] = createSignal("");
   const [stats, setStats] = createSignal<HostingStats | null>(null);
+  // Limits of the open service, for the suggestions. Read once; never a use of the service.
+  const [reading, setReading] = createSignal<(Reading & { serviceId: string }) | null>(null);
+  const [need, setNeed] = createSignal<Need | undefined>();
+  const [manageTab, setManageTab] = createSignal(orderIntent() ? 3 : 0);
   const [renewMonths, setRenewMonths] = createSignal("1");
   const [orderPlan, setOrderPlan] = createSignal("");
   const [orderMonths, setOrderMonths] = createSignal("1");
@@ -3630,6 +3643,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   const [targetPlan, setTargetPlan] = createSignal("");
   const [targetSupport, setTargetSupport] = createSignal("unmanaged");
   const [upgradeQuote, setUpgradeQuote] = createSignal<UpgradeQuote | null>(null);
+  const [upgradeBalance, setUpgradeBalance] = createSignal<number | null>(null);
   const [storageQuote, setStorageQuote] = createSignal<HostingStorageQuote | null>(null);
   const [orderQuote, setOrderQuote] = createSignal<HostingOrderQuote | null>(null);
   const [orderQuoteLoading, setOrderQuoteLoading] = createSignal(false);
@@ -3651,7 +3665,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       void paid.resume({
         "hosting-renew": (id, { months }) => hostingRenewal(service(id), Number(months)),
         "hosting-storage": (id) => hostingStorage(service(id)),
-        "hosting-upgrade": (id, { planCode, support }) => service(id) && hostingUpgrade({ view: "shared-hosting", service: service(id)!, planCode: String(planCode), support: String(support) }),
+        "hosting-upgrade": (id, { planCode, support, need }) => service(id) && hostingUpgrade({ view: "shared-hosting", service: service(id)!, planCode: String(planCode), support: String(support), need: String(need ?? "") }),
       });
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load Shared Hosting"), subtitle: errorMessage(error) });
@@ -3893,12 +3907,39 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
     try {
       const next = await dashProduct<HostingStats>("hosting", "api", "/service/stats", { serviceId });
       setStats(next);
+      setReading({ quotas: next.quotas, refreshedAt: next.refreshedAt, serviceId });
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to load hosting usage"), subtitle: errorMessage(error) });
     } finally {
       setBusy("");
     }
   };
+
+  // Never for a service that is suspended or about to end.
+  const mayUpgrade = () => selected()?.status === "active" && !cancellation()?.cancellationScheduled && may("services.manage");
+  const higherPlans = () => upgradePlans().filter((plan) => Number(plan.sort_order || 0) > Number(currentPlan()?.sort_order || 0));
+  const currentReading = () => (mayUpgrade() && reading()?.serviceId === selectedId() ? reading() : null);
+  createEffect(on(() => (mayUpgrade() ? selectedId() : ""), (serviceId) => {
+    if (!serviceId || reading()?.serviceId === serviceId) return;
+    let active = true;
+    onCleanup(() => { active = false; });
+    dashProduct<HostingStats>("hosting", "api", "/service/stats", { serviceId })
+      .then((next) => { if (active && next?.quotas) setReading({ quotas: next.quotas, refreshedAt: next.refreshedAt, serviceId }); })
+      // Not available: no suggestion, and nothing to tell.
+      .catch(() => undefined);
+  }));
+  /** "Compare plans": the plan change of this service, with its price already asked. Nothing is charged. */
+  const comparePlans = (wanted: Need) => {
+    setNeed(wanted);
+    setManageTab(2);
+    if (higherPlans().length) void quoteUpgrade();
+  };
+  createEffect(on(() => [manageTab(), selected()?.id, upgradePlans().length] as const, () => {
+    if (!upgradePlans().length || !selected()) return;
+    const wanted = takeUpgrade();
+    if (wanted?.serviceId === selected()!.id) comparePlans(wanted.need);
+  }));
+  createEffect(on(orderIntent, (intent, before) => { if (before !== undefined && intent) setManageTab(3); }));
 
   const openPanel = async (target: "panel" | "filemanager") => {
     if (!selectedId()) return;
@@ -4152,6 +4193,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
     busy: "storage-add",
     success: { title: tr("Storage added") },
     failure: tr("Unable to add storage"),
+    ended: (outcome) => countUpgrade("disk", "storage", outcome),
   } : null;
 
   const addStorage = async () => {
@@ -4170,6 +4212,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
         targetSupportLevel: targetSupport(),
       });
       setUpgradeQuote(quote);
+      if (may("billing.view")) void accountBalanceMicros().then(setUpgradeBalance);
     } catch (error) {
       setNotice({ kind: "error", title: tr("Unable to quote this upgrade"), subtitle: errorMessage(error) });
     } finally {
@@ -4179,18 +4222,31 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
 
   const upgrade = async () => {
     if (!selected() || !targetPlan() || !upgradeQuote()) return;
+    const plan = upgradePlans().find((item) => item.code === targetPlan());
+    const quote = upgradeQuote()!;
+    const charge = moneyMicros(quote.estimatedChargeMicros);
+    const confirmed = await confirm({
+      title: tr("Upgrade to {v0}?", { v0: plan?.name || targetPlan() }),
+      amount: charge,
+      body: <p>{selected()!.primary_domain}. {tr("Next renewal:")} {moneyMicros(quote.nextPeriodAmountMicros)} / {quote.billingMonths === 1 ? tr("month") : tr("{v0} months", { v0: quote.billingMonths })}.</p>,
+      acknowledge: quote.estimatedChargeMicros > 0 ? tr("I understand that this charge is taken from my balance now and cannot be undone.") : undefined,
+      confirmLabel: quote.estimatedChargeMicros > 0 ? payLabel(charge) : tr("Upgrade now"),
+    });
+    if (!confirmed) return countUpgrade(need(), "plan", "cancelled", targetPlan());
     await paid.pay(hostingUpgrade({
       view: "shared-hosting",
       service: selected()!,
       planCode: targetPlan(),
       support: targetSupport(),
-      amountMicros: upgradeQuote()!.estimatedChargeMicros,
+      amountMicros: quote.estimatedChargeMicros,
+      need: need(),
     }));
   };
 
   // The order form: alone when the customer has no service yet, last tab otherwise.
   const orderCard = () => data() ? (
     <Tile class="hosting-order-card">
+      <OrderOpened onOpen={flow.open} />
       <div class="hosting-order-card__heading">
         <div>
           <p class="hosting-order-card__eyebrow">{tr("New hosting service")}</p>
@@ -4209,7 +4265,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
             <strong>{tr("Free offer:")} {data()!.freeGrants![0].campaignTitle}</strong>
             <span>{tr("You can get {v0} free for {v1} months. Use it before {v2}.", { v0: data()!.plans.find((item) => item.code === data()!.freeGrants?.[0]?.planCode)?.name || data()!.freeGrants![0].planCode, v1: data()!.freeGrants![0].freeMonths, v2: new Date(data()!.freeGrants![0].claimDeadline).toLocaleDateString(undefined, { dateStyle: "long" }) })}</span>
           </div>
-          <Button kind="primary" size="sm" onClick={() => { const grant = data()!.freeGrants![0]; setOrderPlan(grant.planCode); setOrderMonths(String(grant.freeMonths)); setOrderSupport("unmanaged"); setDomainMode("owned"); setUseFreeGrant(true); hostingPromo.remove(); }}>
+          <Button data-kh-track="shared_hosting.use_free_offer" kind="primary" size="sm" onClick={() => { const grant = data()!.freeGrants![0]; setOrderPlan(grant.planCode); setOrderMonths(String(grant.freeMonths)); setOrderSupport("unmanaged"); setDomainMode("owned"); setUseFreeGrant(true); hostingPromo.remove(); }}>
             {tr("Use my free offer")}
           </Button>
         </div>
@@ -4225,7 +4281,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                 : tr("You can get {v0} free for {v1} months. Use it before {v2}.", { v0: orderPlanDetails()?.name || tr("this plan"), v1: orderGrant()!.freeMonths, v2: new Date(orderGrant()!.claimDeadline).toLocaleDateString(undefined, { dateStyle: "long" }) })}
             </span>
           </div>
-          <Button kind={freeOrder() ? "ghost" : "primary"} size="sm" onClick={() => { setUseFreeGrant(!freeOrder()); if (!freeOrder()) hostingPromo.remove(); }}>
+          <Button data-kh-track="shared_hosting.pay_normally_instead" kind={freeOrder() ? "ghost" : "primary"} size="sm" onClick={() => { setUseFreeGrant(!freeOrder()); if (!freeOrder()) hostingPromo.remove(); }}>
             {freeOrder() ? tr("Pay normally instead") : tr("Use my free offer")}
           </Button>
         </div>
@@ -4234,15 +4290,15 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
       <div class="hosting-order-card__layout">
         <div class="hosting-order-card__configuration">
           <div class="hosting-order-card__fields">
-            <Select id="hosting-order-plan" labelText={tr("Plan")} value={orderPlan()} disabled={freeOrder()} onChange={(event) => setOrderPlan(event.target.value)}>
+            <Select data-kh-track="shared_hosting.plan" id="hosting-order-plan" labelText={tr("Plan")} value={orderPlan()} disabled={freeOrder()} onChange={(event) => setOrderPlan(event.target.value)}>
               {data()!.plans.filter((plan) => plan.published && (planMatchesStack(plan.code, props.stack) || plan.code === orderPlan())).map((plan) => (
                 <SelectItem value={plan.code} disabled={plan.active === false} text={tr(plan.active === false ? "{v0} ({v1}/mo), out of stock" : "{v0} ({v1}/mo)", { v0: planWithPanel(plan.name, plan.panel), v1: moneyMicros(plan.monthly_price_micros) })} />
               ))}
             </Select>
-            <Select id="hosting-order-period" labelText={tr("Billing period")} value={orderPlanIsFree() ? "1" : orderPeriod()} disabled={orderPlanIsFree() || freeOrder()} onChange={(event) => setOrderMonths(event.target.value)} helperText={orderPlanIsFree() || freeOrder() ? undefined : tr("Free .com, .org, .pro or .net domain for the first year with a 1-year plan")}>
+            <Select data-kh-track="shared_hosting.billing_period" id="hosting-order-period" labelText={tr("Billing period")} value={orderPlanIsFree() ? "1" : orderPeriod()} disabled={orderPlanIsFree() || freeOrder()} onChange={(event) => setOrderMonths(event.target.value)} helperText={orderPlanIsFree() || freeOrder() ? undefined : tr("Free .com, .org, .pro or .net domain for the first year with a 1-year plan")}>
               {(orderPlanIsFree() ? [1] : data()!.billingPeriods).map((months) => <SelectItem value={String(months)} text={`${months} month${months === 1 ? "" : "s"}`} />)}
             </Select>
-            <Select
+            <Select data-kh-track="shared_hosting.support"
               id="hosting-order-support"
               labelText={tr("Support")}
               value={orderSupportLevel()}
@@ -4272,8 +4328,8 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                 if (next !== "included") setIncludedHostingResult(null);
               }}
             >
-              <Switch name="owned" text={tr("Domain I own")} />
-              <Switch name="included" text={tr("Included domain")} disabled={!includedDomainEligible()} />
+              <Switch data-kh-track="shared_hosting.domain_i_own" name="owned" text={tr("Domain I own")} />
+              <Switch data-kh-track="shared_hosting.included_domain" name="included" text={tr("Included domain")} disabled={!includedDomainEligible()} />
             </ContentSwitcher>
 
             {domainMode() === "owned" ? (
@@ -4300,7 +4356,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                       : tr("For the free offer, the A record of this domain must already point to the server above. Set it at your registrar, then use Check DNS.")}
                   </p>
                 ) : (
-                  <Checkbox
+                  <Checkbox data-kh-track="shared_hosting.i_control_domain_will"
                     id="hosting-dns-ack"
                     labelText={tr("I control this domain and will set the DNS values above at my registrar.")}
                     checked={dnsAcknowledged()}
@@ -4329,7 +4385,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                 ) : null}
                 {hostingDomainContacts().length ? (
                   <>
-                    <Select
+                    <Select data-kh-notrack
                       id="hosting-included-domain-contact"
                       labelText={tr("Registrant contact")}
                       value={hostingDomainContactId()}
@@ -4340,7 +4396,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                         <SelectItem value={contact.id} text={`${contact.first_name} ${contact.last_name} (${contact.email})`} />
                       ))}
                     </Select>
-                    <Button kind="ghost" size="sm" onClick={() => setShowHostingContactForm((current) => !current)}>
+                    <Button data-kh-track="shared_hosting.close_contact_form" kind="ghost" size="sm" onClick={() => setShowHostingContactForm((current) => !current)}>
                       {showHostingContactForm() ? tr("Close contact form") : tr("Add another contact")}
                     </Button>
                   </>
@@ -4366,7 +4422,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                         </Column>
                       ))}
                     </Grid>
-                    <Button size="sm" disabled={busy() === "hosting-contact-save"} onClick={() => void saveHostingDomainContact()}>
+                    <Button data-kh-notrack size="sm" disabled={busy() === "hosting-contact-save"} onClick={() => void saveHostingDomainContact()}>
                       {busy() === "hosting-contact-save" ? tr("Saving contact…") : tr("Save registrant contact")}
                     </Button>
                   </div>
@@ -4416,13 +4472,14 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
           ) : null}
 
           <div class="hosting-order-card__total">
-            <span>{tr("Total")}</span>
+            <span>{tr("Due now")}</span>
             <strong aria-live="polite">{orderPriceLoading() ? tr("Calculating…") : <PromoTotal quote={hostingPromo.quote()} micros={orderTotalMicros()} />}</strong>
           </div>
+          <OrderDue dueMicros={orderPriceLoading() ? null : orderTotalMicros()} renewalMicros={orderQuote()?.amountMicros} months={Number(orderPeriod())} balanceMicros={flow.balance()} />
 
           <OrderConsent id="hosting-order-consent" free={consentKind() === "free"} checked={hostingConsent()} onChange={(checked) => setConsentGiven(checked ? consentKind() : null)} />
 
-          <Button
+          <Button data-kh-notrack
             size="sm"
             disabled={
               !hostingConsent() ||
@@ -4446,7 +4503,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
   return (
     <Layer withBackground class="dash-section product-workspace">
       <WorkspaceActions>
-        <Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
+        <Button data-kh-track="shared_hosting.refresh" kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
       </WorkspaceActions>
       {data() && !data()!.services.length && !flow.guest ? (
         <WorkspaceFigures
@@ -4491,7 +4548,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                           <TableCell>
                             {selectedId() === service.id
                               ? <Tag type="blue" renderIcon={Checkmark}>{tr("Selected")}</Tag>
-                              : <Button kind="ghost" size="sm" onClick={() => { setSelectedId(service.id); setStats(null); setUpgradeQuote(null); }}>{tr("Manage")}</Button>}
+                              : <Button data-kh-track="shared_hosting.manage" kind="ghost" size="sm" onClick={() => { setSelectedId(service.id); setStats(null); setUpgradeQuote(null); setNeed(undefined); setManageTab(0); }}>{tr("Manage")}</Button>}
                           </TableCell>
                         </TableRow>
                       ))}
@@ -4500,12 +4557,12 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                 </TableContainer>
               ) : null}
               {selected() ? (
-                <Keyed by={`${selected()?.id}-${orderIntent()}`}><Tabs defaultSelectedIndex={orderIntent() ? 3 : 0}>
+                <Keyed by={`${selected()?.id}-${orderIntent()}`}><Tabs selectedIndex={manageTab()} onChange={({ selectedIndex }) => setManageTab(selectedIndex)}>
                   <TabList aria-label={tr("Manage {v0}", { v0: selected()!.primary_domain })} contained={false} class="hosting-manage__tabs">
-                    <Tab>{tr("Manage")}</Tab>
-                    <Tab>{tr("Billing and renewal")}</Tab>
-                    <Tab>{tr("Upgrade and storage")}</Tab>
-                    <Tab>{tr("Order another service")}</Tab>
+                    <Tab data-kh-track="shared_hosting.manage_2">{tr("Manage")}</Tab>
+                    <Tab data-kh-track="shared_hosting.billing_renewal">{tr("Billing and renewal")}</Tab>
+                    <Tab data-kh-track="shared_hosting.upgrade_storage">{tr("Upgrade and storage")}</Tab>
+                    <Tab data-kh-track="shared_hosting.order_another_service">{tr("Order another service")}</Tab>
                   </TabList>
                   <TabPanels>
                     <TabPanel class="hosting-manage__panel">
@@ -4529,12 +4586,18 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                 <p class="hosting-panel-blocked">{tr("It was not used for 30 days, so it is inactive. Its data is kept.")} {tr("If it stays inactive for 30 more days, it is deleted with its data.")}</p>
                               ) : null}
                               <div class="button-row">
-                                <Button size="sm" renderIcon={Launch} disabled={busy() === "panel"} onClick={() => void openPanel("panel")}>{selectedIsInactive() ? (busy() === "panel" ? tr("Reactivating…") : tr("Reactivate")) : tr("Open panel")}</Button>
-                                <Button kind="secondary" size="sm" renderIcon={Launch} disabled={busy() === "filemanager"} onClick={() => void openPanel("filemanager")}>{tr("File manager")}</Button>
-                                <Button kind="ghost" size="sm" disabled={busy() === "stats"} onClick={() => void loadStats(selected()!.id)}>{tr("Usage")}</Button>
+                                <Button data-kh-track="shared_hosting.reactivate" size="sm" renderIcon={Launch} disabled={busy() === "panel"} onClick={() => void openPanel("panel")}>{selectedIsInactive() ? (busy() === "panel" ? tr("Reactivating…") : tr("Reactivate")) : tr("Open panel")}</Button>
+                                <Button data-kh-track="shared_hosting.file_manager" kind="secondary" size="sm" renderIcon={Launch} disabled={busy() === "filemanager"} onClick={() => void openPanel("filemanager")}>{tr("File manager")}</Button>
+                                <Button data-kh-track="shared_hosting.usage" kind="ghost" size="sm" disabled={busy() === "stats"} onClick={() => void loadStats(selected()!.id)}>{tr("Usage")}</Button>
                               </div>
                               </>
                             )}
+                            <Show when={currentReading()}>{(current) => (
+                              <Keyed by={selected()?.id}>
+                                <StorageAdvice serviceId={selected()!.id} reading={current()} onCompare={higherPlans().length ? () => comparePlans("disk") : undefined} />
+                                <HostingNeeds reading={current()} panel={panelName(selected()!.control_panel)} canCompare={higherPlans().length > 0} onCompare={comparePlans} />
+                              </Keyed>
+                            )}</Show>
                             <Keyed by={selected()?.id}><HostingPanelLogin
                               serviceId={selected()!.id}
                               panelName={panelName(selected()!.control_panel)}
@@ -4562,7 +4625,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                 </div>
                                 <div class="hosting-usage__actions">
                                   {statusTag(stats()!.account?.status || selected()!.status)}
-                                  <Button kind="ghost" size="sm" renderIcon={Renew} disabled={busy() === "stats"} onClick={() => void loadStats(selected()!.id)}>{tr("Refresh")}</Button>
+                                  <Button data-kh-track="shared_hosting.refresh_2" kind="ghost" size="sm" renderIcon={Renew} disabled={busy() === "stats"} onClick={() => void loadStats(selected()!.id)}>{tr("Refresh")}</Button>
                                 </div>
                               </div>
                               <div class="hosting-usage__meters">
@@ -4604,7 +4667,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                         <Column sm={4} md={8} lg={16}>
                           <Tile>
                             <h3>{tr("Renewal and cancellation")}</h3>
-                            <Toggle
+                            <Toggle data-kh-track="shared_hosting.automatic_renewal"
                               id={`hosting-auto-renew-${selected()!.id}`}
                               labelText={tr("Automatic renewal")}
                               labelA={tr("Off")}
@@ -4614,7 +4677,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                               onToggle={(enabled) => void setHostingAutoRenew(enabled)}
                             />
                             {!selectedIsFree() ? (
-                              <Select id={`hosting-renew-period-${selected()!.id}`} labelText={tr("Renewal period")} value={renewMonths()} onChange={(event) => setRenewMonths(event.target.value)}>
+                              <Select data-kh-track="shared_hosting.renewal_period" id={`hosting-renew-period-${selected()!.id}`} labelText={tr("Renewal period")} value={renewMonths()} onChange={(event) => setRenewMonths(event.target.value)}>
                                 {data()!.billingPeriods.map((months) => (
                                   <SelectItem
                                     value={String(months)}
@@ -4627,7 +4690,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                             )}
                             <div class="button-row">
                               {!selectedIsFree() ? (
-                                <Button
+                                <Button data-kh-track="shared_hosting.renew_now"
                                   size="sm"
                                   disabled={busy() === "renew"}
                                   onClick={async () => {
@@ -4648,7 +4711,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                 </Button>
                               ) : null}
                               {cancellation()?.cancellationScheduled ? (
-                                <Button
+                                <Button data-kh-track="shared_hosting.keep_service"
                                   kind="secondary"
                                   size="sm"
                                   disabled={busy() === "cancel"}
@@ -4661,7 +4724,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                   {tr("Keep service")}
                                 </Button>
                               ) : (
-                                <Button
+                                <Button data-kh-track="shared_hosting.cancel_at_period_end"
                                   kind="danger--tertiary"
                                   size="sm"
                                   disabled={busy() === "cancel"}
@@ -4716,14 +4779,14 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                     <p><strong>{tr("Storage add-on at next renewal:")}</strong> {moneyMicros(storageQuote()!.nextRenewalStorageAddonMicros)} / {storageQuote()!.billingMonths} month{storageQuote()!.billingMonths === 1 ? "" : "s"}</p>
                                   </div>
                                   <div class="button-row">
-                                    <Button size="sm" disabled={busy() === "storage-add"} onClick={() => void addStorage()}>
+                                    <Button data-kh-track="shared_hosting.add_storage" size="sm" disabled={busy() === "storage-add"} onClick={() => void addStorage()}>
                                       {busy() === "storage-add" ? tr("Adding…") : payLabel(moneyMicros(storageQuote()!.chargeMicros))}
                                     </Button>
-                                    <Button kind="ghost" size="sm" onClick={() => setStorageQuote(null)}>{tr("Cancel")}</Button>
+                                    <Button data-kh-track="shared_hosting.cancel" kind="ghost" size="sm" onClick={() => setStorageQuote(null)}>{tr("Cancel")}</Button>
                                   </div>
                                 </>
                               ) : (
-                                <Button
+                                <Button data-kh-track="shared_hosting.review_gb"
                                   kind="secondary"
                                   size="sm"
                                   disabled={busy() === "storage-quote" || !selected()!.auto_renew}
@@ -4744,7 +4807,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                 : tr("Upgrades stay within the same panel and workload family. The charge is prorated for paid time remaining.")}</p>
                               <Grid>
                                 <Column sm={4} md={3} lg={6}>
-                                  <Select
+                                  <Select data-kh-track="shared_hosting.target_plan"
                                     id={`hosting-upgrade-plan-${selected()!.id}`}
                                     labelText={tr("Target plan")}
                                     value={targetPlan()}
@@ -4756,7 +4819,7 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                   </Select>
                                 </Column>
                                 <Column sm={4} md={3} lg={5}>
-                                  <Select
+                                  <Select data-kh-track="shared_hosting.support_2"
                                     id={`hosting-upgrade-support-${selected()!.id}`}
                                     labelText={tr("Support")}
                                     value={targetSupport()}
@@ -4767,14 +4830,14 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                                   </Select>
                                 </Column>
                                 <Column sm={4} md={2} lg={5}>
-                                  <Button
+                                  <Button data-kh-track="shared_hosting.calculate_upgrade"
                                     kind="secondary"
                                     size="sm"
                                     disabled={
                                       busy() === "upgrade-quote" ||
                                       !targetPlan() ||
                                       (targetPlan() === selected()!.current_plan_code && targetSupport() === selected()!.support_level) ||
-                                      Boolean(cancellation()?.cancellationScheduled)
+                                      !mayUpgrade()
                                     }
                                     onClick={() => void quoteUpgrade()}
                                   >
@@ -4784,16 +4847,21 @@ export function SharedHostingWorkspace(props: { stack?: HostingStack }) {
                               </Grid>
                               {targetPlan() ? (() => {
                                 const target = upgradePlans().find((plan) => plan.code === targetPlan());
-                                return target ? <PlanIncludedFeatures planName={target.name} features={target.features} /> : null;
+                                return target ? <>
+                                  {target.code !== currentPlan()!.code ? <PlanComparison current={currentPlan()!} target={target} price={moneyMicros} /> : null}
+                                  <PlanIncludedFeatures planName={target.name} features={target.features} />
+                                </> : null;
                               })() : null}
                               {upgradeQuote() ? (
                                 <>
                                   <div class="body-copy">
                                     <p><strong>{tr("Charge now:")}</strong> {moneyMicros(upgradeQuote()!.estimatedChargeMicros)}</p>
+                                    {selectedIsFree() ? <p><strong>{tr("Automatic renewal")}</strong> {selected()!.auto_renew ? tr("On") : tr("Off")}</p> : null}
                                     {!selectedIsFree() ? <p><strong>{tr("Paid time remaining:")}</strong> {Number(upgradeQuote()!.remainingPaidMonthsEquivalent || 0).toFixed(1)} months equivalent</p> : null}
                                     <p><strong>{tr("Next renewal:")}</strong> {moneyMicros(upgradeQuote()!.nextPeriodAmountMicros)} / {upgradeQuote()!.billingMonths} month{upgradeQuote()!.billingMonths === 1 ? "" : "s"}</p>
                                   </div>
-                                  <Button size="sm" disabled={busy() === "upgrade"} onClick={() => void upgrade()}>
+                                  <OrderDue dueMicros={upgradeQuote()!.estimatedChargeMicros} balanceMicros={upgradeBalance()} />
+                                  <Button data-kh-track="shared_hosting.upgrade_now" size="sm" disabled={busy() === "upgrade" || !mayUpgrade()} onClick={() => void upgrade()}>
                                     {busy() === "upgrade" ? tr("Upgrading…") : Number(upgradeQuote()!.estimatedChargeMicros) > 0 ? payLabel(moneyMicros(upgradeQuote()!.estimatedChargeMicros)) : tr("Upgrade now")}
                                   </Button>
                                 </>
@@ -5025,22 +5093,23 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
   // The order form: alone when the customer has no service yet, last tab otherwise.
   const resellerOrderCard = () => data() ? (
     <Tile class="hosting-order-card reseller-order-card">
+      <OrderOpened onOpen={flow.open} />
       <div class="hosting-order-card__heading">
         <div>
           <p class="hosting-order-card__eyebrow">{tr("New reseller plan")}</p>
           <h3>{tr("Choose a plan")}</h3>
           <p>{tr("Prices are paid from your KmerHosting balance. DirectAdmin access appears in this Dashboard after activation.")}</p>
         </div>
-        {flow.guest ? null : <Button kind="tertiary" size="sm" onClick={props.onSupport}>{tr("Request a demo account")}</Button>}
+        {flow.guest ? null : <Button data-kh-track="reseller_hosting.request_demo_account" kind="tertiary" size="sm" onClick={props.onSupport}>{tr("Request a demo account")}</Button>}
       </div>
 
       <div class="hosting-order-card__layout">
         <div class="hosting-order-card__configuration">
           <div class="hosting-order-card__fields reseller-order-card__fields">
-            <Select id="reseller-plan" labelText={tr("Plan")} value={planCode()} onChange={(event) => setPlanCode(event.target.value)}>
+            <Select data-kh-track="reseller_hosting.plan" id="reseller-plan" labelText={tr("Plan")} value={planCode()} onChange={(event) => setPlanCode(event.target.value)}>
               {data()!.plans.map((plan) => <SelectItem value={plan.code} text={`${plan.name} (${moneyMicros(plan.monthly_price_micros)}/month)`} />)}
             </Select>
-            <Select id="reseller-term" labelText={tr("Billing period")} value={billingMonths()} onChange={(event) => setBillingMonths(event.target.value)} helperText={/-(?:pro|agency)$/.test(planCode()) ? tr("Free .com, .net or .org domain for the first year with a 1-year plan") : tr("Free .com domain for the first year with a 1-year plan")}>
+            <Select data-kh-track="reseller_hosting.billing_period" id="reseller-term" labelText={tr("Billing period")} value={billingMonths()} onChange={(event) => setBillingMonths(event.target.value)} helperText={/-(?:pro|agency)$/.test(planCode()) ? tr("Free .com, .net or .org domain for the first year with a 1-year plan") : tr("Free .com domain for the first year with a 1-year plan")}>
               {[1, 3, 6, 12].map((months) => <SelectItem value={String(months)} text={months === 1 ? tr("Monthly") : tr("{v0} months ({v1}% off)", { v0: months, v1: months === 3 ? 5 : months === 6 ? 10 : 15 })} />)}
             </Select>
           </div>
@@ -5083,8 +5152,9 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
               <span>{tr("Due now")}</span>
               <strong aria-live="polite">{resellerDueMicros() !== null ? <PromoTotal quote={resellerPromo.quote()} micros={currentQuote()!.amountMicros} /> : tr("Calculating…")}</strong>
             </div>
+            <OrderDue dueMicros={resellerDueMicros()} renewalMicros={currentQuote()?.amountMicros} months={Number(billingMonths())} balanceMicros={flow.balance()} />
             <OrderConsent id="reseller-order-consent" checked={resellerConsent()} onChange={setResellerConsent} />
-            <Button disabled={!resellerConsent() || resellerDueMicros() === null || !primaryDomain().trim() || busy() === "purchase" || flow.finishing() || selectedPlan()!.active === false} onClick={() => void purchase()}>
+            <Button data-kh-notrack disabled={!resellerConsent() || resellerDueMicros() === null || !primaryDomain().trim() || busy() === "purchase" || flow.finishing() || selectedPlan()!.active === false} onClick={() => void purchase()}>
               {busy() === "purchase" ? tr("Submitting order…") : resellerDueMicros() !== null ? tr("Pay {v0} from balance", { v0: moneyMicros(resellerDueMicros()) }) : tr("Calculating…")}
             </Button>
             <p class="table-secondary">{tr("Eligible annual plan holders can claim the domain now or later in Domains. After the included first year, the domain renews at the standard domain price.")}</p>
@@ -5097,7 +5167,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
   return (
     <Layer withBackground class="dash-section product-workspace">
       <WorkspaceActions>
-        <Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
+        <Button data-kh-track="reseller_hosting.refresh" kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
       </WorkspaceActions>
       <WorkspaceNotice notice={notice()} onClose={() => setNotice(null)} />
       <FinishingOrder when={flow.finishing()} />
@@ -5127,7 +5197,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                               <TableCell>
                                 {selected()?.id === service.id
                                   ? <Tag type="blue" renderIcon={Checkmark}>{tr("Selected")}</Tag>
-                                  : <Button kind="ghost" size="sm" onClick={() => setSelectedId(service.id)}>{tr("Manage")}</Button>}
+                                  : <Button data-kh-track="reseller_hosting.manage" kind="ghost" size="sm" onClick={() => setSelectedId(service.id)}>{tr("Manage")}</Button>}
                               </TableCell>
                             </TableRow>
                           ))}
@@ -5140,11 +5210,11 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
               {selected() ? (
                 <Keyed by={`${selected()?.id}-${orderIntent()}`}><Tabs defaultSelectedIndex={orderIntent() ? 4 : 0}>
                   <TabList aria-label={tr("Manage {v0}", { v0: selected()!.primary_domain || selected()!.plan_name })} contained={false} class="hosting-manage__tabs">
-                    <Tab>{tr("Manage")}</Tab>
-                    <Tab>{tr("Billing and renewal")}</Tab>
-                    <Tab>{tr("Upgrade")}</Tab>
-                    <Tab>{tr("Domains")}</Tab>
-                    <Tab>{tr("Order another service")}</Tab>
+                    <Tab data-kh-track="reseller_hosting.manage_2">{tr("Manage")}</Tab>
+                    <Tab data-kh-track="reseller_hosting.billing_renewal">{tr("Billing and renewal")}</Tab>
+                    <Tab data-kh-track="reseller_hosting.upgrade">{tr("Upgrade")}</Tab>
+                    <Tab data-kh-track="reseller_hosting.domains">{tr("Domains")}</Tab>
+                    <Tab data-kh-track="reseller_hosting.order_another_service">{tr("Order another service")}</Tab>
                   </TabList>
                   <TabPanels>
                     <TabPanel class="hosting-manage__panel">
@@ -5164,8 +5234,8 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                               <p class="hosting-panel-blocked">{panelBlockedReason(selected()!.status, false)}</p>
                             ) : (
                               <div class="button-row">
-                                <Button size="sm" renderIcon={Launch} disabled={busy() === `panel:${selected()!.id}` || !selected()!.panel_username} onClick={() => void openPanel(selected()!, "panel")}>{busy() === `panel:${selected()!.id}` ? tr("Opening…") : tr("Open DirectAdmin")}</Button>
-                                <Button kind="secondary" size="sm" renderIcon={Launch} disabled={busy() === `filemanager:${selected()!.id}` || !selected()!.panel_username} onClick={() => void openPanel(selected()!, "filemanager")}>{busy() === `filemanager:${selected()!.id}` ? tr("Opening…") : tr("File manager")}</Button>
+                                <Button data-kh-track="reseller_hosting.panel" size="sm" renderIcon={Launch} disabled={busy() === `panel:${selected()!.id}` || !selected()!.panel_username} onClick={() => void openPanel(selected()!, "panel")}>{busy() === `panel:${selected()!.id}` ? tr("Opening…") : tr("Open DirectAdmin")}</Button>
+                                <Button data-kh-track="reseller_hosting.filemanager" kind="secondary" size="sm" renderIcon={Launch} disabled={busy() === `filemanager:${selected()!.id}` || !selected()!.panel_username} onClick={() => void openPanel(selected()!, "filemanager")}>{busy() === `filemanager:${selected()!.id}` ? tr("Opening…") : tr("File manager")}</Button>
                               </div>
                             )}
                             {selected()!.panel_username && ["active", "suspended"].includes(selected()!.status) ? (
@@ -5175,7 +5245,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                               <div class="hosting-dns-guide">
                                 <p class="hosting-order-card__section-title">{tr("Nameservers for your customers' domains")}</p>
                                 <p class="table-secondary">{tr("Set these nameservers at the registrar of each domain you host on this reseller account.")}</p>
-                                {selected()!.nameservers!.map((ns) => <CodeSnippet type="single" feedback={tr("Copied")}>{ns}</CodeSnippet>)}
+                                {selected()!.nameservers!.map((ns) => <CodeSnippet data-kh-notrack type="single" feedback={tr("Copied")}>{ns}</CodeSnippet>)}
                               </div>
                             ) : null}
                           </Tile>
@@ -5187,7 +5257,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                         <Column sm={4} md={8} lg={16}>
                           <Tile>
                             <h3>{tr("Renewal and cancellation")}</h3>
-                            <Toggle
+                            <Toggle data-kh-track="reseller_hosting.automatic_renewal"
                               id={`reseller-auto-renew-${selected()!.id}`}
                               labelText={tr("Automatic renewal")}
                               labelA={tr("Off")}
@@ -5200,7 +5270,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                                 enabled ? tr("Automatic renewal enabled") : tr("Automatic renewal disabled"),
                               )}
                             />
-                            <Select id={`reseller-renew-period-${selected()!.id}`} labelText={tr("Renewal period")} value={renewalMonths()} onChange={(event) => setRenewalMonths(event.target.value)}>
+                            <Select data-kh-track="reseller_hosting.renewal_period" id={`reseller-renew-period-${selected()!.id}`} labelText={tr("Renewal period")} value={renewalMonths()} onChange={(event) => setRenewalMonths(event.target.value)}>
                               {[1, 3, 6, 12].map((months) => {
                                 const amount = data()!.renewalQuotesByService?.[selected()!.id]?.[months];
                                 return <SelectItem value={String(months)} text={amount != null ? tr(months === 1 ? "{v0} month for {v1}" : "{v0} months for {v1}", { v0: months, v1: moneyMicros(amount) }) : tr(months === 1 ? "{v0} month" : "{v0} months", { v0: months })} />;
@@ -5208,12 +5278,12 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                             </Select>
                             <div class="button-row">
                               {["active", "suspended"].includes(selected()!.status) ? (
-                                <Button size="sm" disabled={busy() === `renew:${selected()!.id}` || renewalQuoteFor(selected()!) == null} onClick={() => void confirmRenew(selected()!)}>
+                                <Button data-kh-track="reseller_hosting.renew" size="sm" disabled={busy() === `renew:${selected()!.id}` || renewalQuoteFor(selected()!) == null} onClick={() => void confirmRenew(selected()!)}>
                                   {busy() === `renew:${selected()!.id}` ? tr("Renewing…") : tr("Renew now")}
                                 </Button>
                               ) : null}
                               {selected()!.status === "active" ? (selected()!.cancellation_requested_at ? (
-                                <Button
+                                <Button data-kh-track="reseller_hosting.keep_service"
                                   kind="secondary"
                                   size="sm"
                                   disabled={busy() === "cancel"}
@@ -5222,7 +5292,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                                   {tr("Keep service")}
                                 </Button>
                               ) : (
-                                <Button
+                                <Button data-kh-track="reseller_hosting.cancel_at_period_end"
                                   kind="danger--tertiary"
                                   size="sm"
                                   disabled={busy() === "cancel"}
@@ -5242,7 +5312,7 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                               )) : null}
                             </div>
                             {selected()!.cancellation_requested_at ? <p class="table-secondary">{tr("Cancellation scheduled for")} {formatDate(selected()!.cancel_at || selected()!.renews_at)}.</p> : null}
-                            <p class="table-secondary">{tr("Need more storage for your customers?")} <Button kind="ghost" size="sm" onClick={props.onSupport}>{tr("Ask Support")}</Button></p>
+                            <p class="table-secondary">{tr("Need more storage for your customers?")} <Button data-kh-track="reseller_hosting.ask_support" kind="ghost" size="sm" onClick={props.onSupport}>{tr("Ask Support")}</Button></p>
                           </Tile>
                         </Column>
                         <Column sm={4} md={8} lg={16}>
@@ -5289,8 +5359,8 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
                           );
                         })}
                         <div class="hosting-order-card__actions">
-                          <Button kind="secondary" size="sm" href="/domains/" onClick={(event: MouseEvent) => clientNav(event, "/domains/")}>{tr("Open Domains")}</Button>
-                          <Button kind="ghost" size="sm" onClick={props.onSupport}>{tr("Contact support")}</Button>
+                          <Button data-kh-track="reseller_hosting.open_domains" kind="secondary" size="sm" href="/domains/" onClick={(event: MouseEvent) => clientNav(event, "/domains/")}>{tr("Open Domains")}</Button>
+                          <Button data-kh-track="reseller_hosting.contact_support" kind="ghost" size="sm" onClick={props.onSupport}>{tr("Contact support")}</Button>
                         </div>
                         <p class="table-secondary">{tr("Additional storage is priced at $0.033/GB/month and is currently handled by KmerHosting Support.")}</p>
                       </Tile>
@@ -5360,7 +5430,7 @@ export function FreeHostingQuickStart(props: {
           <p>{tr("One free hosting service per KmerHosting account. Choose a currently available free plan, then finish setup in Shared Hosting.")}</p>
         </div>
         <WorkspaceActions>
-          <Button kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
+          <Button data-kh-track="free_hosting_quick_start.refresh" kind="ghost" size="sm" renderIcon={Renew} onClick={() => void load()} disabled={loading()}>{tr("Refresh")}</Button>
         </WorkspaceActions>
       </header>
 
@@ -5386,7 +5456,7 @@ export function FreeHostingQuickStart(props: {
                   <Tag type="cool-gray" size="sm">{claimedService()!.plan_name}</Tag>
                 </div>
               </div>
-              <Button renderIcon={Launch} onClick={props.onManage}>{tr("Manage in Shared Hosting")}</Button>
+              <Button data-kh-track="free_hosting_quick_start.manage_shared_hosting" renderIcon={Launch} onClick={props.onManage}>{tr("Manage in Shared Hosting")}</Button>
             </div>
             <p class="fh-claimed__note">{tr("Usage, login activity, reactivation and all real service controls remain in Shared Hosting.")}</p>
           </Tile>
@@ -5431,7 +5501,7 @@ export function FreeHostingQuickStart(props: {
                         <span>{hostingLimit(plan.email_accounts)} email account{Number(plan.email_accounts || 1) === 1 ? "" : "s"}</span>
                         <span>{hostingLimit(plan.databases)} database{Number(plan.databases || 1) === 1 ? "" : "s"}</span>
                       </div>
-                      <Button size="sm" disabled={!available} onClick={() => props.onSetup(plan.code)}>{available ? tr("Set up {v0}", { v0: panelLabel(plan.panel) }) : tr("Out of stock")}</Button>
+                      <Button data-kh-track="free_hosting_quick_start.set_up" size="sm" disabled={!available} onClick={() => props.onSetup(plan.code)}>{available ? tr("Set up {v0}", { v0: panelLabel(plan.panel) }) : tr("Out of stock")}</Button>
                     </Tile>
                   </Column>
                 );
@@ -5445,7 +5515,7 @@ export function FreeHostingQuickStart(props: {
             {/* Carbon notifications must not contain links, so the docs link sits below. */}
             <InlineNotification kind="info" lowContrast hideCloseButton title={tr("Free indefinitely.")} />
             <p class="plan-included__free-note">
-              <Link href={FREE_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">{tr("Learn about the inactivity rules")}</Link>
+              <Link data-kh-track="free_hosting_quick_start.learn_about_inactivity_rules" href={FREE_HOSTING_DOCS_URL} target="_blank" rel="noreferrer">{tr("Learn about the inactivity rules")}</Link>
             </p>
           </>
         )

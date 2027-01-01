@@ -15,7 +15,7 @@ export function AuthLanguageMenu(props: { locale: KmerLocale; label: string }) {
   const current = () => LOCALES.find((item) => item.code === props.locale);
   const CurrentFlag = () => <LanguageFlag emoji={current()?.flag} />;
   return (
-    <OverflowMenu
+    <OverflowMenu data-kh-track="language_menu.open"
       flipped
       class="account-auth-language"
       aria-label={`${props.label}: ${current()?.nativeLabel || props.locale}`}
@@ -25,7 +25,7 @@ export function AuthLanguageMenu(props: { locale: KmerLocale; label: string }) {
       size="sm"
     >
       {LOCALES.map((item) => (
-        <OverflowMenuItem
+        <OverflowMenuItem data-kh-track="language_menu.choose"
           class={item.code === props.locale ? "kh-language-option kh-language-option--current" : "kh-language-option"}
           onClick={() => { if (item.code !== props.locale) applyLanguage(item.code); }}
           itemText={(

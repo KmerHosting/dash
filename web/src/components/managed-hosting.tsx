@@ -98,12 +98,12 @@ export function ManagedHosting() {
 
   return <>{(selection()?.type === "kvm") ? ((
       <>
-        <div class="section-action"><Button kind="ghost" size="sm" onClick={() => setSelection(null)}>{copy().back}</Button></div>
+        <div class="section-action"><Button data-kh-track="managed_hosting.back" kind="ghost" size="sm" onClick={() => setSelection(null)}>{copy().back}</Button></div>
         <KvmServiceDetail serviceId={selection()!.id.replace(/^service:/, "")} />
       </>
     )) : (selection()?.type === "domain") ? ((
       <>
-        <div class="section-action"><Button kind="ghost" size="sm" onClick={() => setSelection(null)}>{copy().back}</Button></div>
+        <div class="section-action"><Button data-kh-track="managed_hosting.back_2" kind="ghost" size="sm" onClick={() => setSelection(null)}>{copy().back}</Button></div>
         <DomainServiceDetail domainId={selection()!.id} />
       </>
     )) : (loading()) ? (<WorkspaceSkeleton tabs={0} />) : (error()) ? (<InlineNotification kind="error" lowContrast title={copy().loadError} subtitle={error()} />) : ((
@@ -121,7 +121,7 @@ export function ManagedHosting() {
                   {item.plan ? <p class="account-service-card__plan">{item.plan}</p> : null}
                   {item.features.length ? <MetaLine class="account-service-card__renewal" items={item.features} /> : null}
                   <MetaLine class="account-service-card__renewal" items={[managementLabel(item, copy()), `${copy().nextRenewal} ${date(item.renewsAt)}`]} />
-                  {hasLiveProviderControls(item) ? <Button kind="ghost" size="sm" onClick={() => setSelection({ type: "kvm", id: item.managementId || item.id, name: item.name })}>{copy().manageVps}</Button> : null}
+                  {hasLiveProviderControls(item) ? <Button data-kh-track="managed_hosting.manage_vps" kind="ghost" size="sm" onClick={() => setSelection({ type: "kvm", id: item.managementId || item.id, name: item.name })}>{copy().manageVps}</Button> : null}
                 </Tile>
               </Column>
             ))}
@@ -141,9 +141,9 @@ export function ManagedHosting() {
                   <h3>{item.name}</h3>
                   <MetaLine class="account-service-card__renewal" items={[managementLabel(item, copy()), `${copy().expires} ${date(item.renewsAt)}`]} />
                   {isDomainPortalService(item) ? (
-                    <Button kind="ghost" size="sm" href="/domains/" onClick={(event: MouseEvent) => clientNav(event, "/domains/")}>{copy().manageDomain}</Button>
+                    <Button data-kh-track="managed_hosting.manage_domain" kind="ghost" size="sm" href="/domains/" onClick={(event: MouseEvent) => clientNav(event, "/domains/")}>{copy().manageDomain}</Button>
                   ) : hasLiveProviderControls(item) ? (
-                  <Button kind="ghost" size="sm" disabled={!item.managementId} onClick={() => item.managementId && setSelection({ type: "domain", id: item.managementId, name: item.name })}>{copy().manageDomain}</Button>
+                  <Button data-kh-track="managed_hosting.manage_domain_2" kind="ghost" size="sm" disabled={!item.managementId} onClick={() => item.managementId && setSelection({ type: "domain", id: item.managementId, name: item.name })}>{copy().manageDomain}</Button>
                   ) : null}
                 </Tile>
               </Column>

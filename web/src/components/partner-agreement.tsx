@@ -119,7 +119,7 @@ function SignaturePad(props: { onChange: (dataUrl: string | null) => void }) {
         onPointerCancel={end}
       />
       <span class="partner-sign__pad-line" aria-hidden="true" />
-      <Button kind="ghost" size="sm" renderIcon={Erase} onClick={clear}>{tr("Clear")}</Button>
+      <Button data-kh-notrack kind="ghost" size="sm" renderIcon={Erase} onClick={clear}>{tr("Clear")}</Button>
     </div>
   );
 }
@@ -213,7 +213,7 @@ export function PartnerAgreement() {
   return (
     <div class="partner-sign">
       <header class="partner-sign__header">
-        <a href="https://kmerhosting.com/partners" aria-label={tr("KmerHosting Partner Program")}>
+        <a data-kh-track="partner_agreement.kmerhosting_partner_program" href="https://kmerhosting.com/partners" aria-label={tr("KmerHosting Partner Program")}>
           <Image src="/brand/logo_transparent_blue.png" alt="KmerHosting" width={32} height={32} priority />
           <span>{tr("KmerHosting Partner Program")}</span>
         </a>
@@ -228,8 +228,8 @@ export function PartnerAgreement() {
             <p>{tr("Thank you,")} {name()}. Your signed agreement {signed()!.reference} is saved, and a copy is on its way to your inbox.</p>
             <p>{tr("KmerHosting will countersign it shortly. You will then receive the final agreement and your welcome email as an official partner.")}</p>
             <div class="partner-sign__actions">
-              <Button renderIcon={Download} href={signed()!.pdfUrl} target="_blank" rel="noreferrer">{tr("Download signed copy")}</Button>
-              <Button kind="ghost" renderIcon={Launch} href="https://kmerhosting.com/partners">{tr("Partner Program")}</Button>
+              <Button data-kh-notrack renderIcon={Download} href={signed()!.pdfUrl} target="_blank" rel="noreferrer">{tr("Download signed copy")}</Button>
+              <Button data-kh-track="partner_agreement.partner_program" kind="ghost" renderIcon={Launch} href="https://kmerhosting.com/partners">{tr("Partner Program")}</Button>
             </div>
           </Layer>
         ) : source() === "signed-out" ? (
@@ -237,23 +237,23 @@ export function PartnerAgreement() {
             <h1>{tr("Sign in to see your partner agreement")}</h1>
             <p>{tr("Sign in to your KmerHosting dashboard with the email address the agreement was sent to, or open the")} <strong>{tr("Review and sign")}</strong> link from the email we sent you.</p>
             <div class="partner-sign__actions">
-              <Button renderIcon={Launch} href={`/login/?return_to=${encodeURIComponent(typeof window === "undefined" ? "/partner-agreement/" : `${window.location.pathname}${window.location.search}`)}`}>{tr("Sign in")}</Button>
+              <Button data-kh-track="partner_agreement.sign" renderIcon={Launch} href={`/login/?return_to=${encodeURIComponent(typeof window === "undefined" ? "/partner-agreement/" : `${window.location.pathname}${window.location.search}`)}`}>{tr("Sign in")}</Button>
             </div>
           </Layer>
         ) : source() === "none" ? (
           <Layer withBackground class="partner-sign__card">
             <h1>{tr("No agreement to sign")}</h1>
             <p>{tr("There is no partner agreement waiting for your signature on this account. It may already be signed, it may have expired, or it was sent to another email address.")}</p>
-            <p>{tr("Questions? Write to")} <a href={`mailto:${CONTACT}?subject=Partner%20agreement`}>{CONTACT}</a>.</p>
+            <p>{tr("Questions? Write to")} <a data-kh-notrack href={`mailto:${CONTACT}?subject=Partner%20agreement`}>{CONTACT}</a>.</p>
             <div class="partner-sign__actions">
-              <Button kind="tertiary" href="/">{tr("Back to the dashboard")}</Button>
+              <Button data-kh-track="partner_agreement.back_dashboard" kind="tertiary" href="/">{tr("Back to the dashboard")}</Button>
             </div>
           </Layer>
         ) : error() || !agreement() ? (
           <Layer withBackground class="partner-sign__card">
             <h1>{error()?.code === "already_signed" ? tr("Already signed") : error()?.code === "link_expired" ? tr("This link has expired") : error()?.code === "agreement_unavailable" ? tr("No agreement to sign") : tr("This link cannot be used")}</h1>
             <p>{error()?.message || tr("Open the signing link from the email you received from KmerHosting.")}</p>
-            <p>{tr("Need a new link? Write to")} <a href={`mailto:${CONTACT}?subject=Partner%20agreement`}>{CONTACT}</a>.</p>
+            <p>{tr("Need a new link? Write to")} <a data-kh-notrack href={`mailto:${CONTACT}?subject=Partner%20agreement`}>{CONTACT}</a>.</p>
           </Layer>
         ) : (
           <>
@@ -280,7 +280,7 @@ export function PartnerAgreement() {
                   <iframe src={`${data()!.pdfUrl}#view=FitH`} title={tr("Partner agreement {v0}", { v0: agreement()!.reference })} />
                 </div>
                 <div class="partner-sign__actions">
-                  <Button kind="tertiary" size="sm" renderIcon={Document} href={data()!.pdfUrl} target="_blank" rel="noreferrer">{tr("Open the PDF")}</Button>
+                  <Button data-kh-notrack kind="tertiary" size="sm" renderIcon={Document} href={data()!.pdfUrl} target="_blank" rel="noreferrer">{tr("Open the PDF")}</Button>
                   <span>{agreement()!.pageCount} page{agreement()!.pageCount === 1 ? "" : "s"}. The signature page and certificate are added when you sign.</span>
                 </div>
               </section>
@@ -298,8 +298,8 @@ export function PartnerAgreement() {
                       selectedIndex={mode() === "drawn" ? 1 : 0}
                       onChange={({ name: next }) => { setMode(next === "drawn" ? "drawn" : "typed"); setSignError(""); }}
                     >
-                      <Switch name="typed" text={tr("Type")} />
-                      <Switch name="drawn" text={tr("Draw")} />
+                      <Switch data-kh-notrack name="typed" text={tr("Type")} />
+                      <Switch data-kh-notrack name="drawn" text={tr("Draw")} />
                     </ContentSwitcher>
                     {mode() === "typed" ? (
                       <div class="partner-sign__typed" aria-label={tr("Signature preview")}>
@@ -309,7 +309,7 @@ export function PartnerAgreement() {
                       <SignaturePad onChange={(value) => { setDrawn(value); setSignError(""); }} />
                     )}
                   </div>
-                  <Checkbox
+                  <Checkbox data-kh-notrack
                     id="partner-sign-agree"
                     checked={agree()}
                     onChange={(_, { checked }) => { setAgree(checked); setSignError(""); }}
@@ -317,7 +317,7 @@ export function PartnerAgreement() {
                   />
                   {signError() ? <InlineNotification kind="error" lowContrast hideCloseButton title={signError()} role="alert" /> : null}
                   {data()!.canSign === false ? <InlineNotification kind="info" lowContrast hideCloseButton role="status" title={tr("Administrator view")} subtitle={tr("Only the partner can sign this agreement.")} /> : null}
-                  <Button type="submit" renderIcon={Checkmark} disabled={signing() || data()!.canSign === false}>{signing() ? tr("Signing…") : tr("Sign the agreement")}</Button>
+                  <Button data-kh-notrack type="submit" renderIcon={Checkmark} disabled={signing() || data()!.canSign === false}>{signing() ? tr("Signing…") : tr("Sign the agreement")}</Button>
                   <p class="partner-sign__note">
                     {tr("When you sign, we record your name, the time, your IP address and browser, and a fingerprint of the document. This record is added to the PDF as a signature certificate.")}
                     {" "}{tr("Signing as")} {agreement()!.signerEmail}.

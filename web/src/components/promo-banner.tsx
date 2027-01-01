@@ -151,17 +151,17 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
       </div>
       <CampaignCountdown campaign={campaign()!} locale={locale()} onEnd={() => setCampaign(null)} />
       {code() ? (
-        <Button size="sm" kind="ghost" class="promo-banner__action" renderIcon={copied() ? Checkmark : Copy} aria-label={`${words().copy}: ${code()!}`} onClick={() => void copyCode()}>
+        <Button data-kh-track="promo_banner.copy" size="sm" kind="ghost" class="promo-banner__action" renderIcon={copied() ? Checkmark : Copy} aria-label={`${words().copy}: ${code()!}`} onClick={() => void copyCode()}>
           {copied() ? words().copied : words().copy}
         </Button>
       ) : null}
       {topUpHere() ? (
-        <Button size="sm" kind="ghost" class="promo-banner__action" renderIcon={ChevronRight} onClick={props.onTopUp}>{actionLabel()}</Button>
+        <Button data-kh-track="promo_banner.on_top_up" size="sm" kind="ghost" class="promo-banner__action" renderIcon={ChevronRight} onClick={props.onTopUp}>{actionLabel()}</Button>
       ) : link() ? (
-        <Button size="sm" kind="ghost" class="promo-banner__action" href={link()!} onClick={(event: MouseEvent) => clientNav(event, link()!)} renderIcon={ChevronRight}>{actionLabel()}</Button>
+        <Button data-kh-track="promo_banner.open" size="sm" kind="ghost" class="promo-banner__action" href={link()!} onClick={(event: MouseEvent) => clientNav(event, link()!)} renderIcon={ChevronRight}>{actionLabel()}</Button>
       ) : null}
       <span class="promo-banner__close">
-        <IconButton size="sm" kind="ghost" label={`${words().close}: ${campaign()!.label}`} align="bottom-end" onClick={hide}>
+        <IconButton data-kh-track="promo_banner.close" size="sm" kind="ghost" label={`${words().close}: ${campaign()!.label}`} align="bottom-end" onClick={hide}>
           <Close size={16} />
         </IconButton>
       </span>

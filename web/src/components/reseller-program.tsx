@@ -157,10 +157,10 @@ function ActivationPanel(props: { copy: ResellerCopy; status: PartnerStatus; onS
       </div>
       {error() && <InlineNotification kind="error" lowContrast title={props.copy.activateTitle} subtitle={error()} onCloseButtonClick={() => setError("")} />}
       <div class="reseller-program__actions">
-        <Button disabled={busy() || missing() > 0} onClick={() => void activate()}>{props.copy.activate}</Button>
+        <Button data-kh-track="activation_panel.activate" disabled={busy() || missing() > 0} onClick={() => void activate()}>{props.copy.activate}</Button>
         {missing() > 0 && <>
           <span class="reseller-program__note">{fill(props.copy.missing, { amount: usd(missing()) })}</span>
-          <Button kind="ghost" onClick={props.onAddFunds}>{props.copy.addFunds}</Button>
+          <Button data-kh-track="activation_panel.add_funds" kind="ghost" onClick={props.onAddFunds}>{props.copy.addFunds}</Button>
         </>}
       </div>
     </Layer>
@@ -338,7 +338,7 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; busy: boole
   };
 
   const partnerMonthly = (monthlyUsd: number) => monthlyUsd * (1 - props.catalog.partnerPercent / 100);
-  const planTile = (code: string, name: string, monthlyUsd: number, specs: string[]) => <RadioTile id={`reseller-plan-${code}`} value={code} class="reseller-plan">
+  const planTile = (code: string, name: string, monthlyUsd: number, specs: string[]) => <RadioTile data-kh-track="order.per_month" id={`reseller-plan-${code}`} value={code} class="reseller-plan">
     <span class="reseller-plan__name">{name}</span>
     <span class="reseller-plan__price">
       <s>{usd(monthlyUsd)}</s> <strong>{usd(partnerMonthly(monthlyUsd))}</strong> <span>{props.copy.perMonth}</span>
@@ -366,8 +366,8 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; busy: boole
     <h3>{props.copy.orderTitle}</h3>
     <Tabs selectedIndex={product() === "da" ? 0 : 1} onChange={({ selectedIndex }) => { setProduct(selectedIndex === 0 ? "da" : "vps"); setPlanCode(""); }}>
       <TabList aria-label={props.copy.orderTitle}>
-        <Tab>{props.copy.tabDa}</Tab>
-        <Tab>{props.copy.tabVps}</Tab>
+        <Tab data-kh-track="order.tab_da">{props.copy.tabDa}</Tab>
+        <Tab data-kh-track="order.tab_vps">{props.copy.tabVps}</Tab>
       </TabList>
       <TabPanels>
         <TabPanel>{group("reseller-plan-da", daTiles())}</TabPanel>
@@ -375,7 +375,7 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; busy: boole
       </TabPanels>
     </Tabs>
     <div class="reseller-program__checkout">
-      <Select id="reseller-billing-months" labelText={props.copy.billingPeriod} value={String(months())} onChange={(event) => setMonths(Number(event.target.value))}>
+      <Select data-kh-track="order.billing_period" id="reseller-billing-months" labelText={props.copy.billingPeriod} value={String(months())} onChange={(event) => setMonths(Number(event.target.value))}>
         {props.catalog.billingMonths.map((value) => <SelectItem value={String(value)} text={monthsLabel(props.copy, value)} />)}
       </Select>
       {quote() && <dl class="reseller-program__quote">
@@ -388,7 +388,7 @@ function OrderSection(props: { copy: ResellerCopy; catalog: Catalog; busy: boole
     {error() && <InlineNotification kind="error" lowContrast title={props.copy.orderTitle} subtitle={error()} onCloseButtonClick={() => setError("")} />}
     <OrderConsent id="partner-order-consent" checked={consent()} onChange={setConsent} />
     <div class="reseller-program__actions">
-      <Button disabled={props.busy || !consent() || !quote()} onClick={() => void order()}>{quote() ? payLabel(usd(quote()!.netUsd)) : props.copy.selectPlan}</Button>
+      <Button data-kh-track="order.select_plan" disabled={props.busy || !consent() || !quote()} onClick={() => void order()}>{quote() ? payLabel(usd(quote()!.netUsd)) : props.copy.selectPlan}</Button>
     </div>
     <p class="reseller-program__note">{props.copy.holdNote}</p>
   </Layer>;
@@ -456,20 +456,20 @@ function OrdersTable(props: OrdersTableProps) {
                     {note && <small class="reseller-program__note reseller-program__status-note">{note}</small>}
                   </TableCell>
                   <TableCell>{live && order.renewsAt ? day(order.renewsAt) : ""}</TableCell>
-                  <TableCell>{live && <Toggle id={`reseller-auto-renew-${order.id}`} size="sm" hideLabel labelText={props.copy.autoRenew}
+                  <TableCell>{live && <Toggle data-kh-track="orders_table.auto_renew" id={`reseller-auto-renew-${order.id}`} size="sm" hideLabel labelText={props.copy.autoRenew}
                     toggled={order.autoRenew} disabled={busy() === order.id}
                     onToggle={(checked) => void act(order.id, () => props.onAutoRenew(order.id, checked))} />}</TableCell>
                   <TableCell>{order.subdomain || ""}</TableCell>
                   <TableCell>
-                    {order.status === "pending" && <Button kind="ghost" size="sm" onClick={() => props.onCancel(order.id)}>{props.copy.cancel}</Button>}
-                    {live && <Button kind="ghost" size="sm" disabled={busy() === order.id} onClick={() => setRenewing(order)}>{props.copy.renewNow}</Button>}
+                    {order.status === "pending" && <Button data-kh-track="orders_table.cancel" kind="ghost" size="sm" onClick={() => props.onCancel(order.id)}>{props.copy.cancel}</Button>}
+                    {live && <Button data-kh-track="orders_table.renew_now" kind="ghost" size="sm" disabled={busy() === order.id} onClick={() => setRenewing(order)}>{props.copy.renewNow}</Button>}
                   </TableCell>
                 </TableRow>;
               })}
         </TableBody>
       </Table>
     </TableContainer>
-    <Modal open={renewing() !== null} modalHeading={props.copy.renewTitle} primaryButtonText={renewalUsd() > 0 ? payLabel(usd(renewalUsd())) : props.copy.renewConfirm} secondaryButtonText={props.copy.cancel}
+    <Modal data-kh-track="orders_table.renew_title" open={renewing() !== null} modalHeading={props.copy.renewTitle} primaryButtonText={renewalUsd() > 0 ? payLabel(usd(renewalUsd())) : props.copy.renewConfirm} secondaryButtonText={props.copy.cancel}
       primaryButtonDisabled={renewing() !== null && busy() === renewing()!.id} size="sm"
       onRequestClose={() => setRenewing(null)}
       onRequestSubmit={() => {
@@ -601,7 +601,7 @@ function VpsPools(props: { locale: KmerLocale }) {
         <div class="reseller-pool__head">
           <strong>{pool.planName}</strong>
           <Tag class="kh-dot" size="sm" type={active ? "green" : "gray"}>{active ? copy().poolActive : copy().poolInactive}</Tag>
-          <Button size="sm" disabled={!active || pool.free.vps < 1 || Boolean(busy())} onClick={() => setCreating(pool)}>{copy().createVps}</Button>
+          <Button data-kh-track="vps_pools.create_vps" size="sm" disabled={!active || pool.free.vps < 1 || Boolean(busy())} onClick={() => setCreating(pool)}>{copy().createVps}</Button>
         </div>
         <div class="reseller-pool__quotas">
           {bars.map((bar) => <ProgressBar size="small" label={bar.label} value={Math.min(bar.used, bar.total)} max={Math.max(bar.total, 1)}
@@ -627,17 +627,17 @@ function VpsPools(props: { locale: KmerLocale }) {
                     <TableCell><Tag class="kh-dot" size="sm" type={state.type}>{state.label}</Tag></TableCell>
                     <TableCell>
                       {vps.id && vps.status !== "deploying" && <div class="reseller-pool__actions">
-                        <Button kind="ghost" size="sm" disabled={!active || Boolean(busy())} onClick={() => setDomainsFor(vps)}>{domainsCopy().domains}</Button>
+                        <Button data-kh-track="vps_pools.domains" kind="ghost" size="sm" disabled={!active || Boolean(busy())} onClick={() => setDomainsFor(vps)}>{domainsCopy().domains}</Button>
                       </div>}
                       {vps.id && <div class="reseller-pool__actions">
-                        {vps.status === "stopped" && <Button kind="ghost" size="sm" disabled={!canAct} onClick={() => void powerAction(vps, "start")}>{copy().start}</Button>}
+                        {vps.status === "stopped" && <Button data-kh-track="vps_pools.start" kind="ghost" size="sm" disabled={!canAct} onClick={() => void powerAction(vps, "start")}>{copy().start}</Button>}
                         {vps.status === "running" && <>
-                          <Button kind="ghost" size="sm" disabled={!canAct} onClick={() => void powerAction(vps, "stop")}>{copy().stop}</Button>
-                          <Button kind="ghost" size="sm" disabled={!canAct} onClick={() => void powerAction(vps, "restart")}>{copy().restart}</Button>
-                          <Button kind="ghost" size="sm" disabled={!canAct} onClick={() => setPasswordFor(vps)}>{copy().setPassword}</Button>
-                          <Button kind="ghost" size="sm" disabled={!canAct} onClick={() => void openTerminal(vps)}>{copy().terminal}</Button>
+                          <Button data-kh-track="vps_pools.stop" kind="ghost" size="sm" disabled={!canAct} onClick={() => void powerAction(vps, "stop")}>{copy().stop}</Button>
+                          <Button data-kh-track="vps_pools.restart" kind="ghost" size="sm" disabled={!canAct} onClick={() => void powerAction(vps, "restart")}>{copy().restart}</Button>
+                          <Button data-kh-notrack kind="ghost" size="sm" disabled={!canAct} onClick={() => setPasswordFor(vps)}>{copy().setPassword}</Button>
+                          <Button data-kh-track="vps_pools.terminal" kind="ghost" size="sm" disabled={!canAct} onClick={() => void openTerminal(vps)}>{copy().terminal}</Button>
                         </>}
-                        {vps.status !== "deploying" && <Button kind="danger--ghost" size="sm" disabled={!canAct} onClick={() => setDeleting({ pool, vps })}>{copy().delete}</Button>}
+                        {vps.status !== "deploying" && <Button data-kh-track="vps_pools.delete" kind="danger--ghost" size="sm" disabled={!canAct} onClick={() => setDeleting({ pool, vps })}>{copy().delete}</Button>}
                       </div>}
                     </TableCell>
                   </TableRow>;
@@ -654,7 +654,7 @@ function VpsPools(props: { locale: KmerLocale }) {
       onClose={() => { setDomainsFor(null); void load().catch(() => undefined); }} />}
     {passwordFor() && <PoolPasswordModal copy={copy()} vps={passwordFor()!} onClose={() => setPasswordFor(null)}
       onSaved={() => { setPasswordFor(null); setMessage(copy().passwordSaved); }} />}
-    <Modal open={Boolean(deleting())} danger size="sm"
+    <Modal data-kh-track="vps_pools.delete_title" open={Boolean(deleting())} danger size="sm"
       modalHeading={deleting() ? fill(copy().deleteTitle, { hostname: deleting()!.vps.hostname }) : ""}
       primaryButtonText={copy().delete} secondaryButtonText={copy().cancel} primaryButtonDisabled={Boolean(busy())}
       onRequestClose={() => setDeleting(null)}
@@ -702,7 +702,7 @@ function CreateVpsModal(props: {
     }
   };
   const numberValue = (value: number | string) => Number(value);
-  return <Modal open size="sm" modalHeading={`${props.copy.createVps}: ${props.pool.planName}`} primaryButtonText={props.copy.create} secondaryButtonText={props.copy.cancel}
+  return <Modal data-kh-track="create_vps_modal.create_vps" open size="sm" modalHeading={`${props.copy.createVps}: ${props.pool.planName}`} primaryButtonText={props.copy.create} secondaryButtonText={props.copy.cancel}
     primaryButtonDisabled={!valid() || busy()} onRequestClose={props.onClose} onRequestSubmit={() => void submit()}>
     <div class="reseller-pool__form">
       <p class="reseller-program__note">{props.pool.free.vps >= 1
@@ -711,7 +711,7 @@ function CreateVpsModal(props: {
       <TextInput id="pool-vps-hostname" labelText={props.copy.hostname} helperText={props.copy.hostnameRule} value={hostname()} maxLength={48}
         invalid={hostname().length > 0 && !POOL_HOSTNAME.test(hostname())} invalidText={props.copy.hostnameRule}
         onChange={(event) => setHostname(event.target.value.toLowerCase().trim())} />
-      <Select id="pool-vps-distro" labelText={props.copy.distro} value={distro()} onChange={(event) => setDistro(event.target.value)}>
+      <Select data-kh-track="create_vps_modal.distro" id="pool-vps-distro" labelText={props.copy.distro} value={distro()} onChange={(event) => setDistro(event.target.value)}>
         {props.distros.map((name) => <SelectItem value={name} text={name} />)}
       </Select>
       <NumberInput id="pool-vps-ram" label={props.copy.ramMb} min={props.minRamMb} max={props.pool.free.ramMb} step={256} value={ramMb()}
@@ -745,7 +745,7 @@ function PoolPasswordModal(props: { copy: ResellerPoolsCopy; vps: PoolVps; onClo
       setBusy(false);
     }
   };
-  return <Modal open size="sm" modalHeading={fill(props.copy.passwordTitle, { hostname: props.vps.hostname })} primaryButtonText={props.copy.save} secondaryButtonText={props.copy.cancel}
+  return <Modal data-kh-notrack open size="sm" modalHeading={fill(props.copy.passwordTitle, { hostname: props.vps.hostname })} primaryButtonText={props.copy.save} secondaryButtonText={props.copy.cancel}
     primaryButtonDisabled={!poolPasswordValid(password()) || busy()} onRequestClose={props.onClose} onRequestSubmit={() => void submit()}>
     <div class="reseller-pool__form">
       <PasswordInput id="pool-vps-new-password" labelText={props.copy.rootPassword} helperText={props.copy.passwordRule} value={password()} autocomplete="new-password"
@@ -862,7 +862,7 @@ function PoolDomainsModal(props: {
 
   
 
-  return <>{(mode().kind === "own") ? (<Modal open size="md" modalHeading={props.copy.addOwn} primaryButtonText={props.copy.add} secondaryButtonText={props.copy.back}
+  return <>{(mode().kind === "own") ? (<Modal data-kh-track="pool_domains_modal.add_own" open size="md" modalHeading={props.copy.addOwn} primaryButtonText={props.copy.add} secondaryButtonText={props.copy.back}
       primaryButtonDisabled={!checked() || !validPort(port()) || busy()} onRequestClose={props.onClose} onSecondarySubmit={back}
       onRequestSubmit={() => void addOwn()}>
       <div class="reseller-pool__form">
@@ -882,13 +882,13 @@ function PoolDomainsModal(props: {
         <NumberInput id="pool-domain-port" label={props.copy.port} helperText={props.copy.portRule} min={1} max={65535} step={1} value={port()}
           invalidText={props.copy.portRule} onChange={(_event, { value }) => setPort(Number(value))} />
         <div class="reseller-pool__actions">
-          <Button kind="tertiary" size="sm" disabled={!domainValid() || busy()} onClick={() => void checkDns()}>{props.copy.checkDns}</Button>
+          <Button data-kh-track="pool_domains_modal.check_dns" kind="tertiary" size="sm" disabled={!domainValid() || busy()} onClick={() => void checkDns()}>{props.copy.checkDns}</Button>
         </div>
         {check() && check()!.domain === cleanDomain() && <Tag class="kh-dot" size="md" type={check()!.points ? "green" : "red"}>
           {check()!.points ? fill(props.copy.dnsReady, { domain: check()!.domain }) : fill(props.copy.dnsNotReady, { domain: check()!.domain, found: check()!.addresses.join(", ") || props.copy.noRecord })}
         </Tag>}
       </div>
-    </Modal>) : (mode().kind === "port") ? (<Modal open size="sm" modalHeading={fill(props.copy.portTitle, { domain: (mode() as { domain: PoolDomain }).domain.domain })} primaryButtonText={props.copy.save} secondaryButtonText={props.copy.back}
+    </Modal>) : (mode().kind === "port") ? (<Modal data-kh-track="pool_domains_modal.port_title" open size="sm" modalHeading={fill(props.copy.portTitle, { domain: (mode() as { domain: PoolDomain }).domain.domain })} primaryButtonText={props.copy.save} secondaryButtonText={props.copy.back}
       primaryButtonDisabled={!validPort(port()) || port() === (mode() as { domain: PoolDomain }).domain.targetPort || busy()} onRequestClose={props.onClose} onSecondarySubmit={back}
       onRequestSubmit={() => void savePort((mode() as { domain: PoolDomain }).domain)}>
       <div class="reseller-pool__form">
@@ -896,11 +896,11 @@ function PoolDomainsModal(props: {
         <NumberInput id="pool-domain-new-port" label={props.copy.port} helperText={props.copy.portRule} min={1} max={65535} step={1} value={port()}
           invalidText={props.copy.portRule} onChange={(_event, { value }) => setPort(Number(value))} />
       </div>
-    </Modal>) : (mode().kind === "delete") ? (<Modal open danger size="sm" modalHeading={fill(props.copy.deleteTitle, { domain: (mode() as { domain: PoolDomain }).domain.domain })} primaryButtonText={props.copy.delete} secondaryButtonText={props.copy.back}
+    </Modal>) : (mode().kind === "delete") ? (<Modal data-kh-track="pool_domains_modal.delete_title" open danger size="sm" modalHeading={fill(props.copy.deleteTitle, { domain: (mode() as { domain: PoolDomain }).domain.domain })} primaryButtonText={props.copy.delete} secondaryButtonText={props.copy.back}
       primaryButtonDisabled={busy()} onRequestClose={props.onClose} onSecondarySubmit={back} onRequestSubmit={() => void remove((mode() as { domain: PoolDomain }).domain)}>
       {notices()}
       <p>{props.copy.deleteBody}</p>
-    </Modal>) : (<Modal open passiveModal size="lg" modalHeading={fill(props.copy.title, { hostname: props.hostname })} onRequestClose={props.onClose}>
+    </Modal>) : (<Modal data-kh-track="pool_domains_modal.free_kmerhosting_subdomains_no" open passiveModal size="lg" modalHeading={fill(props.copy.title, { hostname: props.hostname })} onRequestClose={props.onClose}>
     <div class="reseller-pool__form">
       {notices()}
       {!data() && !error() && <SkeletonText paragraph lineCount={3} />}
@@ -908,7 +908,7 @@ function PoolDomainsModal(props: {
         <div class="reseller-pool__head">
           <span class="reseller-program__note">{tr("Free KmerHosting subdomains are no longer available. Use your own domain.")}</span>
           {editable() && <div class="reseller-pool__actions">
-            <Button size="sm" disabled={busy()} onClick={() => { setDomain(""); setPort(80); setCheck(null); setError(""); setMessage(""); setMode({ kind: "own" }); }}>{props.copy.addOwn}</Button>
+            <Button data-kh-track="pool_domains_modal.add_own_2" size="sm" disabled={busy()} onClick={() => { setDomain(""); setPort(80); setCheck(null); setError(""); setMessage(""); setMode({ kind: "own" }); }}>{props.copy.addOwn}</Button>
           </div>}
         </div>
         <TableContainer>
@@ -927,7 +927,7 @@ function PoolDomainsModal(props: {
                     : row.dnsPoints ? { label: props.copy.dnsOk, type: "green" as const } : { label: props.copy.dnsWrong, type: "red" as const };
                   return <TableRow>
                     <TableCell>
-                      {row.status === "active" ? <a href={`https://${row.domain}`} target="_blank" rel="noopener noreferrer">{row.domain}</a> : row.domain}
+                      {row.status === "active" ? <a data-kh-notrack href={`https://${row.domain}`} target="_blank" rel="noopener noreferrer">{row.domain}</a> : row.domain}
                       <br /><span class="reseller-program__note">{row.free ? (row.auto ? props.copy.typeAuto : props.copy.typeFree) : props.copy.typeCustom}</span>
                       {row.error && <><br /><span class="reseller-program__note">{row.error}</span></>}
                     </TableCell>
@@ -937,9 +937,9 @@ function PoolDomainsModal(props: {
                     <TableCell><Tag class="kh-dot" size="sm" type={row.https ? "green" : "gray"}>{row.https ? props.copy.httpsOn : props.copy.httpsOff}</Tag></TableCell>
                     {editable() && <TableCell>
                       <div class="reseller-pool__actions">
-                        {row.status === "active" && <Button kind="ghost" size="sm" disabled={busy()}
+                        {row.status === "active" && <Button data-kh-track="pool_domains_modal.change_port" kind="ghost" size="sm" disabled={busy()}
                           onClick={() => { setPort(row.targetPort); setError(""); setMessage(""); setMode({ kind: "port", domain: row }); }}>{props.copy.changePort}</Button>}
-                        {row.status !== "deleting" && <Button kind="danger--ghost" size="sm" disabled={busy()}
+                        {row.status !== "deleting" && <Button data-kh-track="pool_domains_modal.delete" kind="danger--ghost" size="sm" disabled={busy()}
                           onClick={() => { setError(""); setMessage(""); setMode({ kind: "delete", domain: row }); }}>{props.copy.delete}</Button>}
                       </div>
                     </TableCell>}

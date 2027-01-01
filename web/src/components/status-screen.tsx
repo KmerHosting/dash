@@ -53,7 +53,7 @@ export function StatusScreen(props: StatusScreenProps) {
         {(props.actions ?? []).length ? (
           <div class="kh-status__actions">
             {(props.actions ?? []).map((action) => (
-              <Button
+              <Button data-kh-track="status.on_click"
                 kind={action.kind ?? 'primary'}
                 href={action.href}
                 onClick={action.onClick}

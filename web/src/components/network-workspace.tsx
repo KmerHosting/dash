@@ -117,7 +117,7 @@ function CopyValue(props: { value: string }) {
   return (
     <span class="network-copy">
       <code>{props.value}</code>
-      <CopyButton size="sm" align="top" feedback={tr("Copied")} iconDescription={tr("Copy")} onClick={() => void navigator.clipboard?.writeText(props.value)} />
+      <CopyButton data-kh-notrack size="sm" align="top" feedback={tr("Copied")} iconDescription={tr("Copy")} onClick={() => void navigator.clipboard?.writeText(props.value)} />
     </span>
   );
 }
@@ -158,7 +158,7 @@ export function IpAddressesView(props: { onOpenLxc: (path: string) => void; onOr
             <h3>{tr("IP addresses")}</h3>
             <p>{tr("Every address used by your services, with the server it belongs to. Use the public address in DNS A records and to connect.")}</p>
           </div>
-          <Button kind="ghost" size="sm" renderIcon={Renew} disabled={__network.loading} onClick={() => void __network.load()}>{tr("Refresh")}</Button>
+          <Button data-kh-track="ip_addresses.refresh" kind="ghost" size="sm" renderIcon={Renew} disabled={__network.loading} onClick={() => void __network.load()}>{tr("Refresh")}</Button>
         </div>
         {ips().length ? (
           <TableContainer>
@@ -193,7 +193,7 @@ export function IpAddressesView(props: { onOpenLxc: (path: string) => void; onOr
                       {ip.location || ip.hostName ? <span class="network-muted network-block">{[ip.location, ip.hostName].filter(Boolean).join(" · ")}</span> : null}
                     </TableCell>
                     <TableCell>
-                      {ip.lxcInstanceId ? <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpenLxc(`/dashboard/instances/${ip.lxcInstanceId}`)}>{tr("Open server")}</Button> : null}
+                      {ip.lxcInstanceId ? <Button data-kh-track="ip_addresses.open_server" kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpenLxc(`/dashboard/instances/${ip.lxcInstanceId}`)}>{tr("Open server")}</Button> : null}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -203,7 +203,7 @@ export function IpAddressesView(props: { onOpenLxc: (path: string) => void; onOr
         ) : (
           <div class="network-empty">
             <p>{tr("No IP address yet. An address appears here as soon as you have a hosting plan or a server.")}</p>
-            <Button size="sm" onClick={props.onOrder}>{tr("Order a server")}</Button>
+            <Button data-kh-track="ip_addresses.order_server" size="sm" onClick={props.onOrder}>{tr("Order a server")}</Button>
           </div>
         )}
       </Tile>
@@ -274,11 +274,11 @@ export function SslCertificatesView(props: { onOpenLxc: (path: string) => void; 
   ].filter((group) => group.items.length));
 
   const action = (cert: NetworkCertificate) => cert.source === "hosting" ? (
-    <Button kind="ghost" size="sm" renderIcon={Launch} disabled={busy() === cert.domain} onClick={() => void openPanel(cert)}>{tr("Manage")}</Button>
+    <Button data-kh-track="ssl_certificates.manage" kind="ghost" size="sm" renderIcon={Launch} disabled={busy() === cert.domain} onClick={() => void openPanel(cert)}>{tr("Manage")}</Button>
   ) : cert.source === "vps-domain" && cert.lxcInstanceId ? (
-    <Button kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpenLxc(`/dashboard/instances/${cert.lxcInstanceId}`)}>{tr("Manage")}</Button>
+    <Button data-kh-track="ssl_certificates.manage_2" kind="ghost" size="sm" renderIcon={Launch} onClick={() => props.onOpenLxc(`/dashboard/instances/${cert.lxcInstanceId}`)}>{tr("Manage")}</Button>
   ) : (
-    <Button kind="ghost" size="sm" onClick={props.onNavigateDomains}>{tr("Connect domain")}</Button>
+    <Button data-kh-track="ssl_certificates.connect_domain" kind="ghost" size="sm" onClick={props.onNavigateDomains}>{tr("Connect domain")}</Button>
   );
 
   return <>{(__network.loading && !__network.data) ? (<div class="ssl-page"><PanelSkeleton lines={4} /><PanelSkeleton lines={3} /></div>) : ((
@@ -290,7 +290,7 @@ export function SslCertificatesView(props: { onOpenLxc: (path: string) => void; 
           <h2>{tr("SSL certificates")}</h2>
           {certs().length ? <p>{tr("Secure right now")}: {secure()} / {certs().length}</p> : null}
         </div>
-        <Button kind="ghost" size="sm" renderIcon={Renew} disabled={__network.loading} onClick={() => void __network.load()}>{__network.loading ? tr("Checking...") : tr("Check again")}</Button>
+        <Button data-kh-track="ssl_certificates.check_again" kind="ghost" size="sm" renderIcon={Renew} disabled={__network.loading} onClick={() => void __network.load()}>{__network.loading ? tr("Checking...") : tr("Check again")}</Button>
       </div>
       {groups().map((group) => (
         <section class="ssl-group">
@@ -315,11 +315,11 @@ export function SslCertificatesView(props: { onOpenLxc: (path: string) => void; 
         <div class="vps-empty">
           <Certificate size={48} aria-hidden="true" />
           <p>{tr("No domain yet. Add a domain to your hosting or your VPS and its free certificate appears here.")}</p>
-          <Button size="sm" onClick={props.onNavigateDomains}>{tr("Go to domains")}</Button>
+          <Button data-kh-track="ssl_certificates.go_domains" size="sm" onClick={props.onNavigateDomains}>{tr("Go to domains")}</Button>
         </div>
       ) : null}
       <Accordion>
-        <AccordionItem title={tr("How SSL works at KmerHosting")}>
+        <AccordionItem data-kh-track="ssl_certificates.how_ssl_works_at" title={tr("How SSL works at KmerHosting")}>
           <ul class="ssl-help">
             <li>{tr("Shared hosting: AutoSSL in cPanel or DirectAdmin issues a free certificate once the domain points to the hosting server. Install your own certificate from the panel if you need one.")}</li>
             <li>{tr("VPS Server: each domain added on the server page gets a free Let's Encrypt certificate, renewed automatically.")}</li>

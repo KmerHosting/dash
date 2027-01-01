@@ -102,7 +102,7 @@ export function EmailAliasesCard(props: { serviceId: string; domain: string; onN
         <TextInput id="email-alias-destinations" labelText={tr("Deliver to")} value={destinations()} onChange={(event) => setDestinations(event.target.value)} placeholder="name@example.com" helperText={tr("Separate several addresses with commas.")} />
       </div>
       <div class="button-row">
-        <Button size="sm" renderIcon={Add} disabled={!localPart().trim() || !parsed().length || parsed().length > 10 || busy() === "create"} onClick={() => void create()}>
+        <Button data-kh-notrack size="sm" renderIcon={Add} disabled={!localPart().trim() || !parsed().length || parsed().length > 10 || busy() === "create"} onClick={() => void create()}>
           {busy() === "create" ? tr("Creating…") : tr("Create alias")}
         </Button>
       </div>
@@ -116,7 +116,7 @@ export function EmailAliasesCard(props: { serviceId: string; domain: string; onN
                   <TableCell><strong>{alias.email}</strong></TableCell>
                   <TableCell>{alias.destination.join(", ")}</TableCell>
                   <TableCell>
-                    <Button kind="danger--ghost" size="sm" renderIcon={TrashCan} disabled={busy() === `delete:${alias.email}`} onClick={() => void remove(alias)}>{tr("Delete")}</Button>
+                    <Button data-kh-notrack kind="danger--ghost" size="sm" renderIcon={TrashCan} disabled={busy() === `delete:${alias.email}`} onClick={() => void remove(alias)}>{tr("Delete")}</Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -187,15 +187,15 @@ export function EmailForwardersCard(props: { mailboxes: Array<{ id: string; emai
     <Tile>
       <h3>{tr("Forwarders")}</h3>
       <p class="table-secondary">{tr("Forward the mail received by a mailbox to other addresses. Up to 10 addresses per mailbox.")}</p>
-      <Select id="email-forwarder-mailbox" labelText={tr("Mailbox")} value={activeId()} onChange={(event) => setMailboxId(event.target.value)}>
+      <Select data-kh-notrack id="email-forwarder-mailbox" labelText={tr("Mailbox")} value={activeId()} onChange={(event) => setMailboxId(event.target.value)}>
         {props.mailboxes.map((mailbox) => <SelectItem value={mailbox.id} text={mailbox.email} />)}
       </Select>
       <div class="hosting-order-card__fields">
         <TextInput id="email-forwarder-destination" labelText={tr("Forward to")} value={destination()} onChange={(event) => setDestination(event.target.value)} placeholder="name@example.com" />
       </div>
-      <Checkbox id="email-forwarder-keep" labelText={tr("Keep a copy in this mailbox")} checked={keepCopy()} onChange={(_, { checked }) => setKeepCopy(checked)} />
+      <Checkbox data-kh-notrack id="email-forwarder-keep" labelText={tr("Keep a copy in this mailbox")} checked={keepCopy()} onChange={(_, { checked }) => setKeepCopy(checked)} />
       <div class="button-row">
-        <Button size="sm" renderIcon={Add} disabled={!destination().trim() || full() || busy() === "add" || loading()} onClick={() => void add()}>
+        <Button data-kh-notrack size="sm" renderIcon={Add} disabled={!destination().trim() || full() || busy() === "add" || loading()} onClick={() => void add()}>
           {busy() === "add" ? tr("Adding…") : tr("Add forwarding address")}
         </Button>
       </div>
@@ -208,7 +208,7 @@ export function EmailForwardersCard(props: { mailboxes: Array<{ id: string; emai
                 <TableRow>
                   <TableCell>{address}</TableCell>
                   <TableCell>
-                    <Button kind="danger--ghost" size="sm" renderIcon={TrashCan} disabled={busy() === `remove:${address}`} onClick={() => void remove(address)}>{tr("Remove")}</Button>
+                    <Button data-kh-notrack kind="danger--ghost" size="sm" renderIcon={TrashCan} disabled={busy() === `remove:${address}`} onClick={() => void remove(address)}>{tr("Remove")}</Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -308,7 +308,7 @@ export function EmailLifecycleCard(props: {
           ? tr("Cancellation scheduled for {v0}.", { v0: day(props.service.cancel_at || props.service.renews_at) })
           : tr("Renews {v0} for {v1}.", { v0: day(props.service.renews_at), v1: usd(props.renewalPrice) })}
       </p>
-      <Toggle
+      <Toggle data-kh-track="email_lifecycle.automatic_renewal"
         id={`email-auto-renew-${props.service.id}`}
         labelText={tr("Automatic renewal")}
         labelA={tr("Off")}
@@ -324,16 +324,16 @@ export function EmailLifecycleCard(props: {
       />
       <div class="button-row">
         {renewable() ? (
-          <Button size="sm" disabled={Boolean(busy())} onClick={() => void renew()}>
+          <Button data-kh-track="email_lifecycle.renew_now" size="sm" disabled={Boolean(busy())} onClick={() => void renew()}>
             {busy() === "renew" ? tr("Renewing…") : tr("Renew now")}
           </Button>
         ) : null}
         {props.service.status === "active" ? (cancelling() ? (
-          <Button kind="secondary" size="sm" disabled={Boolean(busy())} onClick={() => void run("revoke", { action: "revoke_service_cancellation", serviceId: props.service.id }, tr("Cancellation revoked"), tr("Unable to revoke the cancellation"))}>
+          <Button data-kh-track="email_lifecycle.keep_service" kind="secondary" size="sm" disabled={Boolean(busy())} onClick={() => void run("revoke", { action: "revoke_service_cancellation", serviceId: props.service.id }, tr("Cancellation revoked"), tr("Unable to revoke the cancellation"))}>
             {tr("Keep service")}
           </Button>
         ) : (
-          <Button kind="danger--tertiary" size="sm" disabled={Boolean(busy())} onClick={() => void cancel()}>
+          <Button data-kh-track="email_lifecycle.cancel_at_period_end" kind="danger--tertiary" size="sm" disabled={Boolean(busy())} onClick={() => void cancel()}>
             {tr("Cancel at period end")}
           </Button>
         )) : null}

@@ -27,7 +27,7 @@ function Copyable(props: { value: string }) {
   return (
     <span class="instant-record__value">
       <code>{props.value}</code>
-      <CopyButton size="sm" align="top" feedback={tr("Copied")} iconDescription={tr("Copy")} onClick={() => void navigator.clipboard?.writeText(props.value)} />
+      <CopyButton data-kh-notrack size="sm" align="top" feedback={tr("Copied")} iconDescription={tr("Copy")} onClick={() => void navigator.clipboard?.writeText(props.value)} />
     </span>
   );
 }
@@ -52,7 +52,7 @@ function DomainHelp(props: { id: string; ipv4?: string }) {
   });
   return (
     <div class="instant-domain-help" ref={root}>
-      <button ref={button} type="button" class="instant-domain-help__button" aria-label={tr("How to set up your domain")} title={tr("How to set up your domain")}
+      <button data-kh-track="domain_help.how_set_up_domain" ref={button} type="button" class="instant-domain-help__button" aria-label={tr("How to set up your domain")} title={tr("How to set up your domain")}
         aria-expanded={open()} aria-controls={`${props.id}-help`} onClick={() => setOpen(!open())}>
         <Information size={16} />
       </button>
@@ -149,7 +149,7 @@ export function ProjectDomain(props: { project: InstantProject; disabled: boolea
     <Tile class="instant-panel">
       <h3>{tr("Domain")}</h3>
       <Show when={props.project.domain}>
-        <p><a href={`https://${props.project.domain}`} target="_blank" rel="noopener noreferrer">{props.project.domain}</a></p>
+        <p><a data-kh-notrack href={`https://${props.project.domain}`} target="_blank" rel="noopener noreferrer">{props.project.domain}</a></p>
         <Show when={props.project.freeAddress && !setup()}><p class="instant-muted">{tr("Your project is online on a free address. You can move it to your own domain.")}</p></Show>
       </Show>
       <Show when={domainPending(setup()) && !editing()}>
@@ -176,12 +176,12 @@ export function ProjectDomain(props: { project: InstantProject; disabled: boolea
           <Show when={error()}><p class="instant-error-text">{error()}</p></Show>
           <div class="database-hosting__actions instant-domain-actions">
             <Show when={domainPending(setup()) && setup()!.status !== "issuing"}>
-              <Button size="sm" renderIcon={Renew} disabled={locked()} onClick={() => void save()}>{tr("Check again")}</Button>
+              <Button data-kh-track="project_domain.check_again" size="sm" renderIcon={Renew} disabled={locked()} onClick={() => void save()}>{tr("Check again")}</Button>
             </Show>
             <Show when={domainOver(setup())}>
-              <Button size="sm" renderIcon={Renew} disabled={locked()} onClick={() => void save(setup()!.domain)}>{tr("Start again")}</Button>
+              <Button data-kh-track="project_domain.start_again" size="sm" renderIcon={Renew} disabled={locked()} onClick={() => void save(setup()!.domain)}>{tr("Start again")}</Button>
             </Show>
-            <Button kind="tertiary" size="sm" disabled={locked()} onClick={edit}>{tr("Change domain")}</Button>
+            <Button data-kh-track="project_domain.change_domain" kind="tertiary" size="sm" disabled={locked()} onClick={edit}>{tr("Change domain")}</Button>
             <Show when={domainPending(setup()) && setup()!.checkedAt}><span class="instant-muted instant-small">{tr("Last check: {date}", { date: new Date(setup()!.checkedAt!).toLocaleTimeString() })}</span></Show>
           </div>
         </>
@@ -190,8 +190,8 @@ export function ProjectDomain(props: { project: InstantProject; disabled: boolea
           <DomainField id="instant-project-domain" value={domain()} error={error()} ipv4={setup()?.ipv4} disabled={saving()} onInput={setDomain} />
           <Show when={props.project.domain}><p class="instant-muted instant-small">{tr("The current address stays online until the new domain is ready.")}</p></Show>
           <div class="database-hosting__actions">
-            <Button type="submit" size="sm" disabled={locked()}>{tr("Use this domain")}</Button>
-            <Show when={props.project.domain || setup()}><Button kind="ghost" size="sm" onClick={() => { setEditing(false); setError(""); }}>{tr("Cancel")}</Button></Show>
+            <Button data-kh-track="project_domain.use_domain" type="submit" size="sm" disabled={locked()}>{tr("Use this domain")}</Button>
+            <Show when={props.project.domain || setup()}><Button data-kh-track="project_domain.cancel" kind="ghost" size="sm" onClick={() => { setEditing(false); setError(""); }}>{tr("Cancel")}</Button></Show>
           </div>
         </form>
       </Show>

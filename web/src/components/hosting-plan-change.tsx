@@ -3,6 +3,7 @@ import { Button, Column, Grid, InlineNotification, Select, SelectItem, Table, Ta
 import { dashProduct, DashAuthError } from "@/lib/dash-auth-api";
 import { useConfirm } from "@/lib/confirm";
 import { createPaidActions, payLabel, type PaidAction } from "@/lib/paid-action";
+import { countUpgrade, type Need } from "@/lib/hosting-advice";
 import { tr } from "@/lib/ui-i18n";
 import { SectionSkeleton } from "@/components/loading-skeletons";
 
@@ -51,12 +52,14 @@ export function hostingUpgrade(input: {
   /** Shared Hosting only. */
   support?: string;
   amountMicros?: number;
+  /** What the customer was missing, for the statistics. */
+  need?: string;
 }): PaidAction {
   const body = { serviceId: input.service.id, targetPlanCode: input.planCode, ...(input.support ? { targetSupportLevel: input.support } : {}) };
   return {
     kind: "hosting-upgrade",
     target: input.service.id,
-    params: { planCode: input.planCode, support: input.support ?? "" },
+    params: { planCode: input.planCode, support: input.support ?? "", need: input.need ?? "" },
     state: () => `${input.service.current_plan_code}:${input.service.support_level ?? ""}`,
     amountMicros: input.amountMicros ?? 0,
     price: async () => (await dashProduct<UpgradeQuote>("hosting", "management", "/upgrade/quote", body)).estimatedChargeMicros,
@@ -65,6 +68,7 @@ export function hostingUpgrade(input: {
     busy: "upgrade",
     success: { title: tr("Hosting plan upgraded") },
     failure: tr("Unable to upgrade"),
+    ended: (outcome) => countUpgrade((input.need || undefined) as Need | undefined, "plan", outcome, input.planCode),
   };
 }
 
@@ -180,20 +184,20 @@ export function HostingPlanChangeCard(props: {
       </p>
       <Grid>
         <Column sm={4} md={3} lg={6}>
-          <Select id={`hosting-${props.mode}-plan-${props.serviceId}`} labelText={tr("Target plan")} value={targetCode()} onChange={(event) => { setTarget(event.target.value); reset(); }}>
+          <Select data-kh-track="hosting_plan_change.target_plan" id={`hosting-${props.mode}-plan-${props.serviceId}`} labelText={tr("Target plan")} value={targetCode()} onChange={(event) => { setTarget(event.target.value); reset(); }}>
             {candidates().map((plan) => <SelectItem value={plan.code} text={`${plan.name} (${usd(plan.monthly_price_micros)}/mo)`} />)}
           </Select>
         </Column>
         {props.supportLevels ? (
           <Column sm={4} md={3} lg={5}>
-            <Select id={`hosting-${props.mode}-support-${props.serviceId}`} labelText={tr("Support")} value={support()} onChange={(event) => { setSupport(event.target.value); reset(); }}>
+            <Select data-kh-track="hosting_plan_change.support" id={`hosting-${props.mode}-support-${props.serviceId}`} labelText={tr("Support")} value={support()} onChange={(event) => { setSupport(event.target.value); reset(); }}>
               <SelectItem value="unmanaged" text={tr("Unmanaged")} disabled={props.mode === "upgrade" && props.currentSupport === "managed"} />
               <SelectItem value="managed" text={`Managed (+${props.supportLevels.managedMarkupPercent}%)`} disabled={props.mode === "downgrade"} />
             </Select>
           </Column>
         ) : null}
         <Column sm={4} md={2} lg={5}>
-          <Button kind="secondary" size="sm" disabled={!targetCode() || busy() === "quote" || Boolean(props.blocked)} onClick={() => void quote()}>
+          <Button data-kh-track="hosting_plan_change.check_downgrade" kind="secondary" size="sm" disabled={!targetCode() || busy() === "quote" || Boolean(props.blocked)} onClick={() => void quote()}>
             {busy() === "quote" ? tr("Calculating…") : props.mode === "downgrade" ? tr("Check downgrade") : tr("Calculate upgrade")}
           </Button>
         </Column>
@@ -221,7 +225,7 @@ export function HostingPlanChangeCard(props: {
             <p><strong>{tr("Next renewal:")}</strong> {usd(downQuote()!.nextPeriodAmountMicros)}{downQuote()!.billingMonths ? ` / ${downQuote()!.billingMonths} ${downQuote()!.billingMonths === 1 ? tr("month") : tr("months")}` : ""}</p>
             <p><strong>{tr("Current usage:")}</strong> {gb(downQuote()!.usage.diskUsedMb)} / {gb(downQuote()!.usage.diskLimitMb)}</p>
           </div>
-          <Button size="sm" kind="danger" disabled={busy() === "apply"} onClick={() => void apply()}>
+          <Button data-kh-track="hosting_plan_change.downgrade_now" size="sm" kind="danger" disabled={busy() === "apply"} onClick={() => void apply()}>
             {busy() === "apply" ? tr("Downgrading…") : tr("Downgrade now")}
           </Button>
         </>
@@ -232,7 +236,7 @@ export function HostingPlanChangeCard(props: {
             <p><strong>{tr("Charge now:")}</strong> {usd(upQuote()!.estimatedChargeMicros)}</p>
             <p><strong>{tr("Next renewal:")}</strong> {usd(upQuote()!.nextPeriodAmountMicros)} / {upQuote()!.billingMonths} {upQuote()!.billingMonths === 1 ? tr("month") : tr("months")}</p>
           </div>
-          <Button size="sm" disabled={busy() === "apply"} onClick={() => void apply()}>
+          <Button data-kh-track="hosting_plan_change.upgrade_now" size="sm" disabled={busy() === "apply"} onClick={() => void apply()}>
             {busy() === "apply" ? tr("Upgrading…") : tr("Upgrade now")}
           </Button>
         </>
@@ -317,7 +321,7 @@ export function HostingInvoicesCard(props: { serviceId?: string; refreshKey?: un
               </TableBody>
             </Table>
           </TableContainer>
-          {cursor() ? <Button kind="ghost" size="sm" disabled={more()} onClick={() => void load(cursor()!)}>{more() ? tr("Loading…") : tr("Show more")}</Button> : null}
+          {cursor() ? <Button data-kh-track="hosting_invoices.show_more" kind="ghost" size="sm" disabled={more()} onClick={() => void load(cursor()!)}>{more() ? tr("Loading…") : tr("Show more")}</Button> : null}
         </>
       ) : <p class="table-secondary">{tr("No hosting invoices yet.")}</p>}
     </Tile>

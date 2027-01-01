@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.135.3](https://github.com/KmerHosting/dash/compare/v2.135.2...v2.135.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* show one payment once in invoices and receipts ([#242](https://github.com/KmerHosting/dash/issues/242)) ([6ec9395](https://github.com/KmerHosting/dash/commit/6ec9395f983da39183dbabc35322a2be65de95de))
+
 ## [2.135.2](https://github.com/KmerHosting/dash/compare/v2.135.1...v2.135.2) (2027-01-01)
 
 

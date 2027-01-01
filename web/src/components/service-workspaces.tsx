@@ -985,7 +985,11 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
     onCleanup(() => { cancelled = true; });
   }));
 
-  const selected = createMemo(() => data()?.domains.find((domain) => domain.id === selectedId()) || null);
+  // `openDomain` decides whether the page of a domain shows. What is on that page reads `selected`, which
+  // stays on the last domain: when a Spaceship domain is opened instead, parts of the page that is going
+  // away still run once before they are removed, and they need a domain.
+  const openDomain = createMemo(() => data()?.domains.find((domain) => domain.id === selectedId()) || null);
+  const selected = createMemo<DomainRow | null>((last) => openDomain() || last, null);
   const selectedSpaceship = createMemo(() => spaceshipDomains().find((domain) => spaceshipRowId(domain) === selectedId()) || null);
   const hasDomains = () => Boolean(data()?.domains.length || spaceshipDomains().length);
   const catalogPrice = (domain: DomainRow) => {
@@ -1941,7 +1945,7 @@ export function DomainsWorkspace(props: { onSupport: () => void }) {
                   {selectedSpaceship() ? (
                     <Keyed by={selectedSpaceship()?.id}><SpaceshipDomainDetail domain={selectedSpaceship()!} onChanged={() => loadSpaceshipDomains().then((domains) => { setSpaceshipDomains(domains); }).catch(() => undefined)} onSupport={props.onSupport} /></Keyed>
                   ) : null}
-                  {selected() ? (
+                  {openDomain() ? (
                     <DomainAdvancedTools
                       domain={selected()!}
                       contacts={contacts()}

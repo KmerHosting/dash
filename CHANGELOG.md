@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.135.5](https://github.com/KmerHosting/dash/compare/v2.135.4...v2.135.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* correct the included domain, reseller subdomain and activity texts ([#245](https://github.com/KmerHosting/dash/issues/245)) ([9ae978a](https://github.com/KmerHosting/dash/commit/9ae978a67882c57273e17b5adbc2d458efadf633))
+
 ## [2.135.4](https://github.com/KmerHosting/dash/compare/v2.135.3...v2.135.4) (2027-01-01)
 
 

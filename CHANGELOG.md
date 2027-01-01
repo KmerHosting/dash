@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.136.1](https://github.com/KmerHosting/dash/compare/v2.136.0...v2.136.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **domains:** open a Spaceship domain while another domain is open ([#255](https://github.com/KmerHosting/dash/issues/255)) ([d6bbef5](https://github.com/KmerHosting/dash/commit/d6bbef57568c4db3fbd306378ac0a44cdf6a35a2))
+
 ## [2.136.0](https://github.com/KmerHosting/dash/compare/v2.135.7...v2.136.0) (2027-01-01)
 
 

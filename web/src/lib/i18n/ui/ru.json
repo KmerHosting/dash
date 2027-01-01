@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "Бесплатные поддомены KmerHosting больше недоступны. Используйте собственный домен.",
 "Free .com domain for the first year with a 1-year plan": "Бесплатный домен .com на первый год с тарифом на 1 год",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "Бесплатный домен .com, .org, .pro или .net на первый год с тарифом на 1 год",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "Бесплатный домен .com, .net или .org на первый год с тарифом на 1 год",
+"Activity": "Активность",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "Годовые платные тарифы включают домен .com, .org, .pro или .net на первый год.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "Идёт активация. Доступ к DirectAdmin появится здесь, когда будет готов.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} бесплатно на {v1} мес. на вашем собственном домене. Ничего не списывается, автопродление остаётся выключенным.",

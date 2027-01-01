@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "لم تعد نطاقات KmerHosting الفرعية المجانية متاحة. استخدم نطاقك الخاص.",
 "Free .com domain for the first year with a 1-year plan": "نطاق ‎.com مجاني للسنة الأولى مع خطة لمدة سنة",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "نطاق ‎.com أو ‎.org أو ‎.pro أو ‎.net مجاني للسنة الأولى مع خطة لمدة سنة",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "نطاق ‎.com أو ‎.net أو ‎.org مجاني للسنة الأولى مع خطة لمدة سنة",
+"Activity": "النشاط",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "تتضمن الباقات المدفوعة سنويًا نطاقًا واحدًا بامتداد .com أو .org أو .pro أو .net للسنة الأولى.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "التفعيل قيد التنفيذ. سيظهر الوصول إلى DirectAdmin هنا عند الجاهزية.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} مجاني لمدة {v1} أشهر، على نطاق تملكه بالفعل. لا يُخصم أي مبلغ ويبقى التجديد التلقائي متوقفًا.",

@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "I sottodomini KmerHosting gratuiti non sono più disponibili. Usa il tuo dominio.",
 "Free .com domain for the first year with a 1-year plan": "Dominio .com gratuito il primo anno con un piano di 1 anno",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "Dominio .com, .org, .pro o .net gratuito il primo anno con un piano di 1 anno",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "Dominio .com, .net o .org gratuito il primo anno con un piano di 1 anno",
+"Activity": "Attività",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "I piani annuali a pagamento includono un dominio .com, .org, .pro o .net per il primo anno.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "L’attivazione è in corso. L’accesso a DirectAdmin apparirà qui quando sarà pronto.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} è gratuito per {v1} mesi, su un dominio che possiedi già. Non viene addebitato nulla e il rinnovo automatico resta disattivo.",

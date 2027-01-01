@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "無料の KmerHosting サブドメインの提供は終了しました。ご自身のドメインをご利用ください。",
 "Free .com domain for the first year with a 1-year plan": "1 年プランなら初年度の .com ドメインが無料",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "1 年プランなら初年度の .com、.org、.pro、または .net ドメインが無料",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "1 年プランなら初年度の .com、.net、または .org ドメインが無料",
+"Activity": "アクティビティ",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "年払いの有料プランには、初年度の .com、.org、.pro、.net ドメインが 1 つ含まれます。",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "アクティベーション中です。準備ができると DirectAdmin のアクセス情報がここに表示されます。",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0} は、すでにお持ちのドメインで {v1} か月間無料です。料金は発生せず、自動更新はオフのままです。",

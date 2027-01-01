@@ -5616,7 +5616,7 @@ function ApiKeys(props: {
               </div>
               <Tabs>
                 <TabList aria-label={ui().apiActivitySummary} contained={false}>
-                  <Tab>{ui().activity}</Tab><Tab>{ui().mostUsedRoutes}</Tab><Tab>{ui().sourceIpv4Addresses}</Tab>
+                  <Tab>{tr("Activity")}</Tab><Tab>{ui().mostUsedRoutes}</Tab><Tab>{ui().sourceIpv4Addresses}</Tab>
                 </TabList>
                 <TabPanels>
                   <TabPanel>

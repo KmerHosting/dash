@@ -1,6 +1,9 @@
 {
 "Free KmerHosting subdomains are no longer available. Use your own domain.": "무료 KmerHosting 하위 도메인은 더 이상 제공되지 않습니다. 내 도메인을 사용하세요.",
 "Free .com domain for the first year with a 1-year plan": "1년 요금제 이용 시 첫해 .com 도메인 무료",
+"Free .com, .org, .pro or .net domain for the first year with a 1-year plan": "1년 요금제 이용 시 첫해 .com, .org, .pro 또는 .net 도메인 무료",
+"Free .com, .net or .org domain for the first year with a 1-year plan": "1년 요금제 이용 시 첫해 .com, .net 또는 .org 도메인 무료",
+"Activity": "활동",
 "Annual paid plans include one first-year .com, .org, .pro or .net domain.": "연간 유료 플랜에는 첫해 .com, .org, .pro 또는 .net 도메인 1개가 포함됩니다.",
 "Activation is in progress. DirectAdmin access will appear here when ready.": "활성화가 진행 중입니다. DirectAdmin 접근 정보는 준비되면 여기에 표시됩니다.",
 "{v0} is free for {v1} months, on a domain you already own. Nothing is charged and auto-renew stays off.": "{v0}은(는) 이미 소유한 도메인에서 {v1}개월간 무료입니다. 요금이 청구되지 않으며 자동 갱신은 꺼진 상태로 유지됩니다.",

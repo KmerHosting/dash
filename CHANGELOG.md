@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.135.2](https://github.com/KmerHosting/dash/compare/v2.135.1...v2.135.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* show the Free VPS request in progress instead of the waitlist ([#239](https://github.com/KmerHosting/dash/issues/239)) ([fe623f0](https://github.com/KmerHosting/dash/commit/fe623f0b2f42845ba58c85b03ddd55d11adee0b6)), closes [#238](https://github.com/KmerHosting/dash/issues/238)
+
 ## [2.135.1](https://github.com/KmerHosting/dash/compare/v2.135.0...v2.135.1) (2026-12-31)
 
 

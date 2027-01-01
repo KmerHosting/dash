@@ -3249,23 +3249,22 @@ code.hosting-panel-login__value {
   p { @include type.type-style('body-compact-01'); margin: 0; color: var(--cds-text-secondary); }
 }
 
-// Several states in a row: each one gets its own outline, so a dot is always read with its own label.
+// Several states in a row: the space between two states stays much larger than the space between a
+// dot and its own label, so a dot is always read with its label.
 .domain-detail__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: spacing.$spacing-03;
+  gap: spacing.$spacing-02 spacing.$spacing-07;
 
   .cds--tag { margin: 0; }
 
   .cds--tag.cds--tag.kh-dot {
     block-size: auto;
-    min-block-size: 1.75rem;
+    min-block-size: 1.5rem;
     max-inline-size: 100%;
-    padding: 0.1875rem 0.6875rem;
-    border: 1px solid var(--cds-border-subtle-01);
   }
 
-  // A long translation wraps inside its outline instead of being cut.
+  // A long translation wraps instead of being cut.
   .kh-dot .cds--tag__label { white-space: normal; }
 }
 

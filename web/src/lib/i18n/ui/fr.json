@@ -2442,5 +2442,10 @@
 "Code {code} is not valid or has ended.": "Le code {code} n’est pas valide ou a expiré.",
 "Subtotal": "Sous-total",
 "Your request has been received": "Votre demande a bien été reçue",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Votre demande est en attente d’approbation. Vous n’avez pas besoin de la renvoyer. Nous vous écrirons par e-mail dès qu’il y aura du nouveau."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Votre demande est en attente d’approbation. Vous n’avez pas besoin de la renvoyer. Nous vous écrirons par e-mail dès qu’il y aura du nouveau.",
+"Invoice and receipt": "Facture et reçu",
+"Account top-up": "Recharge du compte",
+"Purchases and renewals: {v0}": "Achats et renouvellements : {v0}",
+"Added to your balance: {v0}": "Ajouté à votre solde : {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Une recharge ajoute de l’argent à votre solde, et vos achats l’utilisent ensuite. C’est le même argent, pas un deuxième paiement."
 }

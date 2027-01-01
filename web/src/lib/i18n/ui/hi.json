@@ -2650,5 +2650,10 @@
 "Code {code} is not valid or has ended.": "कोड {code} मान्य नहीं है या समाप्त हो चुका है।",
 "Subtotal": "उप-योग",
 "Your request has been received": "आपका अनुरोध मिल गया है",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "आपका अनुरोध मंज़ूरी की प्रतीक्षा में है। इसे दोबारा भेजने की ज़रूरत नहीं है। कोई अपडेट होने पर हम आपको ईमेल करेंगे।"
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "आपका अनुरोध मंज़ूरी की प्रतीक्षा में है। इसे दोबारा भेजने की ज़रूरत नहीं है। कोई अपडेट होने पर हम आपको ईमेल करेंगे।",
+"Invoice and receipt": "इनवॉइस और रसीद",
+"Account top-up": "खाता टॉप-अप",
+"Purchases and renewals: {v0}": "खरीदारी और नवीनीकरण: {v0}",
+"Added to your balance: {v0}": "आपके बैलेंस में जोड़ा गया: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "टॉप-अप आपके बैलेंस में पैसे जोड़ता है, और फिर आपकी खरीदारी उसी का उपयोग करती है। यह वही पैसा है, दूसरा भुगतान नहीं।"
 }

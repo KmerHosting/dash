@@ -2617,5 +2617,10 @@
 "Code {code} is not valid or has ended.": "کوڈ {code} درست نہیں ہے یا ختم ہو چکا ہے۔",
 "Subtotal": "ذیلی کل",
 "Your request has been received": "آپ کی درخواست موصول ہو گئی ہے",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "آپ کی درخواست منظوری کی منتظر ہے۔ اسے دوبارہ بھیجنے کی ضرورت نہیں۔ کوئی نئی خبر ہونے پر ہم آپ کو ای میل کریں گے۔"
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "آپ کی درخواست منظوری کی منتظر ہے۔ اسے دوبارہ بھیجنے کی ضرورت نہیں۔ کوئی نئی خبر ہونے پر ہم آپ کو ای میل کریں گے۔",
+"Invoice and receipt": "انوائس اور رسید",
+"Account top-up": "اکاؤنٹ ٹاپ اپ",
+"Purchases and renewals: {v0}": "خریداریاں اور تجدیدات: {v0}",
+"Added to your balance: {v0}": "آپ کے بیلنس میں شامل: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "ٹاپ اپ آپ کے بیلنس میں رقم شامل کرتا ہے، پھر آپ کی خریداریاں اسے استعمال کرتی ہیں۔ یہ وہی رقم ہے، دوسری ادائیگی نہیں۔"
 }

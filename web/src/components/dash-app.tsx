@@ -1,3 +1,4 @@
+import { billingTotals, groupDocuments, isTopup } from "@/lib/billing-groups";
 import { adminUrl } from "@/lib/app-urls";
 import { openLiveChat } from "@/lib/live-chat";
 import { Keyed } from "@/components/keyed";
@@ -5208,7 +5209,9 @@ function BillingDocuments(props: {
       return !needle || `${document.number} ${document.product} ${document.description}`.toLowerCase().includes(needle);
     });
   });
-  const totalMicros = () => shown().reduce((sum, document) => sum + Number(document.amount_usd_micros || 0), 0);
+  const groups = createMemo(() => groupDocuments(shown()));
+  const totals = createMemo(() => billingTotals(groups()));
+  const groupLabel = (group: BillingDocument[]) => group.length > 1 ? tr("Invoice and receipt") : isTopup(group[0]) ? tr("Account top-up") : kindLabel(group[0].kind);
   const suffix = () => [year(), kind(), product(), status()].filter(Boolean).join("-") || "all";
 
   const exportCsv = () => {
@@ -5280,20 +5283,24 @@ function BillingDocuments(props: {
             <Table aria-label={ui().invoicesReceipts}>
               <TableHead><TableRow><TableHeader>{ui().document}</TableHeader><TableHeader>{ui().product}</TableHeader><TableHeader>{ui().description}</TableHeader><TableHeader>{ui().amount}</TableHeader><TableHeader>{ui().date}</TableHeader><TableHeader>{ui().download}</TableHeader></TableRow></TableHead>
               <TableBody>
-                {shown().map((document) => (
+                {groups().map((group) => { const document = group[0]; return (
                   <TableRow>
-                    <TableCell><strong>{document.number}</strong><span class="table-secondary">{kindLabel(document.kind)}</span></TableCell>
-                    <TableCell>{document.product}</TableCell>
+                    <TableCell><strong>{document.number}</strong><span class="table-secondary">{groupLabel(group)}</span></TableCell>
+                    <TableCell>{isTopup(document) ? ui().accountCredit : document.product}</TableCell>
                     <TableCell>{document.description}</TableCell>
                     <TableCell>{currencyFromMicros(Number(document.amount_usd_micros))}</TableCell>
                     <TableCell>{new Date(document.issued_at).toLocaleDateString()}</TableCell>
-                    <TableCell><Button kind="ghost" size="sm" renderIcon={Download} onClick={() => void props.onDownload(document)}>PDF</Button></TableCell>
+                    <TableCell>{group.map((item) => <Button kind="ghost" size="sm" renderIcon={Download} onClick={() => void props.onDownload(item)}>{group.length > 1 ? kindLabel(item.kind) : "PDF"}</Button>)}</TableCell>
                   </TableRow>
-                ))}
+                ); })}
               </TableBody>
             </Table>
           </TableContainer>
-          <p class="list-total">{ui().billingTotal.replace("{{count}}", String(shown().length)).replace("{{amount}}", currencyFromMicros(totalMicros()))}</p>
+          <p class="list-total">{[
+            totals().purchases || !totals().added ? tr("Purchases and renewals: {v0}", { v0: currencyFromMicros(totals().purchases) }) : "",
+            totals().added ? tr("Added to your balance: {v0}", { v0: currencyFromMicros(totals().added) }) : "",
+          ].filter(Boolean).join(" · ")}</p>
+          {totals().purchases && totals().added ? <p class="table-secondary">{tr("A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.")}</p> : null}
         </>
       ) : (
         <InlineNotification kind="info" lowContrast hideCloseButton title={ui().noInvoicesReceipts} subtitle={ui().documentsAppear} />

@@ -2650,5 +2650,10 @@
 "Code {code} is not valid or has ended.": "कोड {code} वैध नाही किंवा संपला आहे.",
 "Subtotal": "उपएकूण",
 "Your request has been received": "तुमची विनंती मिळाली आहे",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "तुमची विनंती मंजुरीच्या प्रतीक्षेत आहे. ती पुन्हा पाठवण्याची गरज नाही. काही अपडेट असल्यास आम्ही तुम्हाला ईमेल करू."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "तुमची विनंती मंजुरीच्या प्रतीक्षेत आहे. ती पुन्हा पाठवण्याची गरज नाही. काही अपडेट असल्यास आम्ही तुम्हाला ईमेल करू.",
+"Invoice and receipt": "इनव्हॉइस आणि पावती",
+"Account top-up": "खाते टॉप-अप",
+"Purchases and renewals: {v0}": "खरेदी आणि नूतनीकरण: {v0}",
+"Added to your balance: {v0}": "तुमच्या शिलकीत जमा: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "टॉप-अप तुमच्या शिलकीत पैसे जमा करते आणि नंतर तुमच्या खरेदीसाठी तेच वापरले जातात. हे तेच पैसे आहेत, दुसरे पेमेंट नाही."
 }

@@ -2616,5 +2616,10 @@
 "Code {code} is not valid or has ended.": "الرمز {code} غير صالح أو انتهت مدته.",
 "Subtotal": "المجموع الفرعي",
 "Your request has been received": "تم استلام طلبك",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "طلبك في انتظار الموافقة. لا تحتاج إلى إرساله مرة أخرى. سنراسلك عبر البريد الإلكتروني عند وجود أي جديد."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "طلبك في انتظار الموافقة. لا تحتاج إلى إرساله مرة أخرى. سنراسلك عبر البريد الإلكتروني عند وجود أي جديد.",
+"Invoice and receipt": "الفاتورة والإيصال",
+"Account top-up": "شحن رصيد الحساب",
+"Purchases and renewals: {v0}": "المشتريات والتجديدات: {v0}",
+"Added to your balance: {v0}": "أُضيف إلى رصيدك: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "يضيف الشحن المال إلى رصيدك، ثم تستخدمه مشترياتك. إنه المال نفسه، وليس دفعة ثانية."
 }

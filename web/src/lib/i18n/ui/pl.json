@@ -2648,5 +2648,10 @@
 "Code {code} is not valid or has ended.": "Kod {code} jest nieprawidłowy lub wygasł.",
 "Subtotal": "Suma częściowa",
 "Your request has been received": "Otrzymaliśmy Twoje zgłoszenie",
-"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Twoje zgłoszenie czeka na zatwierdzenie. Nie musisz wysyłać go ponownie. Napiszemy do Ciebie e-mail, gdy pojawią się nowe informacje."
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Twoje zgłoszenie czeka na zatwierdzenie. Nie musisz wysyłać go ponownie. Napiszemy do Ciebie e-mail, gdy pojawią się nowe informacje.",
+"Invoice and receipt": "Faktura i potwierdzenie",
+"Account top-up": "Doładowanie konta",
+"Purchases and renewals: {v0}": "Zakupy i odnowienia: {v0}",
+"Added to your balance: {v0}": "Dodano do salda: {v0}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Doładowanie dodaje środki do salda, a zakupy z nich korzystają. To te same pieniądze, a nie druga płatność."
 }

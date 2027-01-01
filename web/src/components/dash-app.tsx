@@ -595,6 +595,8 @@ type DashAccount = {
   freeGrants?: FreeGrant[];
   freeVpsWaitlisted?: boolean;
   freeVpsInvitedUntil?: string | null;
+  /** Name of the Free VPS request in progress. */
+  freeVpsRequest?: string | null;
 };
 
 const pageCopy: Record<
@@ -1029,7 +1031,7 @@ const databasePlans = [
 
 // Database Hosting lives in the LXC portal; this page presents it and opens it with SSO.
 // Free VPS: requested in the LXC portal, one per account, free indefinitely while it is used.
-export function FreeVpsView(props: { onOpen: (returnPath: string, sameTab?: boolean) => Promise<void>; services: AccountService[]; loading: boolean; waitlisted?: boolean; invitedUntil?: string | null }) {
+export function FreeVpsView(props: { onOpen: (returnPath: string, sameTab?: boolean) => Promise<void>; services: AccountService[]; loading: boolean; waitlisted?: boolean; invitedUntil?: string | null; requested?: string | null }) {
   // The sign-in to the portal takes a few seconds: the button says so and ignores more clicks.
   const [opening, setOpening] = createSignal(false);
   const open = async (returnPath: string) => {
@@ -1045,8 +1047,10 @@ export function FreeVpsView(props: { onOpen: (returnPath: string, sameTab?: bool
   const mine = () => props.services.find((service) => /free vps/i.test(service.plan || ""));
   // An open invitation from the waitlist. The end date is only shown on the portal page, next to the
   // request: here it would read as if the VPS itself ended.
-  const invited = () => !mine() && Date.parse(props.invitedUntil || "") > Date.now();
-  const waiting = () => Boolean(props.waitlisted) && !mine() && !invited();
+  // A request sent and not decided yet: nothing to join or to send again.
+  const requested = () => !mine() && Boolean(props.requested);
+  const invited = () => !mine() && !requested() && Date.parse(props.invitedUntil || "") > Date.now();
+  const waiting = () => Boolean(props.waitlisted) && !mine() && !requested() && !invited();
   const note = () => <p class="fvps__note">{tr("After 7 days without use, your VPS is stopped. Its data is kept, and you can start it again at any time, free of charge.")} {tr("If it stays unused for 30 more days, it is deleted with its data. You can then request a new Free VPS.")}</p>;
   return <>{props.loading ? (
     <div class="vps-boxes" aria-busy="true"><SkeletonPlaceholder class="vps-box-skeleton" /></div>
@@ -1059,14 +1063,15 @@ export function FreeVpsView(props: { onOpen: (returnPath: string, sameTab?: bool
   ) : (
     <div class="vps-page">
       <div class="vps-page__head">
-        <h2>{invited() ? tr("A place is available for you") : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
+        <h2>{requested() ? tr("Your request has been received") : invited() ? tr("A place is available for you") : waiting() ? tr("You're on the list") : tr("Get a free VPS")}</h2>
       </div>
       {waiting() && <p class="fvps__lead">{tr("We will email you when a Free VPS is available.")}</p>}
-      {!invited() && !waiting() && <p class="fvps__lead">{tr("Places are limited. Join the waitlist and we will email you when a place is available for you.")}</p>}
+      {requested() && <p class="fvps__lead"><strong>{props.requested}</strong>: {tr("Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.")}</p>}
+      {!requested() && !invited() && !waiting() && <p class="fvps__lead">{tr("Places are limited. Join the waitlist and we will email you when a place is available for you.")}</p>}
       <FreeVpsBox available={invited()}>
         {invited()
           ? <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("Open the Free VPS page")}</Button>
-          : waiting()
+          : waiting() || requested()
             ? <Button kind="tertiary" size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps")}>{opening() ? tr("Opening…") : tr("View details")}</Button>
             : <Button size="sm" disabled={opening()} onClick={() => void open("/dashboard/free-vps?join=waitlist")}>{opening() ? tr("Opening…") : tr("Join the waitlist")}</Button>}
       </FreeVpsBox>
@@ -2543,7 +2548,7 @@ export function DashApp(props: { initialView?: View }) {
           {view() === "shared-hosting" && <><SharedHostingWorkspace />{memberAccount() ? null : <NotificationEmailsPanel />}</>}
           {hostingStackForView(view()) ? <SharedHostingWorkspace stack={hostingStackForView(view())} /> : null}
           {view() === "instant-deploy" && <InstantDeployView />}
-          {view() === "free-vps" && <FreeVpsView onOpen={openLxcPath} services={account()?.services || []} loading={accountLoading()} waitlisted={account()?.freeVpsWaitlisted} invitedUntil={account()?.freeVpsInvitedUntil} />}
+          {view() === "free-vps" && <FreeVpsView onOpen={openLxcPath} services={account()?.services || []} loading={accountLoading()} waitlisted={account()?.freeVpsWaitlisted} invitedUntil={account()?.freeVpsInvitedUntil} requested={account()?.freeVpsRequest} />}
           {view() === "database-hosting" && <DatabaseHostingView onOpen={openLxcPath} />}
           {view() === "custom-plan" && <CustomPlanView onOpen={openLxcPath} onAsk={() => setShowSupportModal(true)} />}
           {view() === "ip-addresses" && <IpAddressesView onOpenLxc={openLxcPath} onOrder={() => navigateTo("lxc-services")} />}

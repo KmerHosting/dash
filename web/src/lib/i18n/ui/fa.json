@@ -2614,5 +2614,7 @@
 "Your code is checked after you sign in.": "کد شما پس از ورود بررسی می‌شود.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "کد {code} برای این دوره اعمال نمی‌شود. برای دریافت تخفیف دورهٔ طولانی‌تری انتخاب کنید.",
 "Code {code} is not valid or has ended.": "کد {code} معتبر نیست یا به پایان رسیده است.",
-"Subtotal": "جمع جزء"
+"Subtotal": "جمع جزء",
+"Your request has been received": "درخواست شما دریافت شد",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "درخواست شما در انتظار تأیید است. لازم نیست دوباره آن را بفرستید. هر وقت خبری باشد به شما ایمیل می‌زنیم."
 }

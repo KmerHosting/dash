@@ -2648,5 +2648,7 @@
 "Your code is checked after you sign in.": "সাইন ইন করার পর আপনার কোড যাচাই করা হয়।",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "{code} কোডটি এই মেয়াদের জন্য প্রযোজ্য নয়। ছাড় পেতে আরও দীর্ঘ মেয়াদ বেছে নিন।",
 "Code {code} is not valid or has ended.": "{code} কোডটি বৈধ নয় বা এর মেয়াদ শেষ হয়েছে।",
-"Subtotal": "উপমোট"
+"Subtotal": "উপমোট",
+"Your request has been received": "আপনার অনুরোধ পাওয়া গেছে",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "আপনার অনুরোধ অনুমোদনের অপেক্ষায় আছে। এটি আবার পাঠানোর দরকার নেই। কোনো আপডেট থাকলে আমরা আপনাকে ইমেল করব।"
 }

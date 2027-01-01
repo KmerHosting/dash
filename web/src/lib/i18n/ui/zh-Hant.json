@@ -2653,5 +2653,7 @@
 "Your code is checked after you sign in.": "登入後會驗證您的優惠碼。",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "優惠碼 {code} 不適用於此週期。請選擇更長的週期以享有折扣。",
 "Code {code} is not valid or has ended.": "優惠碼 {code} 無效或已結束。",
-"Subtotal": "小計"
+"Subtotal": "小計",
+"Your request has been received": "已收到您的申請",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "您的申請正在等待核准，無需重新提交。如有更新，我們會以電子郵件通知您。"
 }

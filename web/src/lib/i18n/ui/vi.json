@@ -2647,5 +2647,7 @@
 "Your code is checked after you sign in.": "Mã của bạn được kiểm tra sau khi bạn đăng nhập.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "Mã {code} không áp dụng cho kỳ hạn này. Hãy chọn kỳ hạn dài hơn để được giảm giá.",
 "Code {code} is not valid or has ended.": "Mã {code} không hợp lệ hoặc đã hết hạn.",
-"Subtotal": "Tạm tính"
+"Subtotal": "Tạm tính",
+"Your request has been received": "Chúng tôi đã nhận được yêu cầu của bạn",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Yêu cầu của bạn đang chờ phê duyệt. Bạn không cần gửi lại. Chúng tôi sẽ gửi email cho bạn khi có cập nhật."
 }

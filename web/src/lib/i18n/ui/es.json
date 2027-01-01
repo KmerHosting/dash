@@ -2610,5 +2610,7 @@
 "Your code is checked after you sign in.": "Tu código se comprueba después de iniciar sesión.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "El código {code} no se aplica a este periodo. Elija uno más largo para obtener el descuento.",
 "Code {code} is not valid or has ended.": "El código {code} no es válido o ha terminado.",
-"Subtotal": "Subtotal"
+"Subtotal": "Subtotal",
+"Your request has been received": "Hemos recibido tu solicitud",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Tu solicitud está pendiente de aprobación. No hace falta que la envíes de nuevo. Te escribiremos por correo cuando haya novedades."
 }

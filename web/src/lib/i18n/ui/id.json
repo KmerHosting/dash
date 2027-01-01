@@ -2645,5 +2645,7 @@
 "Your code is checked after you sign in.": "Kode Anda diperiksa setelah Anda masuk.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "Kode {code} tidak berlaku untuk periode ini. Pilih periode yang lebih lama untuk mendapatkan diskon.",
 "Code {code} is not valid or has ended.": "Kode {code} tidak valid atau sudah berakhir.",
-"Subtotal": "Subtotal"
+"Subtotal": "Subtotal",
+"Your request has been received": "Permintaan Anda telah diterima",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "Permintaan Anda sedang menunggu persetujuan. Anda tidak perlu mengirimnya lagi. Kami akan mengirim email jika ada kabar terbaru."
 }

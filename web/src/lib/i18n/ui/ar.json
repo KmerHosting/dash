@@ -2614,5 +2614,7 @@
 "Your code is checked after you sign in.": "يتم التحقق من رمزك بعد تسجيل الدخول.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "لا ينطبق الرمز {code} على هذه المدة. اختر مدة أطول للحصول على الخصم.",
 "Code {code} is not valid or has ended.": "الرمز {code} غير صالح أو انتهت مدته.",
-"Subtotal": "المجموع الفرعي"
+"Subtotal": "المجموع الفرعي",
+"Your request has been received": "تم استلام طلبك",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "طلبك في انتظار الموافقة. لا تحتاج إلى إرساله مرة أخرى. سنراسلك عبر البريد الإلكتروني عند وجود أي جديد."
 }

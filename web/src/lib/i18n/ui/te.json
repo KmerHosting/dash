@@ -2648,5 +2648,7 @@
 "Your code is checked after you sign in.": "మీరు సైన్ ఇన్ చేసిన తర్వాత మీ కోడ్ తనిఖీ చేయబడుతుంది.",
 "Code {code} does not apply to this period. Choose a longer one to get the discount.": "{code} కోడ్ ఈ వ్యవధికి వర్తించదు. తగ్గింపు పొందడానికి ఎక్కువ వ్యవధిని ఎంచుకోండి.",
 "Code {code} is not valid or has ended.": "{code} కోడ్ చెల్లదు లేదా ముగిసింది.",
-"Subtotal": "ఉపమొత్తం"
+"Subtotal": "ఉపమొత్తం",
+"Your request has been received": "మీ అభ్యర్థన అందింది",
+"Your request is waiting for approval. You do not need to send it again. We will email you when there is an update.": "మీ అభ్యర్థన ఆమోదం కోసం వేచి ఉంది. దాన్ని మళ్లీ పంపాల్సిన అవసరం లేదు. ఏదైనా అప్‌డేట్ ఉన్నప్పుడు మేము మీకు ఇమెయిల్ చేస్తాము."
 }

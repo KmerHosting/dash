@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.135.4](https://github.com/KmerHosting/dash/compare/v2.135.3...v2.135.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **domains:** give each domain state its own outline ([#244](https://github.com/KmerHosting/dash/issues/244)) ([e053ae3](https://github.com/KmerHosting/dash/commit/e053ae3c1b14355e52fca2792c765fdd5d2d99f4))
+
 ## [2.135.3](https://github.com/KmerHosting/dash/compare/v2.135.2...v2.135.3) (2027-01-01)
 
 

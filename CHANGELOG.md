@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.135.7](https://github.com/KmerHosting/dash/compare/v2.135.6...v2.135.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* **domains:** space out the domain states without an outline ([#250](https://github.com/KmerHosting/dash/issues/250)) ([5d23292](https://github.com/KmerHosting/dash/commit/5d2329214adcf0f946d55e8cb839c7e6b37024a8))
+
 ## [2.135.6](https://github.com/KmerHosting/dash/compare/v2.135.5...v2.135.6) (2027-01-01)
 
 

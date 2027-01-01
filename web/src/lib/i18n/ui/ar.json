@@ -2688,5 +2688,6 @@
 "Start the live chat?": "هل تريد بدء الدردشة المباشرة؟",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "تقدّم Brevo خدمة الدردشة. بدء الدردشة يسمح بهذه الخدمة فقط، ولا تتغير اختياراتك الأخرى.",
 "Start the chat": "بدء الدردشة",
-"Open a ticket": "فتح تذكرة"
+"Open a ticket": "فتح تذكرة",
+"Code {code} is not for this product.": "الرمز {code} لا يخص هذا المنتج."
 }

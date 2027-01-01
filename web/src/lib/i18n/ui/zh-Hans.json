@@ -2727,5 +2727,6 @@
 "Start the live chat?": "开始在线聊天？",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "聊天功能由 Brevo 提供。开始聊天仅允许此项服务，您的其他选择不会改变。",
 "Start the chat": "开始聊天",
-"Open a ticket": "提交工单"
+"Open a ticket": "提交工单",
+"Code {code} is not for this product.": "优惠码 {code} 不适用于此产品。"
 }

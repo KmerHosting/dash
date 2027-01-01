@@ -2516,5 +2516,6 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Le chat est fourni par Brevo. Le démarrer autorise uniquement ce service : vos autres choix ne changent pas.",
 "Start the chat": "Démarrer le chat",
 "Open a ticket": "Ouvrir un ticket",
-"Close": "Fermer"
+"Close": "Fermer",
+"Code {code} is not for this product.": "Le code {code} ne concerne pas ce produit."
 }

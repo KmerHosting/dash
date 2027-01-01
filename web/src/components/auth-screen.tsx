@@ -781,7 +781,7 @@ export function AuthScreen(props: { mode: AuthMode }) {
                       {props.mode === "login" && lastAuthHint()?.method === "google" ? <span class="account-auth-last-badge" title={lastAuthHint()!.emailHint || undefined}>{authLocaleCopy().lastUsed}</span> : null}
                       <span class="account-auth-provider-label">
                         <Image
-                          src="https://developers.google.com/static/identity/images/g-logo.png"
+                          src="/auth/google-logo.png"
                           alt=""
                           width={18}
                           height={18}

@@ -2725,5 +2725,6 @@
 "Start the live chat?": "실시간 채팅을 시작할까요?",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "채팅은 Brevo가 제공합니다. 시작하면 이 서비스만 허용되며 다른 선택은 바뀌지 않습니다.",
 "Start the chat": "채팅 시작",
-"Open a ticket": "티켓 열기"
+"Open a ticket": "티켓 열기",
+"Code {code} is not for this product.": "코드 {code}은(는) 이 상품에 사용할 수 없습니다."
 }

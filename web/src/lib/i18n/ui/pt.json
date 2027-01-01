@@ -2720,5 +2720,6 @@
 "Start the live chat?": "Iniciar o chat ao vivo?",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "O chat é fornecido pela Brevo. Ao iniciá-lo, permite apenas este serviço: as suas outras escolhas não mudam.",
 "Start the chat": "Iniciar o chat",
-"Open a ticket": "Abrir um ticket"
+"Open a ticket": "Abrir um ticket",
+"Code {code} is not for this product.": "O código {code} não é para este produto."
 }

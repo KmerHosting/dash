@@ -27,6 +27,7 @@ export function promoRefusal(reason: string | undefined, code: string): string |
     return tr("Code {code} does not apply to this period. Choose a longer one to get the discount.", { code });
   }
   if (reason === "promo_code_invalid") return tr("Code {code} does not exist, or it is not for this product.", { code });
+  if (reason === "promo_code_wrong_product") return tr("Code {code} is not for this product.", { code });
   if (reason === "promo_code_expired") return tr("Code {code} has ended.", { code });
   if (reason === "promo_code_not_started") return tr("Code {code} is not active yet.", { code });
   return reason === "promo_code_already_used" ? tr("You have already used this promo code.") : null;

@@ -2688,5 +2688,6 @@
 "Start the live chat?": "گفت‌وگوی زنده آغاز شود؟",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "این گفت‌وگو را Brevo ارائه می‌کند. آغاز آن فقط همین سرویس را مجاز می‌کند و انتخاب‌های دیگر شما تغییر نمی‌کنند.",
 "Start the chat": "آغاز گفت‌وگو",
-"Open a ticket": "باز کردن تیکت"
+"Open a ticket": "باز کردن تیکت",
+"Code {code} is not for this product.": "کد {code} برای این محصول نیست."
 }

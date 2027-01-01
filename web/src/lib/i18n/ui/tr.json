@@ -2722,5 +2722,6 @@
 "Start the live chat?": "Canlı sohbet başlatılsın mı?",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Sohbeti Brevo sağlar. Başlatmak yalnızca bu hizmete izin verir: diğer seçimleriniz değişmez.",
 "Start the chat": "Sohbeti başlat",
-"Open a ticket": "Destek talebi aç"
+"Open a ticket": "Destek talebi aç",
+"Code {code} is not for this product.": "{code} kodu bu ürün için geçerli değil."
 }

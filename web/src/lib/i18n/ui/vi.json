@@ -2721,5 +2721,6 @@
 "Start the live chat?": "Bắt đầu trò chuyện trực tiếp?",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Brevo cung cấp dịch vụ trò chuyện. Khi bắt đầu, bạn chỉ cho phép dịch vụ này: các lựa chọn khác không thay đổi.",
 "Start the chat": "Bắt đầu trò chuyện",
-"Open a ticket": "Mở phiếu hỗ trợ"
+"Open a ticket": "Mở phiếu hỗ trợ",
+"Code {code} is not for this product.": "Mã {code} không dùng cho sản phẩm này."
 }

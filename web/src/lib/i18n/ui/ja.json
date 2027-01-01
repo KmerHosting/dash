@@ -2725,5 +2725,6 @@
 "Start the live chat?": "ライブチャットを開始しますか？",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "チャットは Brevo が提供しています。開始すると、このサービスだけが許可されます。ほかの選択は変わりません。",
 "Start the chat": "チャットを開始",
-"Open a ticket": "チケットを作成"
+"Open a ticket": "チケットを作成",
+"Code {code} is not for this product.": "コード {code} はこの商品には使えません。"
 }

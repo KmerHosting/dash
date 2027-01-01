@@ -2722,5 +2722,6 @@
 "Start the live chat?": "Начать онлайн-чат?",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Чат предоставляет Brevo. Начав его, вы разрешаете только этот сервис: остальные настройки не меняются.",
 "Start the chat": "Начать чат",
-"Open a ticket": "Создать обращение"
+"Open a ticket": "Создать обращение",
+"Code {code} is not for this product.": "Код {code} не подходит для этого продукта."
 }

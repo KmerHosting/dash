@@ -2722,5 +2722,6 @@
 "Start the live chat?": "લાઇવ ચેટ શરૂ કરવી છે?",
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "ચેટ Brevo પૂરી પાડે છે. તેને શરૂ કરવાથી ફક્ત આ સેવાને મંજૂરી મળે છે: તમારી અન્ય પસંદગીઓ બદલાતી નથી.",
 "Start the chat": "ચેટ શરૂ કરો",
-"Open a ticket": "ટિકિટ ખોલો"
+"Open a ticket": "ટિકિટ ખોલો",
+"Code {code} is not for this product.": "કોડ {code} આ ઉત્પાદન માટે નથી."
 }

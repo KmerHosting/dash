@@ -2043,6 +2043,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "此域名不再指向这里：其 A 记录已删除，且已有其他账户申请。",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "域名无效。请只输入名称，例如 example.com 或 shop.example.com。",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "此名称属于 KmerHosting。请使用你自己的域名或子域名。",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "你已达到 5 个部署的上限。删除其中一个即可部署其他项目。",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "你已有 3 个域名在等待 A 记录。请完成其中一个，或删除其项目。",
 "Your project is online on a free address. You can move it to your own domain.": "你的项目正使用免费地址在线。你可以将其迁移到自己的域名。",
 "The current address stays online until the new domain is ready.": "在新域名就绪之前，当前地址保持在线。",

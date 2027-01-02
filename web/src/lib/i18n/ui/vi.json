@@ -1969,6 +1969,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "Tên miền này không còn dẫn đến đây: bản ghi A đã bị xóa và tài khoản khác đã yêu cầu nó.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "Tên miền không hợp lệ. Chỉ nhập tên, như example.com hoặc shop.example.com.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "Tên này thuộc KmerHosting. Hãy dùng tên miền hoặc tên miền phụ của bạn.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "Bạn đã đạt giới hạn 5 bản triển khai. Xóa một bản để triển khai dự án khác.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "Bạn đã có 3 tên miền đang chờ bản ghi A. Hãy hoàn tất một tên miền hoặc xóa dự án của nó.",
 "Your project is online on a free address. You can move it to your own domain.": "Dự án của bạn đang chạy trên địa chỉ miễn phí. Bạn có thể chuyển sang tên miền riêng.",
 "The current address stays online until the new domain is ready.": "Địa chỉ hiện tại vẫn hoạt động cho đến khi tên miền mới sẵn sàng.",

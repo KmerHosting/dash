@@ -1973,6 +1973,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "이 도메인은 더 이상 여기로 연결되지 않습니다. A 레코드가 삭제되었고 다른 계정이 요청했습니다.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "올바르지 않은 도메인입니다. example.com 또는 shop.example.com처럼 이름만 입력하세요.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "이 이름은 KmerHosting의 것입니다. 본인의 도메인이나 하위 도메인을 사용하세요.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "배포 한도인 5개에 도달했습니다. 다른 프로젝트를 배포하려면 하나를 삭제하세요.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "A 레코드를 기다리는 도메인이 이미 3개 있습니다. 하나를 완료하거나 해당 프로젝트를 삭제하세요.",
 "Your project is online on a free address. You can move it to your own domain.": "프로젝트가 무료 주소로 공개되어 있습니다. 내 도메인으로 옮길 수 있습니다.",
 "The current address stays online until the new domain is ready.": "새 도메인이 준비될 때까지 현재 주소가 유지됩니다.",

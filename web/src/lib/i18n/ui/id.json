@@ -1965,6 +1965,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "Domain ini tidak lagi mengarah ke sini: record A-nya dihapus dan akun lain memintanya.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "Domain ini tidak valid. Masukkan namanya saja, seperti example.com atau shop.example.com.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "Nama ini milik KmerHosting. Gunakan domain atau subdomain milik Anda.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "Anda telah mencapai batas 5 deployment. Hapus salah satu untuk men-deploy proyek lain.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "Anda sudah punya 3 domain yang menunggu record A. Selesaikan salah satunya atau hapus proyeknya.",
 "Your project is online on a free address. You can move it to your own domain.": "Proyek Anda tayang di alamat gratis. Anda bisa memindahkannya ke domain sendiri.",
 "The current address stays online until the new domain is ready.": "Alamat saat ini tetap aktif sampai domain baru siap.",

@@ -1970,6 +1970,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "ఈ డొమైన్ ఇక ఇక్కడికి రాదు: దాని A రికార్డ్ తొలగించబడింది, మరో ఖాతా దాన్ని అడిగింది.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "ఈ డొమైన్ చెల్లదు. పేరు మాత్రమే నమోదు చేయండి, ఉదా. example.com లేదా shop.example.com.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "ఈ పేరు KmerHosting కు చెందినది. మీ స్వంత డొమైన్ లేదా సబ్‌డొమైన్ ఉపయోగించండి.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "మీరు 5 డిప్లాయ్‌మెంట్‌ల పరిమితిని చేరుకున్నారు. మరో ప్రాజెక్ట్‌ను డిప్లాయ్ చేయడానికి ఒకదాన్ని తొలగించండి.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "మీ 3 డొమైన్‌లు ఇప్పటికే A రికార్డ్ కోసం వేచి ఉన్నాయి. వాటిలో ఒకదాన్ని పూర్తి చేయండి లేదా దాని ప్రాజెక్ట్‌ను తొలగించండి.",
 "Your project is online on a free address. You can move it to your own domain.": "మీ ప్రాజెక్ట్ ఉచిత చిరునామాలో ఆన్‌లైన్‌లో ఉంది. దాన్ని మీ స్వంత డొమైన్‌కు మార్చవచ్చు.",
 "The current address stays online until the new domain is ready.": "కొత్త డొమైన్ సిద్ధమయ్యే వరకు ప్రస్తుత చిరునామా ఆన్‌లైన్‌లో ఉంటుంది.",

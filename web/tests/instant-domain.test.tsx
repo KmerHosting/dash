@@ -29,6 +29,23 @@ describe('domain of an Instant deploy project', () => {
   });
   afterEach(() => { dispose?.(); document.body.innerHTML = ''; vi.restoreAllMocks(); });
 
+  it('takes no new project when the account has 5', async () => {
+    const places = { usedBytes: 0, limitBytes: 1024 ** 3, plan: 'free', projectLimit: 5 };
+    vi.spyOn(instantApi, 'quota').mockResolvedValue({ ...places, projects: 5 });
+    mount(() => <InstantDeployView />);
+    await settle();
+    expect(root.textContent).toContain('You have reached the limit of 5 deployments.');
+    expect(root.textContent).toContain('5 of 5');
+    expect(root.querySelector<HTMLButtonElement>('.instant-drop')!.disabled).toBe(true);
+    expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    dispose?.();
+    vi.spyOn(instantApi, 'quota').mockResolvedValue({ ...places, projects: 4 });
+    mount(() => <InstantDeployView />);
+    await settle();
+    expect(root.textContent).not.toContain('You have reached the limit');
+    expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
+
   it('sends nothing without a domain and says why next to the field', async () => {
     const check = vi.spyOn(instantApi, 'checkDomain');
     const create = vi.spyOn(instantApi, 'createFromFile');

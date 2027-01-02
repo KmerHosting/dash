@@ -1970,6 +1970,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "ਇਹ ਡੋਮੇਨ ਹੁਣ ਇੱਥੇ ਨਹੀਂ ਆਉਂਦਾ: ਇਸ ਦਾ A ਰਿਕਾਰਡ ਮਿਟਾਇਆ ਗਿਆ ਅਤੇ ਕਿਸੇ ਹੋਰ ਖਾਤੇ ਨੇ ਇਸਨੂੰ ਮੰਗਿਆ।",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "ਇਹ ਡੋਮੇਨ ਵੈਧ ਨਹੀਂ ਹੈ। ਸਿਰਫ਼ ਨਾਮ ਭਰੋ, ਜਿਵੇਂ example.com ਜਾਂ shop.example.com।",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "ਇਹ ਨਾਮ KmerHosting ਦਾ ਹੈ। ਆਪਣਾ ਡੋਮੇਨ ਜਾਂ ਸਬਡੋਮੇਨ ਵਰਤੋ।",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "ਤੁਸੀਂ 5 ਡਿਪਲੌਇਮੈਂਟ ਦੀ ਸੀਮਾ ਤੱਕ ਪਹੁੰਚ ਗਏ ਹੋ। ਹੋਰ ਪ੍ਰੋਜੈਕਟ ਡਿਪਲੌਇ ਕਰਨ ਲਈ ਇੱਕ ਮਿਟਾਓ।",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "ਤੁਹਾਡੇ 3 ਡੋਮੇਨ ਪਹਿਲਾਂ ਹੀ A ਰਿਕਾਰਡ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ। ਇੱਕ ਪੂਰਾ ਕਰੋ ਜਾਂ ਉਸਦਾ ਪ੍ਰੋਜੈਕਟ ਮਿਟਾਓ।",
 "Your project is online on a free address. You can move it to your own domain.": "ਤੁਹਾਡਾ ਪ੍ਰੋਜੈਕਟ ਇੱਕ ਮੁਫ਼ਤ ਪਤੇ 'ਤੇ ਆਨਲਾਈਨ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਆਪਣੇ ਡੋਮੇਨ 'ਤੇ ਲਿਜਾ ਸਕਦੇ ਹੋ।",
 "The current address stays online until the new domain is ready.": "ਨਵਾਂ ਡੋਮੇਨ ਤਿਆਰ ਹੋਣ ਤੱਕ ਮੌਜੂਦਾ ਪਤਾ ਆਨਲਾਈਨ ਰਹੇਗਾ।",

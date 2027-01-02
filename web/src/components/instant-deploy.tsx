@@ -153,6 +153,7 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
     onCleanup(() => window.clearInterval(timer));
   });
   const full = () => Boolean(quota() && quota()!.usedBytes >= quota()!.limitBytes);
+  const noPlace = () => Boolean(quota()?.projectLimit && (quota()!.projects ?? 0) >= quota()!.projectLimit!);
 
   let domainInput: HTMLInputElement | undefined;
   const refuseDomain = (message: string) => { setDomainError(message); setTimeout(() => domainInput?.focus()); };
@@ -200,11 +201,14 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
         <InlineNotification kind="error" lowContrast hideCloseButton title={tr("Unable to load Instant deploy")} subtitle={loadError()!.hint ? `${loadError()!.message} ${loadError()!.hint}` : loadError()!.message} />
       </Show>
       <Show when={full()}><ProUpsell /></Show>
+      <Show when={noPlace()}>
+        <InlineNotification kind="warning" lowContrast hideCloseButton title={tr("You have reached the limit of 5 deployments. Delete one to deploy another project.")} />
+      </Show>
       <Tile class="instant-panel">
         <h2>{tr("Deploy a project")}</h2>
         <p class="instant-muted">{tr("Drop your project and we detect the framework, build it and put it online on your domain, with HTTPS included. Node.js, Python, PHP, Go, Rust, Ruby, Java, .NET, Docker and static sites.")}</p>
         <DomainField id="instant-domain" ref={(el) => { domainInput = el; }} value={domain()} error={domainError()} ipv4={target()?.ipv4} disabled={submitting()} onInput={(value) => { setDomain(value); setDomainError(""); }} />
-        <ArchiveDrop disabled={submitting() || full()} onFile={(file) => void uploadFile(file)} />
+        <ArchiveDrop disabled={submitting() || full() || noPlace()} onFile={(file) => void uploadFile(file)} />
         <Show when={progress() !== null}>
           <ProgressBar label={tr("Uploading")} value={Math.round((progress() || 0) * 100)} helperText={`${Math.round((progress() || 0) * 100)}%`} />
         </Show>
@@ -226,7 +230,7 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
             <PasswordInput id="instant-git-token" labelText={tr("Personal access token")} value={token()} onChange={(event) => setToken(event.currentTarget.value)} autocomplete="off" />
             <TokenHelp />
           </Show>
-          <div><Button data-kh-track="instant_home.deploy" type="submit" size="md" renderIcon={Launch} disabled={submitting() || full()}>{tr("Deploy")}</Button></div>
+          <div><Button data-kh-track="instant_home.deploy" type="submit" size="md" renderIcon={Launch} disabled={submitting() || full() || noPlace()}>{tr("Deploy")}</Button></div>
         </form>
       </Tile>
 
@@ -234,6 +238,9 @@ function InstantHome(props: { onOpen: (id: string) => void }) {
 
       <section>
         <h3 class="database-hosting__title">{tr("My deployments")}</h3>
+        <Show when={quota()?.projectLimit}>
+          <p class="instant-muted">{tr("{used} of {limit}", { used: String(quota()!.projects ?? 0), limit: String(quota()!.projectLimit) })}</p>
+        </Show>
         <Show when={projects()} fallback={<Show when={!loadError()}><WorkspaceSkeleton tabs={0} /></Show>}>
           <Show when={projects()!.length} fallback={<p class="instant-muted">{tr("No project yet. Drop an archive or give a Git URL to deploy your first one.")}</p>}>
             <div class="instant-list">

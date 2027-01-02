@@ -86,7 +86,15 @@ export function HostingNeeds(props: { reading: Reading | null; panel: string; ca
 export type PlanLimits = { name: string; monthly_price_micros: number; storage_gb?: number | null; storage_mb?: number | null; email_accounts?: number | null; databases?: number | null; site_limit?: number | null };
 
 const UNLIMITED = 1_000_000;
-const storageOf = (plan: PlanLimits) => (plan.storage_mb ? hostingSize(plan.storage_mb) : plan.storage_gb ? `${plan.storage_gb} GB` : null);
+type Storage = { storage_gb?: number | null; storage_mb?: number | null };
+/** The storage of a plan or a service, which is recorded in MB or in GB. */
+export const storageOf = (plan: Storage) => (plan.storage_mb ? hostingSize(plan.storage_mb) : plan.storage_gb ? `${plan.storage_gb} GB` : null);
+/** The same as a sentence, such as "1 GB storage". */
+export const storageLine = (plan: Storage) => {
+  const mb = plan.storage_mb;
+  if (mb) return mb >= 1024 ? tr("{v0} GB storage", { v0: mb / 1024 }) : tr("{v0} MB storage", { v0: mb });
+  return plan.storage_gb ? tr("{v0} GB storage", { v0: plan.storage_gb }) : null;
+};
 const countOf = (value: number | null | undefined) => (value === null || value === undefined || !(value >= 0) ? null : value >= UNLIMITED ? tr("Unlimited") : String(value));
 
 /** The limits of two plans next to each other. A limit that is not known on both sides is left out. */

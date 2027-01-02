@@ -43,6 +43,11 @@ describe('the claimed free hosting card', { timeout: 30_000 }, () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([{ storage_mb: 1024, storage_gb: null }, { storage_mb: null, storage_gb: 1 }])('shows 1 GB of storage for %o', async (storage) => {
+    const card = await open(storage);
+    expect(card.textContent).toContain('1 GB storage');
+  });
+
   it.each([
     [{ status: 'active' }, 'green', 'Active', 'at least once every 30 days', 'Manage hosting'],
     [{ status: 'terminated', suspension_source: 'inactivity' }, 'red', 'Terminated', "can't be restored", 'View hosting plans'],

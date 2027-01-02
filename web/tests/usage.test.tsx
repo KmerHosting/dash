@@ -83,6 +83,52 @@ describe('usage statistics of the dashboard', () => {
     vi.spyOn(api, 'hasDashImpersonationSession').mockReturnValue(true);
     expect(usage.currentRoute()).toBeNull();
   });
+  const order = '/?view=shared-hosting&plan=php-starter&months=12&support=unmanaged&order=1&promo=A%20B';
+  it('keeps the source and the guide of a visit that comes from the website, and the order untouched', async () => {
+    server = { decided: true, categories: ['a'] };
+    const { usage, events } = await start(`${order}&kh_from=chatgpt.da-b01#top`);
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(`${order}#top`);
+    usage.showView('shared-hosting');
+    usage.checkoutStep('open', 'started', 'php-starter');
+    // The pages opened by the tests before this one are still listening.
+    const all = events().filter((event) => event.route_key === 'services.hosting');
+    expect(all.map((event) => [event.event, event.referrer, event.article_key ?? ''])).toEqual([['page_view', 'chatgpt.com', ''], ['checkout_step', 'chatgpt.com', 'da-b01']]);
+    expect(JSON.stringify(all)).not.toContain('kh_from');
+  });
+  it.each(['someone%40example.com', 'chatgpt.someone', '', '0123456789abcdef', 'google.da-z99'])('believes only the words of its table (%s)', async (word) => {
+    server = { decided: true, categories: ['a'] };
+    const { usage, events } = await start(`${order}&kh_from=${word}`);
+    expect(window.location.search).toBe(order.slice(1));
+    usage.showView('shared-hosting');
+    usage.checkoutStep('open', 'started', 'php-starter');
+    const all = events().filter((event) => event.route_key === 'services.hosting');
+    expect(all).toHaveLength(2);
+    expect(all.every((event) => !event.article_key && [undefined, 'chatgpt.com', 'google.com'].includes(event.referrer))).toBe(true);
+    expect(JSON.stringify(all)).not.toMatch(/someone|0123456789/);
+  });
+  it('forgets the source without the choice, also when the choice comes later', async () => {
+    const { usage, consent, events } = await start(`${order}&kh_from=google`);
+    expect(window.location.search).toBe(order.slice(1));
+    expect(window.sessionStorage.getItem('kh_origin')).toBeNull();
+    await consent.saveConsent(['a']);
+    usage.showView('shared-hosting');
+    expect(events().every((event) => !event.referrer)).toBe(true);
+  });
+  it('stops when the choice was withdrawn on another site, and does not count twice', async () => {
+    server = { decided: true, categories: ['a'] };
+    const { usage, consent, events } = await start();
+    usage.showView('shared-hosting');
+    usage.showView('shared-hosting');
+    expect(events().filter((event) => event.route_key === 'services.hosting')).toHaveLength(1);
+    sent = [];
+    server = { decided: true, categories: [] };
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.waitFor(() => expect(consent.allowed('a')).toBe(false));
+    usage.checkoutStep('done', 'ok', 'php-starter');
+    click('<button data-kh-track="auth.support">Support</button>');
+    expect(events()).toEqual([]);
+    expect(Object.keys(window.sessionStorage).filter((name) => name.startsWith('kh_'))).toEqual([]);
+  });
   it('turns every refusal into one of the fixed words', async () => {
     const { checkoutCode, menuKey } = await import('@/lib/usage');
     const cases: Record<string, string> = {

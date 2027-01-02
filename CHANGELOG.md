@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.137.0](https://github.com/KmerHosting/dash/compare/v2.136.1...v2.137.0) (2027-01-02)
+
+
+### Features
+
+* keep the source of an accepted visit that comes from the website ([#258](https://github.com/KmerHosting/dash/issues/258)) ([bf2de8d](https://github.com/KmerHosting/dash/commit/bf2de8da75ef386a267b8e638306e51999e846fe))
+
 ## [2.136.1](https://github.com/KmerHosting/dash/compare/v2.136.0...v2.136.1) (2027-01-01)
 
 

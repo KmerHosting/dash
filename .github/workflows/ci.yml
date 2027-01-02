@@ -48,7 +48,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.0
+          bun-version: 1.4.4
 
       # @kmerhosting/i18n is pinned to a tarball of the KmerHosting/i18n-legacy repository. With a
       # read token for it (secret I18N_TOKEN), the pinned tag is checked out into web/.local-i18n

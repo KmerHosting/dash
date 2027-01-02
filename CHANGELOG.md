@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.140.0](https://github.com/KmerHosting/dash/compare/v2.139.0...v2.140.0) (2027-01-02)
+
+
+### Features
+
+* link the Acceptable Use Policy ([#270](https://github.com/KmerHosting/dash/issues/270)) ([523b316](https://github.com/KmerHosting/dash/commit/523b31683db370ea58578219f93517fbf33a069c)), closes [#269](https://github.com/KmerHosting/dash/issues/269)
+
 ## [2.139.0](https://github.com/KmerHosting/dash/compare/v2.138.1...v2.139.0) (2027-01-02)
 
 

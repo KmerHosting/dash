@@ -1,4 +1,4 @@
-import { HostingNeeds, PlanComparison, StorageAdvice } from "@/components/hosting-advice";
+import { HostingNeeds, PlanComparison, StorageAdvice, storageLine, storageOf } from "@/components/hosting-advice";
 import { OrderDue, OrderOpened } from "@/components/order-due";
 import { countUpgrade, takeUpgrade, type Need, type Reading } from "@/lib/hosting-advice";
 import { Keyed } from "@/components/keyed";
@@ -3565,7 +3565,7 @@ function hostingPlanFamily(code: string) {
 function hostingMb(value: unknown) {
   const amount = Number(value || 0);
   if (!Number.isFinite(amount)) return "—";
-  if (amount >= 1024) return `${(amount / 1024).toFixed(amount >= 10240 ? 0 : 1)} GB`;
+  if (amount >= 1024) return `${(amount / 1024).toFixed(amount >= 10240 || amount % 1024 === 0 ? 0 : 1)} GB`;
   return `${amount.toFixed(amount >= 100 ? 0 : 1)} MB`;
 }
 
@@ -5414,7 +5414,7 @@ function FreeHostingCard(props: {
     }
   };
   const limits = () => [
-    props.service.storage_mb ? tr("{v0} MB storage", { v0: props.service.storage_mb }) : null,
+    storageLine(props.service),
     props.service.email_accounts ? tr("{v0} email accounts", { v0: props.service.email_accounts }) : null,
     props.service.databases === 1 ? tr("1 database") : null,
   ];
@@ -5548,7 +5548,7 @@ export function FreeHostingQuickStart(props: {
                 <p>{tr("There is no payment step. The next screen only asks for the hosting address before the service is created.")}</p>
               </div>
               <div class="free-hosting-included">
-                <span><small>{tr("Storage")}</small><strong>{referencePlan()?.storage_mb ? `${referencePlan().storage_mb} MB` : referencePlan()?.storage_gb ? `${referencePlan().storage_gb} GB` : tr("Included")}</strong></span>
+                <span><small>{tr("Storage")}</small><strong>{storageOf(referencePlan() ?? {}) ?? tr("Included")}</strong></span>
                 <span><small>{tr("Website")}</small><strong>1</strong></span>
                 <span><small>{tr("Email")}</small><strong>{referencePlan()?.email_accounts ?? tr("Included")}</strong></span>
                 <span><small>{tr("Database")}</small><strong>{referencePlan()?.databases ?? tr("Included")}</strong></span>
@@ -5576,7 +5576,7 @@ export function FreeHostingQuickStart(props: {
                       </div>
                       <p>{tr("Free KmerHosting subdomains are no longer available. Use your own domain.")}</p>
                       <div class="free-hosting-plan__limits">
-                        <span>{plan.storage_mb ? tr("{v0} MB storage", { v0: plan.storage_mb }) : "50 MB storage"}</span>
+                        {storageLine(plan) ? <span>{storageLine(plan)}</span> : null}
                         <span>{hostingLimit(plan.email_accounts)} email account{Number(plan.email_accounts || 1) === 1 ? "" : "s"}</span>
                         <span>{hostingLimit(plan.databases)} database{Number(plan.databases || 1) === 1 ? "" : "s"}</span>
                       </div>

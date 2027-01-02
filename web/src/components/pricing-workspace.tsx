@@ -30,6 +30,7 @@ import { loadServiceAvailability } from "@/lib/service-availability";
 import type { KmerLocale } from "@/lib/locales";
 import { tr, trObject } from "@/lib/ui-i18n";
 import { WorkspaceSkeleton } from "@/components/loading-skeletons";
+import { storageLine } from "@/components/hosting-advice";
 
 export type PricingScope = "all" | "domains" | "email" | "shared" | "reseller" | "lxc" | "databases";
 
@@ -301,7 +302,7 @@ function featureStrings(value: unknown) {
 
 function sharedPlanFeatures(plan: SharedPlan) {
   const quota = [
-    plan.storage_mb ? tr("{v0} MB storage", { v0: plan.storage_mb }) : plan.storage_gb ? tr("{v0} GB NVMe SSD storage", { v0: plan.storage_gb }) : "",
+    plan.storage_mb ? storageLine(plan)! : plan.storage_gb ? tr("{v0} GB NVMe SSD storage", { v0: plan.storage_gb }) : "",
     plan.email_accounts != null ? tr("{v0} email accounts", { v0: plan.email_accounts }) : "",
     plan.databases != null ? `${plan.databases} databases` : "",
     plan.ftp_accounts != null ? tr("{v0} FTP accounts", { v0: plan.ftp_accounts }) : "",

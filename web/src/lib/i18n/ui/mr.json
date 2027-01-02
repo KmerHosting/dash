@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "तुमच्या खात्याशी जोडलेले शेअर्ड होस्टिंग, KVM VPS आणि डोमेन व्यवस्थापित करा.",
 "Manage automatic renewal for all supported services from one place.": "सर्व समर्थित सेवांचे स्वयंचलित नूतनीकरण एकाच ठिकाणाहून व्यवस्थापित करा.",
 "Manage in LXC portal": "LXC पोर्टलमध्ये व्यवस्थापित करा",
-"Manage in Shared Hosting": "शेअर्ड होस्टिंगमध्ये व्यवस्थापित करा",
 "Manage professional email services and mailboxes from your central account.": "तुमच्या केंद्रीय खात्यातून व्यावसायिक ईमेल सेवा आणि मेलबॉक्स व्यवस्थापित करा.",
 "Manage registrant contacts": "नोंदणीकर्ता संपर्क व्यवस्थापित करा",
 "Manage renewals": "नूतनीकरण व्यवस्थापित करा",
@@ -1324,7 +1323,6 @@
 "Upgrading…": "अपग्रेड होत आहे…",
 "Usage": "वापर",
 "Usage and spending": "वापर आणि खर्च",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "वापर, लॉगिन हालचाल, पुन्हा सक्रियकरण आणि सर्व प्रत्यक्ष सेवा नियंत्रण शेअर्ड होस्टिंगमध्येच राहतात.",
 "Use 12 to 128 characters.": "12 ते 128 अक्षरे वापरा.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI क्लायंटसाठी MCP, अॅप्लिकेशन कोडसाठी SDK, टर्मिनल किंवा CI ऑटोमेशनसाठी CLI, आणि थेट HTTP इंटिग्रेशनसाठी REST API वापरा.",
 "Use WordPress": "WordPress वापरा",
@@ -2724,5 +2722,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "चॅट Brevo पुरवते. ती सुरू केल्याने फक्त याच सेवेला परवानगी मिळते: तुमच्या इतर निवडी बदलत नाहीत.",
 "Start the chat": "चॅट सुरू करा",
 "Open a ticket": "तिकीट उघडा",
-"Code {code} is not for this product.": "कोड {code} या उत्पादनासाठी नाही."
+"Code {code} is not for this product.": "कोड {code} या उत्पादनासाठी नाही.",
+"Inactive": "निष्क्रिय",
+"This hosting was removed and can't be restored.": "हे होस्टिंग काढून टाकले आहे आणि परत आणता येणार नाही.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "प्रत्येक खात्यासाठी मोफत प्लॅन एकदाच घेता येतो. तुम्ही अजूनही सशुल्क प्लॅन ऑर्डर करू शकता.",
+"Open the control panel at least once every 30 days to keep it.": "ते कायम ठेवण्यासाठी दर 30 दिवसांत किमान एकदा कंट्रोल पॅनेल उघडा.",
+"This hosting is suspended.": "हे होस्टिंग निलंबित आहे.",
+"It can't be reactivated from here. Contact support to find out what to do.": "ते इथून पुन्हा सक्रिय करता येत नाही. काय करायचे हे जाणून घेण्यासाठी सपोर्टशी संपर्क साधा.",
+"Your hosting is being set up.": "तुमचे होस्टिंग सेट केले जात आहे.",
+"1 database": "1 डेटाबेस"
 }

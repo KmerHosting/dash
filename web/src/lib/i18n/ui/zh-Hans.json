@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "管理关联到您账户的共享主机、KVM VPS 和域名。",
 "Manage automatic renewal for all supported services from one place.": "在一处管理所有受支持服务的自动续订。",
 "Manage in LXC portal": "在 LXC 门户中管理",
-"Manage in Shared Hosting": "在共享主机中管理",
 "Manage professional email services and mailboxes from your central account.": "通过中央账户管理专业邮箱服务和邮箱。",
 "Manage registrant contacts": "管理注册人联系人",
 "Manage renewals": "管理续订",
@@ -1327,7 +1326,6 @@
 "Upgrading…": "正在升级…",
 "Usage": "用量",
 "Usage and spending": "用量与支出",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "用量、登录活动、重新激活以及所有实际的服务控制仍在共享主机中进行。",
 "Use 12 to 128 characters.": "请使用 12 至 128 个字符。",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "面向 AI 客户端使用 MCP，面向应用代码使用 SDK，面向终端或 CI 自动化使用 CLI，面向直接 HTTP 集成使用 REST API。",
 "Use WordPress": "使用 WordPress",
@@ -2729,5 +2727,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "聊天功能由 Brevo 提供。开始聊天仅允许此项服务，您的其他选择不会改变。",
 "Start the chat": "开始聊天",
 "Open a ticket": "提交工单",
-"Code {code} is not for this product.": "优惠码 {code} 不适用于此产品。"
+"Code {code} is not for this product.": "优惠码 {code} 不适用于此产品。",
+"Inactive": "非活动",
+"This hosting was removed and can't be restored.": "此主机已被移除，无法恢复。",
+"The free plan can be claimed once per account. You can still order a paid plan.": "每个账户只能领取一次免费套餐。您仍可订购付费套餐。",
+"Open the control panel at least once every 30 days to keep it.": "请至少每 30 天打开一次控制面板以保留此主机。",
+"This hosting is suspended.": "此主机已暂停。",
+"It can't be reactivated from here. Contact support to find out what to do.": "无法在此处重新激活。请联系支持了解如何处理。",
+"Your hosting is being set up.": "正在设置您的主机。",
+"1 database": "1 个数据库"
 }

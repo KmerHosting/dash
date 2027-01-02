@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "계정에 연결된 공유 호스팅, KVM VPS, 도메인을 관리하세요.",
 "Manage automatic renewal for all supported services from one place.": "지원되는 모든 서비스의 자동 갱신을 한곳에서 관리하세요.",
 "Manage in LXC portal": "LXC 포털에서 관리",
-"Manage in Shared Hosting": "공유 호스팅에서 관리",
 "Manage professional email services and mailboxes from your central account.": "중앙 계정에서 전문 이메일 서비스와 메일박스를 관리하세요.",
 "Manage registrant contacts": "등록자 연락처 관리",
 "Manage renewals": "갱신 관리",
@@ -1327,7 +1326,6 @@
 "Upgrading…": "업그레이드 중…",
 "Usage": "사용량",
 "Usage and spending": "사용량 및 지출",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "사용량, 로그인 활동, 재활성화 및 모든 실제 서비스 제어는 공유 호스팅에서 계속 이루어집니다.",
 "Use 12 to 128 characters.": "12~128자를 사용하세요.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI 클라이언트에는 MCP, 애플리케이션 코드에는 SDK, 터미널 또는 CI 자동화에는 CLI, 직접 HTTP 연동에는 REST API를 사용하세요.",
 "Use WordPress": "WordPress 사용",
@@ -2727,5 +2725,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "채팅은 Brevo가 제공합니다. 시작하면 이 서비스만 허용되며 다른 선택은 바뀌지 않습니다.",
 "Start the chat": "채팅 시작",
 "Open a ticket": "티켓 열기",
-"Code {code} is not for this product.": "코드 {code}은(는) 이 상품에 사용할 수 없습니다."
+"Code {code} is not for this product.": "코드 {code}은(는) 이 상품에 사용할 수 없습니다.",
+"Inactive": "비활성",
+"This hosting was removed and can't be restored.": "이 호스팅은 삭제되었으며 복원할 수 없습니다.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "무료 플랜은 계정당 한 번만 받을 수 있습니다. 유료 플랜은 계속 주문할 수 있습니다.",
+"Open the control panel at least once every 30 days to keep it.": "유지하려면 최소 30일에 한 번 제어판을 여세요.",
+"This hosting is suspended.": "이 호스팅은 정지되었습니다.",
+"It can't be reactivated from here. Contact support to find out what to do.": "여기에서는 다시 활성화할 수 없습니다. 필요한 조치는 지원팀에 문의하세요.",
+"Your hosting is being set up.": "호스팅을 설정하고 있습니다.",
+"1 database": "데이터베이스 1개"
 }

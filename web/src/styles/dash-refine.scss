@@ -879,7 +879,8 @@ a.cds--side-nav__link:focus:not(:focus-visible),
 .svc-head__line .cds--tag { margin: 0; }
 .portal-shell .portal-view h2.svc-head__name { margin: 0; font-size: 1.375rem; line-height: 1.35; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 .svc-head > .cds--btn { flex: none; }
-.svc-head > .cds--btn:not(:has(.cds--btn__icon)) { padding-inline-end: 1rem; }
+.svc-head > .cds--btn:not(:has(.cds--btn__icon)),
+.fh-claimed__body > .cds--btn:not(:has(.cds--btn__icon)) { padding-inline-end: 1rem; }
 .svc-panel { display: grid; gap: 1.25rem; padding: 1.5rem; border-radius: var(--kh-radius-lg); background: var(--cds-layer-01); }
 .svc-panel :is(h3, p) { margin: 0; }
 .svc-panel p { color: var(--cds-text-secondary); font-size: 0.875rem; }

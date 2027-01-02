@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "আপনার অ্যাকাউন্টের সঙ্গে যুক্ত শেয়ার্ড হোস্টিং, KVM VPS ও ডোমেন পরিচালনা করুন।",
 "Manage automatic renewal for all supported services from one place.": "সব সমর্থিত পরিষেবার স্বয়ংক্রিয় নবায়ন এক জায়গা থেকে পরিচালনা করুন।",
 "Manage in LXC portal": "LXC পোর্টালে পরিচালনা করুন",
-"Manage in Shared Hosting": "শেয়ার্ড হোস্টিংয়ে পরিচালনা করুন",
 "Manage professional email services and mailboxes from your central account.": "আপনার কেন্দ্রীয় অ্যাকাউন্ট থেকে পেশাদার ইমেল পরিষেবা ও মেইলবক্স পরিচালনা করুন।",
 "Manage registrant contacts": "রেজিস্ট্র্যান্টের যোগাযোগ পরিচালনা করুন",
 "Manage renewals": "নবায়ন পরিচালনা করুন",
@@ -1324,7 +1323,6 @@
 "Upgrading…": "আপগ্রেড হচ্ছে…",
 "Usage": "ব্যবহার",
 "Usage and spending": "ব্যবহার ও ব্যয়",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "ব্যবহার, লগইন কার্যকলাপ, পুনরায় সক্রিয়করণ এবং পরিষেবার সব প্রকৃত নিয়ন্ত্রণ শেয়ার্ড হোস্টিংয়েই থাকে।",
 "Use 12 to 128 characters.": "১২ থেকে ১২৮টি অক্ষর ব্যবহার করুন।",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI ক্লায়েন্টের জন্য MCP, অ্যাপ্লিকেশন কোডের জন্য SDK, টার্মিনাল বা CI অটোমেশনের জন্য CLI এবং সরাসরি HTTP ইন্টিগ্রেশনের জন্য REST API ব্যবহার করুন।",
 "Use WordPress": "WordPress ব্যবহার করুন",
@@ -2724,5 +2722,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "চ্যাটটি Brevo প্রদান করে। এটি শুরু করলে শুধু এই সেবাটি অনুমোদিত হয়: আপনার অন্য পছন্দ বদলায় না।",
 "Start the chat": "চ্যাট শুরু করুন",
 "Open a ticket": "টিকিট খুলুন",
-"Code {code} is not for this product.": "{code} কোডটি এই পণ্যের জন্য নয়।"
+"Code {code} is not for this product.": "{code} কোডটি এই পণ্যের জন্য নয়।",
+"Inactive": "নিষ্ক্রিয়",
+"This hosting was removed and can't be restored.": "এই হোস্টিং সরিয়ে ফেলা হয়েছে এবং আর ফিরিয়ে আনা যাবে না।",
+"The free plan can be claimed once per account. You can still order a paid plan.": "প্রতি অ্যাকাউন্টে ফ্রি প্ল্যান একবারই নেওয়া যায়। আপনি এখনও একটি পেইড প্ল্যান অর্ডার করতে পারেন।",
+"Open the control panel at least once every 30 days to keep it.": "এটি রাখতে প্রতি 30 দিনে অন্তত একবার কন্ট্রোল প্যানেল খুলুন।",
+"This hosting is suspended.": "এই হোস্টিং স্থগিত।",
+"It can't be reactivated from here. Contact support to find out what to do.": "এখান থেকে এটি আবার সক্রিয় করা যাবে না। কী করতে হবে জানতে সাপোর্টে যোগাযোগ করুন।",
+"Your hosting is being set up.": "আপনার হোস্টিং সেট আপ করা হচ্ছে।",
+"1 database": "1টি ডেটাবেস"
 }

@@ -611,7 +611,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "Quản lý Shared Hosting, KVM VPS và tên miền gắn với tài khoản của bạn.",
 "Manage automatic renewal for all supported services from one place.": "Quản lý tự động gia hạn cho mọi dịch vụ được hỗ trợ tại một nơi.",
 "Manage in LXC portal": "Quản lý trong cổng LXC",
-"Manage in Shared Hosting": "Quản lý trong Shared Hosting",
 "Manage professional email services and mailboxes from your central account.": "Quản lý dịch vụ email chuyên nghiệp và hộp thư từ tài khoản trung tâm của bạn.",
 "Manage registrant contacts": "Quản lý liên hệ chủ sở hữu",
 "Manage renewals": "Quản lý gia hạn",
@@ -1311,7 +1310,6 @@
 "Upgrading…": "Đang nâng cấp…",
 "Usage": "Mức sử dụng",
 "Usage and spending": "Mức sử dụng và chi tiêu",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "Mức sử dụng, hoạt động đăng nhập, kích hoạt lại và mọi điều khiển dịch vụ thực tế vẫn nằm trong Shared Hosting.",
 "Use 12 to 128 characters.": "Dùng từ 12 đến 128 ký tự.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "Dùng MCP cho máy khách AI, SDK cho mã ứng dụng, CLI cho tự động hóa terminal hoặc CI và REST API cho tích hợp HTTP trực tiếp.",
 "Use WordPress": "Dùng WordPress",
@@ -2723,5 +2721,14 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Brevo cung cấp dịch vụ trò chuyện. Khi bắt đầu, bạn chỉ cho phép dịch vụ này: các lựa chọn khác không thay đổi.",
 "Start the chat": "Bắt đầu trò chuyện",
 "Open a ticket": "Mở phiếu hỗ trợ",
-"Code {code} is not for this product.": "Mã {code} không dùng cho sản phẩm này."
+"Code {code} is not for this product.": "Mã {code} không dùng cho sản phẩm này.",
+"Inactive": "Không hoạt động",
+"This hosting was removed and can't be restored.": "Hosting này đã bị xóa và không thể khôi phục.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "Mỗi tài khoản chỉ được nhận gói miễn phí một lần. Bạn vẫn có thể đặt gói trả phí.",
+"Open the control panel at least once every 30 days to keep it.": "Hãy mở bảng điều khiển ít nhất một lần mỗi 30 ngày để giữ hosting.",
+"This hosting is suspended.": "Hosting này đã bị tạm ngưng.",
+"It can't be reactivated from here. Contact support to find out what to do.": "Không thể kích hoạt lại từ đây. Hãy liên hệ hỗ trợ để biết cần làm gì.",
+"Your hosting is being set up.": "Hosting của bạn đang được thiết lập.",
+"1 database": "1 cơ sở dữ liệu",
+"Free Hosting": "Hosting miễn phí"
 }

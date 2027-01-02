@@ -5384,9 +5384,99 @@ export function ResellerHostingWorkspace(props: { onSupport: () => void }) {
 }
 
 
+// The claimed free service: what it is, its state at the end of the row, one message and one action.
+function FreeHostingCard(props: {
+  service: HostingService;
+  onManage: (serviceId: string) => void;
+  onPlans?: () => void;
+  onSupport?: () => void;
+  onNotice: (notice: Notice) => void;
+  onChanged: () => Promise<void>;
+}) {
+  const dashProduct = useProductApi();
+  const openLink = useSessionLink();
+  const [busy, setBusy] = createSignal(false);
+  const status = () => String(props.service.status || "").toLowerCase();
+  // Only a service stopped for inactivity can be reactivated by its owner.
+  const state = () => status() === "active" ? "active"
+    : status() === "terminated" || status() === "deleted" ? "ended"
+      : status() === "suspended" ? (props.service.suspension_source === "inactivity" ? "inactive" : "suspended")
+        : status() === "pending" || status() === "provisioning" ? "setup"
+          : "other";
+  const tag = (): { type: "green" | "red" | "warm-gray" | "purple" | "gray"; label: string } => {
+    switch (state()) {
+      case "active": return { type: "green", label: tr("Active") };
+      case "ended": return { type: "red", label: tr("Terminated") };
+      case "inactive": return { type: "warm-gray", label: tr("Inactive") };
+      case "suspended": return { type: "red", label: tr("Suspended") };
+      case "setup": return { type: "purple", label: tr("pending") };
+      default: return { type: "gray", label: readable(props.service.status) };
+    }
+  };
+  const limits = () => [
+    props.service.storage_mb ? tr("{v0} MB storage", { v0: props.service.storage_mb }) : null,
+    props.service.email_accounts ? tr("{v0} email accounts", { v0: props.service.email_accounts }) : null,
+    props.service.databases === 1 ? tr("1 database") : null,
+  ];
+  // Opening the panel is what reactivates an inactive free site.
+  const reactivate = async () => {
+    setBusy(true);
+    try {
+      const result = await dashProduct<{ url: string; reactivated?: boolean }>("hosting", "api", "/service/login", { serviceId: props.service.id, target: "panel" });
+      if (!/^https?:\/\//i.test(result.url)) throw new Error(tr("The hosting panel did not return a valid login URL."));
+      const panel = panelName(props.service.control_panel);
+      openLink({ url: result.url, title: tr("{v0} is ready", { v0: panel }), buttonLabel: `Open ${panel}` });
+      if (result.reactivated) {
+        await props.onChanged();
+        props.onNotice({ kind: "success", title: tr("Free Hosting reactivated"), subtitle: tr("A successful control-panel session restored this service.") });
+      }
+    } catch (error) {
+      props.onNotice({ kind: "error", title: tr("Unable to open the hosting panel"), subtitle: errorMessage(error) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const message = (first: JSX.Element, second?: JSX.Element) => <div class="fh-claimed__message"><div>{first}</div>{second ? <p>{second}</p> : null}</div>;
+  const manage = () => <Button data-kh-track="free_hosting_quick_start.manage_shared_hosting" onClick={() => props.onManage(props.service.id)}>{tr("Manage hosting")}</Button>;
+  const body = () => {
+    switch (state()) {
+      case "active": return <>{message(<MetaLine items={limits()} />, tr("Open the control panel at least once every 30 days to keep it."))}{manage()}</>;
+      case "ended": return <>
+        {message(tr("This hosting was removed and can't be restored."), tr("The free plan can be claimed once per account. You can still order a paid plan."))}
+        <Button data-kh-track="free_hosting_quick_start.view_plans" onClick={() => props.onPlans?.()}>{tr("View hosting plans")}</Button>
+      </>;
+      case "inactive": return <>
+        {message(tr("It was not used for 30 days, so it is inactive. Its data is kept."), tr("If it stays inactive for 30 more days, it is deleted with its data."))}
+        <Button data-kh-track="free_hosting_quick_start.reactivate" renderIcon={Launch} disabled={busy()} onClick={() => void reactivate()}>{busy() ? tr("Reactivating…") : tr("Reactivate")}</Button>
+      </>;
+      case "suspended": return <>
+        {message(tr("This hosting is suspended."), tr("It can't be reactivated from here. Contact support to find out what to do."))}
+        <Button data-kh-track="free_hosting_quick_start.contact_support" onClick={() => props.onSupport?.()}>{tr("Contact support")}</Button>
+      </>;
+      case "setup": return <>{message(tr("Your hosting is being set up."), tr("The control panel will be available as soon as setup finishes."))}{manage()}</>;
+      default: return <>{message(tr("The control panel is not available for this service right now."))}{manage()}</>;
+    }
+  };
+  return (
+    <Tile class="fh-claimed">
+      <div class="fh-claimed__head">
+        <Image class={state() === "ended" ? "fh-claimed__logo fh-claimed__logo--ended" : "fh-claimed__logo"} src={props.service.control_panel.toLowerCase().includes("cpanel") ? "/service-logos/cpanel.svg" : "/service-logos/directadmin.svg"} alt="" width={36} height={36} />
+        <div class="fh-claimed__copy">
+          <h3 class="fh-claimed__domain">{props.service.primary_domain || tr("Temporary KmerHosting subdomain")}</h3>
+          <MetaLine items={[tr("Free Hosting"), panelName(props.service.control_panel)]} />
+        </div>
+        <Tag class="kh-dot" type={tag().type}>{tag().label}</Tag>
+      </div>
+      <div class="fh-claimed__body">{body()}</div>
+    </Tile>
+  );
+}
+
 export function FreeHostingQuickStart(props: {
   onSetup: (planCode: string) => void;
-  onManage: () => void;
+  onManage: (serviceId: string) => void;
+  onPlans?: () => void;
+  onSupport?: () => void;
 }) {
   const guest = useGuest();
   const dashProduct = useProductApi();
@@ -5448,22 +5538,7 @@ export function FreeHostingQuickStart(props: {
 
       {loading() ? <WorkspaceSkeleton tabs={0} /> : data() ? (
         claimedService() ? (
-          <Tile class="fh-claimed">
-            <div class="fh-claimed__main">
-              <span class={`fh-claimed__dot fh-claimed__dot--${claimedService()!.status === "active" ? "on" : "off"}`} aria-hidden="true" />
-              <div class="fh-claimed__copy">
-                <p class="product-workspace-header__eyebrow">{tr("Your free hosting")}</p>
-                <h3 class="fh-claimed__domain">{claimedService()!.primary_domain || tr("Temporary KmerHosting subdomain")}</h3>
-                <div class="fh-claimed__meta">
-                  {statusTag(claimedService()!.status)}
-                  <Tag type="cool-gray" size="sm">{panelLabel(claimedService()!.control_panel)}</Tag>
-                  <Tag type="cool-gray" size="sm">{claimedService()!.plan_name}</Tag>
-                </div>
-              </div>
-              <Button data-kh-track="free_hosting_quick_start.manage_shared_hosting" renderIcon={Launch} onClick={props.onManage}>{tr("Manage in Shared Hosting")}</Button>
-            </div>
-            <p class="fh-claimed__note">{tr("Usage, login activity, reactivation and all real service controls remain in Shared Hosting.")}</p>
-          </Tile>
+          <FreeHostingCard service={claimedService()!} onManage={props.onManage} onPlans={props.onPlans} onSupport={props.onSupport} onNotice={setNotice} onChanged={load} />
         ) : (
           <>
             <Tile class="free-hosting-intro">

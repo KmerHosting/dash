@@ -603,7 +603,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "Kelola Shared Hosting, KVM VPS, dan domain yang terhubung ke akun Anda.",
 "Manage automatic renewal for all supported services from one place.": "Kelola perpanjangan otomatis untuk semua layanan yang didukung di satu tempat.",
 "Manage in LXC portal": "Kelola di portal LXC",
-"Manage in Shared Hosting": "Kelola di Shared Hosting",
 "Manage professional email services and mailboxes from your central account.": "Kelola layanan email profesional dan kotak surat dari akun pusat Anda.",
 "Manage registrant contacts": "Kelola kontak registran",
 "Manage renewals": "Kelola perpanjangan",
@@ -1296,7 +1295,6 @@
 "Upgrading…": "Mengupgrade…",
 "Usage": "Penggunaan",
 "Usage and spending": "Penggunaan dan pengeluaran",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "Penggunaan, aktivitas login, reaktivasi, dan semua kontrol layanan yang sebenarnya tetap ada di Shared Hosting.",
 "Use 12 to 128 characters.": "Gunakan 12 hingga 128 karakter.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "Gunakan MCP untuk klien AI, SDK untuk kode aplikasi, CLI untuk otomatisasi terminal atau CI, dan REST API untuk integrasi HTTP langsung.",
 "Use WordPress": "Gunakan WordPress",
@@ -2721,5 +2719,14 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Chat ini disediakan oleh Brevo. Memulainya hanya mengizinkan layanan ini: pilihan Anda yang lain tidak berubah.",
 "Start the chat": "Mulai chat",
 "Open a ticket": "Buka tiket",
-"Code {code} is not for this product.": "Kode {code} bukan untuk produk ini."
+"Code {code} is not for this product.": "Kode {code} bukan untuk produk ini.",
+"Inactive": "Tidak aktif",
+"This hosting was removed and can't be restored.": "Hosting ini telah dihapus dan tidak dapat dipulihkan.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "Paket gratis hanya dapat diklaim sekali per akun. Anda tetap dapat memesan paket berbayar.",
+"Open the control panel at least once every 30 days to keep it.": "Buka panel kontrol setidaknya sekali setiap 30 hari untuk mempertahankannya.",
+"This hosting is suspended.": "Hosting ini ditangguhkan.",
+"It can't be reactivated from here. Contact support to find out what to do.": "Hosting ini tidak dapat diaktifkan kembali dari sini. Hubungi dukungan untuk mengetahui langkah selanjutnya.",
+"Your hosting is being set up.": "Hosting Anda sedang disiapkan.",
+"1 database": "1 basis data",
+"Free Hosting": "Hosting gratis"
 }

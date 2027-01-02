@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "ਆਪਣੇ ਖਾਤੇ ਨਾਲ ਜੁੜੀ ਸ਼ੇਅਰਡ ਹੋਸਟਿੰਗ, KVM VPS ਅਤੇ ਡੋਮੇਨ ਸੰਭਾਲੋ.",
 "Manage automatic renewal for all supported services from one place.": "ਸਾਰੀਆਂ ਸਮਰਥਿਤ ਸੇਵਾਵਾਂ ਦਾ ਆਟੋਮੈਟਿਕ ਨਵੀਨੀਕਰਨ ਇੱਕੋ ਥਾਂ ਤੋਂ ਸੰਭਾਲੋ.",
 "Manage in LXC portal": "LXC ਪੋਰਟਲ ਵਿੱਚ ਸੰਭਾਲੋ",
-"Manage in Shared Hosting": "ਸ਼ੇਅਰਡ ਹੋਸਟਿੰਗ ਵਿੱਚ ਸੰਭਾਲੋ",
 "Manage professional email services and mailboxes from your central account.": "ਆਪਣੇ ਕੇਂਦਰੀ ਖਾਤੇ ਤੋਂ ਪੇਸ਼ੇਵਰ ਈਮੇਲ ਸੇਵਾਵਾਂ ਅਤੇ ਮੇਲਬਾਕਸ ਸੰਭਾਲੋ.",
 "Manage registrant contacts": "ਰਜਿਸਟ੍ਰੈਂਟ ਸੰਪਰਕ ਸੰਭਾਲੋ",
 "Manage renewals": "ਨਵੀਨੀਕਰਨ ਸੰਭਾਲੋ",
@@ -1324,7 +1323,6 @@
 "Upgrading…": "ਅਪਗ੍ਰੇਡ ਹੋ ਰਿਹਾ ਹੈ…",
 "Usage": "ਵਰਤੋਂ",
 "Usage and spending": "ਵਰਤੋਂ ਅਤੇ ਖ਼ਰਚ",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "ਵਰਤੋਂ, ਲੌਗਇਨ ਗਤੀਵਿਧੀ, ਮੁੜ ਸਰਗਰਮੀ ਅਤੇ ਸਾਰੇ ਅਸਲ ਸੇਵਾ ਕੰਟਰੋਲ ਸ਼ੇਅਰਡ ਹੋਸਟਿੰਗ ਵਿੱਚ ਹੀ ਰਹਿੰਦੇ ਹਨ.",
 "Use 12 to 128 characters.": "12 ਤੋਂ 128 ਅੱਖਰ ਵਰਤੋ.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI ਕਲਾਇੰਟ ਲਈ MCP, ਐਪਲੀਕੇਸ਼ਨ ਕੋਡ ਲਈ SDK, ਟਰਮੀਨਲ ਜਾਂ CI ਆਟੋਮੇਸ਼ਨ ਲਈ CLI, ਅਤੇ ਸਿੱਧੇ HTTP ਇੰਟੀਗ੍ਰੇਸ਼ਨ ਲਈ REST API ਵਰਤੋ.",
 "Use WordPress": "WordPress ਵਰਤੋ",
@@ -2724,5 +2722,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "ਚੈਟ Brevo ਦਿੰਦਾ ਹੈ। ਇਸਨੂੰ ਸ਼ੁਰੂ ਕਰਨ ਨਾਲ ਸਿਰਫ਼ ਇਸ ਸੇਵਾ ਦੀ ਇਜਾਜ਼ਤ ਮਿਲਦੀ ਹੈ: ਤੁਹਾਡੀਆਂ ਹੋਰ ਚੋਣਾਂ ਨਹੀਂ ਬਦਲਦੀਆਂ।",
 "Start the chat": "ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ",
 "Open a ticket": "ਟਿਕਟ ਖੋਲ੍ਹੋ",
-"Code {code} is not for this product.": "ਕੋਡ {code} ਇਸ ਉਤਪਾਦ ਲਈ ਨਹੀਂ ਹੈ।"
+"Code {code} is not for this product.": "ਕੋਡ {code} ਇਸ ਉਤਪਾਦ ਲਈ ਨਹੀਂ ਹੈ।",
+"Inactive": "ਅਕਿਰਿਆਸ਼ੀਲ",
+"This hosting was removed and can't be restored.": "ਇਹ ਹੋਸਟਿੰਗ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੈ ਅਤੇ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦੀ ਜਾ ਸਕਦੀ।",
+"The free plan can be claimed once per account. You can still order a paid plan.": "ਮੁਫ਼ਤ ਪਲਾਨ ਪ੍ਰਤੀ ਖਾਤਾ ਇੱਕ ਵਾਰ ਹੀ ਲਿਆ ਜਾ ਸਕਦਾ ਹੈ। ਤੁਸੀਂ ਹਾਲੇ ਵੀ ਭੁਗਤਾਨ ਵਾਲਾ ਪਲਾਨ ਆਰਡਰ ਕਰ ਸਕਦੇ ਹੋ।",
+"Open the control panel at least once every 30 days to keep it.": "ਇਸਨੂੰ ਰੱਖਣ ਲਈ ਹਰ 30 ਦਿਨਾਂ ਵਿੱਚ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਵਾਰ ਕੰਟਰੋਲ ਪੈਨਲ ਖੋਲ੍ਹੋ।",
+"This hosting is suspended.": "ਇਹ ਹੋਸਟਿੰਗ ਮੁਅੱਤਲ ਹੈ।",
+"It can't be reactivated from here. Contact support to find out what to do.": "ਇਸਨੂੰ ਇੱਥੋਂ ਮੁੜ ਕਿਰਿਆਸ਼ੀਲ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। ਕੀ ਕਰਨਾ ਹੈ, ਇਹ ਜਾਣਨ ਲਈ ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
+"Your hosting is being set up.": "ਤੁਹਾਡੀ ਹੋਸਟਿੰਗ ਸੈੱਟ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ।",
+"1 database": "1 ਡਾਟਾਬੇਸ"
 }

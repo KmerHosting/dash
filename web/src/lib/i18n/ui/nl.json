@@ -605,7 +605,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "Beheer shared hosting, KVM VPS en domeinen die aan uw account zijn gekoppeld.",
 "Manage automatic renewal for all supported services from one place.": "Beheer automatische verlenging van alle ondersteunde diensten op één plek.",
 "Manage in LXC portal": "Beheren in het LXC-portaal",
-"Manage in Shared Hosting": "Beheren in Shared hosting",
 "Manage professional email services and mailboxes from your central account.": "Beheer zakelijke e-maildiensten en mailboxen vanuit uw centrale account.",
 "Manage registrant contacts": "Houdercontacten beheren",
 "Manage renewals": "Verlengingen beheren",
@@ -1299,7 +1298,6 @@
 "Upgrading…": "Upgraden…",
 "Usage": "Gebruik",
 "Usage and spending": "Gebruik en uitgaven",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "Gebruik, inlogactiviteit, heractivering en alle echte dienstinstellingen blijven in Shared hosting.",
 "Use 12 to 128 characters.": "Gebruik 12 tot 128 tekens.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "Gebruik MCP voor AI-clients, SDK's voor applicatiecode, de CLI voor terminal- of CI-automatisering en de REST API voor directe HTTP-integraties.",
 "Use WordPress": "WordPress gebruiken",
@@ -2717,5 +2715,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "De chat wordt geleverd door Brevo. Als u de chat start, staat u alleen deze dienst toe: uw andere keuzes veranderen niet.",
 "Start the chat": "Chat starten",
 "Open a ticket": "Ticket openen",
-"Code {code} is not for this product.": "Code {code} is niet voor dit product."
+"Code {code} is not for this product.": "Code {code} is niet voor dit product.",
+"Inactive": "Inactief",
+"This hosting was removed and can't be restored.": "Deze hosting is verwijderd en kan niet worden hersteld.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "Het gratis pakket is één keer per account beschikbaar. U kunt nog wel een betaald pakket bestellen.",
+"Open the control panel at least once every 30 days to keep it.": "Open het configuratiescherm minstens één keer per 30 dagen om de hosting te behouden.",
+"This hosting is suspended.": "Deze hosting is opgeschort.",
+"It can't be reactivated from here. Contact support to find out what to do.": "De hosting kan hier niet opnieuw worden geactiveerd. Neem contact op met support om te horen wat u kunt doen.",
+"Your hosting is being set up.": "Uw hosting wordt ingesteld.",
+"1 database": "1 database"
 }

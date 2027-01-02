@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "మీ ఖాతాకు అనుసంధానించిన షేర్డ్ హోస్టింగ్, KVM VPS, డొమైన్‌లను నిర్వహించండి.",
 "Manage automatic renewal for all supported services from one place.": "మద్దతు ఉన్న అన్ని సేవల ఆటోమేటిక్ రెన్యువల్‌ను ఒకే చోట నిర్వహించండి.",
 "Manage in LXC portal": "LXC పోర్టల్‌లో నిర్వహించండి",
-"Manage in Shared Hosting": "షేర్డ్ హోస్టింగ్‌లో నిర్వహించండి",
 "Manage professional email services and mailboxes from your central account.": "మీ కేంద్ర ఖాతా నుంచి ప్రొఫెషనల్ ఈమెయిల్ సేవలు, మెయిల్‌బాక్స్‌లను నిర్వహించండి.",
 "Manage registrant contacts": "రిజిస్ట్రెంట్ కాంటాక్ట్‌లను నిర్వహించండి",
 "Manage renewals": "రెన్యువల్‌లను నిర్వహించండి",
@@ -1324,7 +1323,6 @@
 "Upgrading…": "అప్‌గ్రేడ్ అవుతోంది…",
 "Usage": "వినియోగం",
 "Usage and spending": "వినియోగం, ఖర్చు",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "వినియోగం, లాగిన్ కార్యకలాపం, తిరిగి యాక్టివేషన్, అన్ని నిజమైన సేవా నియంత్రణలు షేర్డ్ హోస్టింగ్‌లోనే ఉంటాయి.",
 "Use 12 to 128 characters.": "12 నుంచి 128 అక్షరాలు ఉపయోగించండి.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI క్లయింట్‌ల కోసం MCP, అప్లికేషన్ కోడ్ కోసం SDK, టెర్మినల్ లేదా CI ఆటోమేషన్ కోసం CLI, నేరుగా HTTP ఇంటిగ్రేషన్ కోసం REST API ఉపయోగించండి.",
 "Use WordPress": "WordPress ఉపయోగించండి",
@@ -2724,5 +2722,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "చాట్‌ను Brevo అందిస్తుంది. ప్రారంభిస్తే ఈ సేవకు మాత్రమే అనుమతి లభిస్తుంది: మీ ఇతర ఎంపికలు మారవు.",
 "Start the chat": "చాట్ ప్రారంభించండి",
 "Open a ticket": "టికెట్ తెరవండి",
-"Code {code} is not for this product.": "{code} కోడ్ ఈ ఉత్పత్తికి వర్తించదు."
+"Code {code} is not for this product.": "{code} కోడ్ ఈ ఉత్పత్తికి వర్తించదు.",
+"Inactive": "నిష్క్రియం",
+"This hosting was removed and can't be restored.": "ఈ హోస్టింగ్ తీసివేయబడింది, దీన్ని పునరుద్ధరించలేరు.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "ఉచిత ప్లాన్‌ను ఒక్కో ఖాతాకు ఒక్కసారి మాత్రమే పొందవచ్చు. మీరు ఇప్పటికీ చెల్లింపు ప్లాన్‌ను ఆర్డర్ చేయవచ్చు.",
+"Open the control panel at least once every 30 days to keep it.": "దీన్ని కొనసాగించడానికి కనీసం 30 రోజులకు ఒకసారి కంట్రోల్ ప్యానెల్‌ను తెరవండి.",
+"This hosting is suspended.": "ఈ హోస్టింగ్ నిలిపివేయబడింది.",
+"It can't be reactivated from here. Contact support to find out what to do.": "దీన్ని ఇక్కడి నుండి మళ్లీ సక్రియం చేయలేరు. ఏం చేయాలో తెలుసుకోవడానికి సహాయ బృందాన్ని సంప్రదించండి.",
+"Your hosting is being set up.": "మీ హోస్టింగ్ సెటప్ అవుతోంది.",
+"1 database": "1 డేటాబేస్"
 }

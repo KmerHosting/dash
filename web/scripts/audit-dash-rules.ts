@@ -57,7 +57,7 @@ v.requireText(serviceWorkspaces, 'name="bulk" text={tr("Bulk search")}', 'Domain
 v.requireText(serviceWorkspaces, '{ domains }', 'Domains workspace bulk search must submit the domain list to the product gateway.');
 v.requireText(serviceWorkspaces, 'parseDomainSearchInput', 'Domains workspace must normalize and cap bulk-search input.');
 v.requireText(serviceWorkspaces, 'export function FreeHostingQuickStart', 'Free Hosting must keep a focused claim-status and quick-start workspace.');
-v.requireText(serviceWorkspaces, 'Usage, login activity, reactivation and all real service controls remain in Shared Hosting.', 'Free Hosting quick start must keep real management in Shared Hosting.');
+v.requireText(serviceWorkspaces, 'onClick={() => props.onManage(props.service.id)}>{tr("Manage hosting")}', 'Free Hosting quick start must keep real management in Shared Hosting.');
 v.requireText(serviceWorkspaces, '<DomainActivity />', 'Domains workspace must show orders, invoices and notifications.');
 v.requireText(domainActivity, 'tr("Orders and invoices")', 'Domain activity must offer the Orders and invoices view.');
 v.requireText(dash, '<AccountActivity active={accountTab() === ACCOUNT_TAB.security} />', 'The account security area must show Account activity.');

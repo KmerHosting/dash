@@ -2561,7 +2561,7 @@ export function DashApp(props: { initialView?: View }) {
           {view() === "ip-addresses" && <IpAddressesView onOpenLxc={openLxcPath} onOrder={() => navigateTo("lxc-services")} />}
           {view() === "ssl-certificates" && <SslCertificatesView onOpenLxc={openLxcPath} onNavigateDomains={() => navigateTo("domains")} />}
           {view() === "reseller-hosting" && <ResellerHostingWorkspace onSupport={() => setShowSupportModal(true)} />}
-          {(view() === "free-hosting" || view() === "pricing-free-hosting") && <FreeHostingQuickStart onSetup={openFreeHostingSetup} onManage={() => navigateTo("shared-hosting")} />}
+          {(view() === "free-hosting" || view() === "pricing-free-hosting") && <FreeHostingQuickStart onSetup={openFreeHostingSetup} onManage={(id) => void openServiceTarget({ view: "shared-hosting", select: id })} onPlans={() => navigateTo("pricing-shared")} onSupport={() => setShowSupportModal(true)} />}
           {view().startsWith("pricing") && view() !== "pricing-free-hosting" && (
             <PricingWorkspace
               scope={pricingScopeForView(view())}

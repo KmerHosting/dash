@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "أدِر الاستضافة المشتركة وKVM VPS والنطاقات المرتبطة بحسابك.",
 "Manage automatic renewal for all supported services from one place.": "أدِر التجديد التلقائي لجميع الخدمات المدعومة من مكان واحد.",
 "Manage in LXC portal": "الإدارة في بوابة LXC",
-"Manage in Shared Hosting": "الإدارة في الاستضافة المشتركة",
 "Manage professional email services and mailboxes from your central account.": "أدِر خدمات البريد الإلكتروني الاحترافية وصناديق البريد من حسابك المركزي.",
 "Manage registrant contacts": "إدارة جهات اتصال المالك",
 "Manage renewals": "إدارة التجديدات",
@@ -1326,7 +1325,6 @@
 "Upgrading…": "جارٍ الترقية…",
 "Usage": "الاستخدام",
 "Usage and spending": "الاستخدام والإنفاق",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "يبقى الاستخدام ونشاط تسجيل الدخول وإعادة التفعيل وجميع عناصر التحكم الفعلية في الخدمة داخل الاستضافة المشتركة.",
 "Use 12 to 128 characters.": "استخدم من 12 إلى 128 حرفًا.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "استخدم MCP لعملاء الذكاء الاصطناعي، وSDK لشيفرة التطبيقات، وCLI لأتمتة الطرفية أو CI، وREST API لتكاملات HTTP المباشرة.",
 "Use WordPress": "استخدام WordPress",
@@ -2690,5 +2688,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "تقدّم Brevo خدمة الدردشة. بدء الدردشة يسمح بهذه الخدمة فقط، ولا تتغير اختياراتك الأخرى.",
 "Start the chat": "بدء الدردشة",
 "Open a ticket": "فتح تذكرة",
-"Code {code} is not for this product.": "الرمز {code} لا يخص هذا المنتج."
+"Code {code} is not for this product.": "الرمز {code} لا يخص هذا المنتج.",
+"Inactive": "غير نشط",
+"This hosting was removed and can't be restored.": "أُزيلت هذه الاستضافة ولا يمكن استعادتها.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "يمكن الحصول على الباقة المجانية مرة واحدة لكل حساب. لا يزال بإمكانك طلب باقة مدفوعة.",
+"Open the control panel at least once every 30 days to keep it.": "افتح لوحة التحكم مرة واحدة على الأقل كل 30 يومًا للاحتفاظ بها.",
+"This hosting is suspended.": "هذه الاستضافة معلّقة.",
+"It can't be reactivated from here. Contact support to find out what to do.": "لا يمكن إعادة تنشيطها من هنا. تواصل مع الدعم لمعرفة ما يجب فعله.",
+"Your hosting is being set up.": "يجري إعداد استضافتك.",
+"1 database": "قاعدة بيانات واحدة"
 }

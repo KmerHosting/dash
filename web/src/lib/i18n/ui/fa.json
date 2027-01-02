@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "هاست اشتراکی، KVM VPS و دامنه‌های متصل به حساب خود را مدیریت کنید.",
 "Manage automatic renewal for all supported services from one place.": "تمدید خودکار همه سرویس‌های پشتیبانی‌شده را از یک جا مدیریت کنید.",
 "Manage in LXC portal": "مدیریت در پورتال LXC",
-"Manage in Shared Hosting": "مدیریت در هاست اشتراکی",
 "Manage professional email services and mailboxes from your central account.": "سرویس‌های ایمیل حرفه‌ای و صندوق‌های پستی را از حساب مرکزی خود مدیریت کنید.",
 "Manage registrant contacts": "مدیریت مخاطبان مالک دامنه",
 "Manage renewals": "مدیریت تمدیدها",
@@ -1326,7 +1325,6 @@
 "Upgrading…": "در حال ارتقا…",
 "Usage": "مصرف",
 "Usage and spending": "مصرف و هزینه",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "مصرف، فعالیت ورود، فعال‌سازی مجدد و همه کنترل‌های واقعی سرویس در هاست اشتراکی باقی می‌مانند.",
 "Use 12 to 128 characters.": "از ۱۲ تا ۱۲۸ نویسه استفاده کنید.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "برای کلاینت‌های هوش مصنوعی از MCP، برای کد برنامه از SDK، برای خودکارسازی ترمینال یا CI از CLI و برای یکپارچه‌سازی‌های مستقیم HTTP از REST API استفاده کنید.",
 "Use WordPress": "استفاده از WordPress",
@@ -2690,5 +2688,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "این گفت‌وگو را Brevo ارائه می‌کند. آغاز آن فقط همین سرویس را مجاز می‌کند و انتخاب‌های دیگر شما تغییر نمی‌کنند.",
 "Start the chat": "آغاز گفت‌وگو",
 "Open a ticket": "باز کردن تیکت",
-"Code {code} is not for this product.": "کد {code} برای این محصول نیست."
+"Code {code} is not for this product.": "کد {code} برای این محصول نیست.",
+"Inactive": "غیرفعال",
+"This hosting was removed and can't be restored.": "این هاست حذف شده و قابل بازیابی نیست.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "بسته رایگان برای هر حساب فقط یک بار قابل دریافت است. همچنان می‌توانید یک بسته پولی سفارش دهید.",
+"Open the control panel at least once every 30 days to keep it.": "برای حفظ آن، دست‌کم هر ۳۰ روز یک بار پنل کنترل را باز کنید.",
+"This hosting is suspended.": "این هاست معلق است.",
+"It can't be reactivated from here. Contact support to find out what to do.": "از اینجا نمی‌توان آن را دوباره فعال کرد. برای اطلاع از اقدام لازم با پشتیبانی تماس بگیرید.",
+"Your hosting is being set up.": "هاست شما در حال راه‌اندازی است.",
+"1 database": "۱ پایگاه داده"
 }

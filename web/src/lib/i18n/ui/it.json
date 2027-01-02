@@ -609,7 +609,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "Gestisci l’hosting condiviso, i VPS KVM e i domini collegati al tuo account.",
 "Manage automatic renewal for all supported services from one place.": "Gestisci il rinnovo automatico di tutti i servizi supportati da un unico posto.",
 "Manage in LXC portal": "Gestisci nel portale LXC",
-"Manage in Shared Hosting": "Gestisci in Hosting condiviso",
 "Manage professional email services and mailboxes from your central account.": "Gestisci servizi di email professionale e caselle dal tuo account centrale.",
 "Manage registrant contacts": "Gestisci i contatti intestatari",
 "Manage renewals": "Gestisci i rinnovi",
@@ -1309,7 +1308,6 @@
 "Upgrading…": "Upgrade in corso…",
 "Usage": "Utilizzo",
 "Usage and spending": "Utilizzo e spese",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "Utilizzo, attività di accesso, riattivazione e tutti i controlli reali del servizio restano in Hosting condiviso.",
 "Use 12 to 128 characters.": "Usa da 12 a 128 caratteri.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "Usa MCP per i client di IA, gli SDK per il codice delle applicazioni, la CLI per terminale o CI e la REST API per integrazioni HTTP dirette.",
 "Use WordPress": "Usa WordPress",
@@ -2720,5 +2718,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "La chat è fornita da Brevo. Avviandola consenti solo questo servizio: le altre scelte non cambiano.",
 "Start the chat": "Avvia la chat",
 "Open a ticket": "Apri un ticket",
-"Code {code} is not for this product.": "Il codice {code} non vale per questo prodotto."
+"Code {code} is not for this product.": "Il codice {code} non vale per questo prodotto.",
+"Inactive": "Inattivo",
+"This hosting was removed and can't be restored.": "Questo hosting è stato rimosso e non può essere ripristinato.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "Il piano gratuito si può ottenere una sola volta per account. Puoi comunque ordinare un piano a pagamento.",
+"Open the control panel at least once every 30 days to keep it.": "Apri il pannello di controllo almeno una volta ogni 30 giorni per conservarlo.",
+"This hosting is suspended.": "Questo hosting è sospeso.",
+"It can't be reactivated from here. Contact support to find out what to do.": "Non può essere riattivato da qui. Contatta l’assistenza per sapere cosa fare.",
+"Your hosting is being set up.": "Il tuo hosting è in fase di configurazione.",
+"1 database": "1 database"
 }

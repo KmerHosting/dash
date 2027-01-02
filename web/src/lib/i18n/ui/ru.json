@@ -618,7 +618,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "Управляйте виртуальным хостингом, KVM VPS и доменами, привязанными к вашему аккаунту.",
 "Manage automatic renewal for all supported services from one place.": "Управляйте автопродлением всех поддерживаемых сервисов в одном месте.",
 "Manage in LXC portal": "Управлять в портале LXC",
-"Manage in Shared Hosting": "Управлять в разделе Виртуальный хостинг",
 "Manage professional email services and mailboxes from your central account.": "Управляйте профессиональной почтой и ящиками из единого аккаунта.",
 "Manage registrant contacts": "Управлять контактами владельца",
 "Manage renewals": "Управлять продлениями",
@@ -1323,7 +1322,6 @@
 "Upgrading…": "Смена тарифа…",
 "Usage": "Использование",
 "Usage and spending": "Использование и расходы",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "Использование, активность входов, повторная активация и все реальные настройки сервиса остаются в разделе Виртуальный хостинг.",
 "Use 12 to 128 characters.": "Используйте от 12 до 128 символов.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "Используйте MCP для ИИ-клиентов, SDK — для кода приложений, CLI — для автоматизации в терминале или CI, а REST API — для прямых HTTP-интеграций.",
 "Use WordPress": "Использовать WordPress",
@@ -2724,5 +2722,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Чат предоставляет Brevo. Начав его, вы разрешаете только этот сервис: остальные настройки не меняются.",
 "Start the chat": "Начать чат",
 "Open a ticket": "Создать обращение",
-"Code {code} is not for this product.": "Код {code} не подходит для этого продукта."
+"Code {code} is not for this product.": "Код {code} не подходит для этого продукта.",
+"Inactive": "Неактивен",
+"This hosting was removed and can't be restored.": "Этот хостинг удалён, восстановить его нельзя.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "Бесплатный тариф можно получить один раз на аккаунт. Вы по-прежнему можете заказать платный тариф.",
+"Open the control panel at least once every 30 days to keep it.": "Открывайте панель управления не реже одного раза в 30 дней, чтобы сохранить хостинг.",
+"This hosting is suspended.": "Этот хостинг приостановлен.",
+"It can't be reactivated from here. Contact support to find out what to do.": "Активировать его отсюда нельзя. Свяжитесь с поддержкой, чтобы узнать, что делать.",
+"Your hosting is being set up.": "Ваш хостинг настраивается.",
+"1 database": "1 база данных"
 }

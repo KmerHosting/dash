@@ -692,7 +692,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "Gérez l’hébergement mutualisé, les VPS KVM et les domaines associés à votre compte.",
 "Manage automatic renewal for all supported services from one place.": "Gérez le renouvellement automatique de tous les services pris en charge depuis un seul endroit.",
 "Manage in LXC portal": "Gérer dans le portail LXC",
-"Manage in Shared Hosting": "Gérer dans Hébergement mutualisé",
 "Manage professional email services and mailboxes from your central account.": "Gérez vos services d’e-mail professionnel et vos boîtes mail depuis votre compte central.",
 "Manage registrant contacts": "Gérer les contacts titulaires",
 "Manage renewals": "Gérer les renouvellements",
@@ -1292,7 +1291,6 @@
 "Upgrading…": "Montée en gamme…",
 "Usage": "Utilisation",
 "Usage and spending": "Utilisation et dépenses",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "L’utilisation, l’activité de connexion, la réactivation et toutes les commandes du service restent dans Hébergement mutualisé.",
 "Use 12 to 128 characters.": "Utilisez de 12 à 128 caractères.",
 "Use WordPress": "Utiliser WordPress",
 "Use WordPress technology": "Utiliser la technologie WordPress",
@@ -2518,5 +2516,13 @@
 "Start the chat": "Démarrer le chat",
 "Open a ticket": "Ouvrir un ticket",
 "Close": "Fermer",
-"Code {code} is not for this product.": "Le code {code} ne concerne pas ce produit."
+"Code {code} is not for this product.": "Le code {code} ne concerne pas ce produit.",
+"Inactive": "Inactif",
+"This hosting was removed and can't be restored.": "Cet hébergement a été supprimé et ne peut pas être restauré.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "L’offre gratuite ne peut être obtenue qu’une fois par compte. Vous pouvez toujours commander une offre payante.",
+"Open the control panel at least once every 30 days to keep it.": "Ouvrez le panneau de contrôle au moins une fois tous les 30 jours pour le conserver.",
+"This hosting is suspended.": "Cet hébergement est suspendu.",
+"It can't be reactivated from here. Contact support to find out what to do.": "Il ne peut pas être réactivé ici. Contactez le support pour savoir quoi faire.",
+"Your hosting is being set up.": "Votre hébergement est en cours de mise en place.",
+"1 database": "1 base de données"
 }

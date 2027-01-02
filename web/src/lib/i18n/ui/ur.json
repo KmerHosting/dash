@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "اپنے اکاؤنٹ سے منسلک شیئرڈ ہوسٹنگ، KVM VPS اور ڈومینز منظم کریں۔",
 "Manage automatic renewal for all supported services from one place.": "تمام معاون سروسز کی خودکار تجدید ایک جگہ سے منظم کریں۔",
 "Manage in LXC portal": "LXC پورٹل میں منظم کریں",
-"Manage in Shared Hosting": "شیئرڈ ہوسٹنگ میں منظم کریں",
 "Manage professional email services and mailboxes from your central account.": "اپنے مرکزی اکاؤنٹ سے پیشہ ورانہ ای میل سروسز اور میل باکسز منظم کریں۔",
 "Manage registrant contacts": "رجسٹرنٹ رابطے منظم کریں",
 "Manage renewals": "تجدیدیں منظم کریں",
@@ -1326,7 +1325,6 @@
 "Upgrading…": "اپ گریڈ ہو رہا ہے…",
 "Usage": "استعمال",
 "Usage and spending": "استعمال اور اخراجات",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "استعمال، لاگ ان سرگرمی، دوبارہ فعال کاری اور سروس کے تمام حقیقی کنٹرولز شیئرڈ ہوسٹنگ ہی میں رہتے ہیں۔",
 "Use 12 to 128 characters.": "12 سے 128 حروف استعمال کریں۔",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI کلائنٹس کے لیے MCP، ایپلیکیشن کوڈ کے لیے SDKs، ٹرمینل یا CI آٹومیشن کے لیے CLI اور براہِ راست HTTP انٹیگریشنز کے لیے REST API استعمال کریں۔",
 "Use WordPress": "WordPress استعمال کریں",
@@ -2691,5 +2689,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "چیٹ Brevo فراہم کرتا ہے۔ اسے شروع کرنے سے صرف اسی سروس کی اجازت ملتی ہے: آپ کے باقی انتخاب نہیں بدلتے۔",
 "Start the chat": "چیٹ شروع کریں",
 "Open a ticket": "ٹکٹ کھولیں",
-"Code {code} is not for this product.": "کوڈ {code} اس پروڈکٹ کے لیے نہیں ہے۔"
+"Code {code} is not for this product.": "کوڈ {code} اس پروڈکٹ کے لیے نہیں ہے۔",
+"Inactive": "غیر فعال",
+"This hosting was removed and can't be restored.": "یہ ہوسٹنگ ہٹا دی گئی ہے اور بحال نہیں ہو سکتی۔",
+"The free plan can be claimed once per account. You can still order a paid plan.": "مفت پلان ہر اکاؤنٹ کے لیے صرف ایک بار لیا جا سکتا ہے۔ آپ اب بھی ادائیگی والا پلان آرڈر کر سکتے ہیں۔",
+"Open the control panel at least once every 30 days to keep it.": "اسے برقرار رکھنے کے لیے ہر 30 دن میں کم از کم ایک بار کنٹرول پینل کھولیں۔",
+"This hosting is suspended.": "یہ ہوسٹنگ معطل ہے۔",
+"It can't be reactivated from here. Contact support to find out what to do.": "اسے یہاں سے دوبارہ فعال نہیں کیا جا سکتا۔ کیا کرنا ہے یہ جاننے کے لیے سپورٹ سے رابطہ کریں۔",
+"Your hosting is being set up.": "آپ کی ہوسٹنگ سیٹ اپ ہو رہی ہے۔",
+"1 database": "1 ڈیٹا بیس"
 }

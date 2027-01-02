@@ -615,7 +615,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "Hesabınıza bağlı Paylaşımlı Hosting, KVM VPS ve alan adlarını yönetin.",
 "Manage automatic renewal for all supported services from one place.": "Desteklenen tüm hizmetlerin otomatik yenilemesini tek yerden yönetin.",
 "Manage in LXC portal": "LXC portalında yönet",
-"Manage in Shared Hosting": "Paylaşımlı Hosting'de yönet",
 "Manage professional email services and mailboxes from your central account.": "Profesyonel e-posta hizmetlerini ve posta kutularını merkezi hesabınızdan yönetin.",
 "Manage registrant contacts": "Sahip kişilerini yönet",
 "Manage renewals": "Yenilemeleri yönet",
@@ -1314,7 +1313,6 @@
 "Upgrading…": "Yükseltiliyor…",
 "Usage": "Kullanım",
 "Usage and spending": "Kullanım ve harcama",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "Kullanım, giriş etkinliği, yeniden etkinleştirme ve tüm gerçek hizmet denetimleri Paylaşımlı Hosting'de kalır.",
 "Use 12 to 128 characters.": "12 ile 128 karakter kullanın.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "Yapay zeka istemcileri için MCP, uygulama kodu için SDK'lar, terminal veya CI otomasyonu için CLI, doğrudan HTTP entegrasyonları için REST API kullanın.",
 "Use WordPress": "WordPress kullan",
@@ -2724,5 +2722,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "Sohbeti Brevo sağlar. Başlatmak yalnızca bu hizmete izin verir: diğer seçimleriniz değişmez.",
 "Start the chat": "Sohbeti başlat",
 "Open a ticket": "Destek talebi aç",
-"Code {code} is not for this product.": "{code} kodu bu ürün için geçerli değil."
+"Code {code} is not for this product.": "{code} kodu bu ürün için geçerli değil.",
+"Inactive": "Pasif",
+"This hosting was removed and can't be restored.": "Bu hosting kaldırıldı ve geri yüklenemez.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "Ücretsiz paket hesap başına yalnızca bir kez alınabilir. Yine de ücretli bir paket sipariş edebilirsiniz.",
+"Open the control panel at least once every 30 days to keep it.": "Korumak için kontrol panelini en az 30 günde bir açın.",
+"This hosting is suspended.": "Bu hosting askıya alındı.",
+"It can't be reactivated from here. Contact support to find out what to do.": "Buradan yeniden etkinleştirilemez. Ne yapmanız gerektiğini öğrenmek için destekle iletişime geçin.",
+"Your hosting is being set up.": "Hostinginiz kuruluyor.",
+"1 database": "1 veritabanı"
 }

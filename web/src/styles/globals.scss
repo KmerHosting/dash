@@ -3520,37 +3520,24 @@ html { scroll-behavior: smooth; }
   span { color: var(--cds-text-secondary); @include type.type-style('label-01'); }
 }
 
-.fh-claimed {
-  display: grid;
-  gap: spacing.$spacing-05;
-  padding: spacing.$spacing-06;
-}
+.fh-claimed.cds--tile { padding: 0; overflow: hidden; }
 
-.fh-claimed__main {
+.fh-claimed__head,
+.fh-claimed__body {
   display: flex;
   align-items: center;
   gap: spacing.$spacing-05;
-
-  > .cds--btn { margin-inline-start: auto; flex: none; }
+  padding: spacing.$spacing-05 spacing.$spacing-06;
 }
 
-.fh-claimed__dot {
-  flex: none;
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  border-radius: 50%;
-  background: var(--cds-support-error);
-  outline: 4px solid var(--cds-layer-02);
-}
-
-.fh-claimed__dot--on { background: var(--cds-support-success); }
+.fh-claimed__head > .cds--tag { flex: none; margin: 0; }
+.fh-claimed__logo { flex: none; object-fit: contain; }
+.fh-claimed__logo--ended { filter: grayscale(1); opacity: 0.55; }
 
 .fh-claimed__copy {
-  display: grid;
-  gap: spacing.$spacing-02;
+  flex: 1 1 auto;
   min-inline-size: 0;
-
-  p { margin: 0; }
+  .kh-meta { margin: 0; color: var(--cds-text-secondary); @include type.type-style('body-compact-01'); }
 }
 
 .fh-claimed__domain {
@@ -3559,26 +3546,27 @@ html { scroll-behavior: smooth; }
   overflow-wrap: anywhere;
 }
 
-.fh-claimed__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: spacing.$spacing-02;
-  margin-block-start: spacing.$spacing-02;
+.fh-claimed__body {
+  border-block-start: 1px solid var(--cds-border-subtle-01);
 
-  .cds--tag { margin: 0; }
+  > .cds--btn { flex: none; margin-inline-start: auto; }
 }
 
-.fh-claimed__note {
-  margin: 0;
-  padding-block-start: spacing.$spacing-04;
-  border-block-start: 1px solid var(--cds-border-subtle-01);
-  color: var(--cds-text-secondary);
-  @include type.type-style('label-01');
+.fh-claimed__message {
+  min-inline-size: 0;
+  @include type.type-style('body-01');
+
+  p { margin: 0; @include type.type-style('body-01'); }
+  > p { color: var(--cds-text-secondary); }
 }
 
 @include breakpoint.breakpoint-down(md) {
-  .fh-hero, .fh-claimed__main { flex-wrap: wrap; }
-  .fh-claimed__main > .cds--btn { inline-size: 100%; max-inline-size: none; margin-inline-start: 0; }
+  .fh-hero, .fh-claimed__head, .fh-claimed__body { flex-wrap: wrap; }
+  .fh-claimed__head, .fh-claimed__body { padding-inline: spacing.$spacing-05; }
+  .fh-claimed__copy { flex-basis: calc(100% - 4rem); }
+  // Under the name, at the end of the block.
+  .fh-claimed__head > .cds--tag { margin-inline-start: 3.25rem; }
+  .fh-claimed__body > .cds--btn { inline-size: 100%; max-inline-size: none; margin-inline-start: 0; }
 }
 
 

@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "உங்கள் கணக்குடன் இணைந்த பகிரப்பட்ட ஹோஸ்டிங், KVM VPS மற்றும் டொமைன்களை நிர்வகியுங்கள்.",
 "Manage automatic renewal for all supported services from one place.": "ஆதரிக்கப்படும் அனைத்துச் சேவைகளின் தானியங்கிப் புதுப்பித்தலையும் ஒரே இடத்திலிருந்து நிர்வகியுங்கள்.",
 "Manage in LXC portal": "LXC போர்ட்டலில் நிர்வகி",
-"Manage in Shared Hosting": "பகிரப்பட்ட ஹோஸ்டிங்கில் நிர்வகி",
 "Manage professional email services and mailboxes from your central account.": "உங்கள் மைய கணக்கிலிருந்து தொழில்முறை மின்னஞ்சல் சேவைகளையும் அஞ்சல்பெட்டிகளையும் நிர்வகியுங்கள்.",
 "Manage registrant contacts": "பதிவுதாரர் தொடர்புகளை நிர்வகி",
 "Manage renewals": "புதுப்பித்தல்களை நிர்வகி",
@@ -1324,7 +1323,6 @@
 "Upgrading…": "மேம்படுத்தப்படுகிறது…",
 "Usage": "பயன்பாடு",
 "Usage and spending": "பயன்பாடும் செலவும்",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "பயன்பாடு, உள்நுழைவுச் செயல்பாடு, மீண்டும் செயல்படுத்தல் மற்றும் அனைத்து உண்மையான சேவைக் கட்டுப்பாடுகளும் பகிரப்பட்ட ஹோஸ்டிங்கிலேயே இருக்கும்.",
 "Use 12 to 128 characters.": "12 முதல் 128 எழுத்துகளைப் பயன்படுத்துங்கள்.",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI கிளையன்ட்டுகளுக்கு MCP, பயன்பாட்டுக் குறியீட்டுக்கு SDK, டெர்மினல் அல்லது CI தானியக்கத்துக்கு CLI, நேரடி HTTP ஒருங்கிணைப்புக்கு REST API ஆகியவற்றைப் பயன்படுத்துங்கள்.",
 "Use WordPress": "WordPress-ஐப் பயன்படுத்து",
@@ -2724,5 +2722,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "அரட்டையை Brevo வழங்குகிறது. தொடங்கினால் இந்தச் சேவை மட்டும் அனுமதிக்கப்படும்: உங்கள் மற்றத் தேர்வுகள் மாறாது.",
 "Start the chat": "அரட்டையைத் தொடங்கவும்",
 "Open a ticket": "டிக்கெட் திறக்கவும்",
-"Code {code} is not for this product.": "{code} குறியீடு இந்தத் தயாரிப்புக்கானது அல்ல."
+"Code {code} is not for this product.": "{code} குறியீடு இந்தத் தயாரிப்புக்கானது அல்ல.",
+"Inactive": "செயலற்றது",
+"This hosting was removed and can't be restored.": "இந்த ஹோஸ்டிங் அகற்றப்பட்டது, அதை மீட்டெடுக்க முடியாது.",
+"The free plan can be claimed once per account. You can still order a paid plan.": "இலவசத் திட்டத்தை ஒரு கணக்கிற்கு ஒரு முறை மட்டுமே பெறலாம். நீங்கள் இன்னும் கட்டணத் திட்டத்தை ஆர்டர் செய்யலாம்.",
+"Open the control panel at least once every 30 days to keep it.": "இதைத் தக்கவைக்க 30 நாட்களுக்கு ஒரு முறையாவது கட்டுப்பாட்டுப் பலகத்தைத் திறக்கவும்.",
+"This hosting is suspended.": "இந்த ஹோஸ்டிங் இடைநிறுத்தப்பட்டுள்ளது.",
+"It can't be reactivated from here. Contact support to find out what to do.": "இங்கிருந்து மீண்டும் செயல்படுத்த முடியாது. என்ன செய்வது என்பதை அறிய ஆதரவைத் தொடர்பு கொள்ளுங்கள்.",
+"Your hosting is being set up.": "உங்கள் ஹோஸ்டிங் அமைக்கப்படுகிறது.",
+"1 database": "1 தரவுத்தளம்"
 }

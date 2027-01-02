@@ -619,7 +619,6 @@
 "Manage Shared Hosting, KVM VPS and domains attached to your account.": "アカウントに紐づいた共有ホスティング、KVM VPS、ドメインを管理します。",
 "Manage automatic renewal for all supported services from one place.": "対応するすべてのサービスの自動更新を 1 か所で管理します。",
 "Manage in LXC portal": "LXC ポータルで管理",
-"Manage in Shared Hosting": "共有ホスティングで管理",
 "Manage professional email services and mailboxes from your central account.": "メインアカウントからプロフェッショナルメールサービスとメールボックスを管理します。",
 "Manage registrant contacts": "登録者の連絡先を管理",
 "Manage renewals": "更新を管理",
@@ -1327,7 +1326,6 @@
 "Upgrading…": "アップグレード中…",
 "Usage": "使用状況",
 "Usage and spending": "使用状況と支出",
-"Usage, login activity, reactivation and all real service controls remain in Shared Hosting.": "使用状況、ログインアクティビティ、再有効化、およびすべての実際のサービス操作は共有ホスティングで行います。",
 "Use 12 to 128 characters.": "12～128 文字で入力してください。",
 "Use MCP for AI clients, SDKs for application code, the CLI for terminal or CI automation, and the REST API for direct HTTP integrations.": "AI クライアントには MCP、アプリケーションコードには SDK、ターミナルや CI の自動化には CLI、直接の HTTP 連携には REST API を使用します。",
 "Use WordPress": "WordPress を使う",
@@ -2727,5 +2725,13 @@
 "The chat is provided by Brevo. Starting it allows this service only: your other choices do not change.": "チャットは Brevo が提供しています。開始すると、このサービスだけが許可されます。ほかの選択は変わりません。",
 "Start the chat": "チャットを開始",
 "Open a ticket": "チケットを作成",
-"Code {code} is not for this product.": "コード {code} はこの商品には使えません。"
+"Code {code} is not for this product.": "コード {code} はこの商品には使えません。",
+"Inactive": "非アクティブ",
+"This hosting was removed and can't be restored.": "このホスティングは削除されており、復元できません。",
+"The free plan can be claimed once per account. You can still order a paid plan.": "無料プランを利用できるのはアカウントごとに 1 回だけです。有料プランは引き続き注文できます。",
+"Open the control panel at least once every 30 days to keep it.": "維持するには、少なくとも 30 日に 1 回コントロールパネルを開いてください。",
+"This hosting is suspended.": "このホスティングは停止されています。",
+"It can't be reactivated from here. Contact support to find out what to do.": "ここからは再有効化できません。対応方法についてはサポートにお問い合わせください。",
+"Your hosting is being set up.": "ホスティングを準備しています。",
+"1 database": "1 個のデータベース"
 }

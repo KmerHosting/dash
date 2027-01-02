@@ -3520,14 +3520,13 @@ html { scroll-behavior: smooth; }
   span { color: var(--cds-text-secondary); @include type.type-style('label-01'); }
 }
 
-.fh-claimed.cds--tile { padding: 0; overflow: hidden; }
+.fh-claimed { display: grid; gap: spacing.$spacing-05; }
 
 .fh-claimed__head,
 .fh-claimed__body {
   display: flex;
   align-items: center;
   gap: spacing.$spacing-05;
-  padding: spacing.$spacing-05 spacing.$spacing-06;
 }
 
 .fh-claimed__head > .cds--tag { flex: none; margin: 0; }
@@ -3547,6 +3546,7 @@ html { scroll-behavior: smooth; }
 }
 
 .fh-claimed__body {
+  padding-block-start: spacing.$spacing-05;
   border-block-start: 1px solid var(--cds-border-subtle-01);
 
   > .cds--btn { flex: none; margin-inline-start: auto; }
@@ -3562,7 +3562,7 @@ html { scroll-behavior: smooth; }
 
 @include breakpoint.breakpoint-down(md) {
   .fh-hero, .fh-claimed__head, .fh-claimed__body { flex-wrap: wrap; }
-  .fh-claimed__head, .fh-claimed__body { padding-inline: spacing.$spacing-05; }
+  .fh-claimed__head { row-gap: spacing.$spacing-03; }
   .fh-claimed__copy { flex-basis: calc(100% - 4rem); }
   // Under the name, at the end of the block.
   .fh-claimed__head > .cds--tag { margin-inline-start: 3.25rem; }

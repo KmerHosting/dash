@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.138.1](https://github.com/KmerHosting/dash/compare/v2.138.0...v2.138.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* show one state, one message and one button on the free hosting card ([#265](https://github.com/KmerHosting/dash/issues/265)) ([8416c44](https://github.com/KmerHosting/dash/commit/8416c442df56212024446bc60a5bad5e9efd2f9f))
+
 ## [2.138.0](https://github.com/KmerHosting/dash/compare/v2.137.0...v2.138.0) (2027-01-02)
 
 

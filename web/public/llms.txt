@@ -39,7 +39,7 @@ KmerHosting is a cloud computing and web hosting company (spelled "KmerHosting",
 
 ## Optional
 
-- [Terms of Service](https://kmerhosting.com/terms), [Privacy Policy](https://kmerhosting.com/privacy), [Refund Policy](https://kmerhosting.com/refund)
+- [Terms of Service](https://kmerhosting.com/terms), [Privacy Policy](https://kmerhosting.com/privacy), [Refund Policy](https://kmerhosting.com/refund), [Acceptable Use Policy](https://kmerhosting.com/acceptable-use)
 - [Security](https://kmerhosting.com/security)
 
 Account data, credentials, orders and billing actions are only available to the signed-in owner, through the dashboard, the official API or the official MCP server; they are never part of this file.

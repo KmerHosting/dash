@@ -9,7 +9,8 @@ import { retryOnce } from "@/lib/retry-once";
 export type InstantStatus = "queued" | "building" | "live" | "failed" | "suspended" | "deleting";
 export type InstantEngine = "postgres" | "mysql" | "mongodb" | "redis";
 
-export type InstantQuota = { usedBytes: number; limitBytes: number; plan: string };
+/** `projects` and `projectLimit`: the places an account has for its deployments. */
+export type InstantQuota = { usedBytes: number; limitBytes: number; plan: string; projects?: number; projectLimit?: number };
 
 export type InstantDeployment = {
   id: string;

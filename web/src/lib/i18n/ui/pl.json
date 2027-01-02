@@ -1968,6 +1968,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "Ta domena już tu nie prowadzi: jej rekord A został usunięty, a poprosiło o nią inne konto.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "Ta domena jest nieprawidłowa. Podaj samą nazwę, np. example.com lub shop.example.com.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "Ta nazwa należy do KmerHosting. Użyj własnej domeny lub subdomeny.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "Osiągnięto limit 5 wdrożeń. Usuń jedno, aby wdrożyć inny projekt.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "Masz już 3 domeny czekające na rekord A. Dokończ jedną z nich lub usuń jej projekt.",
 "Your project is online on a free address. You can move it to your own domain.": "Twój projekt działa pod darmowym adresem. Możesz przenieść go na własną domenę.",
 "The current address stays online until the new domain is ready.": "Obecny adres działa do czasu, aż nowa domena będzie gotowa.",

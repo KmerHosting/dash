@@ -1970,6 +1970,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "Bu alan adı artık buraya yönlenmiyor: A kaydı silindi ve başka bir hesap onu istedi.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "Bu alan adı geçerli değil. Yalnızca adı girin, örneğin example.com veya shop.example.com.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "Bu ad KmerHosting'e ait. Kendi alan adınızı veya alt alan adınızı kullanın.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "5 dağıtım sınırına ulaştınız. Başka bir proje dağıtmak için birini silin.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "A kaydını bekleyen 3 alan adınız zaten var. Birini tamamlayın veya projesini silin.",
 "Your project is online on a free address. You can move it to your own domain.": "Projeniz ücretsiz bir adreste yayında. Kendi alan adınıza taşıyabilirsiniz.",
 "The current address stays online until the new domain is ready.": "Yeni alan adı hazır olana kadar mevcut adres yayında kalır.",

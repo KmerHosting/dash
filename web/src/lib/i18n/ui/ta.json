@@ -1970,6 +1970,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "இந்த டொமைன் இனி இங்கே வராது: அதன் A பதிவு நீக்கப்பட்டது, வேறு கணக்கு அதைக் கேட்டுள்ளது.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "இந்த டொமைன் சரியானதல்ல. பெயரை மட்டும் உள்ளிடவும், எ.கா. example.com அல்லது shop.example.com.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "இந்தப் பெயர் KmerHosting-க்குச் சொந்தமானது. உங்கள் சொந்த டொமைன் அல்லது துணை டொமைனைப் பயன்படுத்தவும்.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "5 டிப்ளாய்மென்ட்கள் என்ற வரம்பை அடைந்துவிட்டீர்கள். மற்றொரு திட்டத்தை டிப்ளாய் செய்ய ஒன்றை நீக்கவும்.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "உங்கள் 3 டொமைன்கள் ஏற்கனவே A பதிவுக்காகக் காத்திருக்கின்றன. ஒன்றை முடிக்கவும் அல்லது அதன் திட்டத்தை நீக்கவும்.",
 "Your project is online on a free address. You can move it to your own domain.": "உங்கள் திட்டம் இலவச முகவரியில் ஆன்லைனில் உள்ளது. அதை உங்கள் சொந்த டொமைனுக்கு மாற்றலாம்.",
 "The current address stays online until the new domain is ready.": "புதிய டொமைன் தயாராகும் வரை தற்போதைய முகவரி ஆன்லைனில் இருக்கும்.",

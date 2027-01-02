@@ -1972,6 +1972,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "لم يعد هذا النطاق يؤدي إلى هنا: حُذف سجل A الخاص به وطلبه حساب آخر.",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "هذا النطاق غير صالح. أدخل الاسم فقط، مثل example.com أو shop.example.com.",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "هذا الاسم يخص KmerHosting. استخدم نطاقًا أو نطاقًا فرعيًا تملكه.",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "لقد بلغت الحد الأقصى وهو 5 عمليات نشر. احذف إحداها لنشر مشروع آخر.",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "لديك بالفعل 3 نطاقات تنتظر سجل A. أكمل أحدها أو احذف مشروعه.",
 "Your project is online on a free address. You can move it to your own domain.": "مشروعك متاح على عنوان مجاني. يمكنك نقله إلى نطاقك الخاص.",
 "The current address stays online until the new domain is ready.": "يبقى العنوان الحالي متاحًا حتى يصبح النطاق الجديد جاهزًا.",

@@ -1972,6 +1972,7 @@
 "This domain no longer leads here: its A record was deleted and another account asked for it.": "یہ ڈومین اب یہاں نہیں آتا: اس کا A ریکارڈ حذف ہوا اور کسی اور اکاؤنٹ نے اسے مانگا۔",
 "This domain is not valid. Enter the name only, like example.com or shop.example.com.": "یہ ڈومین درست نہیں۔ صرف نام درج کریں، جیسے example.com یا shop.example.com۔",
 "This name belongs to KmerHosting. Use a domain or a subdomain you own.": "یہ نام KmerHosting کا ہے۔ اپنا ڈومین یا سب ڈومین استعمال کریں۔",
+"You have reached the limit of 5 deployments. Delete one to deploy another project.": "آپ 5 ڈیپلائمنٹس کی حد تک پہنچ گئے ہیں۔ دوسرا پروجیکٹ ڈیپلائے کرنے کے لیے ایک حذف کریں۔",
 "You already have 3 domains waiting for their A record. Finish one of them, or delete its project.": "آپ کے 3 ڈومین پہلے ہی A ریکارڈ کے انتظار میں ہیں۔ ان میں سے ایک مکمل کریں یا اس کا پروجیکٹ حذف کریں۔",
 "Your project is online on a free address. You can move it to your own domain.": "آپ کا پروجیکٹ ایک مفت پتے پر آن لائن ہے۔ آپ اسے اپنے ڈومین پر منتقل کر سکتے ہیں۔",
 "The current address stays online until the new domain is ready.": "نیا ڈومین تیار ہونے تک موجودہ پتہ آن لائن رہے گا۔",

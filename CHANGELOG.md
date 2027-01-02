@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.139.0](https://github.com/KmerHosting/dash/compare/v2.138.1...v2.139.0) (2027-01-02)
+
+
+### Features
+
+* 1 GB of storage on free DirectAdmin hosting ([#268](https://github.com/KmerHosting/dash/issues/268)) ([d89f95e](https://github.com/KmerHosting/dash/commit/d89f95e1b99fcf8bb26cc6ac311bf77e605c4dc7))
+
 ## [2.138.1](https://github.com/KmerHosting/dash/compare/v2.138.0...v2.138.1) (2027-01-02)
 
 

@@ -302,7 +302,8 @@ function featureStrings(value: unknown) {
 
 function sharedPlanFeatures(plan: SharedPlan) {
   const quota = [
-    plan.storage_mb ? storageLine(plan)! : plan.storage_gb ? tr("{v0} GB NVMe SSD storage", { v0: plan.storage_gb }) : "",
+    // A free plan uses the same words as its feature list, so the line is not shown twice.
+    plan.storage_mb || !(Number(plan.monthly_price_micros || 0) > 0) ? storageLine(plan) ?? "" : plan.storage_gb ? tr("{v0} GB NVMe SSD storage", { v0: plan.storage_gb }) : "",
     plan.email_accounts != null ? tr("{v0} email accounts", { v0: plan.email_accounts }) : "",
     plan.databases != null ? `${plan.databases} databases` : "",
     plan.ftp_accounts != null ? tr("{v0} FTP accounts", { v0: plan.ftp_accounts }) : "",

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.138.0](https://github.com/KmerHosting/dash/compare/v2.137.0...v2.138.0) (2027-01-02)
+
+
+### Features
+
+* show the limit of five Instant deploy projects ([#263](https://github.com/KmerHosting/dash/issues/263)) ([3e49a93](https://github.com/KmerHosting/dash/commit/3e49a93a5a4a86e37a611bc6ade5f4ed11953223))
+
 ## [2.137.0](https://github.com/KmerHosting/dash/compare/v2.136.1...v2.137.0) (2027-01-02)
 
 
